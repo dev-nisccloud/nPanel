@@ -27,7 +27,14 @@ export function buildVercelConfig() {
     buildCommand: "cd ../.. && turbo build --filter=www.nisccloud.com",
     outputDirectory: "dist",
     trailingSlash: false,
-    headers: [{ source: "/(.*)", headers: SECURITY_HEADERS }],
+    headers: [
+      {
+        source: "/(.*)",
+        has: [{ type: "host", value: "staging.nisccloud.com" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      { source: "/(.*)", headers: SECURITY_HEADERS },
+    ],
     redirects: Object.entries(PERMANENT_REDIRECTS).map(([source, destination]) => ({
       source,
       destination,

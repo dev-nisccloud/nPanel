@@ -53,3 +53,22 @@ export function loginRedirectUrl(pathname: string): string {
   const q = params.toString();
   return q ? `/auth/login?${q}` : "/auth/login";
 }
+
+// Navigation gate only: every API call still validates the session server-side.
+const CONFIRMED_SESSION_REUSE_MS = 30_000;
+let sessionConfirmedAt = 0;
+
+export function hasRecentlyConfirmedSession(): boolean {
+  return Date.now() - sessionConfirmedAt < CONFIRMED_SESSION_REUSE_MS;
+}
+
+export function rememberSessionCheck(loggedIn: boolean): void {
+  sessionConfirmedAt = loggedIn ? Date.now() : 0;
+}
+
+const SESSION_CHANGING_AUTH_PATH = /\/(sign-out|sign-in|revoke-session|revoke-sessions|revoke-other-sessions|impersonate-user|stop-impersonating)\b/;
+
+/** Forget the cached check when an auth call can change who is signed in. */
+export function forgetSessionCheckAfterAuthCall(url: string): void {
+  if (SESSION_CHANGING_AUTH_PATH.test(url)) sessionConfirmedAt = 0;
+}

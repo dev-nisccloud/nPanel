@@ -5,11 +5,11 @@
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' https://vercel.live https://challenges.cloudflare.com",
+  "script-src 'self' https://vercel.live https://challenges.cloudflare.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://npanel.nisccloud.com https://vercel.live",
+  "connect-src 'self' https://npanel.nisccloud.com https://vercel.live https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://www.googleadservices.com",
   "frame-src https://vercel.live https://challenges.cloudflare.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",

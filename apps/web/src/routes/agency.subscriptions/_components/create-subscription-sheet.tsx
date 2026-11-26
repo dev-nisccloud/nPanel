@@ -64,6 +64,8 @@ import {
 interface CreateSubscriptionSheetProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** Pre-selects this organisation when the sheet opens. */
+	defaultTeamId?: string;
 }
 
 function firstErrorMessage(errors: FieldErrors<CreateFormData>): string | undefined {
@@ -88,7 +90,7 @@ function firstErrorMessage(errors: FieldErrors<CreateFormData>): string | undefi
 	return undefined;
 }
 
-export function CreateSubscriptionSheet({ open, onOpenChange }: CreateSubscriptionSheetProps) {
+export function CreateSubscriptionSheet({ open, onOpenChange, defaultTeamId }: CreateSubscriptionSheetProps) {
 	const utils = trpc.useUtils();
 	const { data: teams = [], isLoading: loadingTeams } = trpc.teams.getAll.useQuery(undefined, {
 		enabled: open,
@@ -111,6 +113,12 @@ export function CreateSubscriptionSheet({ open, onOpenChange }: CreateSubscripti
 		},
 	});
 	const { fields, append, remove } = useFieldArray({ control: form.control, name: "lines" });
+
+	React.useEffect(() => {
+		if (open && defaultTeamId && !form.getValues("teamId")) {
+			form.setValue("teamId", defaultTeamId, { shouldDirty: true });
+		}
+	}, [open, defaultTeamId, form]);
 
 	const watchedTeamId = form.watch("teamId");
 	const watchedCustomerId = form.watch("customerUserId");

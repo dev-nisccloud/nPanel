@@ -45,13 +45,66 @@ export async function checkRateLimit(params: {
   }
 }
 
-/** Per-path limits: heavy billing/subscription routes get tighter caps. */
-export function resolveProcedureRateLimit(path: string): {
+export type ProcedureRateLimit = {
   authenticated: number;
   apiKey: number;
   anonymous: number;
   windowSec: number;
-} {
+  /**
+   * Optional second cap over one hour. The per-minute limit stops bursts; this one stops a slow,
+   * steady scraper that stays under the per-minute limit all day.
+   */
+  hourly?: { authenticated: number; apiKey: number; anonymous: number };
+};
+
+/**
+ * Public lookup and pricing endpoints. These cost money (registrar and WHOIS calls) or reveal
+ * pricing, so they get a per-hour cap as well. Limits are per caller and per endpoint.
+ * Each limit is roughly ten times what a person searching for a domain would use.
+ */
+const SCRAPE_SENSITIVE_LIMITS: Record<string, ProcedureRateLimit> = {
+  "openProvider.domains.checkAvailability": {
+    authenticated: 120, apiKey: 240, anonymous: 60, windowSec: 60,
+    hourly: { authenticated: 1500, apiKey: 6000, anonymous: 500 },
+  },
+  "kenic.domainCheck.check": {
+    authenticated: 60, apiKey: 120, anonymous: 30, windowSec: 60,
+    hourly: { authenticated: 600, apiKey: 2400, anonymous: 300 },
+  },
+  "domainTransfer.checkTransfer": {
+    authenticated: 20, apiKey: 40, anonymous: 10, windowSec: 60,
+    hourly: { authenticated: 150, apiKey: 600, anonymous: 60 },
+  },
+  "whois.lookup": {
+    authenticated: 30, apiKey: 60, anonymous: 15, windowSec: 60,
+    hourly: { authenticated: 300, apiKey: 1200, anonymous: 120 },
+  },
+  "whois.bulkLookup": {
+    authenticated: 10, apiKey: 20, anonymous: 5, windowSec: 60,
+    hourly: { authenticated: 60, apiKey: 240, anonymous: 30 },
+  },
+  "publicPricing.getExchangeRatesPublic": {
+    authenticated: 60, apiKey: 120, anonymous: 30, windowSec: 60,
+    hourly: { authenticated: 600, apiKey: 2400, anonymous: 300 },
+  },
+  "publicPricing.convertPricesPublic": {
+    authenticated: 60, apiKey: 120, anonymous: 30, windowSec: 60,
+    hourly: { authenticated: 600, apiKey: 2400, anonymous: 300 },
+  },
+  "publicPricing.getMarginMap": {
+    authenticated: 20, apiKey: 40, anonymous: 10, windowSec: 60,
+    hourly: { authenticated: 120, apiKey: 480, anonymous: 60 },
+  },
+  "publicPricing.getDefaultMarginConfig": {
+    authenticated: 20, apiKey: 40, anonymous: 10, windowSec: 60,
+    hourly: { authenticated: 120, apiKey: 480, anonymous: 60 },
+  },
+};
+
+/** Per-path limits: heavy billing/subscription routes get tighter caps. */
+export function resolveProcedureRateLimit(path: string): ProcedureRateLimit {
+  const sensitive = SCRAPE_SENSITIVE_LIMITS[path];
+  if (sensitive) return sensitive;
   if (path === "storefront.auth.checkoutIdentity") {
     return { authenticated: 30, apiKey: 30, anonymous: 20, windowSec: 60 };
   }

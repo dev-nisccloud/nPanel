@@ -1,15 +1,26 @@
 # Nisc Cloud
 
-> Build. Run. Grow. One accountable technology partner.
+> Get online. Reach more customers. Do more with AI.
 
-Nisc Cloud is a cloud infrastructure and cloud hosting provider that brings cloud infrastructure, software and digital growth together in one connected operation for businesses, agencies and developers. Through nPanel, customers build their website, run domains, hosting, business email and servers, and grow with marketing and Zepo AI, all from one account. Unlike all-in-one website and marketing platforms that run on someone else's cloud, Nisc Cloud operates the hosting and servers underneath, so one team supports everything from the website to the infrastructure. Since 2019.
+Nisc Cloud is a cloud hosting and business technology company providing cloud infrastructure, business email, intelligent marketing tools and AI-powered automation through its connected platform, nPanel.
 
-## Build. Run. Grow.
+Built for businesses, enterprises, agencies and developers, Nisc Cloud gives customers the freedom to operate independently, automate their workflows and access managed services and specialized expertise on demand.
 
-1. **Build** Brand identity, website design and development, ecommerce stores and custom software.
-2. **Run** Domains (.ke, .co.ke, .com and more), web hosting, WordPress hosting, business email, VPS, VDS, dedicated servers, SSL certificates and website security. Hosting, email, cloud servers and domains carry a 99.9% monthly uptime commitment, set out in the Service Level Agreement.
-3. **Grow** SEO / AEO / GEO, Google, Meta and TikTok advertising, social media management and Nisc Outreach AI email marketing.
-4. **AI & Automation** Zepo AI, an assistant inside nPanel that knows the account and reads, summarises and drafts email; Nisc Outreach AI email marketing; an email MCP that connects Nisc Cloud mailboxes to ChatGPT, Claude and other MCP assistants; and an AI website builder (coming soon).
+Legal entity: Nisc Cloud Limited (registration PVT-ZQUX33PK), Nairobi, Kenya. Operating since 2019. Nisc Cloud operates the hosting and servers its products run on.
+
+## Products
+
+1. **Cloud & Infrastructure** Web hosting, WordPress hosting, agency hosting, Compute (Cloud Instances: virtual private servers / VPS; Dedicated Compute: virtual dedicated servers / VDS; Bare Metal: dedicated physical servers), domains and DNS (.ke, .co.ke, .com and more), and SSL certificates. Hosting, email, cloud servers and domains carry a 99.9% monthly uptime commitment, set out in the Service Level Agreement.
+2. **Email & Collaboration** Nisc Mail business email, Enterprise Hybrid Email (Nisc Mail combined with Microsoft 365 or Google Workspace on one domain), and Microsoft 365 and Google Workspace licences supplied through Nisc Cloud's commercial arrangements with those vendors.
+3. **Marketing & Growth** SEO & AI Search Optimization (site audits, keyword research, rank tracking, reports and AI visibility across ChatGPT, Claude, Gemini and Perplexity) and Nisc Outreach agentic email marketing (brand picked up from your website, campaigns drafted from your objective, sent after approval, opens and clicks tracked).
+4. **AI & Automation** Zepo AI, built into nPanel: answers about your account, email summaries and reply drafts, documents and images, and prepared actions such as domain checks and priced plans that only complete when you confirm. An email MCP connects Nisc Cloud mailboxes to ChatGPT, Claude and other MCP assistants. An AI website builder is coming soon.
+
+## How customers work with Nisc Cloud
+
+- **Self-service:** buy, activate, configure and run products in nPanel.
+- **Managed:** use the same products and pay Nisc Cloud to administer, optimise or carry out agreed work (managed cloud, business email, SEO, advertising and media buying, social media, email marketing).
+- **Professional services:** specialist projects such as brand strategy and identity, website and ecommerce development, and custom software and applications.
+- **Enterprise:** advanced controls, scale, contractual service levels and implementation options. Enterprise does not have to mean managed.
 
 ## Accreditation
 
@@ -17,23 +28,24 @@ Nisc Cloud is a cloud infrastructure and cloud hosting provider that brings clou
 - Licensed by the Communications Authority of Kenya
 - Registered data controller with the Office of the Data Protection Commissioner (Kenya Data Protection Act, 2019)
 
-## Why Work With Us
+## Why customers choose Nisc Cloud
 
 - Clients range from small and medium businesses to corporate organisations with more than 2,500 employees
 - A dedicated account manager for managed services
+- Use any product on your own, or add managed services at any size
 - One account (nPanel) for services, invoices, renewals and support
 - Clear plans; prices shown exclude 16% VAT
 - Critical issues are supported 24/7 by ticket or Zepo AI. Other requests are handled Monday to Friday, 08:00–17:00 East Africa Time
 - Pay with M-Pesa or card
 - KRA eTIMS-compliant invoices
-- Free strategy call before you commit to marketing work
+- Free strategy call before you commit to managed marketing work
 
 ## Common Questions
 
 - **Is website migration free?** Yes, within the scope agreed before the move. Extra work is quoted first and only charged once the client approves it.
 - **What content is not allowed?** Illegal content, malware, spam, pornography, scams such as Ponzi or get-rich-quick schemes, and sites impersonating genuine businesses. Accounts that break these rules can be suspended without refund (see the Terms of Service).
-- **Can I buy without talking to sales?** Yes. Domains, hosting, business email, servers and SSL certificates can be bought online with prices shown before checkout. Websites, software, marketing and larger infrastructure projects start with a conversation.
-- **Who is Nisc Cloud for?** Businesses that want their digital services in one place, developers who need hosting and server control, and agencies that manage services for several clients.
+- **Can I buy without talking to sales?** Yes. Domains, hosting, cloud servers, Nisc Mail, SSL certificates, SEO & AI Search Optimization, Nisc Outreach and Zepo AI credits can be bought online with prices shown before checkout. Managed services, professional projects and enterprise rollouts start with a conversation.
+- **Who is Nisc Cloud for?** Businesses getting online or growing, enterprises that need scale and controls, agencies that manage websites for clients, and developers who want servers and tools they control.
 - **Do you work with businesses outside Kenya?** Yes. Prices are shown in KES or USD depending on location, payment is by M-Pesa or card, and support runs through nPanel, email and WhatsApp.
 - **How long does a website take?** A Small Business site (up to 5 pages) is often planned at about 10 days, and a Corporate project at about 21 days. Growth is confirmed in the proposal. Content and feedback affect the schedule.
 - **How are websites, stores, brand work and custom software priced?** They are quoted in a proposal. There is no public price list and no hourly billing. You pay 50% to start and 50% at launch. SEO, social media, paid ads and email marketing keep their published plans.
@@ -47,7 +59,7 @@ Current prices, billing cycles and renewal prices are on https://nisccloud.com/p
 
 - [Homepage](https://nisccloud.com/): Overview
 - [Platform](https://nisccloud.com/platform): nPanel, the in-house control panel, the email MCP and Zepo AI
-- [Services](https://nisccloud.com/services): Full service catalogue
+- [Managed and professional services](https://nisccloud.com/services): Managed services and professional expertise
 - [Pricing](https://nisccloud.com/pricing): Plans and package pricing by product
 - [Our Work](https://nisccloud.com/work): Eight live sites we designed, seven of them hosted on Nisc Cloud, plus the wider client list
 - [About](https://nisccloud.com/about): Company story and team
@@ -56,31 +68,34 @@ Current prices, billing cycles and renewal prices are on https://nisccloud.com/p
 - [Security](https://nisccloud.com/security): Website security and protection
 - [Help Centre](https://nisccloud.com/help): Support and documentation
 
-## Business Solutions
+## Marketing & AI Products
+
+- [SEO & AI Search Optimization](https://nisccloud.com/services/seo-ai-search): Self-service search visibility product with optional managed SEO; SEO, AEO and GEO; no ranking guarantees
+- [Nisc Outreach](https://nisccloud.com/services/email-marketing): Agentic email marketing. AI designs campaigns from your brand; send from your verified domain and track opens and clicks in nPanel
+- [Zepo AI](https://nisccloud.com/services/zepo-ai): Zepo AI, built by Nisc Cloud: the AI layer inside nPanel, paid in one-time credit packs (buy on the website or in nPanel); 300 free credits with an active service
+- [AI Website Builder](https://nisccloud.com/services/ai-website-builder): Coming soon. Describe your business and get a website, published from nPanel
+
+## Managed & Professional Services
 
 - [Brand Identity](https://nisccloud.com/services/brand-identity): Logos, visual systems and brand guidelines
 - [Website Design](https://nisccloud.com/services/website-design): Custom websites, mobile-first and SEO-ready
 - [Ecommerce](https://nisccloud.com/services/ecommerce): Online stores with payments and inventory
 - [Custom software](https://nisccloud.com/services/software): Web applications, mobile applications and internal tools, quoted in a proposal
-- [SEO & AI Search Optimisation](https://nisccloud.com/services/seo-ai-search): Visibility on Google, Maps and AI-powered search, with SEO, AEO and GEO in one service
-- [Paid Ads](https://nisccloud.com/services/paid-ads): Google, Meta and TikTok campaigns
-- [Social Media](https://nisccloud.com/services/social-media): Strategy, content and community management
-- [Nisc Outreach](https://nisccloud.com/services/email-marketing): AI email marketing. AI designs campaigns from your brand; send from your verified domain and track opens and clicks in nPanel
-- [Zepo AI](https://nisccloud.com/services/zepo-ai): Zepo AI, built by Nisc Cloud: assistant inside nPanel, paid in one-time credit packs (buy on the website or in nPanel); 300 free credits with an active service
-- [AI Website Builder](https://nisccloud.com/services/ai-website-builder): Coming soon. Describe your business and get a website, published from nPanel
+- [Managed Advertising & Media Buying](https://nisccloud.com/services/paid-ads): Google, Meta and TikTok campaigns run by our team
+- [Managed Social Media](https://nisccloud.com/services/social-media): Strategy, content and community management
 
-## Cloud Products
+## Cloud & Infrastructure, Email & Collaboration
 
 - [Hosting Overview](https://nisccloud.com/hosting): All hosting products
 - [Web Hosting](https://nisccloud.com/hosting/web-hosting): Business web hosting with email included, NVMe storage, a CDN, DDoS protection, daily backups and a 99.9% monthly uptime commitment. Served from Nairobi to businesses in Kenya (KES, M-Pesa, .ke domains through a KeNIC-accredited registrar) and to customers elsewhere (USD).
 - [WordPress Hosting](https://nisccloud.com/hosting/wordpress): Managed WordPress hosting
-- [VPS](https://nisccloud.com/hosting/vps): Virtual private servers
-- [VDS](https://nisccloud.com/hosting/vds): Virtual dedicated servers
-- [Dedicated Servers](https://nisccloud.com/hosting/dedicated-servers): Bare-metal servers
+- [Cloud Instances (VPS)](https://nisccloud.com/hosting/vps): Virtual private servers with root access
+- [Dedicated Compute (VDS)](https://nisccloud.com/hosting/vds): Virtual dedicated servers with reserved resources
+- [Bare Metal](https://nisccloud.com/hosting/dedicated-servers): Dedicated physical servers
 - [Agency Hosting](https://nisccloud.com/hosting/agency): Hosting for agency client portfolios
 - [Domains](https://nisccloud.com/hosting/domains): Search to see live availability and pricing
 - [Domain Transfer](https://nisccloud.com/domain-transfer): Check eligibility for the live transfer price
-- [Business Email](https://nisccloud.com/hosting/email): Professional email on your own domain
+- [Nisc Mail](https://nisccloud.com/hosting/email): Business email on your own domain
 - [Microsoft 365](https://nisccloud.com/hosting/microsoft-365): Licences quoted in KES
 - [Google Workspace](https://nisccloud.com/hosting/google-workspace): Licences quoted in KES
 - [Enterprise Hybrid Email](https://nisccloud.com/hosting/hybrid-email): Suite and Nisc Mail users on one domain

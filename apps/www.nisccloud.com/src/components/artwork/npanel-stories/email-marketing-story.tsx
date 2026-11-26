@@ -18,10 +18,10 @@ export function EmailMarketingStory({ active = true, compact = false }: { active
       {({ step }) => (
         <div className="grid min-h-[292px]">
           <StoryScene show={step === 0}>
-            <NpanelWindow path="email-marketing/audiences" active="marketing" title="Choose audience" subtitle="Consent-based sample contacts">
+            <NpanelWindow path="email-marketing/audiences" active="marketing" title="Choose audience" subtitle="Consent-based contacts">
               <div className="grid gap-2 sm:grid-cols-2">
-                <Panel className="border-primary ring-2 ring-primary/15" title="Active subscribers" icon={Users}><p className="text-xl font-bold">1,240</p><p className="text-[8px] text-muted-foreground">Fictional aggregate sample</p><Pill tone="sky" className="mt-2">Selected</Pill></Panel>
-                <Panel title="Recent customers" icon={Users}><p className="text-xl font-bold">186</p><p className="text-[8px] text-muted-foreground">Eligible sample segment</p></Panel>
+                <Panel className="border-primary ring-2 ring-primary/15" title="Active subscribers" icon={Users}><p className="text-xl font-bold">1,240</p><p className="text-[8px] text-muted-foreground">Opted in to marketing</p><Pill tone="sky" className="mt-2">Selected</Pill></Panel>
+                <Panel title="Recent customers" icon={Users}><p className="text-xl font-bold">186</p><p className="text-[8px] text-muted-foreground">Bought in the last 90 days</p></Panel>
               </div>
             </NpanelWindow>
           </StoryScene>
@@ -56,15 +56,15 @@ export function EmailMarketingStory({ active = true, compact = false }: { active
           <StoryScene show={step === 3}>
             <NpanelWindow path="email-marketing/reports/autumn-update" active="marketing" title="Campaign report" subtitle="Campaign totals" action={<Pill tone="green">Sent</Pill>}>
               <div className="grid grid-cols-3 gap-2">
-                <StoryStat label="Delivered" value="98.4%" detail="Sample" />
-                <StoryStat label="Opened" value="44.1%" detail="Sample" />
-                <StoryStat label="Clicked" value="8.7%" detail="Sample" />
+                <StoryStat label="Delivered" value="98.4%" detail="Of sent" />
+                <StoryStat label="Opened" value="44.1%" detail="Of delivered" />
+                <StoryStat label="Clicked" value="8.7%" detail="Of delivered" />
               </div>
               <Panel className="mt-2" title="Engagement" icon={BarChart3}>
                 <Meter label="Delivered" value={98} tone="green" />
                 <div className="mt-2"><Meter label="Opened" value={44} /></div>
               </Panel>
-              <p className="mt-2 inline-flex items-center gap-1 text-[8px] text-muted-foreground"><CheckCircle2 className="size-3 text-emerald-500" /> Reporting is aggregate and fictional; no customer audience data is shown.</p>
+              <p className="mt-2 inline-flex items-center gap-1 text-[8px] text-muted-foreground"><CheckCircle2 className="size-3 text-emerald-500" /> Reports show campaign totals, not individual contacts.</p>
             </NpanelWindow>
           </StoryScene>
         </div>

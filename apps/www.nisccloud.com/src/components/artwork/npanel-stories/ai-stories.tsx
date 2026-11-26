@@ -60,7 +60,6 @@ export function ZepoChatStory({ active = true, compact = false }: StoryProps) {
                 <Bubble from="zepo">Hi Amina. What would you like to sort out today?</Bubble>
                 <Bubble from="you">We are opening a second shop. What do I need for a new website and five more email accounts?</Bubble>
               </div>
-              <SampleNote>Sample conversation.</SampleNote>
             </NpanelWindow>
           </StoryScene>
           <StoryScene show={step === 1}>
@@ -122,7 +121,6 @@ export function ZepoInboxStory({ active = true, compact = false }: StoryProps) {
                   { label: "Nisc Cloud: Invoice paid", detail: "Thank you. Your payment was received." },
                 ]} />
               </Panel>
-              <SampleNote>Sample inbox.</SampleNote>
             </NpanelWindow>
           </StoryScene>
           <StoryScene show={step === 1}>
@@ -195,7 +193,7 @@ export function MailMcpStory({ active = true, compact = false }: StoryProps) {
             </div>
           </StoryScene>
           <StoryScene show={step === 2}>
-            <Panel title="Your AI assistant" hint="Sample conversation" className="bg-card/95">
+            <Panel title="Your AI assistant" hint="Conversation" className="bg-card/95">
               <div className="space-y-2">
                 <Bubble from="you">Find the email from Kito Events about cupcakes and draft a reply with our price.</Bubble>
                 <Bubble from="ai">I found it in hello@savannabakery.com. Here is a draft. Should I send it?</Bubble>
@@ -274,12 +272,12 @@ export function OutreachStory({ active = true, compact = false }: StoryProps) {
           <StoryScene show={step === 3}>
             <NpanelWindow path="nisc-email-marketing/campaigns/weekend-box" active="marketing" title="Report" subtitle="Updates as people open and click" action={<Pill tone="green">Sent</Pill>}>
               <div className="grid grid-cols-3 gap-2">
-                <StoryStat label="Delivered" value="1,214" detail="Sample" />
-                <StoryStat label="Opened" value="538" detail="Sample" />
-                <StoryStat label="Clicked" value="97" detail="Sample" />
+                <StoryStat label="Delivered" value="1,214" detail="This campaign" />
+                <StoryStat label="Opened" value="538" detail="44% open rate" />
+                <StoryStat label="Clicked" value="97" detail="8% click rate" />
               </div>
               <Panel className="mt-2" title="Top clicked link" icon={MousePointerClick}>
-                <Meter label="Order a box" value={72} detail="Sample" />
+                <Meter label="Order a box" value={72} detail="72% of clicks" />
               </Panel>
             </NpanelWindow>
           </StoryScene>

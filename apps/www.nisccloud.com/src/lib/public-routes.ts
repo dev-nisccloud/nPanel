@@ -8,7 +8,6 @@ import { posts } from "../pages/blog/posts-data.ts";
 export const STATIC_PUBLIC_ROUTES = [
   "/",
   "/services",
-  "/services/marketing",
   "/services/brand-identity",
   "/services/website-design",
   "/services/ecommerce",
@@ -64,6 +63,7 @@ export const STATIC_PUBLIC_ROUTES = [
 export const PERMANENT_REDIRECTS: Readonly<Record<string, string>> = {
   "/services/zeepo-ai": "/services/zepo-ai",
   "/services/seo": "/services/seo-ai-search",
+  "/services/marketing": "/services",
   "/hosting/shared": "/hosting/web-hosting",
   "/blog/shared-vs-vps-hosting-kenya": "/blog/web-hosting-vs-vps-kenya",
 };

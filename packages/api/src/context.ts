@@ -303,11 +303,14 @@ export async function createContext({
     // Impersonation must not require the customer's MFA / password re-auth.
     !impersonating
   ) {
-    const mfaState = await resolveMfaContextState(sessionUserId, activeSessionId);
+    const [mfaState, reauth] = await Promise.all([
+      resolveMfaContextState(sessionUserId, activeSessionId),
+      resolveReauthRequired(activeSessionId),
+    ]);
     mfaRequired = mfaState.mfaRequired;
     mfaVerified = mfaState.mfaVerified;
     mfaSetupRequired = false;
-    reauthRequired = await resolveReauthRequired(activeSessionId);
+    reauthRequired = reauth;
   }
 
   return attachOAuthContext({

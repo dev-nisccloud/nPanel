@@ -22,6 +22,7 @@ import {
 	ServiceRenewalReminderEmail,
 	StorefrontWelcomeEmail,
 	CheckoutEmailCodeEmail,
+	NewLeadEmail,
 	type AccountEmailChangePurpose,
 } from "react-email-starter/emails";
 
@@ -596,4 +597,17 @@ export async function renderCheckoutEmailCodeEmail(
   props: { otpCode: string; expiresInMinutes: number } | { signInLink: string },
 ) {
   return render(CheckoutEmailCodeEmail(props));
+}
+
+/** Staff email: a new website lead is waiting in the CRM. Never includes the visitor's message. */
+export async function renderNewLeadEmail(props: {
+  leadName: string;
+  company?: string;
+  service: string;
+  budget?: string;
+  form: string;
+  existingCustomer: boolean;
+  leadLink: string;
+}): Promise<string> {
+  return render(NewLeadEmail(props));
 }

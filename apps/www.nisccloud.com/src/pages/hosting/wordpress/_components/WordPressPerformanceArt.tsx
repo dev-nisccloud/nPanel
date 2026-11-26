@@ -67,7 +67,6 @@ export function WordPressPerformanceArt() {
           <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             Cached
           </span>
-          <span className="text-xs text-muted-foreground">Illustrative</span>
         </div>
       </div>
 

@@ -12,5 +12,5 @@ Doctype: HTML5
 Language: English
 
 /* NOTE */
-Transforming businesses to stand out and succeed.
-Hosting and digital marketing under one team.
+Get online. Reach more customers. Do more with AI.
+Cloud hosting, business email, marketing technology and AI automation in one platform.

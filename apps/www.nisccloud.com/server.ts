@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, statSync } from "fs";
 import { extname, join, normalize } from "path";
 // Public routes get their prerendered file; unknown paths get the SPA shell (React 404 page) with a 404 status.
+import { isStagingHost } from "./src/lib/staging-host.ts";
 import { PERMANENT_REDIRECTS, SPA_SHELL_FILE, isPublicRoute, routeHtmlFile } from "./src/lib/public-routes.ts";
 import { SECURITY_HEADERS } from "./src/lib/security-headers.ts";
 
@@ -98,19 +99,23 @@ function resolveStaticPath(pathname: string): { filePath: string; status: number
   return { filePath: shellPath, status: isPublicRoute(route) ? 200 : 404 };
 }
 
-function serveStatic(pathname: string): Response {
+function withCommonHeaders(response: Response, host: string | null): Response {
+  const headers = new Headers(response.headers);
+  for (const { key, value } of SECURITY_HEADERS) headers.set(key, value);
+  if (isStagingHost(host)) headers.set("X-Robots-Tag", "noindex, nofollow");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function serveStatic(pathname: string, host: string | null): Response {
   const resolved = resolveStaticPath(pathname);
   if (!resolved) {
-    return new Response("Not Found", { status: 404 });
+    return withCommonHeaders(new Response("Not Found", { status: 404 }), host);
   }
 
   const body = readFileSync(resolved.filePath);
   const ext = extname(resolved.filePath).toLowerCase();
   const contentType = MIME[ext] ?? "application/octet-stream";
-
-  const headers = new Headers({ "Content-Type": contentType });
-  for (const { key, value } of SECURITY_HEADERS) headers.set(key, value);
-  return new Response(body, { status: resolved.status, headers });
+  return withCommonHeaders(new Response(body, { status: resolved.status, headers: { "Content-Type": contentType } }), host);
 }
 
 function buildProxyHeaders(request: Request, incoming: URL, clientIp: string | null): Headers {
@@ -173,16 +178,21 @@ Bun.serve({
       return Response.json({ status: "ok", service: "www-nisccloud" });
     }
 
+    const host = request.headers.get("host");
+    const url = new URL(request.url);
     const redirectTo = PERMANENT_REDIRECTS[pathname.replace(/\/+$/, "") || "/"];
     if (redirectTo) {
       const destination = new URL(redirectTo, request.url);
-      destination.search = new URL(request.url).search;
-      return Response.redirect(destination, 301);
+      destination.search = url.search;
+      return withCommonHeaders(Response.redirect(destination, 301), host);
     }
 
     if (pathname.startsWith("/api/")) {
       try {
-        return await proxyToBackend(request, clientAddress(request, server.requestIP(request)?.address ?? null));
+        return withCommonHeaders(
+          await proxyToBackend(request, clientAddress(request, server.requestIP(request)?.address ?? null)),
+          host,
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         console.error("[www-server] API proxy error:", message);
@@ -190,6 +200,6 @@ Bun.serve({
       }
     }
 
-    return serveStatic(pathname);
+    return serveStatic(pathname, host);
   },
 });

@@ -188,10 +188,7 @@ export function SampleReport() {
             ))}
           </dl>
         </div>
-        <figure>
-          <SeoStory />
-          <figcaption className="mt-3 text-center text-sm text-muted-foreground">Sample report. Illustrative data, not a client’s results.</figcaption>
-        </figure>
+        <SeoStory />
       </div>
     </section>
   );

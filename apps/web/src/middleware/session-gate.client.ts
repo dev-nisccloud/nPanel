@@ -1,9 +1,30 @@
 import { redirect, type DataStrategyResult, type LoaderFunctionArgs } from "react-router";
 
 import { authClient } from "@/lib/auth-client";
-import { isPublicPath, loginRedirectUrl, normalizePathname } from "@/lib/session-gate";
+import {
+  hasRecentlyConfirmedSession,
+  isPublicPath,
+  loginRedirectUrl,
+  normalizePathname,
+  rememberSessionCheck,
+} from "@/lib/session-gate";
 
-async function hasSession(): Promise<boolean> {
+let pendingCheck: Promise<boolean> | null = null;
+
+function hasSession(): Promise<boolean> {
+  if (hasRecentlyConfirmedSession()) return Promise.resolve(true);
+  pendingCheck ??= checkSession()
+    .then((loggedIn) => {
+      rememberSessionCheck(loggedIn);
+      return loggedIn;
+    })
+    .finally(() => {
+      pendingCheck = null;
+    });
+  return pendingCheck;
+}
+
+async function checkSession(): Promise<boolean> {
   try {
     // Add a strict timeout to ensure we don't hang hydration
     const res = await Promise.race([

@@ -25,17 +25,18 @@ export const tagsRouter = router({
       if (input.search) conditions.push(ilike(crmTag.name, `%${input.search}%`));
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      const data = await db.query.crmTag.findMany({
+      const dataQuery = db.query.crmTag.findMany({
         where: whereClause,
         orderBy: [desc(crmTag.createdAt)],
         limit,
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmTag)
         .where(whereClause);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,

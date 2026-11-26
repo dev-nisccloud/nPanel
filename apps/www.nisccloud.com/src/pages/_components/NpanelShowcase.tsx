@@ -26,15 +26,15 @@ const personas: Persona[] = [
     id: "business",
     label: "Businesses",
     icon: Building2,
-    heading: "Everything your business depends on.",
+    heading: "Everything your business runs on.",
     description:
-      "See the domains, email, hosting, projects, billing, support and performance information available to your account, without switching between multiple providers.",
+      "Domains, email, hosting, marketing tools, billing and support in one account, without switching between providers.",
     points: [
       "Domains, email and hosting in one account",
-      "Project progress and delivery updates",
+      "Marketing tools and Zepo AI next to your products",
       "Billing, renewals and support requests",
     ],
-    cta: { label: "Explore cloud products", href: "/hosting" },
+    cta: { label: "Explore products", href: "/hosting" },
   },
   {
     id: "agency",
@@ -62,7 +62,7 @@ const personas: Persona[] = [
       "Domains and developer access",
       "Built-in SSH terminal where enabled",
     ],
-    cta: { label: "Explore VPS hosting", href: "/hosting/vps" },
+    cta: { label: "Deploy a cloud instance", href: "/hosting/vps" },
   },
 ];
 
@@ -100,8 +100,7 @@ export default function NpanelShowcase() {
             Your digital operation. One connected workspace.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Manage the services you use, work with your team and keep customer
-            accounts organized through nPanel.
+            Manage the services you use, work with your team and keep customer accounts organized through nPanel.
           </p>
         </div>
 

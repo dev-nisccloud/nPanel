@@ -1,13 +1,14 @@
 import { z } from "zod";
-import { eq } from "@npanel/db";
 import { publicProcedure, router } from "../trpc";
-import { db } from "@npanel/db";
-import { tldSettings } from "@npanel/db/schema/nameservers";
-import { loadMarginMap } from "../lib/tld-margin";
+import { NEUTRAL_MARGIN_CONFIG, NEUTRAL_MARGIN_MAP } from "../lib/tld-margin";
 
-// NOTE: This router exposes read-only, public helpers for
-// pricing margin + currency conversion. It does NOT allow
+// NOTE: This router exposes read-only, public helpers for currency conversion. It does NOT allow
 // mutating TLD settings or touching any customer data.
+//
+// The two margin endpoints used to return Nisc's real markup for every domain extension. They now
+// return a zero margin. Domain prices reach customers and the public with the real margin already
+// applied on the server (see lib/domain-retail-pricing.ts), so the real numbers are never sent out.
+// Nisc HQ staff read the real margins through tldSettings.listMarginMap.
 
 const publicMarginConfig = z.object({
   marginType: z.string().nullable(),
@@ -27,8 +28,7 @@ const publicExchangeRates = z.object({
 
 export const publicPricingRouter = router({
   /**
-   * Public: get default TLD margin configuration (no prices).
-   * Returns whether margin is percentage or fixed and the corresponding values.
+   * Public: kept so older pages keep working. Always a zero margin; see the note above.
    */
   getDefaultMarginConfig: publicProcedure
     .output(
@@ -38,63 +38,13 @@ export const publicPricingRouter = router({
         error: z.string().optional(),
       }),
     )
-    .query(async () => {
-      try {
-        // If DATABASE_URL is not configured (e.g. standalone landing page env),
-        // skip Prisma entirely and return an "empty" margin config instead of
-        // throwing a PrismaClientInitializationError.
-        if (!process.env.DATABASE_URL) {
-          return {
-            success: true,
-            data: {
-              marginType: null,
-              percentageMargin: null,
-              fixedMargin: null,
-              roundOff: null,
-            },
-          };
-        }
-
-        // Fetch global default TLD setting directly from the database.
-        const defaultSetting = await db.query.tldSettings.findFirst({
-          where: eq(tldSettings.isDefault, true),
-        });
-
-        if (!defaultSetting) {
-          return {
-            success: true,
-            data: {
-              marginType: null,
-              percentageMargin: null,
-              fixedMargin: null,
-              roundOff: null,
-            },
-          };
-        }
-
-        const { marginType, percentageMargin, fixedMargin, roundOff } = defaultSetting;
-
-        return {
-          success: true,
-          data: {
-          marginType,
-            percentageMargin,
-            fixedMargin,
-            roundOff,
-          },
-        };
-      } catch (error) {
-        console.error("publicPricing.getDefaultMarginConfig failed:", error);
-        return {
-          success: false,
-          data: null,
-          error: "Failed to load default margin configuration.",
-        };
-      }
-    }),
+    .query(async () => ({
+      success: true,
+      data: NEUTRAL_MARGIN_CONFIG,
+    })),
 
   /**
-   * Public: default margin + per-extension overrides for retail pricing.
+   * Public: kept so older pages keep working. Always a zero margin; see the note above.
    */
   getMarginMap: publicProcedure
     .output(
@@ -109,32 +59,10 @@ export const publicPricingRouter = router({
         error: z.string().optional(),
       }),
     )
-    .query(async () => {
-      try {
-        if (!process.env.DATABASE_URL) {
-          return {
-            success: true,
-            data: { default: null, overrides: {} },
-          };
-        }
-
-        const map = await loadMarginMap();
-        return {
-          success: true,
-          data: {
-            default: map.default,
-            overrides: map.overrides,
-          },
-        };
-      } catch (error) {
-        console.error("publicPricing.getMarginMap failed:", error);
-        return {
-          success: false,
-          data: null,
-          error: "Failed to load margin map.",
-        };
-      }
-    }),
+    .query(async () => ({
+      success: true,
+      data: NEUTRAL_MARGIN_MAP,
+    })),
 
   /**
    * Public: get exchange rates only (no conversion).

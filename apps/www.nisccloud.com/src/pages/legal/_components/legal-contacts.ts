@@ -1,4 +1,5 @@
 import { LifeBuoy, Scale, ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
+import { LEGAL_ENTITY } from "@/lib/brand.ts";
 
 export interface LegalContact {
   email: string;
@@ -34,6 +35,6 @@ export const LEGAL_CONTACTS: LegalContact[] = [
   },
 ];
 
-export const COMPANY_ADDRESS = "Applewood, Office 805, Ngong Road, Nairobi, Kenya";
-export const COMPANY_REGISTRATION = "PVT-ZQUX33PK";
-export const ODPC_REGISTRATION = "160-3417-5D07";
+export const COMPANY_ADDRESS = LEGAL_ENTITY.address.display;
+export const COMPANY_REGISTRATION = LEGAL_ENTITY.registration;
+export const ODPC_REGISTRATION = LEGAL_ENTITY.odpcRegistration;

@@ -10,7 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select.tsx";
 import { Textarea } from "@/components/ui/textarea.tsx";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
+import { getAttribution } from "@/lib/attribution.ts";
 import { trpcQuery } from "@/lib/domain-search/api.ts";
+import { trackEvent } from "@/lib/track.ts";
 
 type Country = { code: string; name: string };
 
@@ -34,6 +37,7 @@ export default function CareerApplyForm({ slug, roleTitle }: { slug: string; rol
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,6 +85,11 @@ export default function CareerApplyForm({ slug, roleTitle }: { slug: string; rol
     const chosenCity = (freeTextCity ? cityQuery : city || cityQuery).trim();
     form.set("city", chosenCity);
     form.set("heardFrom", heardFrom);
+    if (captchaToken) form.set("captchaToken", captchaToken);
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setError("Please complete the security check.");
+      return;
+    }
     if (!countryCode || !chosenCity) {
       setError("Choose a country and a city.");
       return;
@@ -98,6 +107,7 @@ export default function CareerApplyForm({ slug, roleTitle }: { slug: string; rol
         setError(body?.error ?? "The application could not be sent.");
         return;
       }
+      trackEvent("job_application_submit", { channel: getAttribution().channel || "Direct" });
       setDone(true);
     } catch {
       setError("The application could not be sent. Try again.");
@@ -257,11 +267,12 @@ export default function CareerApplyForm({ slug, roleTitle }: { slug: string; rol
         <Label htmlFor="career-notes">Is there anything else you'd like us to know about you?</Label>
         <Textarea id="career-notes" name="notes" rows={4} />
       </div>
+      <Turnstile onToken={setCaptchaToken} />
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <button
         type="submit"
         className="inline-flex min-h-11 w-fit items-center rounded-[10px] bg-primary px-5 text-sm font-medium text-primary-foreground disabled:opacity-60"
-        disabled={sending}
+        disabled={sending || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
       >
         {sending ? "Sending…" : "Submit application"}
       </button>

@@ -518,8 +518,11 @@ export const agencysidebarItems: NavGroup[] = [
         icon: (props: any) => React.createElement(Icons.Clients, { ...props, className: "!size-[20px] !mt-1 !-mr1.5" }),
         permissionModule: "crm",
         subItems: [
+          { title: "Lead inbox", url: "/hq/crm/inbox", permissionKey: "crm.deals" },
           { title: "Contacts", url: "/hq/crm/contacts", permissionKey: "crm.contacts" },
+          { title: "Lead review", url: "/hq/crm/lead-review", permissionKey: "crm.contacts" },
           { title: "Deals", url: "/hq/crm/deals", permissionKey: "crm.deals" },
+          { title: "CRM settings", url: "/hq/crm/settings", permissionKey: "crm.deals" },
         ],
       },
     ],

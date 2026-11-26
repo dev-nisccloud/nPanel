@@ -5,10 +5,25 @@
   "headers": [
     {
       "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.nisccloud.com"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://vercel.live https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://npanel.nisccloud.com https://vercel.live; frame-src https://vercel.live https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https:; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://vercel.live https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://npanel.nisccloud.com https://vercel.live https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://www.googleadservices.com; frame-src https://vercel.live https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https:; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -45,6 +60,11 @@
       "permanent": true
     },
     {
+      "source": "/services/marketing",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
       "source": "/hosting/shared",
       "destination": "/hosting/web-hosting",
       "permanent": true
@@ -67,10 +87,6 @@
     {
       "source": "/services",
       "destination": "/services/index.html"
-    },
-    {
-      "source": "/services/marketing",
-      "destination": "/spa.html"
     },
     {
       "source": "/services/brand-identity",
@@ -306,6 +322,10 @@
     },
     {
       "source": "/services/seo",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/services/marketing",
       "destination": "/spa.html"
     },
     {

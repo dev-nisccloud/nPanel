@@ -14,6 +14,8 @@ import { notesRouter } from "./notes";
 import { tagsRouter } from "./tags";
 import { pipelinesRouter } from "./pipelines";
 import { customFieldsRouter } from "./custom-fields";
+import { leadReviewRouter } from "./lead-review";
+import { dealWorkflowRouter } from "./deal-workflow";
 
 // TODO: Import remaining routers as they are built
 // import { analyticsRouter } from "./analytics";
@@ -30,6 +32,8 @@ export const crmRouter = router({
   tags: tagsRouter,
   pipelines: pipelinesRouter,
   customFields: customFieldsRouter,
+  leadReview: leadReviewRouter,
+  dealWorkflow: dealWorkflowRouter,
   
   // TODO: Add remaining routers as they are built
   // analytics: analyticsRouter,

@@ -3,7 +3,41 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react-swc";
 import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from "vite";
+import { BRAND, LEGAL_ENTITY, organizationJsonLd, websiteJsonLd } from "./src/lib/brand.ts";
 import { PUBLIC_ROUTES, routeHtmlFile } from "./src/lib/public-routes.ts";
+
+const escapeAttr = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Fills the %BRAND_*% placeholders and the brand JSON-LD in index.html from src/lib/brand.ts. */
+function brandHtml(): Plugin {
+  const values: Record<string, string> = {
+    BRAND_NAME: BRAND.name,
+    BRAND_LEGAL_NAME: LEGAL_ENTITY.name,
+    BRAND_META_TITLE: BRAND.metaTitle,
+    BRAND_META_DESCRIPTION: BRAND.metaDescription,
+    BRAND_AUDIENCE: BRAND.audience,
+    BRAND_ORIGIN: BRAND.origin,
+    BRAND_LOGO: BRAND.logo,
+    BRAND_THEME_COLOR: BRAND.themeColor,
+    BRAND_X_HANDLE: BRAND.social.xHandle,
+    BRAND_SALES_EMAIL: BRAND.contact.salesEmail,
+    BRAND_PHONE_DISPLAY: BRAND.contact.phoneDisplay,
+  };
+  const jsonLd = [organizationJsonLd(), websiteJsonLd()]
+    .map((item) => `<script type="application/ld+json">${JSON.stringify(item).replace(/</g, "\\u003c")}</script>`)
+    .join("\n    ");
+  return {
+    name: "nisc-brand-html",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) =>
+        html
+          .replace(/%(BRAND_[A-Z_]+)%/g, (match, key: string) => (key in values ? escapeAttr(values[key]) : match))
+          .replace("<!--brand:jsonld-->", jsonLd),
+    },
+  };
+}
 
 /**
  * Production 404s on Vercel: vercel.json rewrites only the public routes (each to its
@@ -99,7 +133,7 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-    plugins: [react(), tailwindcss(), notFoundPage()],
+    plugins: [brandHtml(), react(), tailwindcss(), notFoundPage()],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

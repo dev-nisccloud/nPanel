@@ -1,4 +1,5 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
+import { loadGoogleAnalytics, trackPageView } from "./lib/google-analytics.ts";
 import { Analytics } from "@vercel/analytics/react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { PERMANENT_REDIRECTS } from "./lib/public-routes.ts";
@@ -105,6 +106,9 @@ const ArtworkLibraryPage = import.meta.env.DEV
 const SectionPreviewPage = import.meta.env.DEV
   ? lazy(() => import("./pages/dev/SectionPreviewPage.tsx"))
   : null;
+const GoalCardsPreviewPage = import.meta.env.DEV
+  ? lazy(() => import("./pages/dev/GoalCardsPreviewPage.tsx"))
+  : null;
 
 /**
  * Applies table-driven metadata for routes that do not set their own.
@@ -128,6 +132,10 @@ function LegacyRedirect({ to }: { to: string }) {
 export function AppRoutes() {
   const { pathname } = useLocation();
   const hideFab = pathname === "/cart";
+  useEffect(() => {
+    loadGoogleAnalytics();
+    trackPageView();
+  }, [pathname]);
 
   return (
     <>
@@ -137,7 +145,6 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/services" element={<ServicesPage />} />
-          <Route path="/services/marketing" element={<Navigate to="/services" replace />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -236,6 +243,9 @@ export function AppRoutes() {
           )}
           {SectionPreviewPage && (
             <Route path="/__section-preview" element={<SectionPreviewPage />} />
+          )}
+          {GoalCardsPreviewPage && (
+            <Route path="/__goal-cards" element={<GoalCardsPreviewPage />} />
           )}
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

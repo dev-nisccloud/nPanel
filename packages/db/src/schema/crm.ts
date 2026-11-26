@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
+import { team } from "./teams";
 
 // ========================================
 // ENUMS
@@ -336,6 +337,17 @@ export const crmContact = pgTable(
 // PIPELINES & STAGES
 // ========================================
 
+export type CrmPipelineSettings = {
+  /** Stable id for system pipelines, e.g. "websites" or "general". */
+  key?: string;
+  /** Staff who receive new leads in turn. Empty means the default owner. */
+  ownerIds?: string[];
+  /** Index into ownerIds of the next person to receive a lead. */
+  nextOwnerIndex?: number;
+  /** Business minutes allowed before the first reply is overdue. */
+  replyWithinMinutes?: number;
+};
+
 /**
  * Define custom sales pipelines
  */
@@ -348,6 +360,7 @@ export const crmPipeline = pgTable(
     isDefault: boolean("is_default").default(false).notNull(),
     isActive: boolean("is_active").default(true).notNull(),
     displayOrder: integer("display_order").default(0).notNull(),
+    settings: jsonb("settings").$type<CrmPipelineSettings>().default({}).notNull(),
     
     createdById: text("created_by_id")
       .notNull()
@@ -421,6 +434,8 @@ export const crmDeal = pgTable(
     primaryContactId: text("primary_contact_id").references(() => crmContact.id, {
       onDelete: "set null",
     }),
+    /** The customer's nPanel organisation, so the deal can show live payment and delivery status. */
+    npanelTeamId: text("npanel_team_id").references(() => team.id, { onDelete: "set null" }),
     
     // Pipeline & Stage
     pipelineId: text("pipeline_id")
@@ -494,6 +509,7 @@ export const crmDeal = pgTable(
     index("crm_deal_expected_close_date_idx").on(table.expectedCloseDate),
     index("crm_deal_external_id_idx").on(table.externalId),
     index("crm_deal_sync_status_idx").on(table.syncStatus),
+    index("crm_deal_npanel_team_id_idx").on(table.npanelTeamId),
   ],
 );
 
@@ -1059,6 +1075,10 @@ export const crmDealRelations = relations(crmDeal, ({ one, many }) => ({
   primaryContact: one(crmContact, {
     fields: [crmDeal.primaryContactId],
     references: [crmContact.id],
+  }),
+  npanelTeam: one(team, {
+    fields: [crmDeal.npanelTeamId],
+    references: [team.id],
   }),
   pipeline: one(crmPipeline, {
     fields: [crmDeal.pipelineId],

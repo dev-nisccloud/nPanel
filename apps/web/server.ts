@@ -82,6 +82,11 @@ function resolveStaticPath(pathname: string): string | null {
 }
 
 function serveStatic(pathname: string): Response {
+  // Source maps hold the app's original source. They are removed at build time; this refuses them
+  // as well, so a stray one is never served (and never falls back to index.html with a 200).
+  if (pathname.split("?")[0]?.toLowerCase().endsWith(".map")) {
+    return new Response("Not Found", { status: 404 });
+  }
   const filePath = resolveStaticPath(pathname);
   if (!filePath) {
     return new Response("Not Found", { status: 404 });

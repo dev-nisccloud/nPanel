@@ -23,6 +23,7 @@ import {
 } from "@npanel/db/schema/tickets";
 import { isAllowedStorefrontBrowserRequest } from "@npanel/auth/landing-page-origins";
 import type { Context } from "../context";
+import { assertTurnstile } from "../lib/turnstile";
 import {
   GUEST_SESSION_TTL_SEC,
   clearSupportGuestCookie,
@@ -134,11 +135,13 @@ export const supportGuestRouter = router({
         name: z.string().trim().min(1).max(120),
         email: z.string().trim().email().max(254),
         phone: z.string().trim().max(40).optional().nullable(),
+        captchaToken: z.string().max(4096).optional(),
       }),
     )
     .output(guestSessionSchema)
     .mutation(async ({ ctx, input }) => {
       assertLandingOrigin(ctx);
+      await assertTurnstile(input.captchaToken, ctx.ipAddress);
 
       const existing = await loadActiveGuestSession(ctx, { refresh: true });
       if (existing) {

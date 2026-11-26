@@ -1,0 +1,16 @@
+---
+description: Develop only on npanel-ai-updates, and keep gitignored env files when changing branches.
+alwaysApply: true
+---
+
+# Development branch
+
+Do all nPanel development on `npanel-ai-updates`. Do not check out, commit on, or develop on `main` or `production`.
+
+`main` and `production` are updated only through the push flow in `git-push-flow.mdc`, and only when the user asks to push.
+
+Before any branch switch:
+
+1. Copy every gitignored env file to a backup outside the repo. The ones in this repo are `apps/server/.env`, `apps/web/.env`, and `apps/www.nisccloud.com/.env`.
+2. Switch branches.
+3. If a working copy is missing or its checksum differs from the backup, copy the backup back. Do not commit env files.
