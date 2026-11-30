@@ -21,6 +21,7 @@ import {
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { cn } from "@/lib/utils";
 import { useDecimalField } from "@/routes/agency.invoices/create/_components/ui/useDecimalField";
+import { useFieldLocked, useIsPublic } from "@/routes/agency.sales.service-orders/create/field-access";
 
 export const OrderDetailsForm = () => {
 	const { control } = useFormContext();
@@ -29,9 +30,11 @@ export const OrderDetailsForm = () => {
 		(c) => c.value.toLowerCase() === currency.toLowerCase(),
 	)?.details;
 
+	const isPublic = useIsPublic();
+	const itemsLocked = useFieldLocked("items");
 	const { data: products = [], isLoading: isLoadingProducts } = trpc.products.getAll.useQuery(
 		{ isActive: true },
-		{ refetchOnWindowFocus: false },
+		{ enabled: !isPublic, refetchOnWindowFocus: false },
 	);
 
 	return (
@@ -79,18 +82,22 @@ export const OrderDetailsForm = () => {
 										updateItem={updateItem}
 										removeItem={removeItem}
 										itemsLength={items.length}
+										locked={itemsLocked}
+										hideCatalog={isPublic}
 									/>
 								))}
+								{!itemsLocked && (
 								<div className="py-3 border-dashed border-b border-gray-300">
 									<button
 										type="button"
 										onClick={appendItem}
-										className="flex justify-center items-center text-orange-500 font-medium text-sm gap-2"
+										className="flex min-h-11 justify-center items-center text-orange-500 font-medium text-sm gap-2"
 									>
 										<Plus className="w-4 h-4" />
 										Add Item
 									</button>
 								</div>
+								)}
 							</div>
 							<div>
 								<p className="pt-3 font-medium text-sm text-neutral-500 pb-5">Note</p>
@@ -181,6 +188,8 @@ function OrderItemRow({
 	updateItem,
 	removeItem,
 	itemsLength,
+	locked,
+	hideCatalog,
 }: {
 	item: Item;
 	index: number;
@@ -190,13 +199,15 @@ function OrderItemRow({
 	updateItem: (index: number, updates: Partial<Item>) => void;
 	removeItem: (index: number) => void;
 	itemsLength: number;
+	locked: boolean;
+	hideCatalog: boolean;
 }) {
 	const selectedProductId = item.productId ?? "";
 	const selectedPlanId = item.productPlanId ?? "";
 
 	const { data: productWithPlans, isLoading: isLoadingPlans } = trpc.products.getById.useQuery(
 		{ id: selectedProductId, includePlans: true },
-		{ enabled: !!selectedProductId, refetchOnWindowFocus: false },
+		{ enabled: !!selectedProductId && !hideCatalog, refetchOnWindowFocus: false },
 	);
 
 	const plans = (productWithPlans as { plans?: Plan[] } | undefined)?.plans ?? [];
@@ -257,7 +268,7 @@ function OrderItemRow({
 
 	return (
 		<div className="group relative -ml-8 mb-4 flex items-start gap-2 border-b border-gray-100 pb-4 last:mb-0 last:border-0">
-			<div className={cn("h-7 w-9 flex-shrink-0", itemsLength === 1 && "invisible")}>
+			<div className={cn("h-7 w-9 flex-shrink-0", (itemsLength === 1 || locked) && "invisible")}>
 				<button
 					type="button"
 					onClick={() => removeItem(index)}
@@ -269,7 +280,9 @@ function OrderItemRow({
 			</div>
 
 			<div className="min-w-0 flex-1 space-y-3">
+				{!hideCatalog && (
 				<Select
+					disabled={locked}
 					value={selectedProductId || "__manual__"}
 					onValueChange={(v) => handleProductChange(v === "__manual__" ? "" : v)}
 				>
@@ -294,9 +307,10 @@ function OrderItemRow({
 						)}
 					</SelectContent>
 				</Select>
+				)}
 
-				{selectedProductId && plans.length > 0 && (
-					<Select value={selectedPlanId || ""} onValueChange={handlePlanChange}>
+				{!hideCatalog && selectedProductId && plans.length > 0 && (
+					<Select disabled={locked} value={selectedPlanId || ""} onValueChange={handlePlanChange}>
 						<SelectTrigger className="w-full">
 							<SelectValue placeholder="Select plan" />
 						</SelectTrigger>
@@ -320,6 +334,7 @@ function OrderItemRow({
 				)}
 
 				<Select
+					disabled={locked}
 					value={item.serviceCategory || "__unset__"}
 					onValueChange={(value) => updateItem(index, { serviceCategory: value === "__unset__" ? undefined : value })}
 				>
@@ -342,6 +357,8 @@ function OrderItemRow({
 							placeholder="Service / plan"
 							value={item.itemDescription ?? ""}
 							type="text"
+							readOnly={locked}
+							disabled={locked}
 							onChange={(e) => updateItem(index, { itemDescription: e.target.value })}
 						/>
 					</div>
@@ -350,6 +367,8 @@ function OrderItemRow({
 							placeholder="Qty"
 							value={item.qty != null ? String(item.qty) : ""}
 							type="text"
+							readOnly={locked}
+							disabled={locked}
 							pattern="[0-9]*"
 							onChange={(e) => {
 								const v = e.target.value;
@@ -364,6 +383,8 @@ function OrderItemRow({
 							placeholder={currencyDetails?.currencySymbol ?? ""}
 							value={amountField.shown}
 							type="text"
+							readOnly={locked}
+							disabled={locked}
 							inputMode="decimal"
 							onChange={(e) => {
 								amountField.onChange(e.target.value, (amount) => updateItem(index, { amount }));
@@ -376,10 +397,12 @@ function OrderItemRow({
 					placeholder="Primary domain / tenant"
 					value={item.primaryDomain ?? ""}
 					type="text"
+					readOnly={locked}
+					disabled={locked}
 					onChange={(e) => updateItem(index, { primaryDomain: e.target.value })}
 				/>
 
-				<Select value={item.billingCycle || "__unset__"} onValueChange={handleBillingCycleChange}>
+				<Select disabled={locked} value={item.billingCycle || "__unset__"} onValueChange={handleBillingCycleChange}>
 					<SelectTrigger className="relative z-10 w-full">
 						<SelectValue placeholder="Billing cycle (optional)" />
 					</SelectTrigger>

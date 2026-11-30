@@ -2,6 +2,7 @@
 
 import { Input } from "@/routes/agency.invoices/create/_components/ui/input";
 import { Controller } from "react-hook-form";
+import { useFieldLocked } from "@/routes/agency.sales.service-orders/create/field-access";
 
 type CustomInputProps = {
 	label?: string;
@@ -17,7 +18,9 @@ const CustomTextInput = ({
 	variableName,
 	disabled,
 	readOnly,
-}: CustomInputProps) => (
+}: CustomInputProps) => {
+	const locked = useFieldLocked(variableName);
+	return (
 	<Controller
 		name={variableName}
 		defaultValue=""
@@ -27,15 +30,16 @@ const CustomTextInput = ({
 				placeholder={placeholder}
 				value={value ?? ""}
 				type="text"
-				disabled={disabled}
-				readOnly={readOnly}
+				disabled={disabled || locked}
+				readOnly={readOnly || locked}
 				onChange={(event) => {
 					onChange(event.target.value);
 				}}
 			/>
 		)}
 	/>
-);
+	);
+};
 
 export default CustomTextInput;
 

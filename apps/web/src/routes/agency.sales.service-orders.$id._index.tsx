@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, ChevronDown, Download, Loader2, Pencil, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Link2, Loader2, Pencil, Send, Trash2 } from "lucide-react";
 import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { useData } from "./agency.sales.service-orders/create/hooks/useData";
 import { orderToFormValues } from "./agency.sales.service-orders/create/mapOrder";
 import type { ServiceOrderDetail } from "@npanel/api/routers/sales-service-orders/schemas";
 import { SendServiceOrderDialog } from "./agency.sales.service-orders/_components/send-service-order-dialog";
+import { ShareServiceOrderDialog } from "./agency.sales.service-orders/_components/share-service-order-dialog";
 import {
 	ORDER_STATUSES,
 	SERVICE_ORDER_BASE,
@@ -38,6 +39,7 @@ export default function ServiceOrderViewPage() {
 	const order = trpc.salesServiceOrders.getById.useQuery({ id }, { enabled: !!id });
 	const [downloading, setDownloading] = React.useState(false);
 	const [sendOpen, setSendOpen] = React.useState(false);
+	const [shareOpen, setShareOpen] = React.useState(false);
 	const [deleteOpen, setDeleteOpen] = React.useState(false);
 
 	const updateStatus = trpc.salesServiceOrders.updateStatus.useMutation({
@@ -120,6 +122,10 @@ export default function ServiceOrderViewPage() {
 							{downloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
 							Download
 						</Button>
+						<Button className="min-h-11" onClick={() => setShareOpen(true)}>
+							<Link2 className="mr-2 h-4 w-4" />
+							Share link
+						</Button>
 						<Button className="min-h-11" variant="outline" onClick={() => setSendOpen(true)}>
 							<Send className="mr-2 h-4 w-4" />
 							Send to email
@@ -161,6 +167,14 @@ export default function ServiceOrderViewPage() {
 					<SavedOrderPreview key={`${current.id}-${String(current.updatedAt)}`} order={current} />
 				</div>
 			</div>
+			<ShareServiceOrderDialog
+				open={shareOpen}
+				onOpenChange={setShareOpen}
+				serviceOrderId={id}
+				token={current.token}
+				enabled={current.publicShare.enabled}
+				fields={current.publicShare.fields}
+			/>
 			<SendServiceOrderDialog
 				open={sendOpen}
 				onOpenChange={setSendOpen}

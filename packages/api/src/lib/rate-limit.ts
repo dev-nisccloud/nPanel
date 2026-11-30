@@ -76,6 +76,12 @@ export function resolveProcedureRateLimit(path: string): {
   if (path === "storefront.leads.submit") {
     return { authenticated: 10, apiKey: 10, anonymous: 5, windowSec: 3600 };
   }
+  if (path === "salesServiceOrders.getByToken") {
+    return { authenticated: 60, apiKey: 20, anonymous: 20, windowSec: 60 };
+  }
+  if (path === "salesServiceOrders.updateByToken") {
+    return { authenticated: 10, apiKey: 5, anonymous: 5, windowSec: 3600 };
+  }
 
   // Presigned uploads  keep below the default so spam cannot mint endless URLs.
   if (path === "objectStorage.createUploadUrl") {
