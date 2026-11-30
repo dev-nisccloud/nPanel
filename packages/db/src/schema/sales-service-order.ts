@@ -43,6 +43,7 @@ export const salesServiceOrder = pgTable(
 		customerDetails: jsonb("customer_details"),
 		authorization: jsonb("authorization"),
 		metadata: jsonb("metadata"),
+		publicShare: jsonb("public_share"),
 		linkedUserId: text("linked_user_id").references(() => user.id, {
 			onDelete: "set null",
 		}),

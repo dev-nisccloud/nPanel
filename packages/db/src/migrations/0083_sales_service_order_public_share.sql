@@ -1,0 +1,1 @@
+ALTER TABLE "sales_service_order" ADD COLUMN "public_share" jsonb;

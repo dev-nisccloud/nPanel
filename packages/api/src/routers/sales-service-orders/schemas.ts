@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { serviceOrderPublicShareSchema } from "./public-fields";
 
 export const serviceOrderStatusSchema = z.enum([
 	"DRAFT",
@@ -121,6 +122,8 @@ export const serviceOrderDetailSchema = serviceOrderSummarySchema.extend({
 	paymentTerms: optionalText,
 	preparedBy: optionalText,
 	note: optionalText,
+	token: z.string().uuid(),
+	publicShare: serviceOrderPublicShareSchema,
 	fromDetails: nullableJsonSchema,
 	customerDetails: nullableJsonSchema,
 	authorization: nullableJsonSchema,
@@ -129,6 +132,17 @@ export const serviceOrderDetailSchema = serviceOrderSummarySchema.extend({
 	activityLogs: z.array(serviceOrderActivityLogSchema).optional(),
 });
 export type ServiceOrderDetail = z.infer<typeof serviceOrderDetailSchema>;
+
+export const serviceOrderPublicViewSchema = serviceOrderDetailSchema.omit({ activityLogs: true }).extend({
+	editableFields: z.array(z.string()),
+});
+export type ServiceOrderPublicView = z.infer<typeof serviceOrderPublicViewSchema>;
+
+export const updatePublicShareInputSchema = z.object({
+	id: z.string().uuid(),
+	enabled: z.boolean(),
+	fields: z.array(z.string()),
+});
 
 export const serviceOrderListFiltersSchema = z.object({
 	status: serviceOrderStatusSchema.optional(),

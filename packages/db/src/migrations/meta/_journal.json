@@ -582,6 +582,13 @@
       "when": 1795764140664,
       "tag": "0082_sales_service_order",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796045449974,
+      "tag": "0083_sales_service_order_public_share",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,8 @@ import {
 	salesServiceOrderCounter,
 	salesServiceOrderLineItem,
 } from "@npanel/db/schema/sales-service-order";
-import { protectedProcedure, router, type Context } from "../../trpc";
+import { checkRateLimit } from "../../lib/rate-limit";
+import { protectedProcedure, publicProcedure, router, type Context } from "../../trpc";
 import {
 	nextServiceOrderNumberSchema,
 	sendServiceOrderEmailSchema,
@@ -27,10 +28,14 @@ import {
 	serviceOrderStatusSchema,
 	serviceOrderSummarySchema,
 	serviceOrderUpdateInputSchema,
+	serviceOrderPublicViewSchema,
+	updatePublicShareInputSchema,
 	type ServiceOrderCreateInput,
 	type ServiceOrderDetail,
 	type ServiceOrderUpdateInput,
 } from "./schemas";
+import { applyPublicEdits } from "./public-apply";
+import { parsePublicShare } from "./public-fields";
 
 type DbLike = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -162,7 +167,7 @@ function headerValues(input: ServiceOrderCreateInput | ServiceOrderUpdateInput) 
 		fromDetails: input.fromDetails ?? null,
 		customerDetails: input.customerDetails ?? null,
 		authorization: input.authorization ?? null,
-		metadata: input.metadata ?? null,
+		...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
 		...(input.status ? { status: input.status } : {}),
 	};
 }
@@ -193,6 +198,8 @@ function mapDetail(row: {
 	customerDetails: unknown;
 	authorization: unknown;
 	metadata: unknown;
+	token: string;
+	publicShare: unknown;
 	createdAt: Date;
 	updatedAt: Date;
 	lineItems: Array<{
@@ -240,6 +247,8 @@ function mapDetail(row: {
 		paymentTerms: row.paymentTerms,
 		preparedBy: row.preparedBy,
 		note: row.note,
+		token: row.token,
+		publicShare: parsePublicShare(row.publicShare),
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt,
 		...(row.fromDetails != null && { fromDetails: row.fromDetails }),
@@ -712,8 +721,240 @@ export const salesServiceOrdersRouter = router({
 
 			return { success: true };
 		}),
+
+	updatePublicShare: protectedProcedure
+		.input(updatePublicShareInputSchema)
+		.output(serviceOrderDetailSchema)
+		.mutation(async ({ ctx, input }) => {
+			const actor = await getAuthenticatedUser(ctx);
+			await ensureMutationAccess(actor.id, actor.role, input.id);
+			const share = parsePublicShare({ enabled: input.enabled, fields: input.fields });
+			const now = new Date();
+			await db.transaction(async (tx) => {
+				await tx
+					.update(salesServiceOrder)
+					.set({ publicShare: share, updatedBy: actor.id, updatedAt: now })
+					.where(eq(salesServiceOrder.id, input.id));
+				await logActivity(tx, {
+					serviceOrderId: input.id,
+					userId: actor.id,
+					action: "PUBLIC_SHARE",
+					description: share.enabled ? "Opened the public link" : "Closed the public link",
+					metadata: { fields: share.fields },
+				});
+			});
+			return mapDetail(await fetchDetail(input.id));
+		}),
+
+	getByToken: publicProcedure
+		.input(z.object({ token: z.string().uuid() }))
+		.output(serviceOrderPublicViewSchema)
+		.query(async ({ input }) => {
+			await assertTokenRate(input.token, "read");
+			const row = await fetchByToken(input.token);
+			const share = parsePublicShare(row.publicShare);
+			if (!share.enabled) {
+				throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This link is closed." });
+			}
+			const detail = mapDetail({ ...row, activityLogs: [] });
+			return serviceOrderPublicViewSchema.parse({
+				...detail,
+				activityLogs: undefined,
+				editableFields: share.fields,
+			});
+		}),
+
+	updateByToken: publicProcedure
+		.input(z.object({ token: z.string().uuid() }).merge(serviceOrderCreateInputSchema))
+		.output(serviceOrderPublicViewSchema)
+		.mutation(async ({ input }) => {
+			await assertTokenRate(input.token, "write");
+			const row = await fetchByToken(input.token);
+			const share = parsePublicShare(row.publicShare);
+			if (!share.enabled) {
+				throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This link is closed." });
+			}
+			if (share.fields.length === 0) {
+				throw new TRPCError({ code: "FORBIDDEN", message: "This service order is view only." });
+			}
+			const { token: _token, status: _status, orderNumber: _orderNumber, linkedUserId: _linked, ...incoming } = input;
+			assertPublicPayload(incoming);
+			const existingLineIds = new Set(row.lineItems.map((item) => item.id));
+			const existingLineMetadata = new Map(row.lineItems.map((item) => [item.id, item.metadata]));
+			const next = applyPublicEdits({
+				current: rowToWrite(row),
+				incoming,
+				allowed: new Set(share.fields),
+				existingLineIds,
+				existingLineMetadata,
+			});
+			const now = new Date();
+			await db.transaction(async (tx) => {
+				const { orderNumber: _keptNumber, ...header } = headerValues(next);
+				await tx
+					.update(salesServiceOrder)
+					.set({ ...header, updatedAt: now })
+					.where(eq(salesServiceOrder.id, row.id));
+				if (share.fields.includes("items")) {
+					await replaceLineItems(tx, row.id, next.lineItems ?? [], existingLineIds, now);
+				}
+				await logActivity(tx, {
+					serviceOrderId: row.id,
+					userId: row.createdBy,
+					action: "PUBLIC_UPDATE",
+					description: "Customer updated the shared service order",
+					metadata: { fields: share.fields },
+				});
+			});
+			const detail = mapDetail({ ...(await fetchDetail(row.id)), activityLogs: [] });
+			return serviceOrderPublicViewSchema.parse({
+				...detail,
+				editableFields: share.fields,
+			});
+		}),
 });
 
 function zId() {
 	return z.object({ id: z.string().uuid() });
+}
+
+function assertPublicPayload(input: ServiceOrderCreateInput) {
+	const texts = [
+		input.customerName,
+		input.customerEmail,
+		input.billingEmail,
+		input.phone,
+		input.contactPerson,
+		input.paymentTerms,
+		input.preparedBy,
+		input.note,
+		input.discount,
+	];
+	for (const value of texts) {
+		if (typeof value === "string" && value.length > 2000) {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "A field is too long." });
+		}
+	}
+	const json = JSON.stringify({
+		from: input.fromDetails ?? null,
+		customer: input.customerDetails ?? null,
+		authorization: input.authorization ?? null,
+	});
+	if (json.length > 20_000) {
+		throw new TRPCError({ code: "BAD_REQUEST", message: "The service order details are too large." });
+	}
+	if ((input.lineItems?.length ?? 0) > 40) {
+		throw new TRPCError({ code: "BAD_REQUEST", message: "Too many line items." });
+	}
+}
+
+async function assertTokenRate(token: string, action: "read" | "write") {
+	const result = await checkRateLimit({
+		key: `sales-service-order:${action}:${token}`,
+		limit: action === "read" ? 40 : 8,
+		windowSec: action === "read" ? 60 : 3600,
+		failClosed: action === "write",
+	});
+	if (!result.allowed) {
+		throw new TRPCError({
+			code: "TOO_MANY_REQUESTS",
+			message: "Too many attempts. Please try again shortly.",
+		});
+	}
+}
+
+async function fetchByToken(token: string) {
+	const row = await db.query.salesServiceOrder.findFirst({
+		where: eq(salesServiceOrder.token, token),
+		with: {
+			lineItems: { orderBy: (li, { asc }) => [asc(li.position)] },
+			activityLogs: { orderBy: (log, { desc: d }) => [d(log.createdAt)] },
+		},
+	});
+	if (!row) {
+		throw new TRPCError({ code: "NOT_FOUND", message: "This link is not available." });
+	}
+	return row;
+}
+
+function rowToWrite(row: Awaited<ReturnType<typeof fetchByToken>>): ServiceOrderCreateInput {
+	return {
+		customerName: row.customerName,
+		customerEmail: row.customerEmail,
+		billingEmail: row.billingEmail,
+		phone: row.phone,
+		contactPerson: row.contactPerson,
+		linkedUserId: row.linkedUserId,
+		orderNumber: row.orderNumber,
+		amount: row.amount,
+		subtotal: row.subtotal,
+		tax: row.tax,
+		taxPercentage: row.taxPercentage,
+		vat: row.vat,
+		discount: row.discount,
+		currency: row.currency,
+		issueDate: row.issueDate,
+		validUntil: row.validUntil,
+		paymentTerms: row.paymentTerms,
+		preparedBy: row.preparedBy,
+		note: row.note,
+		fromDetails: asJson(row.fromDetails),
+		customerDetails: asJson(row.customerDetails),
+		authorization: asJson(row.authorization),
+		lineItems: row.lineItems.map((item) => ({
+			id: item.id,
+			position: item.position,
+			category: item.category,
+			name: item.name,
+			primaryDomain: item.primaryDomain,
+			quantity: item.quantity,
+			billingCycle: item.billingCycle,
+			price: item.price,
+			total: item.total,
+			metadata: asJson(item.metadata),
+		})),
+	};
+}
+
+function asJson(value: unknown): ServiceOrderCreateInput["fromDetails"] {
+	if (!value || typeof value !== "object") return undefined;
+	return value as ServiceOrderCreateInput["fromDetails"];
+}
+
+async function replaceLineItems(
+	tx: DbLike,
+	serviceOrderId: string,
+	lineItems: NonNullable<ServiceOrderCreateInput["lineItems"]>,
+	existingIds: ReadonlySet<string>,
+	now: Date,
+) {
+	const incomingIds = new Set(lineItems.filter((item) => item.id).map((item) => item.id as string));
+	const toDelete = [...existingIds].filter((id) => !incomingIds.has(id));
+	if (toDelete.length > 0) {
+		await tx.delete(salesServiceOrderLineItem).where(inArray(salesServiceOrderLineItem.id, toDelete));
+	}
+	for (const [index, item] of lineItems.entries()) {
+		const values = {
+			position: item.position ?? index,
+			category: stringOrNull(item.category),
+			name: stringOrNull(item.name),
+			primaryDomain: stringOrNull(item.primaryDomain),
+			quantity: item.quantity ?? null,
+			billingCycle: stringOrNull(item.billingCycle),
+			price: stringOrNull(item.price),
+			total: stringOrNull(item.total),
+			metadata: item.metadata ?? null,
+			updatedAt: now,
+		};
+		if (item.id) {
+			await tx.update(salesServiceOrderLineItem).set(values).where(eq(salesServiceOrderLineItem.id, item.id));
+		} else {
+			await tx.insert(salesServiceOrderLineItem).values({
+				id: crypto.randomUUID(),
+				serviceOrderId,
+				...values,
+				createdAt: now,
+			});
+		}
+	}
 }

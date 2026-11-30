@@ -10,6 +10,7 @@ import {
 import { format } from "date-fns";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
+import { useFieldLocked } from "@/routes/agency.sales.service-orders/create/field-access";
 
 type CustomNumberProps = {
 	label: string;
@@ -18,6 +19,7 @@ type CustomNumberProps = {
 
 const DateInput = ({ label, variableName }: CustomNumberProps) => {
 	const [open, setOpen] = useState(false);
+	const locked = useFieldLocked(variableName);
 
 	return (
 		<Controller
@@ -29,9 +31,13 @@ const DateInput = ({ label, variableName }: CustomNumberProps) => {
 
 				return (
 					<div className="flex group items-center  relative h-[52px]">
-						<Popover onOpenChange={setOpen} open={open}>
+						<Popover onOpenChange={(next) => !locked && setOpen(next)} open={locked ? false : open}>
 							<PopoverTrigger asChild className="w-full">
-								<button className="flex gap-2 items-center justify-between w-full">
+								<button
+									type="button"
+									disabled={locked}
+									className="flex gap-2 items-center justify-between w-full disabled:cursor-not-allowed disabled:opacity-70"
+								>
 									<label
 										htmlFor={label}
 										className="block text-sm font-medium leading-6 text-gray-900 whitespace-nowrap"

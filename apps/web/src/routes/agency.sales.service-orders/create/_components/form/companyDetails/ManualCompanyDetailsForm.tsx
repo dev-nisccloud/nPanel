@@ -7,6 +7,7 @@ import CustomTextInput from "@/routes/agency.invoices/create/_components/ui/cust
 import CustomNumberInput from "@/routes/agency.invoices/create/_components/ui/customNumberInput";
 import { trpc } from "@/utils/trpc";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
+import { useIsPublic } from "@/routes/agency.sales.service-orders/create/field-access";
 
 export const ManualCompanyDetailsForm = () => {
 	const form = useFormContext();
@@ -16,15 +17,16 @@ export const ManualCompanyDetailsForm = () => {
 	const inputRef = React.useRef<HTMLInputElement>(null);
 	const dropdownRef = React.useRef<HTMLDivElement>(null);
 
+	const isPublic = useIsPublic();
 	const { data: clients, isLoading } = trpc.clients.getAll.useQuery(
 		{},
-		{ staleTime: 60_000 },
+		{ enabled: !isPublic, staleTime: 60_000 },
 	);
 
 	// Fetch profile when a client is selected to pre-fill address fields
 	const { data: profile } = trpc.clients.getProfile.useQuery(
 		{ userId: selectedClient?.id ?? "" },
-		{ enabled: !!selectedClient?.id },
+		{ enabled: !!selectedClient?.id && !isPublic },
 	);
 
 	// Pre-fill address fields when profile loads
@@ -80,12 +82,14 @@ export const ManualCompanyDetailsForm = () => {
 		<div className="pt-24 space-y-6">
 			<div>
 				<p className="text-2xl font-semibold pb-3">Client and billing</p>
+				{!isPublic ? (
 				<p className="pb-4 text-xs font-medium text-neutral-500">
 					Select an existing client to auto-fill details, or enter them manually below.
 				</p>
+				) : null}
 			</div>
 
-			{/* ── Client selector ── */}
+			{!isPublic && (
 			<div className="space-y-2">
 				<p className="text-sm font-medium">Link to existing client</p>
 
@@ -161,10 +165,15 @@ export const ManualCompanyDetailsForm = () => {
 					</div>
 				)}
 			</div>
+			)}
 
 			<div className="border-t pt-4 space-y-6">
 				<p className="text-xs text-muted-foreground">
-					{selectedClient ? "Fields pre-filled from client. You can still edit them below." : "Or enter company details manually:"}
+					{isPublic
+						? "These details appear on the service order."
+						: selectedClient
+							? "Fields pre-filled from client. You can still edit them below."
+							: "Or enter company details manually:"}
 				</p>
 
 				<CustomTextInput

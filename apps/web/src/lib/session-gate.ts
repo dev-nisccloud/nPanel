@@ -13,6 +13,7 @@ export function normalizePathname(pathname: string): string {
 
 const PUBLIC_PREFIXES = [
   "/auth",
+  "/service-order",
   "/api",
   "/accept-invite",
   "/verify-contact",
