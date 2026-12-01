@@ -765,7 +765,9 @@ export const salesServiceOrdersRouter = router({
 		}),
 
 	updateByToken: publicProcedure
-		.input(z.object({ token: z.string().uuid() }).merge(serviceOrderCreateInputSchema))
+		.input(
+			z.object({ token: z.string().uuid() }).merge(serviceOrderCreateInputSchema.omit({ token: true })),
+		)
 		.output(serviceOrderPublicViewSchema)
 		.mutation(async ({ input }) => {
 			await assertTokenRate(input.token, "write");
