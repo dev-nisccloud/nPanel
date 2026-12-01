@@ -129,10 +129,28 @@ export function resolveProcedureRateLimit(path: string): ProcedureRateLimit {
   if (path === "storefront.leads.submit") {
     return { authenticated: 10, apiKey: 10, anonymous: 5, windowSec: 3600 };
   }
+  if (path === "salesServiceOrders.getByToken") {
+    return { authenticated: 60, apiKey: 20, anonymous: 20, windowSec: 60 };
+  }
+  if (path === "salesServiceOrders.updateByToken") {
+    return { authenticated: 10, apiKey: 5, anonymous: 5, windowSec: 3600 };
+  }
+  if (path === "salesServiceOrders.uploadSignature") {
+    return { authenticated: 30, apiKey: 10, anonymous: 20, windowSec: 3600 };
+  }
 
   // Presigned uploads  keep below the default so spam cannot mint endless URLs.
   if (path === "objectStorage.createUploadUrl") {
     return { authenticated: 40, apiKey: 40, anonymous: 5, windowSec: 60 };
+  }
+  if (path === "niscStorage.createUploadUrl" || path === "niscStorage.completeUpload") {
+    return { authenticated: 40, apiKey: 20, anonymous: 5, windowSec: 60 };
+  }
+  if (path === "niscStorage.revealCredentials" || path === "niscStorage.rotateCredentials") {
+    return { authenticated: 5, apiKey: 2, anonymous: 1, windowSec: 3600 };
+  }
+  if (path === "niscStorage.extractZip" || path === "niscStorage.downloadZip") {
+    return { authenticated: 10, apiKey: 5, anonymous: 1, windowSec: 3600 };
   }
 
   // Landing guest support  tight anonymous caps to limit abuse.

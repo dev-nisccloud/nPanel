@@ -17,9 +17,11 @@ import { currencyList } from "@/lib/currency";
 import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
+import { useFieldLocked } from "@/routes/agency.sales.service-orders/create/field-access";
 
 const CurrencyInput = () => {
   const [open, setOpen] = useState(false);
+  const locked = useFieldLocked("currency");
 
   return (
     <Controller
@@ -30,9 +32,13 @@ const CurrencyInput = () => {
 
         return (
           <div className="flex group items-center  relative h-[52px]">
-            <Popover open={open} onOpenChange={setOpen}>
+            <Popover open={locked ? false : open} onOpenChange={(next) => !locked && setOpen(next)}>
               <PopoverTrigger asChild className="w-full">
-                <button className="flex gap-2 items-center justify-between w-full">
+                <button
+                  type="button"
+                  disabled={locked}
+                  className="flex gap-2 items-center justify-between w-full disabled:cursor-not-allowed disabled:opacity-70"
+                >
                   <label className="block text-sm font-medium leading-6 text-gray-900 whitespace-nowrap">
                     Currency
                   </label>

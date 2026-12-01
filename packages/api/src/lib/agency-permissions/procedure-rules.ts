@@ -213,6 +213,7 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	crm: (rest) => crmRequirement(rest.split(".")[0] ?? ""),
 	invoicing: () => key("billing.invoices"),
 	quotations: () => key("billing.quotations"),
+	salesServiceOrders: () => key("billing.service_orders"),
 	paymentTransactions: () => key("billing.transactions"),
 	paymentGateway: () => key("billing.transactions"),
 	clientSubscriptions: () => key("billing.subscriptions"),
@@ -236,11 +237,13 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 		if (sub === "applications" || sub === "applicationFile") return key("hr.applications");
 		return key("hr.openings");
 	},
+	biotime: () => key("hr.attendance"),
 	apiKeys: () => key("agency_admin.api_keys"),
 	agencyRbac: () => key("agency_admin.roles"),
 	agencyDashboard: () => key("dashboard.view"),
 	ipRecords: () => key("hosting.overview"),
 	objectStorage: () => ({ type: "anyGranted" }),
+	niscStorage: () => key("storage.browse"),
 };
 
 export function resolveAgencyProcedure(path: string): AgencyRequirement | null {

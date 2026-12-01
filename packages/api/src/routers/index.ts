@@ -67,6 +67,7 @@ import { manageUsersRouter } from "./manage-users";
 import { ordersRouter } from "./orders";
 import { invoicingRouter } from "./invoicing";
 import { quotationsRouter } from "./quotations";
+import { salesServiceOrdersRouter } from "./sales-service-orders";
 import { teamBillingRouter } from "./team-billing";
 import { metaRouter } from "./social-media-marketing/meta";
 import { linkedinRouter } from "./social-media-marketing/linkedin";
@@ -131,11 +132,13 @@ import { niscBackupFilePermissionsRouter } from "./nisc-backup/file-permissions"
 import { niscBackupPluginsRouter } from "./nisc-backup/plugins";
 import { storefrontRouter } from "./storefront";
 import { objectStorageRouter } from "./object-storage";
+import { niscStorageRouter } from "./nisc-storage";
 import { whoisRouter } from "./whois";
 import { niscPaymentGatewayRouter } from "./nisc-payment-gateway";
 import { customerOAuthRouter } from "./customer-oauth";
 import { crmRouter } from "./crm";
 import { careersRouter } from "./careers";
+import { biotimeRouter } from "./biotime";
 
 
 export const appRouter = router({
@@ -252,6 +255,8 @@ export const appRouter = router({
 	invoicing: invoicingRouter,
 	// Quotations Management
 	quotations: quotationsRouter,
+	// Client-facing service order documents (Sales)
+	salesServiceOrders: salesServiceOrdersRouter,
 	// Team Billing Settings
 	teamBilling: teamBillingRouter,
 	// Service Subscriptions Management
@@ -342,8 +347,11 @@ export const appRouter = router({
 	// Public landing-page storefront checkout (isolated from dashboard routers)
 	storefront: storefrontRouter,
 	careers: careersRouter,
+	// BioTime Cloud attendance (HQ human resources)
+	biotime: biotimeRouter,
 	// MinIO / S3-compatible object storage (presigned uploads)
 	objectStorage: objectStorageRouter,
+	niscStorage: niscStorageRouter,
 	// WHOIS / RDAP domain lookup (public  no auth required)
 	whois: whoisRouter,
 	// Nisc Backup Integration
