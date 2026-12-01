@@ -32,11 +32,16 @@ function Tag({ tag }: { tag: GoalService["tag"] }) {
   );
 }
 
-/** Prices are loaded from the catalogue at runtime; the samples only reserve the slot. */
+/** Prices live in the catalogue and are shown on each product page, never hardcoded here. */
 function PriceLine({ service }: { service: GoalService }) {
   if (service.tag === "Managed") return <span className="text-[11px] font-medium text-muted-foreground">Quoted to your scope</span>;
-  if (service.tag === "Coming soon") return <span className="text-[11px] font-medium text-muted-foreground">Join the waitlist</span>;
-  return <span className="text-[11px] font-semibold text-primary">Price shown before checkout</span>;
+  if (service.tag === "Coming soon") return <span className="text-[11px] font-medium text-muted-foreground">Not yet available</span>;
+  if (service.kind === "mcp") return <span className="text-[11px] font-medium text-muted-foreground">For Nisc Cloud mailboxes</span>;
+  return (
+    <Link to={service.href} className="text-[11px] font-semibold text-primary hover:underline">
+      {service.kind === "domain" ? "View prices" : "View plans"}
+    </Link>
+  );
 }
 
 function IconTile({ service, size = "md" }: { service: GoalService; size?: "md" | "lg" }) {

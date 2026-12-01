@@ -167,7 +167,7 @@ export default function BrandIdentityPage() {
         { q: "What if the initial direction misses the brief?", a: "We review the approved strategy and your consolidated feedback, then agree the correction within the revision scope documented in your proposal." },
         { q: "Can the strategy work beyond Kenya?", a: "Yes. The work is based on the audience, category and markets in your brief. Kenya-specific context can inform the strategy without limiting the brand to a local-agency position." },
         { q: "How do revisions work?", a: "Small Business includes two revision rounds. Growth and Enterprise rounds are agreed in the proposal. Each round means you give consolidated feedback and we implement those changes before the next review." },
-        { q: "Can you rebrand an existing business without losing our existing customers?", a: "Yes. A Enterprise project can include a rebrand approach with customer communication planning, a transition timeline, and guidelines for phasing out old assets." },
+        { q: "Can you rebrand an existing business without losing our existing customers?", a: "Yes. An Enterprise project can include a rebrand approach with customer communication planning, a transition timeline, and guidelines for phasing out old assets." },
       ]}
       ctaHeadline="Ready to build a brand people trust?"
       ctaSubtext="A clear visual identity helps you win clients, contracts, and credibility. Let's build something professional and useful together."

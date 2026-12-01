@@ -1,4 +1,5 @@
 import { initTRPC, TRPCError } from "@trpc/server";
+import { apiKeyAllowsPath } from "./lib/api-key-policy";
 import { logBuffer } from "./lib/log-buffer";
 import { checkRateLimit, resolveProcedureRateLimit } from "./lib/rate-limit";
 import {
@@ -149,9 +150,7 @@ const apiKeyGuard = t.middleware(async ({ ctx, next, path }) => {
   }
 
   if (ctx.apiKey) {
-    const { permissions } = ctx.apiKey;
-    const hasAccess = permissions.includes("*") || permissions.includes(path);
-    if (!hasAccess) {
+    if (!apiKeyAllowsPath(ctx.apiKey.permissions, path)) {
       throw new TRPCError({
         code: "FORBIDDEN",
         message: `API Key does not have permission to access endpoint: ${path}`,

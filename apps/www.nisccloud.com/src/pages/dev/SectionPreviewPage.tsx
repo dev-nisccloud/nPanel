@@ -67,7 +67,7 @@ const BUY = [
   ["Website hosting", "/hosting/web-hosting"],
   ["Business email", "/hosting/email"],
   ["VPS & servers", "/hosting/vps"],
-  ["SSL certificates", "/security/ssl"],
+  ["SSL certificates", "/hosting/ssl"],
   ["Microsoft 365", "/hosting/microsoft-365"],
 ] as const;
 

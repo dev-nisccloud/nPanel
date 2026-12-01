@@ -33,6 +33,8 @@ import {
 import { useSeoProject } from "./use-seo-project";
 import { CredentialsBanner } from "./credentials-banner";
 import type { SeoProject } from "./seo-suite-utils";
+import { CUSTOMER_SEO_SUITE_TABS, useSeoSuiteScope } from "./seo-suite-scope";
+import { SeoSuiteUsageCard } from "./seo-suite-usage-card";
 
 import { OverviewTab } from "./overview-tab";
 import { KeywordResearchTab } from "./keyword-research-tab";
@@ -105,11 +107,12 @@ function DetailSkeleton() {
 }
 
 function DetailError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const { basePath } = useSeoSuiteScope();
   return (
     <div className="@container/main flex flex-col gap-4 md:gap-6 px-4 md:px-6 lg:px-8 py-4 md:py-6">
       <div className="w-full max-w-7xl mx-auto">
         <div className="flex items-center gap-4">
-          <Link to="/hq/seo-suite">
+          <Link to={basePath}>
             <Button variant="ghost" size="sm">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
@@ -129,7 +132,7 @@ function DetailError({ error, onRetry }: { error: Error; onRetry: () => void }) 
             <Button onClick={onRetry} variant="outline">
               Try Again
             </Button>
-            <Link to="/hq/seo-suite">
+            <Link to={basePath}>
               <Button variant="ghost">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to SEO Suite
@@ -148,6 +151,8 @@ interface SeoSuiteDetailPageProps {
 
 export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
   const { data: project, isLoading, isError, error, refetch } = useSeoProject(projectId);
+  const { isCustomer, basePath } = useSeoSuiteScope();
+  const tabs = isCustomer ? TABS.filter((tab) => CUSTOMER_SEO_SUITE_TABS.has(tab.value)) : TABS;
   const [activeTab, setActiveTab] = React.useState<string>("overview");
 
   if (isLoading) return <DetailSkeleton />;
@@ -162,7 +167,7 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
       <div className="w-full max-w-7xl mx-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link to="/hq/seo-suite">
+            <Link to={basePath}>
               <Button variant="ghost" size="sm">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back
@@ -170,7 +175,9 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
             </Link>
             <div>
               <h1 className="text-base font-semibold tracking-tight">{seoProject.name}</h1>
-              <p className="text-xs text-muted-foreground">SEO project workspace</p>
+              <p className="text-xs text-muted-foreground">
+                {isCustomer ? "Your SEO & AI Search workspace" : "SEO project workspace"}
+              </p>
             </div>
           </div>
           <p className="text-xs text-muted-foreground hidden sm:block">
@@ -179,14 +186,14 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
         </div>
 
         <div className="mt-4">
-          <CredentialsBanner />
+          {isCustomer ? <SeoSuiteUsageCard /> : <CredentialsBanner />}
         </div>
 
         <div className="mt-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <ScrollArea className="w-full -mx-4 px-4 md:mx-0 md:px-0 scrollbar-default">
               <TabsList className={DETAIL_TABS_LIST_CLASS}>
-                {TABS.map((tab) => (
+                {tabs.map((tab) => (
                   <DetailCardTabsTrigger
                     key={tab.value}
                     value={tab.value}

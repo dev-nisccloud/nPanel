@@ -1,5 +1,4 @@
 import {
-  ComparisonTable,
   ContentBand,
   Glossary,
   PlanFitGrid,
@@ -49,52 +48,6 @@ export function VdsPlanFit() {
           </>
         }
       />
-    </ContentBand>
-  );
-}
-
-export function VdsComparison() {
-  return (
-    <ContentBand
-      id="compare-servers"
-      tone="muted"
-      label="Compare"
-      title="VPS, VDS or a dedicated server?"
-      answer="A VPS is a virtual server you manage. A VDS is the same idea with dedicated vCPU cores held for you. A dedicated server is a whole physical machine."
-    >
-      <ComparisonTable
-        caption="Comparison of VPS, VDS and dedicated servers"
-        highlight={1}
-        links
-        columns={[
-          { title: "VPS", href: "/hosting/vps" },
-          { title: "VDS", href: "#plans" },
-          { title: "Dedicated Server", href: "/hosting/dedicated-servers" },
-        ]}
-        rows={[
-          {
-            label: "Best for",
-            cells: [
-              "Apps, APIs, stores and developer projects",
-              "Workloads that need cores reserved for them",
-              "The heaviest workloads and a whole machine",
-            ],
-          },
-          {
-            label: "Resources",
-            cells: ["Virtual cores and memory", "Dedicated vCPU cores", "A physical CPU, memory and disks"],
-          },
-          {
-            label: "Who manages the server",
-            cells: ["You do", "You do", "You do"],
-          },
-          {
-            label: "Bandwidth",
-            cells: ["10TB on a 1Gbps port", "10TB on a 1Gbps port", "Shown on the card"],
-          },
-        ]}
-      />
-      <RelatedLinks className="mt-6" links={[{ label: "Compare all cloud products", href: "/hosting" }]} />
     </ContentBand>
   );
 }

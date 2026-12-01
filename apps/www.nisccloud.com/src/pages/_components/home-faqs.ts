@@ -101,7 +101,7 @@ export const HOME_FAQ_CATEGORIES = [
       {
         question: "Is there a long contract?",
         answer:
-          "Web and WordPress hosting can be cancelled in nPanel at any time and stay active until the end of the paid period. Automatically provisioned products and used credits are not refundable after provisioning or use. Managed and professional services follow the approved proposal or service agreement.",
+          "No. Web and WordPress hosting can be cancelled in nPanel at any time and stay active until the end of the paid period. New web and WordPress hosting plans include a 7-day money-back guarantee on first purchases, not renewals. Servers, domain registrations and used AI credits are not refundable once provisioned, registered or used. Managed and professional services follow the approved proposal or service agreement.",
       },
       {
         question: "How do I get support?",

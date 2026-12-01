@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from "fs";
 import { extname, join, normalize } from "path";
 // Public routes get their prerendered file; unknown paths get the SPA shell (React 404 page) with a 404 status.
 import { isStagingHost } from "./src/lib/staging-host.ts";
-import { PERMANENT_REDIRECTS, SPA_SHELL_FILE, isPublicRoute, routeHtmlFile } from "./src/lib/public-routes.ts";
+import { NOINDEX_ROUTES, PERMANENT_REDIRECTS, SPA_SHELL_FILE, isPublicRoute, routeHtmlFile } from "./src/lib/public-routes.ts";
 import { SECURITY_HEADERS } from "./src/lib/security-headers.ts";
 
 const API_TARGET = (
@@ -115,7 +115,10 @@ function serveStatic(pathname: string, host: string | null): Response {
   const body = readFileSync(resolved.filePath);
   const ext = extname(resolved.filePath).toLowerCase();
   const contentType = MIME[ext] ?? "application/octet-stream";
-  return withCommonHeaders(new Response(body, { status: resolved.status, headers: { "Content-Type": contentType } }), host);
+  const response = withCommonHeaders(new Response(body, { status: resolved.status, headers: { "Content-Type": contentType } }), host);
+  const route = pathname.replace(/\/+$/, "") || "/";
+  if (NOINDEX_ROUTES.includes(route)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 }
 
 function buildProxyHeaders(request: Request, incoming: URL, clientIp: string | null): Headers {

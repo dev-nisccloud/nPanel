@@ -1,8 +1,9 @@
 import * as crypto from "crypto";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, ilike, isNull, or } from "@npanel/db";
+import { and, desc, eq, ilike, inArray, isNull, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
+import { team as teamTable } from "@npanel/db/schema/teams";
 import {
   SEO_SUITE_DEFAULT_LANGUAGE_CODE,
   SEO_SUITE_DEFAULT_LOCATION_CODE,
@@ -41,6 +42,33 @@ import { protectedProcedure, router, type Context } from "../../trpc";
 import { enqueueSeoSuiteAuditJob, enqueueSeoSuiteRankJob } from "../../lib/qstash/seo-suite-jobs";
 import { processSeoSuiteAuditRun, processSeoSuiteRankTracker } from "../../lib/seo-suite-jobs";
 import { SeoSuiteService } from "../../services/SeoSuiteService";
+import {
+  canAccessSeoSuiteProject,
+  isSeoSuiteAgencyRole,
+  type SeoSuiteActor,
+} from "../../lib/seo-suite-access";
+import {
+  getSeoDataCreditsUsage,
+  loadTeamSeoEntitlement,
+  parseUsageLimit,
+  refundSeoDataCredits,
+  reserveSeoDataCredits,
+  SEO_SUITE_CUSTOMER_PROCEDURES,
+  SEO_SUITE_DATA_CREDIT_COSTS,
+  SEO_SUITE_WEBSITES_USAGE_KIND,
+  SEO_TRACKED_KEYWORDS_USAGE_KIND,
+  SeoCreditsError,
+  seoSuiteProcedureName,
+  type TeamSeoEntitlement,
+} from "../../lib/seo-suite-entitlements";
+import { assertTeamPermission } from "../../lib/team-permissions/assert";
+import { getUserTeamIds } from "../imagegen-studio/team-scope";
+
+type SeoSuiteRequestActor = SeoSuiteActor & {
+  access: "read" | "write";
+  /** Per-request cache of verified customer team entitlements. */
+  teamEntitlements: Map<string, TeamSeoEntitlement>;
+};
 
 async function getAuthenticatedUser(ctx: Context) {
   const user = ctx.session?.user;
@@ -59,25 +87,114 @@ async function getAuthenticatedUser(ctx: Context) {
   return { id: dbUser.id, role: dbUser.role as string };
 }
 
-const isAgencyUser = (role: string) =>
-  ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role);
-
-async function requireAgency(ctx: Context) {
-  const user = await getAuthenticatedUser(ctx);
-  if (!isAgencyUser(user.role)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Nisc HQ access required." });
+/** Customer access to a team's SEO Suite: team permission plus an active SEO subscription. */
+async function assertCustomerTeamAccess(actor: SeoSuiteRequestActor, teamId: string) {
+  const cached = actor.teamEntitlements.get(teamId);
+  if (cached) return cached;
+  if (!actor.teamIds.includes(teamId)) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "SEO project not found." });
   }
-  return user;
+  await assertTeamPermission({
+    teamId,
+    userId: actor.id,
+    userRole: actor.role,
+    key: "seo.reports",
+    access: actor.access,
+  });
+  const entitlement = await loadTeamSeoEntitlement(teamId);
+  if (!entitlement) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Your team needs an active SEO & AI Search plan to use the SEO Suite.",
+    });
+  }
+  actor.teamEntitlements.set(teamId, entitlement);
+  return entitlement;
 }
 
-async function getProjectOrThrow(projectId: string) {
+async function getProjectOrThrow(actor: SeoSuiteRequestActor, projectId: string) {
   const project = await db.query.seoSuiteProject.findFirst({
     where: eq(seoSuiteProject.id, projectId),
   });
-  if (!project || project.archivedAt) {
+  if (!project || project.archivedAt || !canAccessSeoSuiteProject(actor, project)) {
     throw new TRPCError({ code: "NOT_FOUND", message: "SEO project not found." });
   }
+  if (!isSeoSuiteAgencyRole(actor.role) && project.teamId) {
+    await assertCustomerTeamAccess(actor, project.teamId);
+  }
   return project;
+}
+
+/**
+ * Staff can call every procedure. Customers can only call SEO_SUITE_CUSTOMER_PROCEDURES, and paid
+ * lookups reserve SEO data credits first; credits are refunded when the lookup fails.
+ */
+const seoSuiteProcedure = protectedProcedure.use(async ({ ctx, next, path, type, getRawInput }) => {
+  const user = await getAuthenticatedUser(ctx);
+  const access = type === "query" ? "read" : "write";
+  if (isSeoSuiteAgencyRole(user.role)) {
+    const seoSuiteActor: SeoSuiteRequestActor = { ...user, teamIds: [], access, teamEntitlements: new Map() };
+    return next({ ctx: { seoSuiteActor } });
+  }
+
+  const procedure = seoSuiteProcedureName(path);
+  if (!SEO_SUITE_CUSTOMER_PROCEDURES.has(procedure)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "This SEO tool is run by the Nisc team." });
+  }
+  const seoSuiteActor: SeoSuiteRequestActor = {
+    ...user,
+    teamIds: await getUserTeamIds(user.id),
+    access,
+    teamEntitlements: new Map(),
+  };
+
+  const cost = SEO_SUITE_DATA_CREDIT_COSTS[procedure];
+  if (!cost) return next({ ctx: { seoSuiteActor } });
+
+  const rawInput = (await getRawInput()) as { projectId?: unknown } | undefined;
+  if (typeof rawInput?.projectId !== "string") {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "A project is required." });
+  }
+  const project = await getProjectOrThrow(seoSuiteActor, rawInput.projectId);
+  const entitlement = project.teamId ? seoSuiteActor.teamEntitlements.get(project.teamId) : undefined;
+  if (!entitlement) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "This project is not covered by an SEO plan." });
+  }
+
+  let reservation;
+  try {
+    reservation = await reserveSeoDataCredits({
+      entitlement,
+      userId: user.id,
+      procedure,
+      cost,
+      projectId: project.id,
+    });
+  } catch (error) {
+    if (error instanceof SeoCreditsError) {
+      throw new TRPCError({ code: "FORBIDDEN", message: error.message });
+    }
+    throw error;
+  }
+
+  const result = await next({ ctx: { seoSuiteActor } });
+  if (!result.ok) {
+    await refundSeoDataCredits(reservation, user.id, result.error.code).catch((error) => {
+      console.error("[seo-suite] credit refund failed", error);
+    });
+  }
+  return result;
+});
+
+function getSeoSuiteActor(ctx: { seoSuiteActor: SeoSuiteRequestActor }): SeoSuiteRequestActor {
+  return ctx.seoSuiteActor;
+}
+
+function projectScope(actor: SeoSuiteActor) {
+  if (isSeoSuiteAgencyRole(actor.role)) return undefined;
+  return actor.teamIds.length > 0
+    ? inArray(seoSuiteProject.teamId, [...actor.teamIds])
+    : sql`false`;
 }
 
 function usageWriter(ctx: {
@@ -168,28 +285,51 @@ const projectCreateSchema = z.object({
   brandEntities: z.array(z.string()).optional(),
   competitorDomains: z.array(z.string()).optional(),
   teamId: z.string().optional().nullable(),
+  /** Customers create projects for the team they are working in. */
+  teamSlug: z.string().optional(),
   gscSiteId: z.string().optional().nullable(),
   ga4PropertyId: z.string().optional().nullable(),
 });
+
+/** Fields only staff may set: they move a project between teams, websites or reporting properties. */
+const STAFF_ONLY_PROJECT_FIELDS = ["primaryDomain", "teamId", "gscSiteId", "ga4PropertyId"] as const;
 
 const projectUpdateSchema = projectCreateSchema.partial().extend({
   id: z.string().min(1),
 });
 
+async function teamIdBySlugOrThrow(teamSlug: string): Promise<string> {
+  const found = await db.query.team.findFirst({
+    where: eq(teamTable.slug, teamSlug),
+    columns: { id: true },
+  });
+  if (!found) throw new TRPCError({ code: "NOT_FOUND", message: "Team not found." });
+  return found.id;
+}
+
 export const seoSuiteRouter = router({
-  credentialsStatus: protectedProcedure.query(async ({ ctx }) => {
-    await requireAgency(ctx);
+  credentialsStatus: seoSuiteProcedure.query(async ({ ctx }) => {
+    const user = getSeoSuiteActor(ctx);
     return { configured: isDataForSeoConfigured() };
   }),
 
-  listProjects: protectedProcedure
-    .input(z.object({ search: z.string().optional() }).optional())
+  listProjects: seoSuiteProcedure
+    .input(z.object({ search: z.string().optional(), teamSlug: z.string().optional() }).optional())
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
       const search = input?.search?.trim();
+      let teamId: string | undefined;
+      if (input?.teamSlug) {
+        teamId = await teamIdBySlugOrThrow(input.teamSlug);
+        if (!isSeoSuiteAgencyRole(user.role)) await assertCustomerTeamAccess(user, teamId);
+      } else if (!isSeoSuiteAgencyRole(user.role)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Team context is required." });
+      }
       const rows = await db.query.seoSuiteProject.findMany({
         where: and(
           isNull(seoSuiteProject.archivedAt),
+          projectScope(user),
+          teamId ? eq(seoSuiteProject.teamId, teamId) : undefined,
           search
             ? or(
                 ilike(seoSuiteProject.name, `%${search}%`),
@@ -202,17 +342,76 @@ export const seoSuiteRouter = router({
       return rows;
     }),
 
-  getProject: protectedProcedure
-    .input(z.object({ id: z.string().min(1) }))
+  /** Plan limits and current usage for a team: websites, tracked keywords and SEO data credits. */
+  teamUsage: seoSuiteProcedure
+    .input(z.object({ teamSlug: z.string().min(1) }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      return getProjectOrThrow(input.id);
+      const user = getSeoSuiteActor(ctx);
+      const teamId = await teamIdBySlugOrThrow(input.teamSlug);
+      const entitlement = isSeoSuiteAgencyRole(user.role)
+        ? await loadTeamSeoEntitlement(teamId)
+        : await assertCustomerTeamAccess(user, teamId);
+      if (!entitlement) return null;
+
+      const [[websites], [trackedKeywords], credits] = await Promise.all([
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(seoSuiteProject)
+          .where(and(eq(seoSuiteProject.teamId, teamId), isNull(seoSuiteProject.archivedAt))),
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(seoSuiteRankKeyword)
+          .innerJoin(seoSuiteProject, eq(seoSuiteProject.id, seoSuiteRankKeyword.projectId))
+          .where(eq(seoSuiteProject.teamId, teamId)),
+        getSeoDataCreditsUsage(entitlement),
+      ]);
+      const limitOf = (kind: string) => parseUsageLimit(entitlement.usage.get(kind)?.credits);
+
+      return {
+        websites: { used: websites?.count ?? 0, limit: limitOf(SEO_SUITE_WEBSITES_USAGE_KIND) },
+        trackedKeywords: { used: trackedKeywords?.count ?? 0, limit: limitOf(SEO_TRACKED_KEYWORDS_USAGE_KIND) },
+        dataCredits: { used: credits.used, limit: credits.limit, periodStart: credits.periodStart },
+        creditCosts: SEO_SUITE_DATA_CREDIT_COSTS,
+      };
     }),
 
-  createProject: protectedProcedure.input(projectCreateSchema).mutation(async ({ ctx, input }) => {
-    const user = await requireAgency(ctx);
+  getProject: seoSuiteProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      const user = getSeoSuiteActor(ctx);
+      return getProjectOrThrow(user, input.id);
+    }),
+
+  createProject: seoSuiteProcedure.input(projectCreateSchema).mutation(async ({ ctx, input }) => {
+    const user = getSeoSuiteActor(ctx);
     const id = crypto.randomUUID();
     const domain = normalizeDomain(input.primaryDomain);
+    const isStaff = isSeoSuiteAgencyRole(user.role);
+    let teamId = input.teamId ?? null;
+    if (input.teamSlug) teamId = await teamIdBySlugOrThrow(input.teamSlug);
+    if (!isStaff) {
+      if (!input.teamSlug || !teamId) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Team context is required." });
+      }
+      const entitlement = await assertCustomerTeamAccess(user, teamId);
+      const activeProjects = await db
+        .select({ primaryDomain: seoSuiteProject.primaryDomain })
+        .from(seoSuiteProject)
+        .where(and(eq(seoSuiteProject.teamId, teamId), isNull(seoSuiteProject.archivedAt)));
+      if (activeProjects.some((p) => p.primaryDomain === domain)) {
+        throw new TRPCError({ code: "CONFLICT", message: "Your team already has a project for this website." });
+      }
+      const limit = parseUsageLimit(entitlement.usage.get(SEO_SUITE_WEBSITES_USAGE_KIND)?.credits);
+      if (limit !== null && activeProjects.length >= limit) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message:
+            limit === 0
+              ? "Your SEO plan does not include self-service websites yet. Contact Nisc to add one."
+              : `Your plan covers ${limit} website${limit === 1 ? "" : "s"}. Archive a project or upgrade to add another.`,
+        });
+      }
+    }
     await db.insert(seoSuiteProject).values({
       id,
       name: input.name.trim(),
@@ -222,9 +421,9 @@ export const seoSuiteRouter = router({
       languageCode: input.languageCode ?? SEO_SUITE_DEFAULT_LANGUAGE_CODE,
       brandEntities: input.brandEntities ?? [],
       competitorDomains: (input.competitorDomains ?? []).map(normalizeDomain),
-      teamId: input.teamId ?? null,
-      gscSiteId: input.gscSiteId ?? null,
-      ga4PropertyId: input.ga4PropertyId ?? null,
+      teamId,
+      gscSiteId: isStaff ? input.gscSiteId ?? null : null,
+      ga4PropertyId: isStaff ? input.ga4PropertyId ?? null : null,
       createdById: user.id,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -254,13 +453,19 @@ export const seoSuiteRouter = router({
       updatedAt: new Date(),
     });
 
-    return getProjectOrThrow(id);
+    return getProjectOrThrow(user, id);
   }),
 
-  updateProject: protectedProcedure.input(projectUpdateSchema).mutation(async ({ ctx, input }) => {
-    await requireAgency(ctx);
-    await getProjectOrThrow(input.id);
-    const { id, ...rest } = input;
+  updateProject: seoSuiteProcedure.input(projectUpdateSchema).mutation(async ({ ctx, input }) => {
+    const user = getSeoSuiteActor(ctx);
+    await getProjectOrThrow(user, input.id);
+    if (!isSeoSuiteAgencyRole(user.role) && STAFF_ONLY_PROJECT_FIELDS.some((field) => input[field] !== undefined)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Ask Nisc to change the website, team or reporting properties of a project.",
+      });
+    }
+    const { id, teamSlug: _teamSlug, ...rest } = input;
     await db
       .update(seoSuiteProject)
       .set({
@@ -281,14 +486,14 @@ export const seoSuiteRouter = router({
         updatedAt: new Date(),
       })
       .where(eq(seoSuiteProject.id, id));
-    return getProjectOrThrow(id);
+    return getProjectOrThrow(user, id);
   }),
 
-  archiveProject: protectedProcedure
+  archiveProject: seoSuiteProcedure
     .input(z.object({ id: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.id);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.id);
       await db
         .update(seoSuiteProject)
         .set({ archivedAt: new Date(), updatedAt: new Date() })
@@ -297,7 +502,7 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Keyword research ──────────────────────────────────────────────
-  keywordResearch: protectedProcedure
+  keywordResearch: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string().min(1),
@@ -307,8 +512,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       assertDataForSeoConfigured();
       const usage = usageWriter({
         projectId: project.id,
@@ -378,11 +583,11 @@ export const seoSuiteRouter = router({
       return { items, mode: input.mode };
     }),
 
-  keywordOverview: protectedProcedure
+  keywordOverview: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keyword: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -413,11 +618,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Domain overview ───────────────────────────────────────────────
-  domainOverview: protectedProcedure
+  domainOverview: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional(), includeSubdomains: z.boolean().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       
       return await SeoSuiteService.getDomainOverview({
@@ -429,11 +634,11 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  latestDomainSnapshot: protectedProcedure
+  latestDomainSnapshot: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const snapshot = await db.query.seoSuiteDomainSnapshot.findFirst({
         where: eq(seoSuiteDomainSnapshot.projectId, input.projectId),
         orderBy: [desc(seoSuiteDomainSnapshot.capturedAt)],
@@ -450,11 +655,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Competitors ───────────────────────────────────────────────────
-  competitorsDomain: protectedProcedure
+  competitorsDomain: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), limit: z.number().int().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -475,7 +680,7 @@ export const seoSuiteRouter = router({
       return { items: result?.[0] ?? result };
     }),
 
-  keywordGap: protectedProcedure
+  keywordGap: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -485,8 +690,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -510,11 +715,11 @@ export const seoSuiteRouter = router({
       return { items: result?.[0] ?? result, competitor };
     }),
 
-  linkGap: protectedProcedure
+  linkGap: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), competitors: z.array(z.string()).min(1).max(5) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -536,11 +741,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Backlinks ─────────────────────────────────────────────────────
-  backlinksSummary: protectedProcedure
+  backlinksSummary: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -572,7 +777,7 @@ export const seoSuiteRouter = router({
       return summary;
     }),
 
-  backlinksList: protectedProcedure
+  backlinksList: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -582,8 +787,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -604,10 +809,11 @@ export const seoSuiteRouter = router({
       return { items: result?.[0] ?? result, mode: input.mode };
     }),
 
-  latestBacklinkSnapshot: protectedProcedure
+  latestBacklinkSnapshot: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return (
         (await db.query.seoSuiteBacklinkSnapshot.findFirst({
           where: eq(seoSuiteBacklinkSnapshot.projectId, input.projectId),
@@ -617,7 +823,7 @@ export const seoSuiteRouter = router({
     }),
 
   // ── SERP Lab ──────────────────────────────────────────────────────
-  serpLive: protectedProcedure
+  serpLive: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -626,8 +832,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -650,22 +856,22 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Saved keywords ────────────────────────────────────────────────
-  listKeywordLists: protectedProcedure
+  listKeywordLists: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteKeywordList.findMany({
         where: eq(seoSuiteKeywordList.projectId, input.projectId),
         orderBy: [desc(seoSuiteKeywordList.createdAt)],
       });
     }),
 
-  createKeywordList: protectedProcedure
+  createKeywordList: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), name: z.string().min(1), description: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const id = crypto.randomUUID();
       await db.insert(seoSuiteKeywordList).values({
         id,
@@ -678,11 +884,11 @@ export const seoSuiteRouter = router({
       return db.query.seoSuiteKeywordList.findFirst({ where: eq(seoSuiteKeywordList.id, id) });
     }),
 
-  listSavedKeywords: protectedProcedure
+  listSavedKeywords: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), listId: z.string().optional() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteSavedKeyword.findMany({
         where: and(
           eq(seoSuiteSavedKeyword.projectId, input.projectId),
@@ -692,7 +898,7 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  saveKeywords: protectedProcedure
+  saveKeywords: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -703,8 +909,18 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
+      if (input.listId) {
+        const list = await db.query.seoSuiteKeywordList.findFirst({
+          where: and(
+            eq(seoSuiteKeywordList.id, input.listId),
+            eq(seoSuiteKeywordList.projectId, project.id),
+          ),
+          columns: { id: true },
+        });
+        if (!list) throw new TRPCError({ code: "NOT_FOUND", message: "Keyword list not found." });
+      }
       const rows = input.keywords.map((keyword) => ({
         id: crypto.randomUUID(),
         projectId: project.id,
@@ -722,11 +938,11 @@ export const seoSuiteRouter = router({
       return { count: rows.length };
     }),
 
-  deleteSavedKeyword: protectedProcedure
+  deleteSavedKeyword: seoSuiteProcedure
     .input(z.object({ id: z.string(), projectId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       await db
         .delete(seoSuiteSavedKeyword)
         .where(
@@ -739,11 +955,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Rank tracking ─────────────────────────────────────────────────
-  getRankTracker: protectedProcedure
+  getRankTracker: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const tracker = await db.query.seoSuiteRankTracker.findFirst({
         where: eq(seoSuiteRankTracker.projectId, input.projectId),
       });
@@ -755,11 +971,11 @@ export const seoSuiteRouter = router({
       return { tracker, keywords };
     }),
 
-  addRankKeywords: protectedProcedure
+  addRankKeywords: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keywords: z.array(z.string().min(1)).min(1).max(100) }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       let tracker = await db.query.seoSuiteRankTracker.findFirst({
         where: eq(seoSuiteRankTracker.projectId, project.id),
       });
@@ -783,6 +999,23 @@ export const seoSuiteRouter = router({
         });
       }
       if (!tracker) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Tracker missing" });
+      if (!isSeoSuiteAgencyRole(user.role) && project.teamId) {
+        const entitlement = await assertCustomerTeamAccess(user, project.teamId);
+        const limit = parseUsageLimit(entitlement.usage.get(SEO_TRACKED_KEYWORDS_USAGE_KIND)?.credits);
+        if (limit !== null) {
+          const [{ tracked } = { tracked: 0 }] = await db
+            .select({ tracked: sql<number>`count(*)::int` })
+            .from(seoSuiteRankKeyword)
+            .innerJoin(seoSuiteProject, eq(seoSuiteProject.id, seoSuiteRankKeyword.projectId))
+            .where(eq(seoSuiteProject.teamId, project.teamId));
+          if (tracked + input.keywords.length > limit) {
+            throw new TRPCError({
+              code: "FORBIDDEN",
+              message: `Your plan tracks up to ${limit} keywords. You are tracking ${tracked}.`,
+            });
+          }
+        }
+      }
       await db.insert(seoSuiteRankKeyword).values(
         input.keywords.map((keyword) => ({
           id: crypto.randomUUID(),
@@ -796,7 +1029,7 @@ export const seoSuiteRouter = router({
       return { ok: true };
     }),
 
-  updateRankTracker: protectedProcedure
+  updateRankTracker: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -806,7 +1039,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const tracker = await db.query.seoSuiteRankTracker.findFirst({
         where: eq(seoSuiteRankTracker.projectId, input.projectId),
       });
@@ -823,11 +1057,11 @@ export const seoSuiteRouter = router({
       return { ok: true };
     }),
 
-  runRankCheck: protectedProcedure
+  runRankCheck: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       assertDataForSeoConfigured();
       const tracker = await db.query.seoSuiteRankTracker.findFirst({
         where: eq(seoSuiteRankTracker.projectId, project.id),
@@ -849,11 +1083,11 @@ export const seoSuiteRouter = router({
       return { ok: true, queued: enqueued.queued };
     }),
 
-  listRankResults: protectedProcedure
+  listRankResults: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), rankKeywordId: z.string().optional(), limit: z.number().optional() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteRankResult.findMany({
         where: and(
           eq(seoSuiteRankResult.projectId, input.projectId),
@@ -867,18 +1101,18 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Site audit ────────────────────────────────────────────────────
-  listAuditRuns: protectedProcedure
+  listAuditRuns: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteAuditRun.findMany({
         where: eq(seoSuiteAuditRun.projectId, input.projectId),
         orderBy: [desc(seoSuiteAuditRun.createdAt)],
       });
     }),
 
-  startAudit: protectedProcedure
+  startAudit: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -887,8 +1121,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       assertDataForSeoConfigured();
       const targetUrl =
         input.targetUrl ??
@@ -920,11 +1154,11 @@ export const seoSuiteRouter = router({
       return { id, queued: enqueued.queued };
     }),
 
-  getAuditRun: protectedProcedure
+  getAuditRun: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), auditRunId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const run = await db.query.seoSuiteAuditRun.findFirst({
         where: and(
           eq(seoSuiteAuditRun.id, input.auditRunId),
@@ -942,11 +1176,11 @@ export const seoSuiteRouter = router({
       return { run, issues, pages };
     }),
 
-  instantPageAudit: protectedProcedure
+  instantPageAudit: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), url: z.string().url() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -968,17 +1202,17 @@ export const seoSuiteRouter = router({
     }),
 
   // ── AI Visibility ─────────────────────────────────────────────────
-  listAiEntities: protectedProcedure
+  listAiEntities: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteAiEntity.findMany({
         where: eq(seoSuiteAiEntity.projectId, input.projectId),
       });
     }),
 
-  upsertAiEntities: protectedProcedure
+  upsertAiEntities: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -988,8 +1222,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       await db.delete(seoSuiteAiEntity).where(eq(seoSuiteAiEntity.projectId, input.projectId));
       if (input.entities.length) {
         await db.insert(seoSuiteAiEntity).values(
@@ -1005,7 +1239,7 @@ export const seoSuiteRouter = router({
       return { ok: true };
     }),
 
-  refreshAiVisibility: protectedProcedure
+  refreshAiVisibility: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -1013,8 +1247,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1057,10 +1291,11 @@ export const seoSuiteRouter = router({
       return { items: result };
     }),
 
-  latestAiMentionSnapshot: protectedProcedure
+  latestAiMentionSnapshot: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return (
         (await db.query.seoSuiteAiMentionSnapshot.findFirst({
           where: eq(seoSuiteAiMentionSnapshot.projectId, input.projectId),
@@ -1070,7 +1305,7 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Prompt Explorer ───────────────────────────────────────────────
-  runPromptExplorer: protectedProcedure
+  runPromptExplorer: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -1080,8 +1315,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       assertDataForSeoConfigured();
       const usage = usageWriter({
         projectId: project.id,
@@ -1126,10 +1361,11 @@ export const seoSuiteRouter = router({
       return { id, results };
     }),
 
-  listPromptRuns: protectedProcedure
+  listPromptRuns: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuitePromptRun.findMany({
         where: eq(seoSuitePromptRun.projectId, input.projectId),
         orderBy: [desc(seoSuitePromptRun.createdAt)],
@@ -1137,21 +1373,22 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  listTrackedPrompts: protectedProcedure
+  listTrackedPrompts: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteTrackedPrompt.findMany({
         where: eq(seoSuiteTrackedPrompt.projectId, input.projectId),
         orderBy: [desc(seoSuiteTrackedPrompt.createdAt)],
       });
     }),
 
-  saveTrackedPrompt: protectedProcedure
+  saveTrackedPrompt: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), prompt: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const id = crypto.randomUUID();
       await db.insert(seoSuiteTrackedPrompt).values({
         id,
@@ -1164,11 +1401,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Content analysis ──────────────────────────────────────────────
-  contentMentions: protectedProcedure
+  contentMentions: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keyword: z.string().min(1), limit: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1190,11 +1427,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Local & reviews ───────────────────────────────────────────────
-  businessListings: protectedProcedure
+  businessListings: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), query: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1216,11 +1453,11 @@ export const seoSuiteRouter = router({
       return { items: result };
     }),
 
-  googleReviews: protectedProcedure
+  googleReviews: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), placeId: z.string().min(1), depth: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1244,11 +1481,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Tech & WHOIS ──────────────────────────────────────────────────
-  domainTechnologies: protectedProcedure
+  domainTechnologies: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1263,11 +1500,11 @@ export const seoSuiteRouter = router({
       return result?.[0] ?? null;
     }),
 
-  domainWhois: protectedProcedure
+  domainWhois: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1283,16 +1520,17 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Reports & alerts ──────────────────────────────────────────────
-  listAlertRules: protectedProcedure
+  listAlertRules: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteAlertRule.findMany({
         where: eq(seoSuiteAlertRule.projectId, input.projectId),
       });
     }),
 
-  createAlertRule: protectedProcedure
+  createAlertRule: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -1302,8 +1540,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const id = crypto.randomUUID();
       await db.insert(seoSuiteAlertRule).values({
         id,
@@ -1317,10 +1555,11 @@ export const seoSuiteRouter = router({
       return { id };
     }),
 
-  listAlertEvents: protectedProcedure
+  listAlertEvents: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteAlertEvent.findMany({
         where: eq(seoSuiteAlertEvent.projectId, input.projectId),
         orderBy: [desc(seoSuiteAlertEvent.createdAt)],
@@ -1328,7 +1567,7 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  createReportRun: protectedProcedure
+  createReportRun: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -1337,8 +1576,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const [domainSnap, backlinkSnap, latestAudit, aiSnap] = await Promise.all([
         db.query.seoSuiteDomainSnapshot.findFirst({
           where: eq(seoSuiteDomainSnapshot.projectId, project.id),
@@ -1383,10 +1622,11 @@ export const seoSuiteRouter = router({
       return { id, payload };
     }),
 
-  listReportRuns: protectedProcedure
+  listReportRuns: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteReportRun.findMany({
         where: eq(seoSuiteReportRun.projectId, input.projectId),
         orderBy: [desc(seoSuiteReportRun.createdAt)],
@@ -1394,10 +1634,15 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  usageSummary: protectedProcedure
+  usageSummary: seoSuiteProcedure
     .input(z.object({ projectId: z.string().optional() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
+      if (input.projectId) {
+        await getProjectOrThrow(user, input.projectId);
+      } else if (!isSeoSuiteAgencyRole(user.role)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "A project is required." });
+      }
       const rows = await db.query.seoSuiteVendorUsage.findMany({
         where: input.projectId
           ? eq(seoSuiteVendorUsage.projectId, input.projectId)
@@ -1409,11 +1654,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Historical Data & Trends ──────────────────────────────────────────────
-  historicalRankOverview: protectedProcedure
+  historicalRankOverview: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional(), days: z.number().optional() }))
     .query(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1446,11 +1691,11 @@ export const seoSuiteRouter = router({
       return payload;
     }),
 
-  historicalTraffic: protectedProcedure
+  historicalTraffic: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteHistoricalTraffic.findMany({
         where: eq(seoSuiteHistoricalTraffic.projectId, input.projectId),
         orderBy: [desc(seoSuiteHistoricalTraffic.capturedAt)],
@@ -1458,11 +1703,11 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  historicalBacklinks: protectedProcedure
+  historicalBacklinks: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       return db.query.seoSuiteHistoricalBacklink.findMany({
         where: eq(seoSuiteHistoricalBacklink.projectId, input.projectId),
         orderBy: [desc(seoSuiteHistoricalBacklink.capturedAt)],
@@ -1471,11 +1716,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Advanced Keyword Features ─────────────────────────────────────────────
-  bulkKeywordIntent: protectedProcedure
+  bulkKeywordIntent: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keywords: z.array(z.string().min(1)).min(1).max(100) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1512,11 +1757,11 @@ export const seoSuiteRouter = router({
       return payload;
     }),
 
-  bulkKeywordDifficulty: protectedProcedure
+  bulkKeywordDifficulty: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keywords: z.array(z.string().min(1)).min(1).max(1000) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1535,11 +1780,11 @@ export const seoSuiteRouter = router({
       );
     }),
 
-  topSearches: protectedProcedure
+  topSearches: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), limit: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1558,7 +1803,7 @@ export const seoSuiteRouter = router({
       );
     }),
 
-  createKeywordCluster: protectedProcedure
+  createKeywordCluster: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -1568,8 +1813,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuiteKeywordCluster } = await import("@npanel/db/schema");
       const id = crypto.randomUUID();
       await db.insert(seoSuiteKeywordCluster).values({
@@ -1582,11 +1827,11 @@ export const seoSuiteRouter = router({
       return { id };
     }),
 
-  listKeywordClusters: protectedProcedure
+  listKeywordClusters: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuiteKeywordCluster } = await import("@npanel/db/schema");
       return db.query.seoSuiteKeywordCluster.findMany({
         where: eq(seoSuiteKeywordCluster.projectId, input.projectId),
@@ -1595,11 +1840,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Competitor Deep Dive ──────────────────────────────────────────────────
-  trafficEstimation: protectedProcedure
+  trafficEstimation: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), targets: z.array(z.string()).min(1).max(10) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1618,11 +1863,11 @@ export const seoSuiteRouter = router({
       );
     }),
 
-  competitorSnapshot: protectedProcedure
+  competitorSnapshot: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), competitor: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1687,11 +1932,11 @@ export const seoSuiteRouter = router({
       return { id, overview, ranked, pages, categories };
     }),
 
-  domainSubdomains: protectedProcedure
+  domainSubdomains: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional(), limit: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1713,11 +1958,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Content Strategy ──────────────────────────────────────────────────────
-  analyzeContentGaps: protectedProcedure
+  analyzeContentGaps: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), competitors: z.array(z.string()).min(1).max(5) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1740,11 +1985,11 @@ export const seoSuiteRouter = router({
       return gaps;
     }),
 
-  generateContentBrief: protectedProcedure
+  generateContentBrief: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keyword: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1788,11 +2033,11 @@ export const seoSuiteRouter = router({
       return { id, serpData, relatedKeywords };
     }),
 
-  listContentBriefs: protectedProcedure
+  listContentBriefs: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuiteContentBrief } = await import("@npanel/db/schema");
       return db.query.seoSuiteContentBrief.findMany({
         where: eq(seoSuiteContentBrief.projectId, input.projectId),
@@ -1802,11 +2047,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Page-Level Analysis ───────────────────────────────────────────────────
-  trackPage: protectedProcedure
+  trackPage: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), url: z.string().url() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuitePageTracking } = await import("@npanel/db/schema");
       const id = crypto.randomUUID();
       await db.insert(seoSuitePageTracking).values({
@@ -1817,11 +2062,11 @@ export const seoSuiteRouter = router({
       return { id };
     }),
 
-  listTrackedPages: protectedProcedure
+  listTrackedPages: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuitePageTracking } = await import("@npanel/db/schema");
       return db.query.seoSuitePageTracking.findMany({
         where: eq(seoSuitePageTracking.projectId, input.projectId),
@@ -1830,11 +2075,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Link Intelligence ─────────────────────────────────────────────────────
-  linkVelocity: protectedProcedure
+  linkVelocity: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1853,11 +2098,11 @@ export const seoSuiteRouter = router({
       return history;
     }),
 
-  anchorDistribution: protectedProcedure
+  anchorDistribution: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1877,11 +2122,11 @@ export const seoSuiteRouter = router({
       return anchors;
     }),
 
-  referringNetworks: protectedProcedure
+  referringNetworks: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), target: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const target = normalizeDomain(input.target || project.primaryDomain);
       const usage = usageWriter({
         projectId: project.id,
@@ -1901,11 +2146,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Smart Recommendations ─────────────────────────────────────────────────
-  generateRecommendations: protectedProcedure
+  generateRecommendations: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       // TODO: Implement AI-powered recommendation engine
       // For now, return placeholder recommendations
       const { seoSuiteRecommendation } = await import("@npanel/db/schema");
@@ -1926,11 +2171,11 @@ export const seoSuiteRouter = router({
       return recommendations;
     }),
 
-  listRecommendations: protectedProcedure
+  listRecommendations: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuiteRecommendation } = await import("@npanel/db/schema");
       return db.query.seoSuiteRecommendation.findMany({
         where: eq(seoSuiteRecommendation.projectId, input.projectId),
@@ -1938,11 +2183,19 @@ export const seoSuiteRouter = router({
       });
     }),
 
-  dismissRecommendation: protectedProcedure
+  dismissRecommendation: seoSuiteProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
+      const user = getSeoSuiteActor(ctx);
       const { seoSuiteRecommendation } = await import("@npanel/db/schema");
+      const recommendation = await db.query.seoSuiteRecommendation.findFirst({
+        where: eq(seoSuiteRecommendation.id, input.id),
+        columns: { projectId: true },
+      });
+      if (!recommendation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Recommendation not found." });
+      }
+      await getProjectOrThrow(user, recommendation.projectId);
       await db
         .update(seoSuiteRecommendation)
         .set({ dismissed: 1 })
@@ -1951,11 +2204,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Mobile & App SEO ──────────────────────────────────────────────────────
-  appStoreData: protectedProcedure
+  appStoreData: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), appId: z.string(), platform: z.enum(["ios", "android"]) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -1967,11 +2220,11 @@ export const seoSuiteRouter = router({
       return dataForSeoRequest(endpoint, [{ app_id: input.appId }], usage);
     }),
 
-  mobileVsDesktopRanks: protectedProcedure
+  mobileVsDesktopRanks: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keywords: z.array(z.string()).min(1) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -2003,11 +2256,11 @@ export const seoSuiteRouter = router({
     }),
 
   // ── E-commerce SEO ────────────────────────────────────────────────────────
-  googleShoppingData: protectedProcedure
+  googleShoppingData: seoSuiteProcedure
     .input(z.object({ projectId: z.string(), keyword: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      const user = await requireAgency(ctx);
-      const project = await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(user, input.projectId);
       const usage = usageWriter({
         projectId: project.id,
         teamId: project.teamId,
@@ -2027,7 +2280,7 @@ export const seoSuiteRouter = router({
     }),
 
   // ── Cost Controls ─────────────────────────────────────────────────────────
-  updateBudgetAlert: protectedProcedure
+  updateBudgetAlert: seoSuiteProcedure
     .input(
       z.object({
         projectId: z.string(),
@@ -2036,8 +2289,8 @@ export const seoSuiteRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuiteBudgetAlert } = await import("@npanel/db/schema");
       const existing = await db.query.seoSuiteBudgetAlert.findFirst({
         where: eq(seoSuiteBudgetAlert.projectId, input.projectId),
@@ -2061,11 +2314,11 @@ export const seoSuiteRouter = router({
       return { success: true };
     }),
 
-  getBudgetAlert: protectedProcedure
+  getBudgetAlert: seoSuiteProcedure
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireAgency(ctx);
-      await getProjectOrThrow(input.projectId);
+      const user = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(user, input.projectId);
       const { seoSuiteBudgetAlert } = await import("@npanel/db/schema");
       return db.query.seoSuiteBudgetAlert.findFirst({
         where: eq(seoSuiteBudgetAlert.projectId, input.projectId),

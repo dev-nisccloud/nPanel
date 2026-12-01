@@ -75,7 +75,7 @@ export default function ProductEcosystem() {
             Products that work together, from one account.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Buy online, activate in minutes and manage everything in nPanel. Domains connect to hosting, hosting to
+            Buy online, with hosting, domains and servers set up automatically after payment, and manage everything in nPanel. Domains connect to hosting, hosting to
             email, and Zepo AI works across all of it.
           </p>
         </div>

@@ -10,10 +10,11 @@ import { buildContactPlanUrl } from "@/lib/contact-plan-url.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
-import type {
-  SharedHostingPlan,
-  ProductFeatureRow,
-  SharedHostingPricingData,
+import {
+  prerenderedHostingPricing,
+  type SharedHostingPlan,
+  type ProductFeatureRow,
+  type SharedHostingPricingData,
 } from "@/lib/vps-plans-api.ts";
 import { billingCyclesFor, type BillingCycle } from "@/lib/billing-cycle.ts";
 import { CUSTOM_TIERS, isPlanListed } from "@/lib/plan-catalog.ts";
@@ -80,11 +81,14 @@ export function HostingPlansPricingSection({
 }: {
   config: HostingPlansPricingConfig;
 }) {
-  const [plans, setPlans] = React.useState<SharedHostingPlan[]>([]);
+  const [prerendered] = React.useState(() => prerenderedHostingPricing(config.fetchPlans));
+  const [plans, setPlans] = React.useState<SharedHostingPlan[]>(() => prerendered?.plans.filter(isPlanListed) ?? []);
   const { currency, kesToCurrencyRate, rateLoading } = useCurrency();
-  const [productFeatures, setProductFeatures] = React.useState<ProductFeatureRow[]>([]);
-  const [productDescription, setProductDescription] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const [productFeatures, setProductFeatures] = React.useState<ProductFeatureRow[]>(() => prerendered?.productFeatures ?? []);
+  const [productDescription, setProductDescription] = React.useState<string | null>(() =>
+    normaliseProductDescription(prerendered?.description?.trim() || null),
+  );
+  const [loading, setLoading] = React.useState(!prerendered);
   const [slow, setSlow] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [requestKey, setRequestKey] = React.useState(0);
@@ -203,7 +207,11 @@ export function HostingPlansPricingSection({
           </Alert>
         ) : models.length === 0 ? (
           <div className="mx-auto max-w-xl text-center">
-            <p className="text-muted-foreground">These plans are being updated. Enterprise is still available below.</p>
+            <p className="text-muted-foreground">
+              {customTier
+                ? "These plans are not open for sign-up yet. Prices will appear here once they are published in nPanel. Enterprise is available below."
+                : "These plans are not open for sign-up yet. Prices will appear here once they are published in nPanel. Contact our team to discuss your needs in the meantime."}
+            </p>
             {customTier ? (
               <div className="mt-8 text-left">
                 <PlanCardsSpotlight

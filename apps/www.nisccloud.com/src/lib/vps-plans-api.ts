@@ -95,6 +95,7 @@ async function catalogQuery<T extends { success?: boolean }>(
   procedure: string,
   input: unknown,
   ttlMs: number,
+  cacheable: (value: T) => boolean = () => true,
 ): Promise<T> {
   const key = `${CATALOG_CACHE_PREFIX}${procedure}:${JSON.stringify(input ?? null)}`;
   try {
@@ -110,7 +111,7 @@ async function catalogQuery<T extends { success?: boolean }>(
   if (pending) return pending;
   const request = trpcQuery<T>(procedure, input, CATALOG_TIMEOUT_MS)
     .then((value) => {
-      if (value?.success !== false) {
+      if (value?.success !== false && cacheable(value)) {
         try {
           const entry = JSON.stringify({ at: Date.now(), value });
           // Large pages (dedicated inventory) would crowd out the cart draft kept in the same storage.
@@ -174,34 +175,36 @@ function toHostingPricingData(res: HostingPricingResponse | null | undefined): S
   };
 }
 
-export async function fetchSharedHostingPlansPublic(): Promise<SharedHostingPricingData> {
-  const res = await trpcQuery<HostingPricingResponse>("products.getHostingPlansForPricing");
-  return toHostingPricingData(res);
+type HostingPricingFetcher = () => Promise<SharedHostingPricingData>;
+
+const PROCEDURE_OF_FETCHER = new Map<HostingPricingFetcher, string>();
+
+function hostingPricingFetcher(procedure: string): HostingPricingFetcher {
+  const fetcher = async () => toHostingPricingData(await trpcQuery<HostingPricingResponse>(procedure));
+  PROCEDURE_OF_FETCHER.set(fetcher, procedure);
+  return fetcher;
 }
 
-export async function fetchEmailHostingPlansPublic(): Promise<SharedHostingPricingData> {
-  const res = await trpcQuery<HostingPricingResponse>("products.getEmailHostingPlansForPricing");
-  return toHostingPricingData(res);
-}
+export const fetchSharedHostingPlansPublic = hostingPricingFetcher("products.getHostingPlansForPricing");
+export const fetchEmailHostingPlansPublic = hostingPricingFetcher("products.getEmailHostingPlansForPricing");
+export const fetchWordPressHostingPlansPublic = hostingPricingFetcher("products.getWordPressPlansForPricing");
+export const fetchSeoPlansPublic = hostingPricingFetcher("products.getSeoPlansForPricing");
+export const fetchSocialMediaPlansPublic = hostingPricingFetcher("products.getSocialMediaPlansForPricing");
+export const fetchEmailMarketingPlansPublic = hostingPricingFetcher("products.getNiscEmailMarketingPlansForPricing");
 
-export async function fetchWordPressHostingPlansPublic(): Promise<SharedHostingPricingData> {
-  const res = await trpcQuery<HostingPricingResponse>("products.getWordPressPlansForPricing");
-  return toHostingPricingData(res);
-}
+/** Public, read-only catalogue procedures the prerender fetches once so static HTML carries real prices. */
+export const PRERENDER_CATALOGUE_PROCEDURES: readonly string[] = [...PROCEDURE_OF_FETCHER.values()];
 
-export async function fetchSeoPlansPublic(): Promise<SharedHostingPricingData> {
-  const res = await trpcQuery<HostingPricingResponse>("products.getSeoPlansForPricing");
-  return toHostingPricingData(res);
-}
+/** Build-time catalogue answers keyed by procedure. Only filled during prerender; always empty in the browser. */
+export const catalogueSnapshot = new Map<string, unknown>();
 
-export async function fetchSocialMediaPlansPublic(): Promise<SharedHostingPricingData> {
-  const res = await trpcQuery<HostingPricingResponse>("products.getSocialMediaPlansForPricing");
-  return toHostingPricingData(res);
-}
-
-export async function fetchEmailMarketingPlansPublic(): Promise<SharedHostingPricingData> {
-  const res = await trpcQuery<HostingPricingResponse>("products.getNiscEmailMarketingPlansForPricing");
-  return toHostingPricingData(res);
+/** The prerender's catalogue answer for this fetcher, or null in the browser and when the build could not reach the API. */
+export function prerenderedHostingPricing(fetcher: HostingPricingFetcher): SharedHostingPricingData | null {
+  if (typeof document !== "undefined") return null;
+  const procedure = PROCEDURE_OF_FETCHER.get(fetcher);
+  const raw = procedure ? (catalogueSnapshot.get(procedure) as HostingPricingResponse | undefined) : undefined;
+  const data = raw ? toHostingPricingData(raw) : null;
+  return data && data.plans.length > 0 ? data : null;
 }
 
 export type ZepoTokenPack = {
@@ -242,11 +245,15 @@ type RawPricingSettings = Partial<{
   addonsRoundOff: string | null;
 }>;
 
+/** An empty inventory page is usually a cold or failed upstream read; never pin it in the session cache. */
+const hasInventory = (res: InventoryPageResponse) => (res.data?.items?.length ?? 0) > 0;
+
 export async function fetchVpsPlansPublic(cursor: number = 0, limit: number = 24) {
   const res = await catalogQuery<InventoryPageResponse>(
     "hivelocity.publicGetVpsPlans",
     { limit, cursor, location: "MAIN" },
     PLANS_TTL_MS,
+    hasInventory,
   );
 
   if (!res.success) throw new Error("Failed to fetch VPS plans");
@@ -263,6 +270,7 @@ export async function fetchVdsPlansPublic(cursor: number = 0, limit: number = 24
     "hivelocity.publicGetVdsPlans",
     { limit, cursor, location: "MAIN" },
     PLANS_TTL_MS,
+    hasInventory,
   );
 
   if (!res.success) throw new Error("Failed to fetch VDS plans");
@@ -279,6 +287,7 @@ export async function fetchDedicatedPlansPublic(cursor: number = 0, limit: numbe
     "hivelocity.publicGetDedicatedServerPlans",
     { limit, cursor, location: "MAIN" },
     PLANS_TTL_MS,
+    hasInventory,
   );
 
   if (!res.success) throw new Error("Failed to fetch dedicated plans");
@@ -353,6 +362,27 @@ export async function fetchExchangeRatesPublic(): Promise<number | null> {
   const kes = res.data.rates?.KES;
   return typeof kes === "number" && Number.isFinite(kes) ? kes : null;
 }
+
+/**
+ * Margin, FX and facility names for a server catalogue, loaded independently so one failed read
+ * never hides the inventory. A missing margin or rate leaves prices unset rather than showing cost.
+ */
+export async function fetchComputePricingContext(productType: "VPS" | "VDS" | "DEDICATED_SERVERS") {
+  const [settings, rate, facilities] = await Promise.allSettled([
+    fetchVpsPricingSettings(productType),
+    fetchExchangeRatesPublic(),
+    fetchFacilitiesPublic(),
+  ]);
+  return {
+    settings: settings.status === "fulfilled" ? settings.value : null,
+    rate: rate.status === "fulfilled" ? rate.value : null,
+    facilities: facilities.status === "fulfilled" ? facilities.value : [],
+  };
+}
+
+/** Shown when the live server inventory cannot be read; the raw fetch error is not useful to visitors. */
+export const COMPUTE_INVENTORY_ERROR =
+  "We could not load live server availability just now. Please try again in a moment.";
 
 // --- Math ---
 export function applyMarginWith(margin: PricingMargin | null, priceUsd: number) {

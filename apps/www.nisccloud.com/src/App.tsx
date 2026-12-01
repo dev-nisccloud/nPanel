@@ -72,7 +72,6 @@ const AiWebsiteBuilderPage = lazy(
 
 const SecurityPage = lazy(() => import("./pages/security/page.tsx"));
 const EmailSecurityPage = lazy(() => import("./pages/security/email/page.tsx"));
-const SslCertificatePage = lazy(() => import("./pages/security/ssl/page.tsx"));
 const MalwareRemovalPage = lazy(
   () => import("./pages/security/malware-removal/page.tsx"),
 );
@@ -209,7 +208,6 @@ export function AppRoutes() {
           {/* Security */}
           <Route path="/security" element={<SecurityPage />} />
           <Route path="/security/email" element={<EmailSecurityPage />} />
-          <Route path="/security/ssl" element={<SslCertificatePage />} />
           <Route
             path="/security/malware-removal"
             element={<MalwareRemovalPage />}

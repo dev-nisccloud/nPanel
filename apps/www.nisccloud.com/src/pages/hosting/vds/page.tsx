@@ -4,7 +4,8 @@ import type { ShowcaseBlock } from "@/pages/_components/ServiceShowcaseSection.t
 import { CloudServersStory } from "@/components/artwork/npanel-stories";
 import { ReservedCoresArt } from "./_components/ReservedCoresArt.tsx";
 import { VdsPlansSection } from "./_components/VdsPlansSection.tsx";
-import { VdsComparison, VdsExplained, VdsGettingStarted, VdsPlanFit } from "./_components/vds-content.tsx";
+import { VdsExplained, VdsGettingStarted, VdsPlanFit } from "./_components/vds-content.tsx";
+import { ComputeComparison } from "../_components/ComputeComparison.tsx";
 
 const showcaseBlocks: ShowcaseBlock[] = [
   {
@@ -102,7 +103,7 @@ export default function VdsHostingPage() {
       whySectionVariant="simple"
       contentSlots={{
         afterPricing: <VdsPlanFit />,
-        afterShowcase: <VdsComparison />,
+        afterShowcase: <ComputeComparison current="vds" />,
         afterProcess: <VdsGettingStarted />,
         beforeFaq: <VdsExplained />,
       }}

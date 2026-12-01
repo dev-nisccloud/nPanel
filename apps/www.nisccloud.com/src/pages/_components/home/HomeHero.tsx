@@ -46,9 +46,12 @@ export default function HomeHero() {
           </span>
         </h1>
 
-        <motion.p {...rise(0.1)} className="mb-9 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-          Host your website, run business email, launch marketing campaigns and automate everyday work, all from one
+        <motion.p {...rise(0.1)} className="mb-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+          Host your websites, run your business email, power your marketing and automate everyday work, all from one
           powerful platform built to grow your business.
+        </motion.p>
+        <motion.p {...rise(0.13)} className="mb-9 max-w-3xl text-base font-medium text-foreground md:text-lg">
+          Take control yourself, put AI to work or access on-demand expertise.
         </motion.p>
 
         <motion.div {...rise(0.16)} className="mb-6 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">

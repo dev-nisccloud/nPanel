@@ -33,6 +33,17 @@ import {
   seoTeamScopeInputSchema,
 } from "./schemas";
 import type { SeoReportDetail } from "./schemas";
+import { TtlCache } from "../../lib/ttl-cache";
+
+type ManageableSite = z.infer<typeof seoManageableSiteSchema>;
+type Ga4PropertyListing = z.infer<typeof seoGa4PropertySchema>;
+type AutomatedSeoReport = z.infer<typeof seoAutomatedReportResponseSchema>;
+
+/** Google SEO data is reused for 10 minutes. Search Console and Analytics lag by hours, so this does not hide fresh data. */
+const SEO_GOOGLE_CACHE_TTL_MS = 10 * 60 * 1000;
+const googleSiteDirectoryCache = new TtlCache<ManageableSite[]>(SEO_GOOGLE_CACHE_TTL_MS);
+const googleGa4DirectoryCache = new TtlCache<Ga4PropertyListing[]>(SEO_GOOGLE_CACHE_TTL_MS);
+const automatedReportCache = new TtlCache<AutomatedSeoReport>(SEO_GOOGLE_CACHE_TTL_MS);
 
 async function getAuthenticatedUser(ctx: Context) {
   const user = ctx.session?.user;
@@ -286,6 +297,10 @@ export const seoReportsRouter = router({
       if (input.ga4PropertyId?.trim()) {
         assertTeamHasGa4Subscription(scope, input.ga4PropertyId);
       }
+
+      const reportCacheKey = [input.siteId, input.from, input.to, input.ga4PropertyId ?? ""].join("|");
+      const cachedReport = automatedReportCache.get(reportCacheKey);
+      if (cachedReport) return cachedReport;
 
       try {
         const gsc = new GoogleSearchConsoleClient();
@@ -582,7 +597,7 @@ export const seoReportsRouter = router({
           .filter(p => p.clicksChange < 0)
           .sort((a, b) => a.clicksChange - b.clicksChange);
 
-        return {
+        const report = {
           summary: {
             totalImpressions: currentGscSummary.impressions,
             totalImpressionsPrev: prevGscSummary.impressions,
@@ -619,6 +634,8 @@ export const seoReportsRouter = router({
           opportunities,
           sitemaps: mappedSitemaps,
         };
+        automatedReportCache.set(reportCacheKey, report);
+        return report;
       } catch (error) {
         if (error instanceof TRPCError) throw error;
         console.error('Failed to fetch automated SEO report:', error);
@@ -643,13 +660,11 @@ export const seoReportsRouter = router({
       const scope = await resolveSeoTeamScopeAccess({ user, teamSlug: input?.teamSlug });
 
       const applyTeamFilter = (
-        mapped: Array<{
-          siteUrl: string;
-          permissionLevel: string | null;
-          ga4PropertyId: string | null;
-          ga4DisplayName: string | null;
-        }>,
+        mapped: ManageableSite[],
       ) => (scope.mode === "open" ? mapped : filterManageableSitesForTeam(mapped, scope.resources));
+
+      const cachedDirectory = googleSiteDirectoryCache.get("directory");
+      if (cachedDirectory) return applyTeamFilter(cachedDirectory);
 
       try {
         const gsc = new GoogleSearchConsoleClient();
@@ -679,6 +694,7 @@ export const seoReportsRouter = router({
           };
         });
 
+        googleSiteDirectoryCache.set("directory", mapped);
         return applyTeamFilter(mapped);
 
       } catch (error) {
@@ -722,6 +738,13 @@ export const seoReportsRouter = router({
       const scope = await resolveSeoTeamScopeAccess({ user, teamSlug: input?.teamSlug });
 
       try {
+        const cachedProperties = googleGa4DirectoryCache.get("directory");
+        if (cachedProperties) {
+          if (scope.mode === "open") return cachedProperties;
+          const allowed = scope.resources.ga4PropertyIds;
+          return cachedProperties.filter((p) => allowed.has(p.propertyId.trim()));
+        }
+
         const ga4 = new GoogleAnalyticsClient();
         const properties = await ga4.listAccessibleProperties();
         const mapped = properties.map((p) => ({
@@ -729,6 +752,7 @@ export const seoReportsRouter = router({
           displayName: p.displayName,
           defaultUrl: p.defaultUrl ?? null,
         }));
+        googleGa4DirectoryCache.set("directory", mapped);
 
         if (scope.mode === "open") {
           return mapped;

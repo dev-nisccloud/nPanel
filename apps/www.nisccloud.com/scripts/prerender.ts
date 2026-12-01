@@ -16,6 +16,8 @@ import type { PageMeta } from "../src/lib/seo.ts";
 type ServerEntry = {
   render: (url: string) => Promise<{ html: string; meta: PageMeta | null }>;
   PRERENDER_ROUTES: readonly string[];
+  PRERENDER_CATALOGUE_PROCEDURES: readonly string[];
+  catalogueSnapshot: Map<string, unknown>;
   ROUTE_META: Record<string, PageMeta>;
   SITE_ORIGIN: string;
   DEFAULT_OG_IMAGE: string;
@@ -71,6 +73,33 @@ function applyHead(template: string, route: string, meta: PageMeta | null, entry
   return html;
 }
 
+/**
+ * Reads the public price catalogue once (plain GETs, no auth, no writes) so plan cards render with
+ * real prices in the static HTML. Any failure leaves that section on its loading state, as before.
+ */
+async function loadCatalogueSnapshot(entry: ServerEntry): Promise<void> {
+  if (process.env.PRERENDER_CATALOGUE === "0") return;
+  const origin = (process.env.PRERENDER_API_ORIGIN ?? "https://npanel-server.nisccloud.com").replace(/\/+$/, "");
+  const results = await Promise.all(
+    entry.PRERENDER_CATALOGUE_PROCEDURES.map(async (procedure) => {
+      try {
+        const res = await fetch(`${origin}/api/trpc/${procedure}?batch=1`, { signal: AbortSignal.timeout(45_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = (await res.json()) as Array<{ result?: { data?: unknown } }>;
+        const data = body[0]?.result?.data;
+        if (!data) throw new Error("empty response");
+        entry.catalogueSnapshot.set(procedure, data);
+        return null;
+      } catch (error) {
+        return `${procedure}: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }),
+  );
+  const failed = results.filter(Boolean);
+  console.log(`[prerender] catalogue ${entry.catalogueSnapshot.size}/${entry.PRERENDER_CATALOGUE_PROCEDURES.length} price lists loaded`);
+  if (failed.length) console.warn(`[prerender] Prices left to load in the browser:\n  ${failed.join("\n  ")}`);
+}
+
 function applyBody(html: string, rendered: string): string {
   if (!rendered.trim()) return html;
   return html
@@ -87,6 +116,7 @@ async function main() {
 
   const entry = (await import(pathToFileURL(SSR_ENTRY).href)) as ServerEntry;
   const failures: string[] = [];
+  await loadCatalogueSnapshot(entry);
 
   for (const route of entry.PRERENDER_ROUTES) {
     let html = template;

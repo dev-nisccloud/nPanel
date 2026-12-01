@@ -15,8 +15,9 @@ export default function AgencyHostingPage() {
   return (
     <ServicePageShell
       badge="Agency Hosting · New"
+      primaryCtaLabel="Request a proposal"
       headline="Agency hosting for the websites your clients depend on"
-      subtext="Bring your client hosting requirements into one conversation. Nisc Cloud helps agencies in Kenya plan website hosting, domains, business email and infrastructure around the portfolios they manage."
+      subtext="Use the same Nisc Cloud products your clients need: web and WordPress hosting, domains, business email and servers, organised by client in nPanel. There is no published agency price list. Tell us about the portfolio and we propose the products, support and price."
       serviceType="hosting"
       closingCard="brief"
       plans={[]}

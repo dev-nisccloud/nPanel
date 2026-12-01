@@ -46,6 +46,15 @@
           "value": "same-origin-allow-popups"
         }
       ]
+    },
+    {
+      "source": "/cart",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -72,6 +81,11 @@
     {
       "source": "/blog/shared-vs-vps-hosting-kenya",
       "destination": "/blog/web-hosting-vs-vps-kenya",
+      "permanent": true
+    },
+    {
+      "source": "/security/ssl",
+      "destination": "/hosting/ssl",
       "permanent": true
     }
   ],
@@ -241,10 +255,6 @@
       "destination": "/security/email/index.html"
     },
     {
-      "source": "/security/ssl",
-      "destination": "/security/ssl/index.html"
-    },
-    {
       "source": "/security/malware-removal",
       "destination": "/security/malware-removal/index.html"
     },
@@ -334,6 +344,10 @@
     },
     {
       "source": "/blog/shared-vs-vps-hosting-kenya",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/security/ssl",
       "destination": "/spa.html"
     },
     {

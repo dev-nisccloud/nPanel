@@ -26,7 +26,7 @@ const footerSections: FooterSection[] = [
       { label: "Cloud Instances (VPS)", href: "/hosting/vps" },
       { label: "Dedicated Compute (VDS)", href: "/hosting/vds" },
       { label: "Bare Metal Servers", href: "/hosting/dedicated-servers" },
-      { label: "SSL Certificates", href: "/security/ssl" },
+      { label: "SSL Certificates", href: "/hosting/ssl" },
     ],
   },
   {

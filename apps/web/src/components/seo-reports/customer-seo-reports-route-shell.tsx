@@ -10,7 +10,17 @@ import {
 } from "./seo-reports-route-context";
 import { SeoReportsSubscriptionGate } from "./seo-reports-subscription-gate";
 
-export function CustomerSeoReportsRouteShell({ children }: { children: React.ReactNode }) {
+export function CustomerSeoReportsRouteShell({
+	children,
+	section = "seo-reports",
+	gateDescription,
+}: {
+	children: React.ReactNode;
+	/** Team route segment the shell serves, e.g. `seo-reports` or `seo-suite`. */
+	section?: string;
+	/** Copy shown above the plans when the team has no SEO subscription. */
+	gateDescription?: string;
+}) {
 	const params = useParams();
 	const teamSlug = typeof params?.slug === "string" ? params.slug : "";
 
@@ -21,12 +31,12 @@ export function CustomerSeoReportsRouteShell({ children }: { children: React.Rea
 
 	const config = React.useMemo<SeoReportsRouteConfig>(
 		() => ({
-			basePath: `/${teamSlug}/seo-reports`,
+			basePath: `/${teamSlug}/${section}`,
 			teamId: teamData?.id ?? null,
 			teamSlug,
 			isCustomer: true,
 		}),
-		[teamSlug, teamData?.id],
+		[teamSlug, teamData?.id, section],
 	);
 
 	if (!teamSlug) {
@@ -58,7 +68,7 @@ export function CustomerSeoReportsRouteShell({ children }: { children: React.Rea
 
 	return (
 		<SeoReportsRouteProvider config={config}>
-			<SeoReportsSubscriptionGate>{children}</SeoReportsSubscriptionGate>
+			<SeoReportsSubscriptionGate description={gateDescription}>{children}</SeoReportsSubscriptionGate>
 		</SeoReportsRouteProvider>
 	);
 }

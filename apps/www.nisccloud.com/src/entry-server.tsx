@@ -6,6 +6,7 @@ import { ROUTE_META } from "./lib/route-meta.ts";
 import { ssrMetaSink, type PageMeta } from "./lib/seo.ts";
 
 export { PRERENDER_ROUTES } from "./lib/public-routes.ts";
+export { PRERENDER_CATALOGUE_PROCEDURES, catalogueSnapshot } from "./lib/vps-plans-api.ts";
 export { ROUTE_META };
 export { DEFAULT_OG_IMAGE, SITE_NAME, SITE_ORIGIN, fitDescription, fullPageTitle } from "./lib/seo.ts";
 

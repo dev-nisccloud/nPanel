@@ -164,12 +164,11 @@ export default function PlatformPage() {
             <div>
               <p className="text-sm font-semibold text-[#38b6ff] dark:text-[#38b6ff]">nPanel, built in-house by Nisc Cloud</p>
               <h1 className="type-h1 mt-4 max-w-4xl">
-                One panel for your business, your cloud and your AI.
+                One workspace for your business.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-                We built nPanel ourselves so business owners can stop jumping between cPanel, marketing
-                dashboards and separate apps. Manage your business, cloud infrastructure, domains, email,
-                digital services and AI agents in one place.
+                nPanel connects your Nisc Cloud products, team, billing and AI workflows, with controls for the people
+                and services you manage.
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Button asChild size="lg" className="gap-2">

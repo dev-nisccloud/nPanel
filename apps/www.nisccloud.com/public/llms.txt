@@ -107,7 +107,6 @@ Current prices, billing cycles and renewal prices are on https://nisccloud.com/p
 
 - [Security Overview](https://nisccloud.com/security): Website security and protection
 - [Email Security](https://nisccloud.com/security/email): Protection for business email
-- [SSL Certificates](https://nisccloud.com/security/ssl): Certificate options, validation and installation
 - [Malware Removal](https://nisccloud.com/security/malware-removal): Clean-up for infected websites
 - [Website Maintenance](https://nisccloud.com/security/website-maintenance): Ongoing updates and care
 

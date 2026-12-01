@@ -257,7 +257,7 @@ export default function SharedHostingPage() {
         },
         {
           q: "How much does web hosting cost in Kenya?",
-          a: "Plans start at KSh 149 a month for Launch, KSh 249 for Grow and KSh 799 for Accelerate, excluding VAT. You can pay monthly or for one, two or three years at the same monthly rate, by M-Pesa or card, and prices are shown in KES or USD based on your location.",
+          a: "Current prices for every plan are shown in the plan cards on this page, excluding 16% VAT. You can pay monthly or for one, two or three years at the same monthly rate, by M-Pesa or card, and prices are shown in KES or USD based on your location.",
         },
         {
           q: "Where is my website hosted?",
