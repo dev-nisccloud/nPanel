@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Link2 } from "lucide-react";
 import { SERVICE_ORDER_PUBLIC_FIELD_GROUPS } from "@npanel/api/routers/sales-service-orders/public-fields";
 import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
 	Dialog,
@@ -48,16 +48,23 @@ export function ShareServiceOrderDialog({
 		setSelected((current) => (on ? [...new Set([...current, key])] : current.filter((item) => item !== key)));
 	};
 
+	const copyLink = async () => {
+		if (!enabled || !link) return;
+		try {
+			await navigator.clipboard.writeText(link);
+			toast.success("Link copied");
+		} catch (error) {
+			toast.error("Could not copy the link", {
+				description: error instanceof Error ? error.message : "Try again.",
+			});
+		}
+	};
+
 	const handleSave = async () => {
 		try {
 			await save.mutateAsync({ id: serviceOrderId, enabled: linkOpen, fields: selected });
 			await utils.salesServiceOrders.getById.invalidate({ id: serviceOrderId });
-			if (linkOpen) {
-				await navigator.clipboard.writeText(link);
-				toast.success("Link copied", { description: "Anyone with this link can open the service order." });
-			} else {
-				toast.success("Public link closed");
-			}
+			toast.success(linkOpen ? "Public link saved" : "Public link closed");
 			onOpenChange(false);
 		} catch (error) {
 			toast.error("Could not save the public link", {
@@ -75,6 +82,24 @@ export function ShareServiceOrderDialog({
 						The customer opens the same service order without signing in. They can change only the fields you turn on.
 					</DialogDescription>
 				</DialogHeader>
+				<div className="flex items-center gap-2">
+					<Input
+						readOnly
+						value={link}
+						disabled={!enabled}
+						aria-label="Public link"
+						className="h-11 min-h-11"
+					/>
+					<Button
+						type="button"
+						variant="outline"
+						className="min-h-11 shrink-0"
+						disabled={!enabled || !link}
+						onClick={copyLink}
+					>
+						Copy
+					</Button>
+				</div>
 				<div className="flex items-center justify-between gap-4 py-1">
 					<div>
 						<p className="text-sm font-medium">Link is open</p>
@@ -102,8 +127,7 @@ export function ShareServiceOrderDialog({
 				</div>
 				<DialogFooter>
 					<Button className="min-h-11" type="button" disabled={save.isPending} onClick={handleSave}>
-						<Link2 className="mr-2 h-4 w-4" />
-						{linkOpen ? "Save and copy link" : "Close link"}
+						{linkOpen ? "Save" : "Close link"}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
