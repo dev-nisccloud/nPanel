@@ -77,9 +77,15 @@ export function buildServiceOrderInput(data: FormData, linkedUserId?: string) {
 			clientName: data.orderTerms.clientSignatoryName,
 			clientTitle: data.orderTerms.clientSignatoryTitle,
 			clientDate: data.orderTerms.clientSignatoryDate,
+			clientSignature: data.orderTerms.clientSignature,
+			clientSignatureKey: data.orderTerms.clientSignatureKey,
+			clientSignedAt: data.orderTerms.clientSignedAt,
 			niscName: data.orderTerms.niscSignatoryName,
 			niscTitle: data.orderTerms.niscSignatoryTitle,
 			niscDate: data.orderTerms.niscSignatoryDate,
+			niscSignature: data.orderTerms.niscSignature,
+			niscSignatureKey: data.orderTerms.niscSignatureKey,
+			niscSignedAt: data.orderTerms.niscSignedAt,
 		},
 		lineItems: items
 			.filter((item) => (item.itemDescription ?? "").trim())

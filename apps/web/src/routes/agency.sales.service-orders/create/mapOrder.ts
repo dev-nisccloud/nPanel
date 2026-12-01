@@ -59,9 +59,11 @@ export function formValuesToPreview(values: ReturnType<typeof orderToFormValues>
 			clientSignatoryName: values.clientSignatoryName,
 			clientSignatoryTitle: values.clientSignatoryTitle,
 			clientSignatoryDate: values.clientSignatoryDate,
+			clientSignature: values.clientSignature,
 			niscSignatoryName: values.niscSignatoryName,
 			niscSignatoryTitle: values.niscSignatoryTitle,
 			niscSignatoryDate: values.niscSignatoryDate,
+			niscSignature: values.niscSignature,
 		},
 	};
 }
@@ -123,9 +125,15 @@ export function orderToFormValues(order: ServiceOrderDetail) {
 		clientSignatoryName: text(authorization?.clientName),
 		clientSignatoryTitle: text(authorization?.clientTitle),
 		clientSignatoryDate: text(authorization?.clientDate),
+		clientSignature: text(authorization?.clientSignature),
+		clientSignatureKey: text(authorization?.clientSignatureKey),
+		clientSignedAt: text(authorization?.clientSignedAt),
 		niscSignatoryName: text(authorization?.niscName),
 		niscSignatoryTitle: text(authorization?.niscTitle),
 		niscSignatoryDate: text(authorization?.niscDate),
+		niscSignature: text(authorization?.niscSignature),
+		niscSignatureKey: text(authorization?.niscSignatureKey),
+		niscSignedAt: text(authorization?.niscSignedAt),
 		currency: order.currency || "KES",
 	};
 }

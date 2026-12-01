@@ -73,12 +73,33 @@ export function applyPublicEdits(params: {
 	const copyAuth = (field: ServiceOrderPublicFieldKey, jsonKey: string) => {
 		if (allowed.has(field)) authorization[jsonKey] = incomingAuthorization[jsonKey];
 	};
+	const copySignature = (field: ServiceOrderPublicFieldKey, prefix: "client" | "nisc") => {
+		if (!allowed.has(field)) return;
+		const url = incomingAuthorization[`${prefix}Signature`];
+		if (url == null || url === "") {
+			authorization[`${prefix}Signature`] = "";
+			authorization[`${prefix}SignatureKey`] = "";
+			authorization[`${prefix}SignedAt`] = "";
+			return;
+		}
+		if (typeof url !== "string" || url.length > 500 || !/^https?:\/\//i.test(url)) {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "The signature could not be saved." });
+		}
+		authorization[`${prefix}Signature`] = url;
+		const key = incomingAuthorization[`${prefix}SignatureKey`];
+		authorization[`${prefix}SignatureKey`] =
+			typeof key === "string" && key.startsWith("uploads/images/") && key.length <= 300 ? key : "";
+		const signedAt = incomingAuthorization[`${prefix}SignedAt`];
+		authorization[`${prefix}SignedAt`] = typeof signedAt === "string" && signedAt.length <= 40 ? signedAt : "";
+	};
 	copyAuth("clientSignatoryName", "clientName");
 	copyAuth("clientSignatoryTitle", "clientTitle");
 	copyAuth("clientSignatoryDate", "clientDate");
 	copyAuth("niscSignatoryName", "niscName");
 	copyAuth("niscSignatoryTitle", "niscTitle");
 	copyAuth("niscSignatoryDate", "niscDate");
+	copySignature("clientSignature", "client");
+	copySignature("niscSignature", "nisc");
 
 	if (allowed.has("items")) {
 		next.lineItems = (incoming.lineItems ?? []).map((item, index) => sanitizeLine(item, index, params));
