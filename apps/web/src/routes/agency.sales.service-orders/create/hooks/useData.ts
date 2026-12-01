@@ -42,9 +42,15 @@ export const useData = () => {
 	const clientSignatoryName = useGetValue("clientSignatoryName");
 	const clientSignatoryTitle = useGetValue("clientSignatoryTitle");
 	const clientSignatoryDate = useGetValue("clientSignatoryDate");
+	const clientSignature = useGetValue("clientSignature");
+	const clientSignatureKey = useGetValue("clientSignatureKey");
+	const clientSignedAt = useGetValue("clientSignedAt");
 	const niscSignatoryName = useGetValue("niscSignatoryName");
 	const niscSignatoryTitle = useGetValue("niscSignatoryTitle");
 	const niscSignatoryDate = useGetValue("niscSignatoryDate");
+	const niscSignature = useGetValue("niscSignature");
+	const niscSignatureKey = useGetValue("niscSignatureKey");
+	const niscSignedAt = useGetValue("niscSignedAt");
 
 	const currency = useGetValue("currency") || "KES";
 
@@ -91,9 +97,15 @@ export const useData = () => {
 		clientSignatoryName,
 		clientSignatoryTitle,
 		clientSignatoryDate,
+		clientSignature,
+		clientSignatureKey,
+		clientSignedAt,
 		niscSignatoryName,
 		niscSignatoryTitle,
 		niscSignatoryDate,
+		niscSignature,
+		niscSignatureKey,
+		niscSignedAt,
 	};
 
 	return { yourDetails, companyDetails, orderDetails, orderTerms };

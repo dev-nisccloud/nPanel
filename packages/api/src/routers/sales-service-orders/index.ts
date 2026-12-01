@@ -11,6 +11,7 @@ import {
 	salesServiceOrderCounter,
 	salesServiceOrderLineItem,
 } from "@npanel/db/schema/sales-service-order";
+import { buildObjectKey, ObjectStorageNotConfiguredError, putObjectBuffer } from "../../lib/object-storage";
 import { checkRateLimit } from "../../lib/rate-limit";
 import { protectedProcedure, publicProcedure, router, type Context } from "../../trpc";
 import {
@@ -814,10 +815,66 @@ export const salesServiceOrdersRouter = router({
 				editableFields: share.fields,
 			});
 		}),
+
+	uploadSignature: publicProcedure
+		.input(
+			z.object({
+				token: z.string().uuid(),
+				party: z.enum(["client", "nisc"]),
+				imageBase64: z.string().min(1).max(280_000),
+			}),
+		)
+		.output(z.object({ publicUrl: z.string().url(), key: z.string() }))
+		.mutation(async ({ input }) => {
+			const rate = await checkRateLimit({
+				key: `sales-service-order:signature:${input.token}`,
+				limit: 20,
+				windowSec: 3600,
+				failClosed: true,
+			});
+			if (!rate.allowed) {
+				throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Too many signature uploads. Try again later." });
+			}
+			const row = await fetchByToken(input.token);
+			const share = parsePublicShare(row.publicShare);
+			if (!share.enabled) {
+				throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This link is closed." });
+			}
+			const field = input.party === "client" ? "clientSignature" : "niscSignature";
+			if (!share.fields.includes(field)) {
+				throw new TRPCError({ code: "FORBIDDEN", message: "This signature is not open on the link." });
+			}
+			const image = decodeSignatureImage(input.imageBase64);
+			try {
+				const key = buildObjectKey({
+					prefix: "uploads/images/service-orders",
+					fileName: `signature.${image.extension}`,
+					userId: input.token,
+				});
+				return await putObjectBuffer({ key, body: image.bytes, contentType: image.contentType });
+			} catch (error) {
+				if (error instanceof ObjectStorageNotConfiguredError) {
+					throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Signature storage is not available." });
+				}
+				throw error;
+			}
+		}),
 });
 
 function zId() {
 	return z.object({ id: z.string().uuid() });
+}
+
+function decodeSignatureImage(imageBase64: string): { bytes: Buffer; contentType: string; extension: "png" | "jpg" } {
+	const bytes = Buffer.from(imageBase64, "base64");
+	if (bytes.length < 8 || bytes.length > 200_000) {
+		throw new TRPCError({ code: "BAD_REQUEST", message: "The signature image is too large." });
+	}
+	const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+	const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+	if (png) return { bytes, contentType: "image/png", extension: "png" };
+	if (jpeg) return { bytes, contentType: "image/jpeg", extension: "jpg" };
+	throw new TRPCError({ code: "BAD_REQUEST", message: "Upload a PNG or JPEG signature." });
 }
 
 function assertPublicPayload(input: ServiceOrderCreateInput) {

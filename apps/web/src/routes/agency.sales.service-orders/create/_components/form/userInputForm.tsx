@@ -31,7 +31,7 @@ export const UserInputForm = ({
 				<OrderDetailsForm />
 			</div>
 			<div className={step === "4" ? "block" : "hidden"}>
-				<OrderTermsForm editMode={mode !== "create"} />
+				<OrderTermsForm editMode={mode !== "create"} publicToken={publicToken} />
 			</div>
 			{step === "5" &&
 				(mode === "public" && publicToken ? (

@@ -16,6 +16,38 @@ const corners = (
 	</>
 );
 
+function SignaturePreview({
+	label,
+	name,
+	title,
+	date,
+	src,
+	className,
+}: {
+	label: string;
+	name?: string;
+	title?: string;
+	date?: string;
+	src?: string;
+	className?: string;
+}) {
+	return (
+		<div className={`px-10 py-4 text-xs text-neutral-500/80 ${className ?? ""}`}>
+			<p className="pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">{label}</p>
+			<div className="flex h-32 items-center justify-center overflow-hidden rounded-md border border-dashed border-neutral-300 bg-white">
+				{src ? (
+					<img src={src} alt="" className="max-h-full max-w-full object-contain" />
+				) : (
+					<span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-300">Signature</span>
+				)}
+			</div>
+			{name ? <p className="pt-2">{name}</p> : null}
+			{title ? <p>{title}</p> : null}
+			{date ? <p>{date}</p> : null}
+		</div>
+	);
+}
+
 function formatDate(date?: string | Date) {
 	if (!date) return "";
 	const dateObj = typeof date === "string" ? new Date(date) : date;
@@ -109,27 +141,30 @@ export const ServiceOrderPreviewDetails = ({
 					/>
 				</div>
 			</div>
-			{(orderTerms.paymentTerms || orderTerms.clientSignatoryName || orderTerms.niscSignatoryName) && (
-				<div
-					className="grid grid-cols-2 border-dashed cursor-pointer relative group"
-					onClick={() => onClick?.("4")}
-				>
-					{!!onClick && corners}
-					<div className="px-10 py-4 text-xs text-neutral-500/80">
-						<p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400 pb-2">Payment terms</p>
-						<p>{orderTerms.paymentTerms || "-"}</p>
-					</div>
-					<div className="px-10 py-4 text-xs text-neutral-500/80">
-						<p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400 pb-2">Authorization</p>
-						<p>{orderTerms.clientSignatoryName}</p>
-						<p>{orderTerms.clientSignatoryTitle}</p>
-						<p>{formatDate(orderTerms.clientSignatoryDate)}</p>
-						<p className="mt-2">{orderTerms.niscSignatoryName}</p>
-						<p>{orderTerms.niscSignatoryTitle}</p>
-						<p>{formatDate(orderTerms.niscSignatoryDate)}</p>
-					</div>
+			<div className="cursor-pointer relative group" onClick={() => onClick?.("4")}>
+				{!!onClick && corners}
+				<div className="px-10 py-4 text-xs text-neutral-500/80">
+					<p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400 pb-2">Payment terms</p>
+					<p>{orderTerms.paymentTerms || "-"}</p>
 				</div>
-			)}
+				<div className="grid grid-cols-2 border-t border-dashed">
+					<SignaturePreview
+						label="Client signature"
+						name={orderTerms.clientSignatoryName}
+						title={orderTerms.clientSignatoryTitle}
+						date={formatDate(orderTerms.clientSignatoryDate)}
+						src={orderTerms.clientSignature}
+					/>
+					<SignaturePreview
+						label="Nisc Cloud signature"
+						name={orderTerms.niscSignatoryName}
+						title={orderTerms.niscSignatoryTitle}
+						date={formatDate(orderTerms.niscSignatoryDate)}
+						src={orderTerms.niscSignature}
+						className="border-l border-dashed"
+					/>
+				</div>
+			</div>
 		</div>
 	</div>
 );

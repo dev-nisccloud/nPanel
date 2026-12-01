@@ -54,9 +54,11 @@ export const SERVICE_ORDER_PUBLIC_FIELD_GROUPS = [
 			{ key: "clientSignatoryName", label: "Client signatory name" },
 			{ key: "clientSignatoryTitle", label: "Client signatory title" },
 			{ key: "clientSignatoryDate", label: "Client signatory date" },
+			{ key: "clientSignature", label: "Client signature" },
 			{ key: "niscSignatoryName", label: "Nisc Cloud signatory name" },
 			{ key: "niscSignatoryTitle", label: "Nisc Cloud signatory title" },
 			{ key: "niscSignatoryDate", label: "Nisc Cloud signatory date" },
+			{ key: "niscSignature", label: "Nisc Cloud signature" },
 		],
 	},
 ] as const;
@@ -93,9 +95,11 @@ export const SERVICE_ORDER_PUBLIC_FIELD_KEYS = [
 	"clientSignatoryName",
 	"clientSignatoryTitle",
 	"clientSignatoryDate",
+	"clientSignature",
 	"niscSignatoryName",
 	"niscSignatoryTitle",
 	"niscSignatoryDate",
+	"niscSignature",
 ] as const;
 
 export const serviceOrderPublicFieldKeySchema = z.enum(SERVICE_ORDER_PUBLIC_FIELD_KEYS);

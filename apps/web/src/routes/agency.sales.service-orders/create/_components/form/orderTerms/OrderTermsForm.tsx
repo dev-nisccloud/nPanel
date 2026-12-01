@@ -2,12 +2,16 @@
 
 import CustomTextInput from "@/routes/agency.invoices/create/_components/ui/customTextInput";
 import DateInput from "@/routes/agency.invoices/create/_components/ui/dateInput";
+import { SignaturePad } from "./SignaturePad";
 import { useFormContext } from "react-hook-form";
 import { useEffect } from "react";
 import { trpc } from "@/utils/trpc";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 
-export const OrderTermsForm = ({ editMode = false }: { editMode?: boolean } = {}) => {
+export const OrderTermsForm = ({
+	editMode = false,
+	publicToken,
+}: { editMode?: boolean; publicToken?: string } = {}) => {
 	const { setValue, watch } = useFormContext();
 	const orderNumber = watch("orderNo");
 
@@ -52,10 +56,12 @@ export const OrderTermsForm = ({ editMode = false }: { editMode?: boolean } = {}
 			<CustomTextInput label="Name" placeholder="Authorized signatory" variableName="clientSignatoryName" />
 			<CustomTextInput label="Title" placeholder="Title / role" variableName="clientSignatoryTitle" />
 			<DateInput label="Date" variableName="clientSignatoryDate" />
+			<SignaturePad label="Signature" party="client" publicToken={publicToken} />
 			<p className="pb-2 pt-6 text-sm font-medium text-neutral-500">Nisc Cloud signatory</p>
 			<CustomTextInput label="Name" placeholder="Authorized signatory" variableName="niscSignatoryName" />
 			<CustomTextInput label="Title" placeholder="Title / role" variableName="niscSignatoryTitle" />
 			<DateInput label="Date" variableName="niscSignatoryDate" />
+			<SignaturePad label="Signature" party="nisc" publicToken={publicToken} />
 		</div>
 	);
 };

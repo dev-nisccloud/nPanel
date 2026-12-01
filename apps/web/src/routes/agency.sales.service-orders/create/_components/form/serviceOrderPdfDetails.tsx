@@ -1,4 +1,4 @@
-import { Text, View } from "@react-pdf/renderer";
+import { Image, Text, View } from "@react-pdf/renderer";
 import { format } from "date-fns";
 import { InvoiceHeaderPdf } from "@/routes/agency.invoices/create/_components/form/header/invoiceHeaderPdf";
 import { CompanyDetailsPdf } from "@/routes/agency.invoices/create/_components/form/companyDetails/companyDetailsPdf";
@@ -100,23 +100,68 @@ export const ServiceOrderPdfDetails = ({
 				/>
 			</View>
 		</View>
-		<View style={{ display: "flex", flexDirection: "row" }}>
-			<View style={{ flex: 1, paddingHorizontal: 40, paddingVertical: 16 }}>
-				<Text style={pdfTypography.title}>Payment terms</Text>
-				<Text style={{ ...pdfTypography.description, marginTop: 6 }}>{orderTerms.paymentTerms || "-"}</Text>
-			</View>
-			<View style={{ flex: 1, paddingHorizontal: 40, paddingVertical: 16 }}>
-				<Text style={pdfTypography.title}>Authorization</Text>
-				<Text style={{ ...pdfTypography.description, marginTop: 6 }}>{orderTerms.clientSignatoryName}</Text>
-				<Text style={pdfTypography.description}>{orderTerms.clientSignatoryTitle}</Text>
-				<Text style={pdfTypography.description}>{formatDate(orderTerms.clientSignatoryDate)}</Text>
-				<Text style={{ ...pdfTypography.description, marginTop: 8 }}>{orderTerms.niscSignatoryName}</Text>
-				<Text style={pdfTypography.description}>{orderTerms.niscSignatoryTitle}</Text>
-				<Text style={pdfTypography.description}>{formatDate(orderTerms.niscSignatoryDate)}</Text>
-			</View>
+		<View style={{ paddingHorizontal: 40, paddingTop: 16 }}>
+			<Text style={pdfTypography.title}>Payment terms</Text>
+			<Text style={{ ...pdfTypography.description, marginTop: 6 }}>{orderTerms.paymentTerms || "-"}</Text>
+		</View>
+		<View style={{ display: "flex", flexDirection: "row", paddingTop: 8, paddingBottom: 16 }}>
+			<SignaturePdf
+				label="CLIENT SIGNATURE"
+				name={orderTerms.clientSignatoryName}
+				title={orderTerms.clientSignatoryTitle}
+				date={formatDate(orderTerms.clientSignatoryDate)}
+				src={orderTerms.clientSignature}
+			/>
+			<SignaturePdf
+				label="NISC CLOUD SIGNATURE"
+				name={orderTerms.niscSignatoryName}
+				title={orderTerms.niscSignatoryTitle}
+				date={formatDate(orderTerms.niscSignatoryDate)}
+				src={orderTerms.niscSignature}
+			/>
 		</View>
 	</View>
 );
+
+function SignaturePdf({
+	label,
+	name,
+	title,
+	date,
+	src,
+}: {
+	label: string;
+	name?: string;
+	title?: string;
+	date?: string;
+	src?: string;
+}) {
+	return (
+		<View style={{ flex: 1, paddingHorizontal: 40 }}>
+			<Text style={{ ...pdfTypography.description, fontSize: 9, textTransform: "uppercase", color: "#9ca3af" }}>{label}</Text>
+			<View
+				style={{
+					marginTop: 6,
+					height: 90,
+					borderWidth: 1,
+					borderStyle: "dashed",
+					borderColor: "#d4d4d4",
+					alignItems: "center",
+					justifyContent: "center",
+				}}
+			>
+				{src ? (
+					<Image src={src} style={{ height: 72 }} />
+				) : (
+					<Text style={{ ...pdfTypography.description, fontSize: 9, color: "#d4d4d4" }}>SIGNATURE</Text>
+				)}
+			</View>
+			{name ? <Text style={{ ...pdfTypography.description, marginTop: 6 }}>{name}</Text> : null}
+			{title ? <Text style={pdfTypography.description}>{title}</Text> : null}
+			{date ? <Text style={pdfTypography.description}>{date}</Text> : null}
+		</View>
+	);
+}
 
 function TermLine({ label, value }: { label: string; value: string }) {
 	return (
