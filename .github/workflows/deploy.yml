@@ -3,7 +3,7 @@ name: Deployment Pipeline
 on:
   push:
     branches:
-      - main
+      - staging
       - production
   workflow_dispatch:
 
@@ -61,7 +61,7 @@ jobs:
     name: Migrate Database (Staging)
     runs-on: ubuntu-latest
     needs: [quality-checks]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
     environment:
       name: staging
     steps:
@@ -93,7 +93,7 @@ jobs:
     name: Deploy Staging Server to Cloud Run
     runs-on: ubuntu-latest
     needs: [build-check, migrate-staging]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
     environment:
       name: staging
     permissions:
@@ -171,7 +171,7 @@ jobs:
     name: Deploy Staging Workers to Cloud Run
     runs-on: ubuntu-latest
     needs: [deploy-server-staging]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
     environment:
       name: staging
     permissions:
@@ -229,7 +229,7 @@ jobs:
     name: Deploy Staging Web to Cloud Run
     runs-on: ubuntu-latest
     needs: [deploy-server-staging]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
     environment:
       name: staging
     permissions:
@@ -321,7 +321,7 @@ jobs:
             HOSTNAME=0.0.0.0
             VITE_SERVER_URL=${{ steps.resolve-server-url.outputs.server_url }}
 
-  # Production - runs on push/merge to the production branch (same flow as main → staging)
+  # Production - runs on push/merge to the production branch (same flow as the staging branch)
   migrate-production:
     name: Migrate Database (Production)
     runs-on: ubuntu-latest
