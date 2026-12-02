@@ -2,7 +2,6 @@ import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
   Briefcase,
   Building2,
   Code2,
@@ -14,7 +13,7 @@ import {
   ShieldCheck,
   Store,
 } from "lucide-react";
-import { WORK_PROJECTS } from "@/lib/work-projects.ts";
+import { WORK_PROJECTS, type WorkProject } from "@/lib/work-projects.ts";
 
 type Audience = {
   icon: ComponentType<{ className?: string }>;
@@ -99,9 +98,12 @@ export function AudienceSolutions() {
   );
 }
 
-/** Homepage section 10: real customer projects from /work. Nothing beyond the confirmed role is claimed. */
+/** Homepage section 10: website projects from /work. Copy stays on the confirmed client and job. */
 export function CustomerStories() {
-  const projects = WORK_PROJECTS.filter((p) => p.fit === "cover").slice(0, 4);
+  const projects = WORK_PROJECTS.filter(
+    (project): project is WorkProject & { image: string } =>
+      project.group === "websites" && typeof project.image === "string",
+  ).slice(0, 4);
   return (
     <section aria-labelledby="stories-heading" className="py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
@@ -109,7 +111,7 @@ export function CustomerStories() {
           <div className="max-w-2xl">
             <p className="type-label mb-2 text-primary">Customer work</p>
             <h2 id="stories-heading" className="type-h2 text-balance">
-              Businesses that run on Nisc Cloud.
+              Websites we have designed and built.
             </h2>
           </div>
           <Link to="/work" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline">
@@ -120,30 +122,25 @@ export function CustomerStories() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {projects.map((project) => (
             <li key={project.id}>
-              <a
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/work"
                 className="group block overflow-hidden rounded-3xl border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <img
                   src={project.image}
-                  alt={`${project.name} website`}
+                  alt={project.imageAlt ?? `${project.client} project`}
                   loading="lazy"
                   decoding="async"
                   className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
                 <span className="block p-5">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="font-semibold">{project.name}</span>
-                    <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" aria-hidden />
+                    <span className="font-semibold">{project.client}</span>
+                    <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary" aria-hidden />
                   </span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{project.summary}</span>
-                  <span className="mt-3 inline-flex rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                    {project.role}
-                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{project.job}</span>
                 </span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
