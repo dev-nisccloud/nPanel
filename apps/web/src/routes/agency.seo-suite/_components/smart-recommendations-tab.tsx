@@ -93,7 +93,7 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
         <div>
           <h2 className="text-sm font-semibold tracking-tight">Smart Recommendations</h2>
           <p className="text-xs text-muted-foreground">
-            AI-powered insights and actionable opportunities
+            From the latest stored audit, content gaps and business profile
           </p>
         </div>
         {!isCustomer && (

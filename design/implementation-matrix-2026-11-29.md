@@ -24,6 +24,14 @@ Other workflows (system stack, WordPress plugin check and release) are manual on
 - Production migrations target the VM's Postgres, while the production services use `DATABASE_URL_PRODUCTION`. Whether those are the same database is unconfirmed.
 - Migrations run on every push to `production`, so a merge is a migration.
 
+**Migrations after merging `staging` (1 Dec).** `staging` and `production` already record staging's 0079–0083 (storage, sales service orders). This branch's migrations now follow them:
+- 0084 CRM service routing, renamed from 0082 and re-dated. The old date was older than what production records, so the migrator would have skipped it. It is idempotent, because the staging database already ran it.
+- 0085 AI action framework.
+- 0086 schema drift.
+- 0087 business profile.
+
+`verify-migrations.ts` checks five cases: clean, production-like, staging-like, missing history rows, and pushed columns.
+
 **Development environment.**
 - The Codespace is 2 cores, 8 GB RAM and 32 GB disk, with the disk 90% full.
 - `apps/server/.env` uses a shared Supabase database. Its staging worker endpoints, staging SES configuration set and M-Pesa sandbox suggest it is the staging database; unconfirmed.
@@ -60,13 +68,13 @@ Billing stays subscription, resource and usage based. Execution cost (`estimated
 | Capability | Status | Evidence | Gap / next step |
 | --- | --- | --- | --- |
 | Tool execution log | Partial (Zepo tools); action events done for registry actions | `zeepo_ai_tool_invocation` (status queued→running→succeeded/failed/cancelled, args, result, team) | No `proposed / awaiting_approval / approved / rejected / rolled_back` states, no cost estimate, no verification result |
-| Write actions through Zepo | Partial | `routers/zeepo-ai/ops-tools.ts`: only `create_support_ticket`, `submit_creative_brief` write; rest read-only | No approval step; no action registry with risk level / entitlement / reversibility |
+| Write actions through Zepo | Partial | `routers/zeepo-ai/ops-tools.ts`: `create_support_ticket`, `submit_creative_brief` write; `propose_campaign_send` (1 Dec, uncommitted, `lib/zepo-action-proposals.ts`) only creates an `outreach.campaign.send` approval request as the signed-in user, recorded with `requested_via = zepo` | Zepo has no approve, execute or policy tool. Only one registry action exists, so only one proposal tool; more follow as handlers are added to the registry |
 | Approval + Autopilot policies | Done for Outreach send (30 Nov, uncommitted, migration 0083 not applied anywhere but local) | `ai_action`, `ai_action_event` (append-only), `ai_action_policy`, `ai_action_policy_event` (append-only); `lib/ai-action-rules.ts` (11-state lifecycle, policy modes), `lib/ai-action-service.ts`, `lib/ai-action-registry.ts`, `lib/nisc-em-start-dispatch.ts` (single guarded send start), `routers/ai-actions.ts`, `/$slug/ai-actions` | Autopilot is defined but not selectable (fails closed to approval). Only `outreach.campaign.send` is operational; other registry entries are planned. Transactional email is not under policy |
 | AI credits / metering | Done | `zeepo_ai_token_ledger`, `zeepo_ai_usage_event`, `nisc_client_subscription_usage` | Actions need to reserve/debit credits against these, not a new ledger |
 | Audit trail | Done (pattern) | `*_activity_log` tables, `user_activity_log`, `agency_permission_denial_log` | Action framework should write here |
-| Business context (brand facts, voice, offers) | Missing | Only scattered fields (`seo_suite_project.brandEntities`, Zepo memory) | Team-level fact sheet used by SEO, Outreach and Zepo; also the guardrail against invented claims |
+| Business context (brand facts, voice, offers) | Partial (1 Dec, uncommitted, migration 0087) | `business_profile` + append-only `business_profile_event`; `lib/business-profile-rules.ts` (limits, prompt block labelled as data, banned claims, expired offers dropped); `lib/business-profile-service.ts` (`getBusinessContext`); `routers/business-profile.ts`; Settings > Business Profile. People edit it (owner, `team_settings.business_profile` write, agency admins); API keys and AI cannot | Read by Zepo, the Outreach AI email builder, and SEO recommendations (1 Dec, uncommitted). Recommendations use the stored audit, content gaps and profile, and no longer insert a fake keyword count |
 | Recurring workflows / scheduler | Partial | QStash one-off jobs (`lib/qstash/*`); only recurring schedule is `SUBSCRIPTION_RENEWAL_REMINDERS_CRON`. Rank tracker stores `schedule` + computes `nextRunAt` (`lib/seo-suite-jobs.ts`) but nothing picks up due trackers | One dispatcher cron that finds due work (rank checks, audits, prompt runs, reports) and enqueues existing workers |
-| Agentic SEO / AI Search | Partial | Keyword research, rank, audit, backlinks, AI visibility, prompt explorer, alerts, reports all exist (staff). `generateRecommendations` inserts a placeholder (TODO) | Real recommendations from audit + GSC + AI visibility; "fix" objects (title/meta/schema/redirect); apply path (see question on deployment) |
+| Agentic SEO / AI Search | Partial | Keyword research, rank, audit, backlinks, AI visibility, prompt explorer, alerts, reports all exist (staff). `generateRecommendations` now rebuilds open recommendations from the latest completed audit, stored content gaps and the business profile (1 Dec, uncommitted) | Still missing: GSC and AI-visibility evidence, fix objects (title/meta/schema/redirect), and an apply path |
 | Agentic Nisc Outreach | Partial | Campaign send via QStash, dispatcher lease (`nisc_em_dispatcher_lease`), quota reservations unique per send job, suppression, SES message id unique; AI email builder (`email-builder` routers, `lib/qstash/email-builder-ai`) | Approval before send, scope hash, email allowance, UNCERTAIN outcomes and suppression recheck now done (30 Nov). Still missing: campaign draft from business context, recurring newsletters, result report |
 | Expert-managed mode | Partial | Contact flow `service=market`, `#managed` sections on site | Managed work should run through the same action records (staff as actor) so customers see one history |
 

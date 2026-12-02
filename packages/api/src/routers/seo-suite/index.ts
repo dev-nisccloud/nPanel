@@ -61,6 +61,7 @@ import {
   seoSuiteProcedureName,
   type TeamSeoEntitlement,
 } from "../../lib/seo-suite-entitlements";
+import { refreshSeoRecommendations } from "../../lib/seo-recommendation-refresh";
 import { assertTeamPermission } from "../../lib/team-permissions/assert";
 import { getUserTeamIds } from "../imagegen-studio/team-scope";
 
@@ -2151,24 +2152,11 @@ export const seoSuiteRouter = router({
     .mutation(async ({ ctx, input }) => {
       const user = getSeoSuiteActor(ctx);
       const project = await getProjectOrThrow(user, input.projectId);
-      // TODO: Implement AI-powered recommendation engine
-      // For now, return placeholder recommendations
-      const { seoSuiteRecommendation } = await import("@npanel/db/schema");
-      const recommendations = [
-        {
-          id: crypto.randomUUID(),
-          projectId: project.id,
-          type: "quick_win",
-          category: "keyword",
-          title: "Add high-volume keywords to rank tracker",
-          description: "We found 15 keywords with search volume >1000 that you're not tracking yet",
-          impact: "medium",
-          effort: "low",
-          priority: 80,
-        },
-      ];
-      await db.insert(seoSuiteRecommendation).values(recommendations);
-      return recommendations;
+      return refreshSeoRecommendations({
+        projectId: project.id,
+        teamId: project.teamId,
+        domain: project.primaryDomain,
+      });
     }),
 
   listRecommendations: seoSuiteProcedure

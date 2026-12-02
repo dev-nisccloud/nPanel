@@ -30,6 +30,7 @@ import {
 	DEFAULT_DOMAIN_EXTENSIONS,
 } from "../../lib/agent-internal-tools";
 import { createAiSupportTicket } from "../../lib/create-ai-support-ticket";
+import { zepoProposeCampaignSend } from "../../lib/zepo-action-proposals";
 import {
 	checkDomainAvailabilityArgsSchema,
 	getCloudPlansArgsSchema,
@@ -64,6 +65,7 @@ export const ZEEPO_AI_OPS_TOOL_NAMES = [
 	"marketing_email",
 	"marketing_seo",
 	"submit_creative_brief",
+	"propose_campaign_send",
 ] as const;
 
 export type ZeepoAiOpsToolName = (typeof ZEEPO_AI_OPS_TOOL_NAMES)[number];
@@ -349,6 +351,18 @@ export const ZEEPO_AI_OPS_CLIENT_TOOLS = [
 				timelineEndDate: { type: "string", description: "ISO date if known." },
 			},
 			required: ["name", "background", "objectives", "requirements"],
+		},
+	},
+	{
+		name: "propose_campaign_send",
+		description:
+			"Request approval to send an existing Nisc Outreach email campaign (draft or scheduled). This does NOT send anything: it creates an approval request that a person must approve and then start from the Approvals page. Only call it when the user asks for the campaign to be sent or scheduled. Get the campaign id from marketing_email list_campaigns first. Afterwards, tell the user that nothing has been sent yet and where to approve it. Never say a campaign was sent because of this tool.",
+		input_schema: {
+			type: "object" as const,
+			properties: {
+				campaignId: { type: "string", description: "Campaign id from marketing_email." },
+			},
+			required: ["campaignId"],
 		},
 	},
 ] as const satisfies ReadonlyArray<{
@@ -792,6 +806,21 @@ export async function executeZeepoAiOpsTool(
 		} catch (e) {
 			if (e instanceof TRPCError) return { error: e.message };
 			return toolError("Could not submit creative brief", e);
+		}
+	}
+
+	if (name === "propose_campaign_send") {
+		const parsed = z.object({ campaignId: z.string().trim().min(1).max(200) }).safeParse(input);
+		if (!parsed.success) return { error: parsed.error.message };
+		try {
+			return await zepoProposeCampaignSend({
+				userId,
+				userRole: params.userRole,
+				teamId,
+				campaignId: parsed.data.campaignId,
+			});
+		} catch (e) {
+			return toolError("Could not request approval", e);
 		}
 	}
 

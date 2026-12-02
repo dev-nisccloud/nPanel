@@ -8,6 +8,7 @@ import { useTeamPermissions } from "@/contexts/team-permissions-context";
 import { trpc } from "@/utils/trpc";
 
 import { BillingSettingsSection } from "./billing-settings-section";
+import { BusinessProfileSection } from "./business-profile-section";
 import { ActiveInvitationsSection } from "./active-invitations-section";
 import { MembersSection } from "./members-section";
 import { UserPermissionsSection } from "./user-permissions-section";
@@ -15,6 +16,7 @@ import { TeamHeader, TeamHeaderSkeleton } from "./team-header";
 
 const ALL_TABS = [
   { value: "billing", label: "Billing" },
+  { value: "business-profile", label: "Business profile" },
   { value: "invitations", label: "Invitations" },
   { value: "members", label: "Members" },
   { value: "user-permissions", label: "User Permissions" },
@@ -33,6 +35,7 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
   const visibleTabs = useMemo(() => {
     return ALL_TABS.filter((tab) => {
       if (tab.value === "billing") return can("billing.team_billing", "read");
+      if (tab.value === "business-profile") return true;
       if (tab.value === "invitations") return can("team_settings.invitations", "read");
       if (tab.value === "members") return can("team_settings.members", "read");
       if (tab.value === "user-permissions") return isOwner;
@@ -56,7 +59,7 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
       <div className="@container/main flex flex-col px-4 py-4 md:px-6 md:py-6 lg:px-8">
         <SettingsPageShell
           title="Settings"
-          description="Manage your company billing, invitations, and members"
+          description="Manage your company profile, billing, invitations, and members"
           tabs={ALL_TABS}
           activeTab={activeTab}
           onTabChange={setActiveTab}
@@ -76,7 +79,7 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
       <div className="@container/main flex flex-col px-4 py-4 md:px-6 md:py-6 lg:px-8">
         <SettingsPageShell
           title="Settings"
-          description="Manage your company billing, invitations, and members"
+          description="Manage your company profile, billing, invitations, and members"
           tabs={visibleTabs}
           activeTab={resolvedTab}
           onTabChange={setActiveTab}
@@ -96,7 +99,7 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
     <div className="@container/main flex flex-col px-4 py-4 md:px-6 md:py-6 lg:px-8">
       <SettingsPageShell
         title="Settings"
-        description="Manage your company billing, invitations, members, and user access"
+        description="Manage your company profile, billing, invitations, members, and user access"
         tabs={visibleTabs}
         activeTab={resolvedTab}
         onTabChange={setActiveTab}
@@ -111,6 +114,7 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
           </div>
         ) : null}
         {resolvedTab === "billing" && <BillingSettingsSection teamId={teamId} />}
+        {resolvedTab === "business-profile" && <BusinessProfileSection teamSlug={teamSlug} />}
         {resolvedTab === "invitations" && <ActiveInvitationsSection teamId={teamId} />}
         {resolvedTab === "members" && <MembersSection teamId={teamId} />}
         {resolvedTab === "user-permissions" && <UserPermissionsSection teamId={teamId} />}

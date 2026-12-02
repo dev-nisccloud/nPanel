@@ -151,7 +151,8 @@ export async function proposeCampaignSend(params: {
   teamId: string;
   campaignId: string;
   actor: { kind: "user"; userId: string };
-  requestedVia: "user" | "api_key";
+  /** "zepo": Zepo proposed it in the user's chat; the user is still the requester. */
+  requestedVia: "user" | "api_key" | "zepo";
   idempotencyKey?: string | null;
 }): Promise<AiActionRow> {
   const def = getOperationalAction(OUTREACH_SEND_ACTION);
@@ -259,7 +260,7 @@ export async function proposeCampaignSend(params: {
         fromStatus: null,
         toStatus: "awaiting_approval",
         note: policy.mode === "autopilot" ? "Autopilot is not available; approval is required." : null,
-        data: { policyMode: policy.mode, scopeHash: scope.hash },
+        data: { policyMode: policy.mode, scopeHash: scope.hash, requestedVia: params.requestedVia },
         createdAt: now,
       });
       return row!;

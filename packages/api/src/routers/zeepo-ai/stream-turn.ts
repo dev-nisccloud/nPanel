@@ -77,6 +77,7 @@ import {
 	stripZeepoAiOpsToolResultForModel,
 } from "./ops-tools";
 import { maybeAutoTitleZeepoAiSession } from "./title";
+import { getBusinessContext } from "../../lib/business-profile-service";
 
 export type ZeepoAiStreamEvent =
 	| { type: "message_start"; userMessageId: string; assistantMessageId: string; modelId: string }
@@ -935,6 +936,13 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 		systemParts.push(
 			buildZeepoAiSupportOverlayPrompt(isGuestSupport || !teamId ? "guest" : "customer"),
 		);
+	}
+	if (teamId && !isGuestSupport) {
+		try {
+			systemParts.push((await getBusinessContext(teamId)).text);
+		} catch (e) {
+			console.warn("[zeepo-ai] business profile unavailable", e instanceof Error ? e.message : e);
+		}
 	}
 
 	const assetsBlock = buildZeepoAiSessionAssetsBlock(allSessionAttachments);
