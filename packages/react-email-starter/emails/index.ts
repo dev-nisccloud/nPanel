@@ -33,4 +33,5 @@ export { CampaignScheduledEmail } from './campaign-scheduled-email';
 export { CampaignCancelledEmail } from './campaign-cancelled-email';
 export { EmailOtpEmail } from './email-otp';
 export { CheckoutEmailCodeEmail } from './checkout-email-code';
+export { NewLeadEmail } from './new-lead-email';
 export { StorefrontWelcomeEmail } from './storefront-welcome-email';

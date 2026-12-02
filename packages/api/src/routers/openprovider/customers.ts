@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { router, protectedProcedure, publicProcedure } from '../../trpc';
+// Every procedure in this file is Nisc HQ staff only (see agencyStaffProcedure in trpc.ts).
+import { router, agencyStaffProcedure as protectedProcedure, publicProcedure } from '../../trpc';
 import { submitContactEmailVerification } from '../../lib/openprovider-contact-verification';
 import { createOpenProviderClient, OpenProviderApiError } from '../../lib/openprovider-client';
 import { assertAgencySuperAdmin } from '../../lib/domain-transfer-access';

@@ -1,8 +1,17 @@
 import { TRPCError } from "@trpc/server";
 import { and, db, eq, ilike, inArray, sql } from "@npanel/db";
-import { ensureWebsiteLeadsPipeline } from "@npanel/db/crm/website-leads";
-import { crmCompany, crmContact, crmDeal, crmNote, user } from "@npanel/db/schema";
+import { ensureServicePipeline } from "@npanel/db/crm/website-leads";
+import { crmCompany, crmContact, crmDeal, crmNote, crmTask, user } from "@npanel/db/schema";
 import { nanoid } from "nanoid";
+import { addBusinessMinutes } from "./business-hours";
+import {
+  FIRST_REPLY_TASK_KIND,
+  findNpanelTeamForEmail,
+  pickPipelineOwner,
+  replyMinutesFor,
+} from "./crm-lead-workflow";
+import { pipelineKeyForLead } from "./lead-routing";
+import { LEAD_STATUS_REVIEW, LEAD_STATUS_SPAM, type LeadScreening } from "./lead-screening";
 
 const SERVICES: Record<string, string> = {
   create: "Brand & Web Design",
@@ -41,7 +50,25 @@ export type WebsiteLeadInput = {
   plan?: string;
   planPrice?: string;
   source: "contact" | "chat";
+  attribution?: {
+    channel?: string;
+    source?: string;
+    medium?: string;
+    campaign?: string;
+    term?: string;
+    landing?: string;
+    referrer?: string;
+    firstChannel?: string;
+    firstSource?: string;
+  };
 };
+
+function storedAttribution(input: WebsiteLeadInput) {
+  const value = input.attribution;
+  if (!value) return undefined;
+  const entries = Object.entries(value).filter(([, item]) => typeof item === "string" && item.trim());
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
 
 function splitName(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -123,32 +150,40 @@ async function findSimilarCompany(
   return matches.find((row) => row.isActive) ?? matches[0] ?? null;
 }
 
+function leadDetails(input: WebsiteLeadInput, label: string, budgetLabel: string | null) {
+  const message = input.message?.trim() || "";
+  const planBits = [
+    input.plan?.trim() ? `Plan: ${input.plan.trim()}` : null,
+    input.planPrice?.trim() ? `Quoted price: KES ${input.planPrice.trim()}` : null,
+  ].filter(Boolean);
+  return [
+    message,
+    `Service: ${label}`,
+    budgetLabel ? `Budget: ${budgetLabel}` : null,
+    ...planBits,
+    input.source === "chat" ? "Submitted from the website chat form." : "Submitted from the website contact form.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export async function ingestWebsiteLead(input: WebsiteLeadInput) {
-  const ownerId = await agencyOwnerId();
+  const defaultOwnerId = await agencyOwnerId();
   const person = splitName(input.name);
   const email = input.email.trim().toLowerCase();
   const phone = input.phone?.trim() || null;
   const companyName = input.company?.trim() || "";
   const label = serviceLabel(input);
   const budget = budgetInfo(input.budget);
-  const message = input.message?.trim() || "";
-  const planBits = [
-    input.plan?.trim() ? `Plan: ${input.plan.trim()}` : null,
-    input.planPrice?.trim() ? `Quoted price: KES ${input.planPrice.trim()}` : null,
-  ].filter(Boolean);
-  const detailLines = [
-    message,
-    `Service: ${label}`,
-    budget.label ? `Budget: ${budget.label}` : null,
-    ...planBits,
-    input.source === "chat" ? "Submitted from the website chat form." : "Submitted from the website contact form.",
-  ].filter(Boolean);
-  const details = detailLines.join("\n");
+  const details = leadDetails(input, label, budget.label);
   const dealName = `${label} — ${companyName || person.fullName}`.slice(0, 180);
   const amount = budget.amount;
 
   return db.transaction(async (tx) => {
-    const pipeline = await ensureWebsiteLeadsPipeline(tx, ownerId);
+    const pipelineKey = pipelineKeyForLead(input);
+    const pipeline = await ensureServicePipeline(tx, pipelineKey, defaultOwnerId);
+    const ownerId = await pickPipelineOwner(tx, pipeline.pipelineId, pipeline.settings, defaultOwnerId);
+    const npanel = await findNpanelTeamForEmail(tx, email);
     const expectedRevenue =
       amount && pipeline.probability > 0
         ? ((Number(amount) * pipeline.probability) / 100).toFixed(2)
@@ -241,14 +276,16 @@ export async function ingestWebsiteLead(input: WebsiteLeadInput) {
       )
       .limit(1);
 
+    let dealId: string | null = null;
     if (!recentDeal) {
-      const dealId = nanoid();
+      dealId = nanoid();
       await tx.insert(crmDeal).values({
         id: dealId,
         name: dealName,
         description: details,
         companyId,
         primaryContactId: contactId,
+        npanelTeamId: npanel?.teamId ?? null,
         pipelineId: pipeline.pipelineId,
         stageId: pipeline.stageId,
         amount,
@@ -263,9 +300,12 @@ export async function ingestWebsiteLead(input: WebsiteLeadInput) {
           budget: input.budget ?? null,
           budgetLabel: budget.label,
           plan: input.plan ?? null,
+          serviceName: input.serviceName ?? null,
+          message: input.message?.trim() || null,
+          attribution: storedAttribution(input) ?? null,
         },
         externalSystem: "website",
-        createdById: ownerId,
+        createdById: defaultOwnerId,
         ownerId,
       });
 
@@ -275,10 +315,127 @@ export async function ingestWebsiteLead(input: WebsiteLeadInput) {
         contactId,
         companyId,
         dealId,
-        createdById: ownerId,
+        createdById: defaultOwnerId,
+      });
+
+      const receivedAt = new Date();
+      await tx.insert(crmTask).values({
+        id: nanoid(),
+        title: `Reply to ${person.fullName}`,
+        description: `First reply to a website enquiry about ${label}.`,
+        status: "todo",
+        priority: "high",
+        contactId,
+        companyId,
+        dealId,
+        assignedToId: ownerId,
+        dueDate: addBusinessMinutes(receivedAt, replyMinutesFor(pipeline.settings)),
+        customFields: { kind: FIRST_REPLY_TASK_KIND },
+        externalSystem: "website",
+        createdById: defaultOwnerId,
       });
     }
 
-    return { ok: true as const };
+    return {
+      ok: true as const,
+      contactId,
+      dealId,
+      serviceLabel: label,
+      budgetLabel: budget.label,
+      companyName: companyName || null,
+      ownerId,
+      existingCustomer: Boolean(npanel),
+    };
+  });
+}
+
+export type HeldLeadRecord = {
+  screening: LeadScreening & {
+    override?: "approved";
+    reviewedBy?: string;
+    reviewedAt?: string;
+  };
+  heldLead?: WebsiteLeadInput;
+  repeatSubmissions?: number;
+};
+
+/**
+ * Keep a lead that screening flagged out of the sales pipeline. It becomes a hidden contact in
+ * the "Needs review" state with the original enquiry stored, so staff can approve it (which then
+ * creates the company and deal as normal) or mark it as spam. No deal, no assignment, no reply.
+ */
+export async function holdWebsiteLead(input: WebsiteLeadInput, screening: LeadScreening) {
+  const ownerId = await agencyOwnerId();
+  const person = splitName(input.name);
+  const email = input.email.trim().toLowerCase();
+  const phone = input.phone?.trim() || null;
+  const reasonNote = [
+    `Held for review (score ${screening.score}).`,
+    ...screening.reasons.map((r) => `- ${r.label}`),
+  ].join("\n");
+
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({
+        id: crmContact.id,
+        leadStatus: crmContact.leadStatus,
+        customFields: crmContact.customFields,
+      })
+      .from(crmContact)
+      .where(ilike(crmContact.email, email))
+      .limit(1);
+
+    let contactId: string;
+    if (!existing) {
+      contactId = nanoid();
+      await tx.insert(crmContact).values({
+        id: contactId,
+        firstName: person.firstName,
+        lastName: person.lastName,
+        fullName: person.fullName,
+        email,
+        phone,
+        leadSource: "Website",
+        leadStatus: LEAD_STATUS_REVIEW,
+        isActive: false,
+        customFields: { form: input.source, screening, heldLead: input, attribution: storedAttribution(input) ?? null },
+        externalSystem: "website",
+        createdById: ownerId,
+        ownerId,
+      });
+    } else {
+      contactId = existing.id;
+      const previous = (existing.customFields ?? {}) as Record<string, unknown>;
+      const inQueue =
+        existing.leadStatus === LEAD_STATUS_REVIEW || existing.leadStatus === LEAD_STATUS_SPAM;
+      if (inQueue) {
+        // Already in the queue: keep its state, refresh the held enquiry and count the repeat.
+        await tx
+          .update(crmContact)
+          .set({
+            customFields: {
+              ...previous,
+              screening,
+              heldLead: input,
+              repeatSubmissions: (Number(previous.repeatSubmissions) || 0) + 1,
+            },
+            updatedAt: new Date(),
+          })
+          .where(eq(crmContact.id, contactId));
+      }
+      // A contact already in the pipeline is left alone; the held enquiry is kept as a note below.
+    }
+
+    const heldElsewhere = existing && !(existing.leadStatus === LEAD_STATUS_REVIEW || existing.leadStatus === LEAD_STATUS_SPAM);
+    await tx.insert(crmNote).values({
+      id: nanoid(),
+      content: heldElsewhere
+        ? `${reasonNote}\n\nA new enquiry was held and is not in the pipeline:\n${input.message?.trim() ?? ""}`
+        : reasonNote,
+      contactId,
+      createdById: ownerId,
+    });
+
+    return { ok: true as const, contactId, newlyHeld: !existing || Boolean(heldElsewhere), serviceLabel: serviceLabel(input) };
   });
 }

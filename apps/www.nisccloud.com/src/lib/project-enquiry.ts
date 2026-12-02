@@ -35,7 +35,11 @@ export type ProjectEnquiry = {
   company: string;
 };
 
-export function sendProjectEnquiry(offer: ProjectOffer, enquiry: ProjectEnquiry) {
+export function sendProjectEnquiry(
+  offer: ProjectOffer,
+  enquiry: ProjectEnquiry,
+  captchaToken?: string | null,
+) {
   const selected = offer.packages.find((item) => item.id === enquiry.packageId);
   const readyLabels = offer.readyOptions
     .filter((option) => enquiry.ready.includes(option.value))
@@ -64,5 +68,6 @@ export function sendProjectEnquiry(offer: ProjectOffer, enquiry: ProjectEnquiry)
     plan: selected?.name,
     message,
     source: "contact",
+    ...(captchaToken ? { captchaToken } : {}),
   });
 }

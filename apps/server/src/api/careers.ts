@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { auth } from "@npanel/auth";
 import { assertAgencyProcedureAccess } from "@npanel/api/lib/agency-permissions/assert";
 import { readCareerApplicationFile, submitCareerApplication } from "@npanel/api/lib/careers/applications";
+import { assertTurnstile } from "@npanel/api/lib/turnstile";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const recentApplies = new Map<string, number[]>();
@@ -46,6 +47,12 @@ export async function handleCareerApply(c: Context) {
 	}
 	if (textField(form, "website").trim()) {
 		return c.json({ ok: true });
+	}
+	try {
+		await assertTurnstile(textField(form, "captchaToken"), clientIp(c));
+	} catch (error) {
+		const message = error instanceof TRPCError ? error.message : "Please complete the security check.";
+		return c.json({ error: message }, 400);
 	}
 	const file = form.get("cv");
 	if (!(file instanceof File)) {

@@ -62,10 +62,10 @@ const showcaseBlocks: ShowcaseBlock[] = [
     tag: "Developer tools",
     artwork: <ServiceExperience mode="terminal" />,
     headline: "Developer tools when you need them.",
-    body: "Manage WordPress from the command line with WP-CLI, connect over SSH or SFTP, choose PHP 8.3, 8.2, 8.1, 8.0 or 7.4 for your site, and deploy with Git on the Performance plan.",
+    body: "Manage WordPress from the command line with WP-CLI, connect over SSH or SFTP, choose a supported PHP version for your site, and deploy with Git on the Performance plan.",
     bullets: [
       "WP-CLI, SSH and SFTP on every plan",
-      "PHP 8.3, 8.2, 8.1, 8.0 and 7.4",
+      "PHP 8.3, 8.4, 8.5 and 8.6, plus 8.2 until 31 December 2026",
       "Git integration on Performance",
     ],
     mockupRight: false,
@@ -213,7 +213,7 @@ export default function WordPressHostingPage() {
         },
         {
           q: "Which PHP versions can I use?",
-          a: "PHP 8.3, 8.2, 8.1, 8.0 and 7.4. Check that your theme and plugins support the version you choose.",
+          a: "Choose a PHP version that still receives security updates: 8.3, 8.4, 8.5 and 8.6, and 8.2 until 31 December 2026. PHP 8.1, 8.0 and 7.4 are no longer offered. The versions you can select are the ones installed for your plan in the hosting panel. Check that your theme and plugins support the version you choose.",
         },
         {
           q: "Do I get SSH and WP-CLI access?",

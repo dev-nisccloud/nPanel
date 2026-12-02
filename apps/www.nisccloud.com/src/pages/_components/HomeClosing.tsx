@@ -2,17 +2,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Building2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import ProposalEnquiry from "@/components/ProposalEnquiry.tsx";
+import { PRODUCTS, productMenuLabel } from "@/lib/product-names.ts";
 
-const selfServiceProducts = [
-  { label: "Domains", href: "/hosting/domains" },
-  { label: "Website hosting", href: "/hosting/web-hosting" },
-  { label: "Business email", href: "/hosting/email" },
-  { label: "VPS & servers", href: "/hosting/vps" },
-  { label: "SSL certificates", href: "/security/ssl" },
-  { label: "Microsoft 365", href: "/hosting/microsoft-365" },
-] as const;
+const selfServiceProducts = (["domains", "webHosting", "niscMail", "vps", "seo", "outreach"] as const).map((key) => ({
+  label: productMenuLabel(key),
+  href: PRODUCTS[key].href,
+}));
 
-/** Homepage close: self-service purchase on one side, the guided corporate enquiry on the other. */
+/** Homepage close: start on your own, or bring in our experts for managed, enterprise or professional work. */
 export default function HomeClosing() {
   return (
     <section
@@ -26,11 +23,11 @@ export default function HomeClosing() {
             id="closing-heading"
             className="type-h2 text-balance"
           >
-            Two ways to get started.
+            Get started your way.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Buy cloud products online in minutes, or tell us what your business
-            needs and we will prepare a proposal.
+            Choose a product and start today, or tell us what you need managed,
+            built or rolled out and we will prepare a proposal.
           </p>
         </div>
 
@@ -39,10 +36,10 @@ export default function HomeClosing() {
             <ShoppingCart className="mb-5 size-8" aria-hidden />
             <p className="type-label">Self-service</p>
             <h3 className="type-h3 mt-2">
-              Ready to buy? Start online.
+              Start on your own.
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-white/80">
-              Prices are shown before checkout. Manage everything afterwards in
+              Prices are shown before checkout. Activate and manage everything in
               nPanel.
             </p>
             <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -64,8 +61,8 @@ export default function HomeClosing() {
                 size="lg"
                 className="gap-2 rounded-[10px] bg-[#02070a] font-semibold text-white hover:bg-[#02070a]/85"
               >
-                <Link to="/hosting">
-                  Explore Cloud Products
+                <Link to="/pricing">
+                  Get Started
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </Button>
@@ -75,7 +72,7 @@ export default function HomeClosing() {
                 variant="ghost"
                 className="rounded-[10px] border border-white/40 font-semibold text-white hover:bg-white/20 hover:text-white"
               >
-                <Link to="/pricing">View pricing</Link>
+                <a href="#products">Explore Products</a>
               </Button>
             </div>
           </div>
@@ -87,10 +84,11 @@ export default function HomeClosing() {
               </span>
               <div>
                 <h3 className="type-h3">
-                  Discuss your project
+                  Talk to our experts
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Tell us what you need in three short steps. We will reply with
+                  Managed services, enterprise rollouts and professional projects.
+                  Tell us what you need in three short steps and we will reply with
                   the next step and, where it fits, a scoped proposal.
                 </p>
               </div>

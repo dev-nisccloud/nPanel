@@ -34,7 +34,7 @@ export const tasksRouter = router({
 
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      const data = await db.query.crmTask.findMany({
+      const dataQuery = db.query.crmTask.findMany({
         where: whereClause,
         with: {
           assignedTo: { columns: { id: true, name: true } },
@@ -44,10 +44,11 @@ export const tasksRouter = router({
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmTask)
         .where(whereClause);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,

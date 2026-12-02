@@ -6,8 +6,8 @@ import type { ShowcaseBlock } from "@/pages/_components/ServiceShowcaseSection.t
 const showcaseBlocks: ShowcaseBlock[] = [
   {
     tag: "Campaign Performance",
-    headline: "Every shilling tracked. Every lead attributed.",
-    body: "We set up conversion tracking before the first ad runs. You see how many leads and sales each campaign generated, not just clicks and impressions that do not pay the bills.",
+    headline: "Know what your advertising spends and what it delivers.",
+    body: "Agree the goals, see platform spend and follow the enquiries and sales your tracking can measure.",
     bullets: [
       "Google Tag Manager, Meta Pixel, and server-side tracking configured",
       "Weekly performance reports with cost-per-lead breakdowns",

@@ -243,9 +243,12 @@ export function SeoPlans({
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="plans-heading" className="type-h2 text-balance">
-            Three plans. One service.
+            Search Essentials, Search Growth and Enterprise
           </h2>
-          <p className="mt-3 text-lg text-muted-foreground">Search, Maps and AI-search work in every plan. Choose by how much ongoing work you need.</p>
+          <p className="mt-3 text-lg text-muted-foreground">
+            Search, Maps and AI answers in every plan, all run from nPanel. Choose by how much ongoing work you need, and{" "}
+            <a href="#managed" className="font-semibold text-primary underline-offset-4 hover:underline">add managed SEO</a> if you want our team to run it.
+          </p>
         </div>
 
         <div className="mt-12">
@@ -260,6 +263,25 @@ export function SeoPlans({
                 ))}
               </div>
             </>
+          ) : state.status === "unpublished" ? (
+            <div className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+              <div className="rounded-2xl border border-border bg-card p-6 text-left">
+                <p className="text-base font-semibold text-foreground">
+                  {SEO_PLANS.essentials.name} and {SEO_PLANS.growth.name} are not open for sign-up yet.
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Their prices will appear here as soon as they are published in nPanel. You can start with Enterprise today,
+                  or tell us what you need and we will let you know when your plan opens.
+                </p>
+                <a
+                  href="/contact?serviceName=SEO%20%26%20AI%20Search%20Optimization"
+                  className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Ask about availability
+                </a>
+              </div>
+              <EnterprisePlanCard matched={matched === "enterprise"} onSelect={onEnterprise} />
+            </div>
           ) : state.status === "error" ? (
             <div className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
               <Alert variant="destructive">

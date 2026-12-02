@@ -5,6 +5,8 @@ import {
   adminAcController,
 } from "@npanel/auth/admin-access";
 
+import { forgetSessionCheckAfterAuthCall } from "@/lib/session-gate";
+
 function normalizeOrigin(value: string | undefined): string | undefined {
   if (!value) return undefined;
   const trimmed = value.trim();
@@ -28,6 +30,9 @@ export const authClient = createAuthClient({
   baseURL,
   fetchOptions: {
     credentials: "include",
+    onResponse(context) {
+      forgetSessionCheckAfterAuthCall(String(context.request.url));
+    },
     onError(e) {
       console.error("Auth client error:", e);
     },

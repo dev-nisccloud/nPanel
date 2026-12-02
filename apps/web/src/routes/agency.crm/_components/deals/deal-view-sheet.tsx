@@ -75,7 +75,10 @@ export function DealViewSheet({
             </div>
           ) : (
             <div className="mt-6 space-y-4">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Button asChild size="sm">
+                  <Link to={`/hq/crm/deals/${deal.id}`}>Open deal page</Link>
+                </Button>
                 <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                   <Pencil className="mr-2 h-4 w-4" />
                   Edit

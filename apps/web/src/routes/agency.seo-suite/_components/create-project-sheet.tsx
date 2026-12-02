@@ -25,6 +25,7 @@ import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { trpc } from "@/utils/trpc";
 import { captureEvent } from "@/lib/posthog";
 import { parseCommaList } from "./seo-suite-utils";
+import { useSeoSuiteScope } from "./seo-suite-scope";
 
 const FormSchema = z.object({
   name: z.string().min(1, "Name is required").max(200),
@@ -45,6 +46,7 @@ interface CreateProjectSheetProps {
 
 export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProjectSheetProps) {
   const utils = trpc.useUtils();
+  const { isCustomer, teamSlug } = useSeoSuiteScope();
 
   const createProject = trpc.seoSuite.createProject.useMutation({
     onSuccess: (project) => {
@@ -53,6 +55,7 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
       form.reset();
       onOpenChange(false);
       utils.seoSuite.listProjects.invalidate();
+      utils.seoSuite.teamUsage.invalidate();
       onSuccess?.(project.id);
     },
     onError: (error) => {
@@ -83,6 +86,7 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
       languageCode: data.languageCode,
       brandEntities: parseCommaList(data.brandEntities ?? ""),
       competitorDomains: parseCommaList(data.competitorDomains ?? ""),
+      ...(teamSlug ? { teamSlug } : {}),
     });
   };
 
@@ -97,7 +101,9 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
             <div>
               <SheetTitle>New SEO project</SheetTitle>
               <SheetDescription>
-                Track a client domain for research, ranks, audits, and AI visibility
+                {isCustomer
+                  ? "Add a website your plan covers for research, ranks, audits and AI visibility"
+                  : "Track a client domain for research, ranks, audits, and AI visibility"}
               </SheetDescription>
             </div>
           </div>

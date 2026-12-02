@@ -1,0 +1,20 @@
+---
+description: Develop only on npanel-ai-updates, keep gitignored env files when changing branches, and keep development off shared databases.
+alwaysApply: true
+---
+
+# Development branch
+
+Do all nPanel development on `npanel-ai-updates`. Do not check out, commit on, or develop on `staging` or `production`. (`main` was renamed to `staging` on 1 December 2026.)
+
+`staging` deploys to the staging environment and runs staging migrations on every push. `production` deploys to production and runs production migrations on every push. Both are updated only through the push flow in `git-push-flow.mdc`, and only when the user asks to push. Pushing `npanel-ai-updates` triggers no workflow.
+
+Before any branch switch:
+
+1. Copy every gitignored env file to a backup outside the repo. The ones in this repo are `apps/server/.env`, `apps/web/.env`, and `apps/www.nisccloud.com/.env`.
+2. Switch branches.
+3. If a working copy is missing or its checksum differs from the backup, copy the backup back. Do not commit env files.
+
+# Databases in development
+
+`apps/server/.env` in the Codespace points at a shared remote Supabase database, not a local one. Do not run migrations, seeds, backfills or write tests against it. Use the local test container (`npanel-pg-test`, `127.0.0.1:55432`) and pass `DATABASE_URL` explicitly. `db:migrate` and `drizzle-kit push` refuse a remote host read from that file unless `MIGRATE_CONFIRM_HOST` names it.

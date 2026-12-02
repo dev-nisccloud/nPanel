@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   DYNAMIC_PUBLIC_ROUTES,
+  NOINDEX_ROUTES,
   PERMANENT_REDIRECTS,
   PUBLIC_ROUTES,
   routeHtmlFile,
@@ -27,7 +28,15 @@ export function buildVercelConfig() {
     buildCommand: "cd ../.. && turbo build --filter=www.nisccloud.com",
     outputDirectory: "dist",
     trailingSlash: false,
-    headers: [{ source: "/(.*)", headers: SECURITY_HEADERS }],
+    headers: [
+      {
+        source: "/(.*)",
+        has: [{ type: "host", value: "staging.nisccloud.com" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      { source: "/(.*)", headers: SECURITY_HEADERS },
+      ...NOINDEX_ROUTES.map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
+    ],
     redirects: Object.entries(PERMANENT_REDIRECTS).map(([source, destination]) => ({
       source,
       destination,

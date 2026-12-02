@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { toast } from "@/components/ui/sonner";
 import { trpc } from "@/utils/trpc";
+import { useSeoSuiteScope } from "./seo-suite-scope";
 import { CheckCircle2Icon, XIcon, AlertTriangleIcon, TrendingUpIcon } from "lucide-react";
 import { useCredentialsConfigured } from "./credentials-banner";
 import { CREDENTIALS_TOAST, type SeoProject } from "./seo-suite-utils";
@@ -18,6 +19,7 @@ interface SmartRecommendationsTabProps {
 
 export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabProps) {
   const { configured } = useCredentialsConfigured();
+  const { isCustomer } = useSeoSuiteScope();
   const utils = trpc.useUtils();
 
   const recommendations = trpc.seoSuite.listRecommendations.useQuery(
@@ -94,6 +96,7 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
             AI-powered insights and actionable opportunities
           </p>
         </div>
+        {!isCustomer && (
         <Button
           variant="outline"
           size="sm"
@@ -115,12 +118,15 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
             "Generate Recommendations"
           )}
         </Button>
+        )}
       </div>
 
       {activeRecs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <p className="text-sm text-muted-foreground mb-4">
-            No recommendations yet. Click "Generate Recommendations" to get started.
+            {isCustomer
+              ? "No recommendations yet. They appear here after your site has been analysed."
+              : 'No recommendations yet. Click "Generate Recommendations" to get started.'}
           </p>
         </div>
       ) : (

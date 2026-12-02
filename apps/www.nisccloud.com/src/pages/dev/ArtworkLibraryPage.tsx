@@ -344,7 +344,7 @@ export const libraryArtworks: LibraryArtwork[] = [
     id: "cloud-ssl",
     title: "SSL certificate",
     purpose: "Certificate issuance and secure padlock state",
-    location: "/hosting/ssl, /security/ssl",
+    location: "/hosting/ssl",
     source: "cloud-art.tsx › SslArt",
     category: "cloud",
     kind: "authentic-ui",

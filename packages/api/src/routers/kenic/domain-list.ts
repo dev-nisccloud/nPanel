@@ -3,7 +3,8 @@ import { XMLParser } from "fast-xml-parser";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, isNotNull, isNull, like } from "@npanel/db";
 import { db } from "@npanel/db";
-import { protectedProcedure, router } from "../../trpc";
+import { protectedProcedure, agencyStaffProcedure, router } from "../../trpc";
+import { assertCanManageRegistrarDomain } from "../../lib/registrar-access";
 import { niscClientSubscription, niscProduct } from "@npanel/db/schema/products";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { team as teamTable } from "@npanel/db/schema/teams";
@@ -44,7 +45,7 @@ export const kenicDomainListRouter = router({
 	 * List all KENIC domains registered through this agency.
 	 * One row per unique primaryDomain (latest non-superseded subscription).
 	 */
-	list: protectedProcedure
+	list: agencyStaffProcedure
 		.input(z.object({}).optional().default({}))
 		.query(async () => {
 			try {
@@ -138,7 +139,8 @@ export const kenicDomainListRouter = router({
 	 */
 	info: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
-		.query(async ({ input }) => {
+		.query(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -309,7 +311,8 @@ export const kenicDomainListRouter = router({
 			domain: z.string().min(1),
 			nameservers: z.array(z.string().min(1)).min(1),
 		}))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -400,7 +403,8 @@ export const kenicDomainListRouter = router({
 			domain: z.string().min(1),
 			locked: z.boolean(),
 		}))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -454,7 +458,8 @@ export const kenicDomainListRouter = router({
 	 */
 	getAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
-		.query(async ({ input }) => {
+		.query(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			const domain = input.domain.trim();
 			const rows = await db
 				.select({
@@ -508,7 +513,8 @@ export const kenicDomainListRouter = router({
 	 */
 	regenerateAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			try {
 				const domain = input.domain.trim();
 				const authCode = await setKenicDomainAuthCode(domain);
@@ -550,7 +556,8 @@ export const kenicDomainListRouter = router({
 			domain: z.string().min(1),
 			authCode: z.string().min(1).max(128),
 		}))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			try {
 				const domain = input.domain.trim();
 				const trimmed = input.authCode.trim();

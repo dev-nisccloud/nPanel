@@ -4,19 +4,24 @@ export const HOME_FAQ_CATEGORIES = [
     label: "General",
     items: [
       {
-        question: "What does Nisc Cloud help with?",
+        question: "What is Nisc Cloud?",
         answer:
-          "We help businesses build, run and grow online. Build covers brand identity, websites, ecommerce and custom applications. Run covers domains, hosting, business email, servers and security. Grow covers SEO, paid media, social, content and marketing automation, with Zepo AI where it is available.",
+          "Nisc Cloud is a cloud hosting and business technology company. We provide cloud infrastructure, business email, intelligent marketing tools and AI-powered automation through one connected platform, nPanel. You can use every product on your own, and add managed services or specialist help whenever you need it.",
       },
       {
-        question: "Can I buy a product without talking to sales?",
+        question: "Can I buy and set up products without talking to sales?",
         answer:
-          "Yes. Domains, hosting, business email, servers and SSL certificates can be bought online with prices shown before checkout. Websites, software, marketing and larger infrastructure projects start with a conversation so we can scope them properly.",
+          "Yes. Domains, web and WordPress hosting, cloud instances (VPS), dedicated compute (VDS), bare metal servers, Nisc Mail, SSL certificates and the marketing and AI products can be bought online with prices shown before checkout, then activated and managed in nPanel.",
       },
       {
         question: "Who is Nisc Cloud for?",
         answer:
-          "Businesses that want their digital services in one place, developers who need hosting and server control, and agencies that manage services for several clients.",
+          "Businesses getting online or growing, enterprises that need scale and controls, agencies that manage websites for clients, and developers who want servers and tools they control.",
+      },
+      {
+        question: "What is the difference between self-service and managed?",
+        answer:
+          "Self-service means you buy, configure and run the product yourself in nPanel. Managed means you still use the same product, and pay Nisc Cloud to administer, optimise or carry out agreed work for you. Professional services, such as website design or custom software, are commissioned projects delivered by our specialists.",
       },
     ],
   },
@@ -26,82 +31,62 @@ export const HOME_FAQ_CATEGORIES = [
       {
         question: "What is nPanel?",
         answer:
-          "nPanel is the Nisc Cloud account workspace. Use it to manage the services you buy from us, such as domains, email and hosting, along with billing, support requests and project updates available to your account.",
+          "nPanel is the Nisc Cloud platform where you manage your products, team, billing, support and Zepo AI from one account.",
       },
       {
         question: "Can agencies manage several clients in nPanel?",
         answer:
-          "Yes. Agencies can organise separate client workspaces, assign services to each client, invite authorised users and switch between client accounts without sharing passwords.",
+          "Yes. Agencies can keep a separate workspace for each client, assign products to each one, invite authorised users and switch between client accounts without sharing passwords.",
       },
       {
         question: "Does nPanel include SSH access?",
         answer:
-          "Where it is enabled for your cloud server, you can use the built-in SSH terminal to access the server directly from nPanel. Availability depends on the server type and your account permissions.",
+          "Where it is enabled for your cloud server, you can use the built-in SSH terminal to reach the server directly from nPanel. Availability depends on the server type and your account permissions.",
       },
     ],
   },
   {
-    label: "Hosting & Domains",
+    label: "Cloud & Email",
     items: [
       {
-        question: "How fast can my website go live?",
+        question: "What are Cloud Instances, Dedicated Compute and Bare Metal?",
         answer:
-          "Domain registration is quick after checkout. Once you pick a hosting plan, we help you set up and move over if needed. A simple site can go live in hours. A full design project takes longer depending on the scope, and we will give you a clear timeline up front.",
+          "They are the three Compute products. Cloud Instances are virtual private servers (VPS). Dedicated Compute is virtual dedicated servers (VDS) with reserved resources. Bare Metal is dedicated physical servers configured to order.",
       },
       {
-        question: "What happens if my website goes down?",
+        question: "What uptime do you commit to?",
         answer:
-          "Report it any time through a support ticket. During working hours, our team also answers email, chat and phone enquiries. We work to restore service as quickly as possible against a 99.9% monthly uptime target on hosting plans, with service credits set out in our Terms of Service.",
+          "Hosting, email, cloud servers and domains carry a 99.9% monthly uptime commitment, with service credits set out in our Service Level Agreement.",
       },
       {
-        question: "Can I transfer my existing domain?",
+        question: "Can I transfer my existing domain or website?",
         answer:
-          "Yes. We support domain transfers and walk you through each step. Transfer timelines depend on your current registrar, and our team helps at no extra transfer fee from us.",
+          "Yes. Domain transfers can be started online. Website and email migrations are planned with our team so nothing is lost during the move.",
       },
       {
-        question: "Do you offer .co.ke and other domain endings?",
+        question: "What is Enterprise Hybrid Email?",
         answer:
-          "Yes. You can register .co.ke, .com, and many other endings. Search for the name you want, check out easily, and we help you point it to your hosting.",
+          "It combines Nisc Mail with Microsoft 365 or Google Workspace on the same domain, so you buy premium productivity licences only for the people who need them. Microsoft 365 and Google Workspace are supplied through our commercial arrangements with those vendors.",
       },
     ],
   },
   {
-    label: "Marketing & Branding",
+    label: "Marketing & AI",
     items: [
       {
-        question: "How long does SEO take to show results?",
+        question: "What does SEO & AI Search Optimization include?",
         answer:
-          "SEO is a steady process, and timing varies by your starting position, competition, website and approved scope. We agree measurable goals, report on the work completed and track relevant search visibility and enquiries. We do not guarantee rankings or AI citations.",
+          "Site audits, keyword research, rank tracking, reports and AI visibility checks across ChatGPT, Claude, Gemini and Perplexity, run from nPanel. You can use it yourself or add managed SEO. No provider can guarantee rankings or inclusion in AI answers.",
       },
       {
-        question: "What is AEO and GEO?",
+        question: "What is Nisc Outreach?",
         answer:
-          "SEO means Search Engine Optimization: improving useful pages so they can be discovered in search results. AEO means Answer Engine Optimization: presenting clear, accurate answers to customer questions. GEO means Generative Engine Optimization: improving how accurately your business and expertise can be represented in AI-generated answers. Local SEO, including Google Business Profile and map visibility, is a separate area. No provider can guarantee rankings or AI citations.",
+          "Nisc Outreach is our agentic email marketing product. It picks up your brand from your website, drafts campaigns from your objective, sends them to your lists after you approve, and reports on opens and clicks.",
       },
       {
-        question: "Do I need a minimum ad spend for paid advertising?",
+        question: "What can Zepo AI do?",
         answer:
-          "Yes. Our Ads Starter plan needs a minimum ad spend of KES 10,000 per month, separate from the management fee. That spend goes to the ad platforms. We will help you set a budget that matches your goals.",
-      },
-      {
-        question: "Can you manage my existing social media accounts?",
-        answer:
-          "Yes. We can take over existing accounts or set up new ones. We start with a review of what you have, then build a content plan that matches your brand and goals.",
-      },
-    ],
-  },
-  {
-    label: "Zepo AI",
-    items: [
-      {
-        question: "What is Zepo AI?",
-        answer:
-          "Zepo AI is the Nisc Cloud set of AI tools. In the services where it is available, it can support customer conversations, content drafts, follow-ups and repetitive workflows.",
-      },
-      {
-        question: "Do I need technical knowledge to use Zepo AI?",
-        answer:
-          "No. We set it up, train it on your brand voice, and manage the flows. You review outputs and approve what goes out. No coding needed.",
+          "Zepo AI is built into nPanel. It answers questions about your products, summarises email and drafts replies, generates documents and images, and prepares actions such as domain checks and plans with prices. Nothing is bought or sent until you confirm.",
       },
     ],
   },
@@ -111,17 +96,17 @@ export const HOME_FAQ_CATEGORIES = [
       {
         question: "How do I pay?",
         answer:
-          "Paying is simple. Checkout is built for everyday payment methods, and we can help you set up recurring billing for monthly services.",
+          "Pay by M-Pesa or card. Invoices are KRA eTIMS-compliant. Prices shown exclude 16% VAT.",
       },
       {
         question: "Is there a long contract?",
         answer:
-          "Web and WordPress hosting can be cancelled through nPanel at any time and remains active until the end of the paid billing period. Automatically provisioned products and consumed credits are not refundable after provisioning or use. Managed marketing, design and software work follows the approved proposal or service agreement.",
+          "No. Web and WordPress hosting can be cancelled in nPanel at any time and stay active until the end of the paid period. New web and WordPress hosting plans include a 7-day money-back guarantee on first purchases, not renewals. Servers, domain registrations and used AI credits are not refundable once provisioned, registered or used. Managed and professional services follow the approved proposal or service agreement.",
       },
       {
-        question: "What does the 30-day progress review mean?",
+        question: "How do I get support?",
         answer:
-          "For defined managed services, we agree first-month milestones during onboarding and review measurable progress within 30 days. Timing depends on the service, approved scope and required access.",
+          "Open a ticket in nPanel or ask Zepo AI. Critical incidents are supported 24/7. Other requests are handled Monday to Friday, 08:00–17:00 East Africa Time.",
       },
     ],
   },

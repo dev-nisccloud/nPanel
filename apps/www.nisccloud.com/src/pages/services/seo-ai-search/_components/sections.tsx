@@ -1,30 +1,34 @@
-import { ArrowRight, MapPin, MessageSquareText, Search } from "lucide-react";
+import { ArrowRight, CircleCheck, ListChecks, MapPin, MessageSquareText, PlugZap, ScanSearch, Search } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { SearchSurfacesArt } from "@/components/artwork/search-surfaces-art.tsx";
 import { SeoStory } from "@/components/artwork/npanel-stories";
 import { ClientLogoStrip } from "@/pages/_components/ClientLogoStrip.tsx";
-import { SEO_POLICY } from "@/lib/seo-ai-search.ts";
+import { ManagedOffer } from "@/pages/services/_components/ManagedOffer.tsx";
+import { SEO_LEAD_SERVICE, SEO_POLICY } from "@/lib/seo-ai-search.ts";
 
-export function SeoHero({ onFindPlan, onComparePlans }: { onFindPlan: () => void; onComparePlans: () => void }) {
+export function SeoHero({ onStart, onHowItWorks }: { onStart: () => void; onHowItWorks: () => void }) {
   return (
     <section aria-labelledby="seo-hero-heading" className="relative overflow-hidden px-4 pt-24 pb-10 md:px-8 lg:pb-14">
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_minmax(0,600px)] lg:gap-14">
         <div>
-          <p className="type-label text-primary">SEO &amp; AI Search Optimisation</p>
+          <p className="type-label text-primary">SEO &amp; AI Search Optimization</p>
           <h1 id="seo-hero-heading" className="type-h1 mt-4 text-balance">
-            Get found where your next customer searches.
+            Get found on Google. Get discovered in AI answers.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Google, Maps and AI answers, worked on every month. Search positions, clicks, top pages, queries, traffic and your reports show in nPanel automatically.
+            Audit your website, track your visibility and let AI plan and carry out approved improvements, all in nPanel.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" className="min-h-12 gap-2 rounded-2xl px-8 font-bold shadow-lg shadow-primary/30" onClick={onFindPlan}>
-              Find my plan <ArrowRight className="size-4" aria-hidden />
+            <Button size="lg" className="min-h-12 gap-2 rounded-2xl px-8 font-bold shadow-lg shadow-primary/30" onClick={onStart}>
+              Start optimizing <ArrowRight className="size-4" aria-hidden />
             </Button>
-            <Button size="lg" variant="outline" className="min-h-12 rounded-2xl px-8 font-semibold" onClick={onComparePlans}>
-              Compare plans
+            <Button size="lg" variant="outline" className="min-h-12 rounded-2xl px-8 font-semibold" onClick={onHowItWorks}>
+              See how it works
             </Button>
           </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Prefer us to run it? <a href="#managed" className="font-semibold text-primary underline-offset-4 hover:underline">Add managed SEO</a>
+          </p>
         </div>
         <SearchSurfacesArt />
       </div>
@@ -128,36 +132,68 @@ export function SearchSurfaces() {
   );
 }
 
-const FIRST_30_DAYS = [
-  { title: "Understand your business", body: "We learn what you sell and who buys it, and set a baseline for your search visibility." },
-  { title: "Agree priorities", body: "We agree the highest-priority improvements with you." },
-  { title: "Do the first work", body: "We complete the initial work within your plan’s scope." },
-  { title: "Review and plan ahead", body: "We review progress with you and set the next priorities." },
+const HOW_IT_WORKS = [
+  { icon: PlugZap, title: "Connect your site", body: "Link your website, Google Search Console and Google Analytics to nPanel." },
+  { icon: ScanSearch, title: "Audit and track", body: "See technical issues, search positions, clicks, top pages and how AI tools describe your business." },
+  { icon: ListChecks, title: "Plan improvements", body: "AI turns what it finds into a prioritised list of changes for your pages and business details." },
+  { icon: CircleCheck, title: "Approve and apply", body: "Review each change before it runs, or allow selected tasks within limits you set." },
 ];
 
-export function FirstThirtyDays() {
+export function HowItWorks() {
   return (
-    <section id="first-30-days" aria-labelledby="first-30-heading" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-20">
+    <section id="how-it-works" aria-labelledby="how-it-works-heading" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
-        <h2 id="first-30-heading" className="type-h2 text-balance">
-          Your first 30 days
+        <h2 id="how-it-works-heading" className="type-h2 max-w-3xl text-balance">
+          How it works
         </h2>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          Run your search work yourself in nPanel, with AI doing the heavy lifting and you deciding what goes live.
+        </p>
         <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {FIRST_30_DAYS.map((step, i) => (
-            <li key={step.title} className="rounded-2xl border border-border bg-card p-6">
-              <span className="flex size-10 items-center justify-center rounded-full border-2 border-primary/30 bg-primary/[0.06] font-bold text-primary">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{step.body}</p>
+          {HOW_IT_WORKS.map(({ icon: Icon, title, body }, i) => (
+            <li key={title} className="rounded-2xl border border-border bg-card p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-full border-2 border-primary/30 bg-primary/[0.06] font-bold text-primary">
+                  {i + 1}
+                </span>
+                <Icon className="size-5 text-primary" aria-hidden />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
             </li>
           ))}
         </ol>
+        <div className="mt-8 rounded-2xl border border-border bg-muted/30 p-6">
+          <h3 className="text-lg font-semibold">Choose how much you hand over</h3>
+          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
+            Review actions before they run, or allow selected tasks within limits you set. See what happened, pause future work and bring in our team when needed.
+          </p>
+        </div>
         <p className="mt-6 max-w-3xl text-sm text-muted-foreground">
           We don’t promise rankings. {SEO_POLICY.expectation}
         </p>
       </div>
     </section>
+  );
+}
+
+const MANAGED_STEPS = [
+  { title: "Understand your business", body: "We learn what you sell and who buys it, and set a baseline for your search visibility." },
+  { title: "Agree priorities", body: "We agree the highest-priority improvements with you." },
+  { title: "Carry out the work", body: "Our specialists make the agreed improvements in the same nPanel workspace you use." },
+  { title: "Report and plan ahead", body: "We report on progress, review it with you and set the next priorities." },
+];
+
+export function ManagedSeo() {
+  return (
+    <ManagedOffer
+      label="Managed SEO"
+      headline="Want us to run it for you?"
+      body="Add managed SEO. Our specialists work in the same platform, carry out the agreed improvements and report on progress."
+      steps={MANAGED_STEPS}
+      contactHref={`/contact?service=${SEO_LEAD_SERVICE}&serviceName=${encodeURIComponent("Managed SEO")}`}
+      note="Quoted to your scope. Available alongside any plan."
+    />
   );
 }
 
@@ -188,10 +224,7 @@ export function SampleReport() {
             ))}
           </dl>
         </div>
-        <figure>
-          <SeoStory />
-          <figcaption className="mt-3 text-center text-sm text-muted-foreground">Sample report. Illustrative data, not a client’s results.</figcaption>
-        </figure>
+        <SeoStory />
       </div>
     </section>
   );

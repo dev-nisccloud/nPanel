@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
 import { trpcMutation } from "@/lib/domain-search/api.ts";
 import { getAttribution } from "@/lib/attribution.ts";
 import { trackEvent } from "@/lib/track.ts";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils.ts";
 /** Values map onto the service keys the existing lead API already receives from the contact form. */
 const serviceOptions = [
   { id: "web", value: "create", label: "Website or online store" },
-  { id: "software", value: "custom", label: "Custom software or app" },
+  { id: "software", value: "software", label: "Custom software or app" },
   { id: "cloud", value: "launch", label: "Cloud infrastructure" },
   { id: "growth", value: "market", label: "Marketing and growth" },
   { id: "ai", value: "automate", label: "AI and automation" },
@@ -96,6 +97,7 @@ export default function ProposalEnquiry({ source = "homepage" }: { source?: stri
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const started = useRef(false);
   const openedAt = useRef(Date.now());
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -179,6 +181,7 @@ export default function ProposalEnquiry({ source = "homepage" }: { source?: stri
         budget,
         message,
         source: "contact",
+        ...(captchaToken ? { captchaToken } : {}),
       });
       setStatus("success");
       trackEvent("proposal_form_submit_success", { source, service: service.id });
@@ -341,6 +344,7 @@ export default function ProposalEnquiry({ source = "homepage" }: { source?: stri
         onChange={(event) => setWebsite(event.target.value)}
       />
 
+      {step === 2 ? <Turnstile onToken={setCaptchaToken} className="mt-4" /> : null}
       <div className="mt-6 flex items-center justify-between gap-3">
         {step > 0 ? (
           <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} className="gap-1.5">
@@ -352,7 +356,7 @@ export default function ProposalEnquiry({ source = "homepage" }: { source?: stri
         )}
         <Button
           type="submit"
-          disabled={status === "submitting"}
+          disabled={status === "submitting" || (step === 2 && Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
           className="h-11 gap-2 rounded-[10px] px-6 font-semibold"
         >
           {status === "submitting" ? (

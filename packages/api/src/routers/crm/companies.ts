@@ -97,7 +97,7 @@ export const companiesRouter = router({
         const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
         
         // Execute query with relations
-        const companies = await db.query.crmCompany.findMany({
+        const companiesQuery = db.query.crmCompany.findMany({
           where: whereClause,
           with: {
             owner: {
@@ -141,10 +141,11 @@ export const companiesRouter = router({
         });
         
         // Get total count
-        const [countRow] = await db
+        const countQuery = db
           .select({ count: sql<number>`count(*)::int` })
           .from(crmCompany)
           .where(whereClause);
+        const [companies, [countRow]] = await Promise.all([companiesQuery, countQuery]);
         
         return {
           data: companies,
@@ -468,7 +469,7 @@ export const companiesRouter = router({
         }
         
         // Get activity logs
-        const logs = await db.query.crmActivityLog.findMany({
+        const logsQuery = db.query.crmActivityLog.findMany({
           where: and(
             eq(crmActivityLog.entityType, "company"),
             eq(crmActivityLog.entityId, input.id)
@@ -488,7 +489,7 @@ export const companiesRouter = router({
         });
         
         // Get total count
-        const [countRow] = await db
+        const countQuery = db
           .select({ count: sql<number>`count(*)::int` })
           .from(crmActivityLog)
           .where(
@@ -497,6 +498,7 @@ export const companiesRouter = router({
               eq(crmActivityLog.entityId, input.id)
             )
           );
+        const [logs, [countRow]] = await Promise.all([logsQuery, countQuery]);
         
         return {
           data: logs,

@@ -56,7 +56,7 @@ const categories: Category[] = [
         title: "How to point your domain to Nisc Cloud hosting",
         summary:
           "Update your domain's nameservers to connect it to your hosting account.",
-        content: `Log into the registrar where you purchased your domain. Find DNS or Nameserver settings. Replace existing nameservers with: ns1.nisccloud.co.ke and ns2.nisccloud.co.ke. Save the changes. DNS propagation takes 24 to 48 hours globally, though most visitors see the change within 2 to 4 hours. You can test propagation at dnschecker.org.`,
+        content: `Log into the registrar where you purchased your domain. Find DNS or Nameserver settings. Replace the existing nameservers with the Nisc Cloud nameservers shown for your hosting service in nPanel. If you cannot find them, contact support and we will confirm them for your account. Save the changes. DNS propagation takes 24 to 48 hours globally, though most visitors see the change within 2 to 4 hours. You can test propagation at dnschecker.org.`,
         tags: ["domain", "dns", "nameservers"],
       },
       {
@@ -70,7 +70,7 @@ const categories: Category[] = [
         title: "How to upload files via File Manager",
         summary:
           "Upload HTML files, images, and assets directly through File Manager.",
-        content: `Log in to nPanel, open your hosting service, launch the hosting control panel and open File Manager. Navigate to the public_html folder - this is your website's root directory. Click Upload in the top menu. Drag and drop your files or click Select File to browse. Files upload immediately. For websites, ensure your main file is named index.html or index.php. For WordPress sites, use File Manager only for uploads and themes - avoid editing core files.`,
+        content: `Log in to nPanel, open your hosting service, launch the hosting control panel and open File Manager. Open your domain's document root folder, httpdocs on standard hosting plans. Click Upload in the top menu. Drag and drop your files or click Select File to browse. Files upload immediately. For websites, ensure your main file is named index.html or index.php. For WordPress sites, use File Manager only for uploads and themes - avoid editing core files.`,
         tags: ["file manager", "upload", "npanel"],
       },
     ],
@@ -83,15 +83,15 @@ const categories: Category[] = [
     articles: [
       {
         title: "How to register a .co.ke domain name",
-        summary: "Register a Kenyan domain name for your business in minutes.",
-        content: `Visit nisccloud.co.ke and use the domain search bar to check availability for your preferred .co.ke name. Add it to your cart. Complete the checkout and provide your contact details (WHOIS information). Your domain is registered within minutes and you will receive a confirmation email. You can then point it to any hosting account or set up DNS records from your domain dashboard.`,
+        summary: "Register a Kenyan domain name for your business.",
+        content: `Visit nisccloud.com/hosting/domains and use the domain search bar to check availability for your preferred .co.ke name. Add it to your cart. Complete the checkout and provide your contact details (WHOIS information). Registration is processed automatically after payment and you will receive a confirmation email. You can then point it to any hosting account or set up DNS records from your domain dashboard.`,
         tags: ["domain", "registration", ".co.ke"],
       },
       {
         title: "How to set up DNS records for your domain",
         summary:
           "A and CNAME records explained - point your domain to any service.",
-        content: `Log into your Nisc Cloud dashboard and select your domain. Go to DNS Management. To point your domain to a hosting server, add an A Record with the name @ and the value set to your server's IP address. To point www to your main domain, add a CNAME Record with name www pointing to yourdomain.com. For email, you will need MX records - your hosting provider supplies these. Changes take up to 24 hours to propagate.`,
+        content: `Log in to nPanel and open your domain's DNS settings. To point your domain to a hosting server, add an A Record with the name @ and the value set to your server's IP address. To point www to your main domain, add a CNAME Record with name www pointing to yourdomain.com. For email, you will need MX records. If your email is hosted with Nisc Cloud, use the records shown in nPanel. Changes take up to 24 hours to propagate.`,
         tags: ["dns", "a record", "cname", "mx"],
       },
       {
@@ -113,21 +113,21 @@ const categories: Category[] = [
         title: "How to set up your business email in Outlook",
         summary:
           "Configure your Nisc Cloud email in Microsoft Outlook using IMAP.",
-        content: `Open Outlook and go to File > Add Account. Enter your full email address (e.g. info@yourbusiness.com) and click Connect. Select IMAP. Enter incoming server: mail.nisccloud.co.ke, Port: 993, SSL/TLS. Enter outgoing server: mail.nisccloud.co.ke, Port: 587, STARTTLS. Enter your email password. Click Connect. Your emails will sync within a few minutes. Contact support if you need your exact server details.`,
+        content: `Open Outlook and go to File > Add Account. Enter your full email address (e.g. info@yourbusiness.com) and click Connect. Select IMAP. Enter the incoming (IMAP) server shown in your mailbox settings in nPanel, Port: 993, SSL/TLS. Enter the outgoing (SMTP) server shown in nPanel, Port: 587, STARTTLS. Enter your email password. Click Connect. Your emails will sync within a few minutes. Contact support if you cannot find your server details.`,
         tags: ["outlook", "imap", "setup", "email"],
       },
       {
         title: "How to set up email on your iPhone or Android",
         summary:
-          "Add your business email to your mobile phone in under 5 minutes.",
-        content: `On iPhone: Go to Settings > Mail > Accounts > Add Account > Other. Tap Add Mail Account. Enter your name, email address, password, and a description. Select IMAP. For incoming server: mail.nisccloud.co.ke (port 993, SSL). For outgoing server: mail.nisccloud.co.ke (port 587, SSL). Tap Save. On Android: Open Gmail > Settings > Add account > Other. Follow the same IMAP settings above. Your emails will appear in your phone's mail app within minutes.`,
+          "Add your business email to your mobile phone.",
+        content: `On iPhone: Go to Settings > Mail > Accounts > Add Account > Other. Tap Add Mail Account. Enter your name, email address, password, and a description. Select IMAP. For the incoming server, use the IMAP server shown in your mailbox settings in nPanel (port 993, SSL/TLS). For the outgoing server, use the SMTP server shown in nPanel (port 587, STARTTLS). Tap Save. On Android: Open Gmail > Settings > Add account > Other. Follow the same IMAP settings above. Your emails will appear in your phone's mail app within minutes.`,
         tags: ["mobile", "iphone", "android", "email setup"],
       },
       {
         title: "Why are my emails going to spam?",
         summary:
           "Troubleshoot email deliverability issues and fix common spam problems.",
-        content: `The most common reasons emails go to spam: (1) Missing DKIM, SPF, or DMARC records - contact support and we will configure these for you free of charge. (2) Sending bulk or promotional emails from your business email account - use a dedicated email marketing service instead. (3) Your email content contains spam trigger words like "FREE!!!" or "CLICK HERE NOW". (4) Your recipient's mailbox is full. (5) Low sender reputation - avoid sending to invalid email addresses. Contact our support team and we will audit your email authentication settings at no cost.`,
+        content: `The most common reasons emails go to spam: (1) Missing DKIM, SPF, or DMARC records - contact support and we will help you set them up. (2) Sending bulk or promotional emails from your business email account - use a dedicated email marketing service instead. (3) Your email content contains spam trigger words like "FREE!!!" or "CLICK HERE NOW". (4) Your recipient's mailbox is full. (5) Low sender reputation - avoid sending to invalid email addresses. Contact our support team and we will check your email authentication settings.`,
         tags: ["spam", "deliverability", "dkim", "spf"],
       },
     ],
@@ -142,13 +142,13 @@ const categories: Category[] = [
         title: "How to install an SSL certificate on your hosting",
         summary:
           "Step-by-step SSL installation for your Nisc Cloud hosting account.",
-        content: `Free Let's Encrypt SSL: Log in to nPanel, open your hosting service and launch the hosting control panel, then go to Security > SSL/TLS Status. Click Run AutoSSL. This installs a free SSL certificate on all your domains automatically. Paid SSL certificates: Once you receive your certificate files from us, open the hosting control panel and go to Security > SSL/TLS > Manage SSL Sites. Select your domain, paste in your Certificate (CRT), Private Key, and CA Bundle. Click Install Certificate. Your site will now load on HTTPS. Contact our team if you need us to handle the full installation - it is included free with every certificate purchase.`,
+        content: `Free Let's Encrypt certificate: log in to nPanel, open your hosting service and launch the hosting control panel. Open your domain, choose SSL/TLS Certificates and install a free Let's Encrypt certificate for the domain and its www address. Paid certificates: once your certificate is issued, open SSL/TLS Certificates in the hosting control panel and upload the certificate, private key and CA bundle, then select it for your domain. Turn on the redirect from HTTP to HTTPS once the certificate is active. Contact our team if you would like installation support on compatible Nisc Cloud hosting.`,
         tags: ["ssl", "installation", "npanel", "https"],
       },
       {
         title: "What is the difference between HTTP and HTTPS?",
         summary: "Why your website needs HTTPS and what happens without it.",
-        content: `HTTP (HyperText Transfer Protocol) is the standard for transferring data between browsers and websites. HTTPS is the secure version - it encrypts all data using SSL/TLS so third parties cannot intercept or read it. Without HTTPS: Google Chrome shows a "Not Secure" warning in your address bar, Google ranks your site lower in search results, customers see a warning page before entering your site, and M-Pesa payment integrations will not work. With HTTPS: customers see the padlock icon, your Google ranking improves, data is encrypted end-to-end, and you meet one of the PCI-DSS requirements for payment pages.`,
+        content: `HTTP is the standard for transferring data between browsers and websites. HTTPS adds TLS encryption, so the connection between a visitor and your website cannot easily be read or altered in transit. Without HTTPS, browsers such as Chrome label your site "Not secure", and many payment providers and browser features require it. HTTPS protects the connection only: it does not prove a business is legitimate, remove malware warnings or guarantee search rankings. A Domain Validation (DV) certificate confirms control of the domain; Organisation Validation (OV) and Extended Validation (EV) certificates add checks on the organisation behind it.`,
         tags: ["http", "https", "security", "google"],
       },
     ],
@@ -163,7 +163,7 @@ const categories: Category[] = [
         title: "How to connect to your VPS via SSH",
         summary:
           "Access your VPS server using SSH from Windows, Mac, or Linux.",
-        content: `You will receive your VPS IP address, username (root), and initial password by email after provisioning. On Mac or Linux: Open Terminal and type: ssh root@YOUR_IP_ADDRESS. Enter your password when prompted. On Windows: Download PuTTY (putty.org). Enter your IP address in the Host Name field. Port 22, Connection type SSH. Click Open. Enter root as username and your password. For security, we strongly recommend adding an SSH key pair and disabling password authentication after your first login.`,
+        content: `Once your server is provisioned, its IP address and login details are shown in nPanel. On Mac or Linux: open Terminal and type ssh root@YOUR_IP_ADDRESS. On Windows: use the built-in OpenSSH client in PowerShell with the same command, or an SSH client such as PuTTY (host: your IP address, port 22, connection type SSH). If you added an SSH key, connect with that key. For security, we strongly recommend key-based login and disabling password authentication after your first login.`,
         tags: ["ssh", "vps", "access", "terminal"],
       },
       {
@@ -183,15 +183,15 @@ const categories: Category[] = [
     articles: [
       {
         title: "How to pay for your hosting with M-Pesa",
-        summary: "Complete your payment using M-Pesa Paybill or STK push.",
-        content: `We accept M-Pesa payments via two methods. STK Push (recommended): During checkout, select M-Pesa, enter your phone number, and click Pay. You will receive a payment prompt on your phone. Enter your M-Pesa PIN to complete payment. Paybill: Go to M-Pesa > Lipa na M-Pesa > Pay Bill. Business Number: [our Paybill number]. Account Number: Your invoice number or order number. Amount: As shown on your invoice. Enter your PIN and send. Payments are confirmed within 1 to 5 minutes. You will receive an email and SMS confirmation.`,
+        summary: "Complete your payment using M-Pesa STK Push or Paybill.",
+        content: `We accept M-Pesa in two ways. STK Push (recommended): during checkout, select M-Pesa, enter your phone number and click Pay. You will receive a payment prompt on your phone; enter your M-Pesa PIN to complete payment. Paybill: the Paybill business number and account number for your payment are printed on your invoice in nPanel. Use the amount shown on the invoice. Payments are matched to your invoice once M-Pesa confirms them, and you will receive a confirmation email.`,
         tags: ["m-pesa", "payment", "billing"],
       },
       {
         title: "How to download your invoice",
         summary:
           "Access and download your invoices from your client dashboard.",
-        content: `Log into your Nisc Cloud client dashboard. Click Billing in the left menu. Select Invoices. Find the invoice you need and click View or Download PDF. All invoices are available immediately after payment. For corporate clients requiring official tax invoices with our KRA PIN, click Request Tax Invoice on any invoice and it will be generated and emailed to you within 1 business day. For bulk invoice requests or statements, contact billing@nisccloud.co.ke.`,
+        content: `Log in to nPanel and open Billing, then Invoices. Find the invoice you need and click View or Download PDF. Invoices are available as soon as they are issued. If you need an official tax invoice or a statement, contact support@nisccloud.com.`,
         tags: ["invoice", "billing", "download"],
       },
     ],
@@ -439,8 +439,8 @@ export default function HelpCentrePage() {
             Can't find what you're looking for?
           </h3>
           <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">
-            Reach our support team 24/7 via WhatsApp, live chat, email
-            or an nPanel support request. Phone support is available in business hours.
+            Reach our support team via WhatsApp, email or an nPanel support request, Monday to Friday,
+            08:00–17:00 East Africa Time. Critical incidents are handled outside these hours where your plan includes it.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a

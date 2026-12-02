@@ -136,6 +136,7 @@ export const sidebarItems: NavGroup[] = [
         icon: (props: any) => React.createElement(Icons.EmailMarketing, { ...props, className: "!size-[20px] !mt-1 !-mr1.5" }),
         subItems: [
           { title: "Campaigns", url: "/dashboard/nisc-email-marketing/campaigns", permissionKey: "email_marketing.campaigns" },
+          { title: "Approvals", url: "/dashboard/ai-actions", permissionKey: "email_marketing.campaigns" },
           { title: "Audiences", url: "/dashboard/nisc-email-marketing/audiences", permissionKey: "email_marketing.audiences" },
           { title: "AI Email Builder", url: "/dashboard/nisc-email-builder", permissionKey: "email_marketing.email_builder" },
           { title: "Domains", url: "/dashboard/nisc-email-marketing/domain-configuration", permissionKey: "email_marketing.sending_domains" },
@@ -146,6 +147,7 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/seo",
         icon: (props: any) => React.createElement(Icons.Seo, { ...props, className: "!size-[20px] !mt-1 !-mr1.5" }),
         subItems: [
+          { title: "SEO Suite", url: "/dashboard/seo-suite", permissionKey: "seo.reports" },
           { title: "SEO Reports", url: "/dashboard/seo-reports", permissionKey: "seo.reports" },
         ],
       },
@@ -526,8 +528,11 @@ export const agencysidebarItems: NavGroup[] = [
         icon: (props: any) => React.createElement(Icons.Clients, { ...props, className: "!size-[20px] !mt-1 !-mr1.5" }),
         permissionModule: "crm",
         subItems: [
+          { title: "Lead inbox", url: "/hq/crm/inbox", permissionKey: "crm.deals" },
           { title: "Contacts", url: "/hq/crm/contacts", permissionKey: "crm.contacts" },
+          { title: "Lead review", url: "/hq/crm/lead-review", permissionKey: "crm.contacts" },
           { title: "Deals", url: "/hq/crm/deals", permissionKey: "crm.deals" },
+          { title: "CRM settings", url: "/hq/crm/settings", permissionKey: "crm.deals" },
         ],
       },
     ],

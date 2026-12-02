@@ -40,7 +40,7 @@ export const activitiesRouter = router({
 
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      const data = await db.query.crmActivity.findMany({
+      const dataQuery = db.query.crmActivity.findMany({
         where: whereClause,
         with: { company: true, contact: true, deal: true },
         orderBy: [desc(crmActivity.createdAt)],
@@ -48,10 +48,11 @@ export const activitiesRouter = router({
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmActivity)
         .where(whereClause);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,

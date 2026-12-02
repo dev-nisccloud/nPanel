@@ -58,7 +58,7 @@ const SERVICE_META: Record<
     includedItems: [
       "Free SSL certificate included",
       "99.9% uptime target",
-      "24/7 ticket support · email, chat and phone during working hours",
+      "Critical incidents 24/7 where included · otherwise Monday to Friday, 08:00–17:00 EAT",
       "WordPress Toolkit and developer stack",
     ],
   },

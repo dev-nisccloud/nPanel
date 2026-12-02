@@ -150,8 +150,8 @@ function backupRequirement(sub: string): AgencyRequirement {
 
 function crmRequirement(sub: string): AgencyRequirement {
 	if (sub === "companies") return key("crm.companies");
-	if (sub === "contacts") return key("crm.contacts");
-	if (sub === "deals") return key("crm.deals");
+	if (sub === "contacts" || sub === "leadReview") return key("crm.contacts");
+	if (sub === "deals" || sub === "dealWorkflow") return key("crm.deals");
 	return moduleOf("crm");
 }
 

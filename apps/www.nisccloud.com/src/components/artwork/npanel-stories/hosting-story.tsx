@@ -22,7 +22,7 @@ export function HostingStory({ active = true, compact = false }: { active?: bool
               <TabStrip active={0} tabs={[["Overview","Service"],["DNS","Records"],["Mail","Inboxes"],["Files","Storage"]]} />
               <div className="grid gap-2 sm:grid-cols-2">
                 <Panel title="Service overview" icon={Globe2}><KeyValues rows={[["Plan","Business"],["Domain","northstar.example"],["Server IP","192.0.2.24"],["SSL","Active"]]} /></Panel>
-                <Panel title="Security" icon={ShieldCheck}><StatusLine tone="green">SSL and backups healthy</StatusLine><p className="mt-2 text-[9px] text-muted-foreground">Last backup: sample timestamp</p></Panel>
+                <Panel title="Security" icon={ShieldCheck}><StatusLine tone="green">SSL and backups healthy</StatusLine><p className="mt-2 text-[9px] text-muted-foreground">Last backup: today, 02:00</p></Panel>
               </div>
             </NpanelWindow>
           </StoryScene>

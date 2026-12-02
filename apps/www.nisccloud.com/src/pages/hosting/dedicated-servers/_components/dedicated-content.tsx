@@ -1,5 +1,4 @@
 import {
-  ComparisonTable,
   ContentBand,
   Glossary,
   PlanFitGrid,
@@ -49,52 +48,6 @@ export function DedicatedPlanFit() {
           </>
         }
       />
-    </ContentBand>
-  );
-}
-
-export function DedicatedComparison() {
-  return (
-    <ContentBand
-      id="compare-servers"
-      tone="muted"
-      label="Compare"
-      title="VPS, VDS or a dedicated server?"
-      answer="Choose a VPS or VDS when a virtual server is enough. Choose a dedicated server when you need a physical CPU, memory and disks that no other customer uses."
-    >
-      <ComparisonTable
-        caption="Comparison of VPS, VDS and dedicated servers"
-        highlight={2}
-        links
-        columns={[
-          { title: "VPS", href: "/hosting/vps" },
-          { title: "VDS", href: "/hosting/vds" },
-          { title: "Dedicated Server", href: "#plans" },
-        ]}
-        rows={[
-          {
-            label: "Best for",
-            cells: [
-              "Apps, APIs, stores and developer projects",
-              "Workloads that need cores reserved for them",
-              "Workloads that need a whole physical machine",
-            ],
-          },
-          {
-            label: "Resources",
-            cells: ["Virtual cores and memory", "Dedicated vCPU cores", "A physical CPU, memory and disks"],
-          },
-          {
-            label: "Who manages the server",
-            cells: ["You do", "You do", "You do"],
-          },
-          {
-            label: "Bandwidth",
-            cells: ["10TB on a 1Gbps port", "10TB on a 1Gbps port", "Shown on the card"],
-          },
-        ]}
-      />
-      <RelatedLinks className="mt-6" links={[{ label: "Compare all cloud products", href: "/hosting" }]} />
     </ContentBand>
   );
 }

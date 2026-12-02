@@ -106,7 +106,25 @@ export function CampaignsTable({
 	toolbarActions,
 }: CampaignsTableProps) {
 	const navigate = useNavigate();
-	const { basePath, showAdminFeatures } = useNiscEmailMarketingRoute();
+	const { basePath, showAdminFeatures, teamSlug } = useNiscEmailMarketingRoute();
+	const proposeSend = trpc.aiActions.proposeCampaignSend.useMutation({
+		onSuccess: () => {
+			toast.success("Send request is waiting for approval", {
+				description: "Nothing is sent until someone approves it and starts the send.",
+			});
+		},
+		onError: (error) => toast.error(error.message || "Could not request approval"),
+	});
+	// One key per campaign for this page visit, so a double click returns the same request.
+	const proposeKeys = React.useRef(new Map<string, string>());
+	const requestKey = (campaignId: string) => {
+		let key = proposeKeys.current.get(campaignId);
+		if (!key) {
+			key = crypto.randomUUID();
+			proposeKeys.current.set(campaignId, key);
+		}
+		return key;
+	};
 	const utils = trpc.useUtils();
 	const [searchQuery, setSearchQuery] = React.useState("");
 	const [deleteTarget, setDeleteTarget] = React.useState<CampaignSummary | null>(null);
@@ -225,6 +243,24 @@ export function CampaignsTable({
 				<ViewDetailsButton
 					onClick={() => navigate(`${basePath}/campaigns/${campaign.id}`)}
 				/>
+				{teamSlug && (campaign.status === "DRAFT" || campaign.status === "SCHEDULED") ? (
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						className={ACTION_BTN}
+						disabled={proposeSend.isPending}
+						onClick={() =>
+							proposeSend.mutate({
+								teamSlug,
+								campaignId: campaign.id,
+								idempotencyKey: requestKey(campaign.id),
+							})
+						}
+					>
+						Request approval
+					</Button>
+				) : null}
 				{campaign.status === "SCHEDULED" ? (
 					<Button
 						type="button"

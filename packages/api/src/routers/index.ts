@@ -82,6 +82,8 @@ import { paymentTransactionsRouter } from "./payment-transactions";
 import { pagespeedInsightsRouter } from "./pagespeed-insights";
 import { seoReportsRouter } from "./seo-reports";
 import { seoSuiteRouter } from "./seo-suite";
+import { aiActionsRouter } from "./ai-actions";
+import { businessProfileRouter } from "./business-profile";
 import { emailMarketingRouter } from "./email-marketing";
 import { niscEmailMarketingRouter } from "./nisc-email-marketing";
 import { niscEmailBuilderRouter } from "./nisc-email-builder";
@@ -285,6 +287,8 @@ export const appRouter = router({
 	seoReports: seoReportsRouter,
 	// SEO Suite (DataForSEO)
 	seoSuite: seoSuiteRouter,
+	aiActions: aiActionsRouter,
+	businessProfile: businessProfileRouter,
 	// Email Marketing (Resend Integration)
 	emailMarketing: emailMarketingRouter,
 	// nisc Email Marketing (SES Integration - new, parallel)

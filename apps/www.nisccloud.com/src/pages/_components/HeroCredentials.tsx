@@ -64,7 +64,7 @@ function CredentialItems({ items, tight = false }: { items: readonly Credential[
 }
 
 /**
- * Static trust evidence. Both credentials are always visible so visitors never
+ * Static trust evidence. All three credentials are always visible so visitors never
  * have to wait for a rotation to understand Nisc Cloud's status.
  */
 export function HeroCredentials({ className, delay = 0 }: { className: string; delay?: number }) {
@@ -77,7 +77,7 @@ export function HeroCredentials({ className, delay = 0 }: { className: string; d
       transition={{ duration: 0.6, delay }}
       className={`hero-badge relative mb-7 inline-flex max-w-[calc(100vw-2rem)] items-center rounded-full border p-0.5 text-[10px] font-medium backdrop-blur-sm ${className}`}
     >
-      <CredentialItems items={CREDENTIALS.slice(0, 2)} />
+      <CredentialItems items={CREDENTIALS} tight />
     </motion.div>
   );
 }
