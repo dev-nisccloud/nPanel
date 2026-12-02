@@ -6,7 +6,8 @@
     ".react-router/types/**/*"
   ],
   "exclude": [
-    "src/next-api-routes/**/*"
+    "src/next-api-routes/**/*",
+    "scripts/**/*.test.ts"
   ],
   "compilerOptions": {
     "lib": [

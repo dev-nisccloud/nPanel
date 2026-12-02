@@ -1,7 +1,8 @@
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { protectedProcedure, router } from "../../trpc";
+// Every procedure in this file is Nisc HQ staff only (see agencyStaffProcedure in trpc.ts).
+import { agencyStaffProcedure as protectedProcedure, router } from "../../trpc";
 import { connectAndReceiveGreeting } from "../../lib/epp/epp-client";
 
 /**

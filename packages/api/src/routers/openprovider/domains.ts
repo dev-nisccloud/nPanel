@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { router, publicProcedure, protectedProcedure } from '../../trpc';
+import { router, publicProcedure, protectedProcedure, agencyStaffProcedure } from '../../trpc';
 import { createOpenProviderClient, OpenProviderApiError } from '../../lib/openprovider-client';
 import { submitTransferFoaConfirmation } from '../../lib/openprovider-transfer-foa';
 import { getRedisClient } from '../../lib/redis';
@@ -17,6 +17,14 @@ import type {
   OpenProviderAdditionalDataRequest,
   OpenProviderCustomerAdditionalDataRequest,
 } from '../../types/openprovider';
+import { domainProviderAudienceFromContext } from "../../lib/domain-provider-copy";
+import { loadMarginMapCached, retailAmount, withRetailPrices } from "../../lib/domain-retail-pricing";
+import {
+  assertCanManageRegistrarDomain,
+  loadOwnedRegistrarDomains,
+  ownsDomain,
+} from "../../lib/registrar-access";
+import { userIsAgencyStaff } from "../../lib/domain-transfer-access";
 
 /** Whether an OpenProvider error indicates expired/invalid auth (retry with re-auth). */
 function isOpenProviderAuthError(error: unknown): error is OpenProviderApiError {
@@ -173,13 +181,8 @@ const CustomerAdditionalDataRequestSchema = z.object({
   name: z.string().optional(),
 });
 
-export const openProviderDomainsRouter = router({
-  /**
-   * Check domain availability and pricing
-   */
-  checkAvailability: publicProcedure
-    .input(DomainCheckRequestSchema)
-    .query(async ({ input }) => {
+/** The availability check as OpenProvider returns it, with the registrar's own prices. */
+async function runDomainAvailabilityCheck(input: z.infer<typeof DomainCheckRequestSchema>) {
       try {
         // P1-6: Check Redis cache before making API call
         const redis = getRedisClient();
@@ -406,12 +409,31 @@ export const openProviderDomainsRouter = router({
           message: 'Internal server error',
         });
       }
+}
+
+export const openProviderDomainsRouter = router({
+  /**
+   * Check domain availability and pricing
+   */
+  checkAvailability: publicProcedure
+    .input(DomainCheckRequestSchema)
+    .query(async ({ ctx, input }) => {
+      const raw = await runDomainAvailabilityCheck(input);
+      // Nisc HQ staff see the registrar's price and the real margin. Everyone else gets the retail
+      // price with the margin already applied, and never the registrar's price.
+      if (domainProviderAudienceFromContext(ctx) === "agency") return raw;
+      const map = await loadMarginMapCached();
+      return {
+        ...raw,
+        data: { ...raw.data, results: withRetailPrices(raw.data?.results ?? [], map) },
+        meta: { ...raw.meta, pricesIncludeMargin: true },
+      };
     }),
 
   /**
    * Register a new domain
    */
-  register: protectedProcedure
+  register: agencyStaffProcedure
     .input(DomainRegistrationRequestSchema)
     .mutation(async ({ input }) => {
       try {
@@ -504,7 +526,7 @@ export const openProviderDomainsRouter = router({
   /**
    * Transfer a domain from another registrar
    */
-  transfer: protectedProcedure
+  transfer: agencyStaffProcedure
     .input(DomainTransferRequestSchema)
     .mutation(async ({ input }) => {
       try {
@@ -591,7 +613,7 @@ export const openProviderDomainsRouter = router({
   /**
    * Search domains in your account
    */
-  search: protectedProcedure
+  search: agencyStaffProcedure
     .input(DomainSearchRequestSchema)
     .query(async ({ input }) => {
       try {
@@ -678,7 +700,11 @@ export const openProviderDomainsRouter = router({
    */
   list: protectedProcedure
     .input(DomainListRequestSchema)
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      // The registrar account holds every customer's domains. Staff see all of them; anyone else
+      // sees only the domains their own account or teams hold.
+      const callerIsStaff = await userIsAgencyStaff(ctx.session.user.id);
+      const callerOwned = callerIsStaff ? null : await loadOwnedRegistrarDomains(ctx.session.user.id);
       try {
         const client = createOpenProviderClient();
         
@@ -817,11 +843,15 @@ export const openProviderDomainsRouter = router({
           // This would require calling the customer search endpoint for each unique handle
         }
 
+        const visibleDomains = callerOwned
+          ? mappedDomains.filter((d) => ownsDomain(callerOwned, { openProviderId: Number(d.id) }))
+          : mappedDomains;
+
         return {
           success: true,
-          data: mappedDomains,
+          data: visibleDomains,
           meta: {
-            total: response.data.total,
+            total: callerOwned ? visibleDomains.length : response.data.total,
             limit: input.limit,
             offset: input.offset,
             retrieved_at: new Date().toISOString(),
@@ -865,6 +895,7 @@ export const openProviderDomainsRouter = router({
   update: protectedProcedure
     .input(DomainUpdateRequestSchema)
     .mutation(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
       const wantsContactChange = Boolean(
         input.owner_handle || input.admin_handle || input.tech_handle || input.billing_handle,
       );
@@ -968,7 +999,7 @@ export const openProviderDomainsRouter = router({
   /**
    * Renew a domain
    */
-  renew: protectedProcedure
+  renew: agencyStaffProcedure
     .input(DomainRenewalRequestSchema)
     .mutation(async ({ input }) => {
       try {
@@ -1052,7 +1083,8 @@ export const openProviderDomainsRouter = router({
     .input(z.object({
       domainId: z.number().min(1, 'Domain ID is required'),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
       try {
         const client = createOpenProviderClient();
         
@@ -1119,7 +1151,8 @@ export const openProviderDomainsRouter = router({
       domainId: z.number().min(1, 'Domain ID is required'),
       auth_code_type: z.enum(['external', 'internal']).optional(),
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
       try {
         const client = createOpenProviderClient();
         
@@ -1183,7 +1216,7 @@ export const openProviderDomainsRouter = router({
   /**
    * Delete a domain
    */
-  delete: protectedProcedure
+  delete: agencyStaffProcedure
     .input(z.object({
       domainId: z.number().min(1, 'Domain ID is required'),
       domainName: z.string().min(1, 'Domain name is required'),
@@ -1257,7 +1290,7 @@ export const openProviderDomainsRouter = router({
   /**
    * Restore a domain
    */
-  restore: protectedProcedure
+  restore: agencyStaffProcedure
     .input(z.object({
       domainId: z.number().min(1, 'Domain ID is required'),
     }))
@@ -1325,7 +1358,8 @@ export const openProviderDomainsRouter = router({
    */
   getPricing: protectedProcedure
     .input(DomainPricingRequestSchema)
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      const callerIsStaff = await userIsAgencyStaff(ctx.session.user.id);
       try {
         const client = createOpenProviderClient();
         
@@ -1362,9 +1396,25 @@ export const openProviderDomainsRouter = router({
           });
         }
 
+        // Staff see the registrar's price. Everyone else gets the retail price with Nisc's margin
+        // already applied, so the registrar's price never leaves the server for a customer.
+        let pricingData = response.data;
+        if (!callerIsStaff && pricingData?.price) {
+          const map = await loadMarginMapCached();
+          const fullDomain = `${input.domain.name}.${input.domain.extension.replace(/^\./, '')}`;
+          const price = { ...pricingData.price } as Record<string, any>;
+          for (const key of ['reseller', 'product']) {
+            const block = price[key];
+            if (block && typeof block.price === 'number' && Number.isFinite(block.price)) {
+              price[key] = { ...block, price: retailAmount(map, fullDomain, block.price) };
+            }
+          }
+          pricingData = { ...pricingData, price } as typeof pricingData;
+        }
+
         return {
           success: true,
-          data: response.data,
+          data: pricingData,
           meta: {
             priced_at: new Date().toISOString(),
             domain: `${input.domain.name}${input.domain.extension}`,
@@ -1603,7 +1653,7 @@ export const openProviderDomainsRouter = router({
   /**
    * Live owner, admin, technical, and billing handles for a domain.
    */
-  getHandles: protectedProcedure
+  getHandles: agencyStaffProcedure
     .input(z.object({ domainId: z.number().min(1) }))
     .query(async ({ input }) => {
       const client = createOpenProviderClient();

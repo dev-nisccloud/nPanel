@@ -330,8 +330,8 @@ export const CLOSING_PRESETS: Record<string, ClosingPreset> = {
   },
   "/hosting/ssl": {
     theme: "emerald",
-    eyebrow: "Show the padlock, earn the trust",
-    points: ["Free installation", "Trusted by major browsers"],
+    eyebrow: "Encrypt connections to your site",
+    points: ["DV, OV and EV validation", "Installation support on compatible hosting"],
     primaryLabel: "Secure my site",
     secondary: { label: "Help me choose", href: "/contact?serviceName=SSL%20Certificates" },
     card: { variant: "shield", items: ["Certificate issued", "Installed on your site", "HTTPS enforced", "Managed in nPanel"] },
@@ -397,10 +397,10 @@ export const CLOSING_PRESETS: Record<string, ClosingPreset> = {
   },
   "/services/email-marketing": {
     theme: "sunrise",
-    eyebrow: "Turn subscribers into customers",
-    points: ["Campaigns and automations", "Open and click reporting"],
-    primaryLabel: "Plan my emails",
-    card: { variant: "inbox", items: ["news@yourbusiness.com"] },
+    eyebrow: "From a brief to a sent campaign",
+    points: ["Designed from your brand", "Open and click reporting"],
+    primaryLabel: "Create your first campaign",
+    card: { variant: "timeline", items: ["Describe the campaign", "Approve the design", "Send from your domain", "See opens and clicks"] },
   },
   "/services/zepo-ai": {
     theme: "aurora",

@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "composite": false, "noCheck": false, "incremental": false, "declaration": false, "declarationMap": false },
+  "include": [],
+  "files": [
+    "src/lib/ai-action-rules.ts",
+    "src/lib/ai-action-registry.ts",
+    "src/lib/outreach-send-guard.ts",
+    "src/lib/nisc-em-start-dispatch.ts",
+    "src/lib/ai-action-service.ts",
+    "src/lib/nisc-em-dispatcher.ts",
+    "src/lib/api-key-policy.ts",
+    "src/routers/ai-actions.ts",
+    "src/routers/nisc-email-marketing/campaigns.ts",
+    "src/routers/email-marketing/campaigns.ts"
+  ]
+}

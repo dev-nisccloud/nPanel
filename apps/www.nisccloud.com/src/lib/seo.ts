@@ -1,8 +1,9 @@
 import { useEffect } from "react";
+import { BRAND } from "./brand.ts";
 
-export const SITE_ORIGIN = "https://nisccloud.com";
-export const SITE_NAME = "Nisc Cloud";
-export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/nisccloud-logo.svg`;
+export const SITE_ORIGIN = BRAND.origin;
+export const SITE_NAME = BRAND.name;
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}${BRAND.logo}`;
 const DEFAULT_ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 export type PageMeta = {
@@ -76,7 +77,10 @@ export function applyPageMeta(meta: PageMeta) {
   upsertMeta('meta[name="description"]', { name: "description", content: description });
   upsertMeta('meta[name="robots"]', {
     name: "robots",
-    content: meta.noindex ? "noindex, nofollow" : DEFAULT_ROBOTS,
+    content:
+      meta.noindex || (typeof window !== "undefined" && window.location.hostname === "staging.nisccloud.com")
+        ? "noindex, nofollow"
+        : DEFAULT_ROBOTS,
   });
   upsertLink("canonical", url);
 
@@ -137,7 +141,7 @@ export function serviceJsonLd(input: { name: string; description: string; path: 
     description: input.description,
     url: `${SITE_ORIGIN}${input.path}`,
     ...(input.category ? { serviceType: input.category } : {}),
-    provider: { "@type": "Organization", name: SITE_NAME, url: SITE_ORIGIN },
+    provider: { "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: SITE_NAME, url: SITE_ORIGIN },
     areaServed: { "@type": "Country", name: "Kenya" },
   };
 }

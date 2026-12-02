@@ -27,7 +27,7 @@ export default function PricingHero() {
           transition={{ duration: 0.6 }}
           className="type-h1 mb-4 text-balance"
         >
-          Clear plans for hosting &amp; marketing
+          Prices for the products you can buy online
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -35,7 +35,7 @@ export default function PricingHero() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-lg text-muted-foreground max-w-2xl mx-auto mb-4"
         >
-          Prices are shown in {currency}. No hidden fees. Every plan includes setup help and a dedicated account contact.
+          Published prices come from nPanel and are shown in {currency}, excluding 16% VAT. Services without a published plan are quoted to the scope you agree.
         </motion.p>
       </div>
     </section>

@@ -27,6 +27,7 @@ type NotificationTypeType =
   | "SOCIAL_MEDIA" 
   | "EMAIL_MARKETING" 
   | "AD_CAMPAIGN" 
+  | "CRM" 
   | "GENERAL";
 
 type NotificationPriorityType = "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -85,6 +86,7 @@ const notificationSchema = z.object({
     "SOCIAL_MEDIA",
     "EMAIL_MARKETING",
     "AD_CAMPAIGN",
+    "CRM",
     "GENERAL",
   ]),
   priority: z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]),
@@ -126,6 +128,7 @@ const createNotificationInputSchema = z.object({
     "SOCIAL_MEDIA",
     "EMAIL_MARKETING",
     "AD_CAMPAIGN",
+    "CRM",
     "GENERAL",
   ]).default("GENERAL"),
   priority: z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]).default("NORMAL"),
@@ -171,6 +174,7 @@ const getNotificationsInputSchema = z.object({
     "SOCIAL_MEDIA",
     "EMAIL_MARKETING",
     "AD_CAMPAIGN",
+    "CRM",
     "GENERAL",
   ]).optional(),
   priority: z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]).optional(),
@@ -259,6 +263,17 @@ async function getAuthenticatedUser(ctx: { session: { user?: { id: string } } | 
   return { id: user.id };
 }
 
+/** Only the signed-in user's own notifications can be read or changed. Any other userId is refused. */
+function ownNotificationUserId(authUserId: string, requestedUserId?: string | null) {
+  if (requestedUserId && requestedUserId !== authUserId) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "You can only access your own notifications.",
+    });
+  }
+  return authUserId;
+}
+
 // Helper to log activity
 async function logActivity(
   notificationId: string,
@@ -291,7 +306,7 @@ export const notificationsRouter = router({
       const authenticatedUser = await getAuthenticatedUser(ctx);
       
       // Use input userId if provided, otherwise use authenticated user
-      const targetUserId = input.userId || authenticatedUser.id;
+      const targetUserId = ownNotificationUserId(authenticatedUser.id, input?.userId);
 
       const conditions = [eq(notification.userId, targetUserId)];
 
@@ -378,7 +393,7 @@ export const notificationsRouter = router({
     }))
     .query(async ({ ctx, input }) => {
       const authenticatedUser = await getAuthenticatedUser(ctx);
-      const targetUserId = input?.userId || authenticatedUser.id;
+      const targetUserId = ownNotificationUserId(authenticatedUser.id, input?.userId);
 
       const conditions = [
         eq(notification.userId, targetUserId),
@@ -456,6 +471,17 @@ export const notificationsRouter = router({
     .output(notificationSchema)
     .mutation(async ({ ctx, input }) => {
       const authenticatedUser = await getAuthenticatedUser(ctx);
+
+      // Anyone may notify themselves. Notifying another user is limited to Nisc HQ admins,
+      // so a customer cannot push messages into someone else's bell.
+      const callerRole = ctx.session?.user?.role ?? null;
+      const canNotifyOthers = callerRole === "AGENCY_SUPER_ADMIN" || callerRole === "AGENCY_ADMIN";
+      if (input.userId !== authenticatedUser.id && !canNotifyOthers) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "You can only create notifications for yourself.",
+        });
+      }
 
       // Validate user exists
       const [targetUser] = await db
@@ -888,7 +914,7 @@ export const notificationsRouter = router({
     }))
     .mutation(async ({ ctx, input }) => {
       const authenticatedUser = await getAuthenticatedUser(ctx);
-      const targetUserId = input?.userId || authenticatedUser.id;
+      const targetUserId = ownNotificationUserId(authenticatedUser.id, input?.userId);
 
       const conditions = [
         eq(notification.userId, targetUserId),

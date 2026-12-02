@@ -1,4 +1,6 @@
+import { TRPCError } from "@trpc/server";
 import { asc, db, desc, eq, sql } from "@npanel/db";
+import { SERVICE_PIPELINE_KEYS, ensureServicePipeline } from "@npanel/db/crm/website-leads";
 import { crmPipeline, crmPipelineStage } from "@npanel/db/schema";
 import { nanoid } from "nanoid";
 import { z } from "zod";
@@ -6,6 +8,7 @@ import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc";
 import {
   assertCanAccessResource,
+  isAgencyAdmin,
   buildPaginationMetadata,
   readCount,
   getAuthenticatedUser,
@@ -22,13 +25,63 @@ import {
   updateStageSchema,
 } from "./lib/schemas";
 
+function assertCrmAdmin(role: string) {
+  if (!isAgencyAdmin(role)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Only Nisc HQ admins can change CRM settings." });
+  }
+}
+
 export const pipelinesRouter = router({
+  /** Creates any missing Nisc service pipelines with their stages. Safe to run again. */
+  setupServicePipelines: protectedProcedure.mutation(async ({ ctx }) => {
+    const user = getAuthenticatedUser(ctx);
+    assertCrmAdmin(user.role);
+    const created: string[] = [];
+    await db.transaction(async (tx) => {
+      for (const key of SERVICE_PIPELINE_KEYS) {
+        const pipeline = await ensureServicePipeline(tx, key, user.id);
+        if (pipeline.created) created.push(key);
+      }
+    });
+    return { created };
+  }),
+
+  /** Owners who take turns receiving new leads, and the first-reply target in business minutes. */
+  updateSettings: protectedProcedure
+    .input(
+      z.object({
+        id: idSchema,
+        ownerIds: z.array(z.string().min(1)).max(20),
+        replyWithinMinutes: z.number().int().min(15).max(60 * 24 * 5),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const user = getAuthenticatedUser(ctx);
+      assertCrmAdmin(user.role);
+      const existing = await db.query.crmPipeline.findFirst({ where: eq(crmPipeline.id, input.id) });
+      if (!existing) throwNotFound("Pipeline");
+      const [updated] = await db
+        .update(crmPipeline)
+        .set({
+          settings: {
+            ...(existing.settings ?? {}),
+            ownerIds: [...new Set(input.ownerIds)],
+            replyWithinMinutes: input.replyWithinMinutes,
+            nextOwnerIndex: 0,
+          },
+          updatedAt: new Date(),
+        })
+        .where(eq(crmPipeline.id, input.id))
+        .returning();
+      return updated;
+    }),
+
   list: protectedProcedure.input(listPipelinesSchema).query(async ({ ctx, input }) => {
     getAuthenticatedUser(ctx);
     const { page, limit } = validatePagination(input);
 
     return handleDatabaseOperation(async () => {
-      const data = await db.query.crmPipeline.findMany({
+      const dataQuery = db.query.crmPipeline.findMany({
         with: {
           stages: { orderBy: [asc(crmPipelineStage.displayOrder)] },
         },
@@ -37,9 +90,10 @@ export const pipelinesRouter = router({
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmPipeline);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,

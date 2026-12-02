@@ -108,21 +108,6 @@ export const ROUTE_META: Record<string, PageMeta> = {
       "SSL certificates, email security, malware removal and website maintenance to keep your business site and inboxes protected.",
     jsonLd: breadcrumbJsonLd([["Home", "/"], ["Security", "/security"]]),
   },
-  "/security/ssl": {
-    title: "SSL Certificates: Get the HTTPS Padlock",
-    description:
-      "Sectigo SSL certificates with installation help, HTTPS enforcement and expiry reminders so visitors see the padlock and your data stays encrypted.",
-    jsonLd: [
-      breadcrumbJsonLd([["Home", "/"], ["Security", "/security"], ["SSL Certificates", "/security/ssl"]]),
-      {
-        "@type": "Service",
-        name: "SSL Certificates",
-        serviceType: "Website Security",
-        url: "https://nisccloud.com/security/ssl",
-        provider: { "@type": "Organization", name: "Nisc Cloud", url: "https://nisccloud.com" },
-      },
-    ],
-  },
   "/security/email": {
     title: "Email Security: Spam and Phishing Protection",
     description:

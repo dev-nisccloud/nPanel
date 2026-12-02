@@ -124,7 +124,7 @@ function buildPlanFeatures(config: {
 		feature("cdn"),
 		feature("object_cache", config.objectCache),
 		feature("woocommerce_ready", config.woocommerceReady),
-		feature("php_versions", true, "8.3, 8.2, 8.1, 8.0, 7.4"),
+		feature("php_versions", true, "8.3, 8.4, 8.5 and 8.6; 8.2 until 31 December 2026"),
 		feature("git_integration", config.gitIntegration),
 		feature("wp_cli"),
 		feature("ssh_sftp"),

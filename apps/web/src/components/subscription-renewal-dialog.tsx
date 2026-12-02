@@ -52,10 +52,7 @@ import {
 	generateMpesaAccountReference,
 	validateMpesaAccountReference,
 } from "@/lib/mpesa-account-reference";
-import {
-	canonicalMpesaPaymentAmount,
-	resolveMpesaCheckoutPayment,
-} from "@/lib/mpesa-checkout-payment";
+import { computeCeilVatTotals, reverseCeilVatToExVat } from "@npanel/api/lib/convert-price";
 import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 import { captureEvent } from "@/lib/posthog";
@@ -82,6 +79,27 @@ export interface SubscriptionRenewalDialogProps {
 
 type Step = "billing_cycle" | "payment" | "processing" | "success" | "error";
 
+/** Daraja result codes that mean "still waiting for the customer"; anything else is final. */
+const MPESA_PENDING_CODES = new Set([1037, 4999]);
+const MPESA_POLL_INTERVAL_MS = 1500;
+const MPESA_POLL_MAX_ATTEMPTS = 60;
+
+const MPESA_FAILURE_MESSAGES: Record<number, string> = {
+	1: "Insufficient balance in your M-Pesa account.",
+	2: "The amount is below the minimum transaction limit.",
+	3: "The amount is above the maximum transaction limit.",
+	4: "This would exceed your daily M-Pesa transfer limit.",
+	17: "Too many requests. Please wait a few minutes and try again.",
+	1019: "The payment request expired. Please start a new payment.",
+	1025: "We couldn't send the payment request. Please try again.",
+	1032: "The payment request was cancelled on your phone.",
+	2001: "The M-Pesa PIN was wrong. Please try again.",
+};
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+type MpesaWaitResult = { ok: true } | { ok: false; message: string; timedOut?: boolean };
+
 export function SubscriptionRenewalDialog({
 	open,
 	onOpenChange,
@@ -104,8 +122,14 @@ export function SubscriptionRenewalDialog({
 	// 	phoneNumber: "",
 	// });
 
-	const createCheckout = trpc.paymentGateway.mpesa.createCheckoutRequest.useMutation();
+	const utils = trpc.useUtils();
+	const initiateMpesa = trpc.paymentGateway.mpesa.initiateStkPush.useMutation();
+	const recordManualPayment = trpc.paymentTransactions.recordManual.useMutation();
 	const createFromPayment = trpc.niscServiceOrders.createFromPayment.useMutation();
+	/** Set when the dialog closes so a waiting M-Pesa check stops. */
+	const dialogClosedRef = React.useRef(false);
+	const [processingMessage, setProcessingMessage] = React.useState("Processing your renewal...");
+	const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 	// const jengaMutation = trpc.paymentGateway.jenga.createPayment.useMutation();
 
 	const { data: session } = authClient.useSession();
@@ -163,6 +187,9 @@ export function SubscriptionRenewalDialog({
 		setPaymentMethod("mpesa");
 		setMpesaPhoneNumber("");
 		setMpesaAccountReference("");
+		setManualTransactionRef("");
+		setProcessingMessage("Processing your renewal...");
+		setErrorMessage(null);
 		// JENGA PAYMENT GATEWAY - COMMENTED OUT (NOT STABLE YET)
 		// setJengaCustomerForm({
 		// 	firstName: "",
@@ -173,9 +200,16 @@ export function SubscriptionRenewalDialog({
 	};
 
 	const handleClose = () => {
+		// Stops a waiting M-Pesa check. A payment that still goes through is kept on the server
+		// with its cart, and Nisc HQ can finish the order from Transactions > Unmatched payments.
+		dialogClosedRef.current = true;
 		handleReset();
 		onOpenChange(false);
 	};
+
+	React.useEffect(() => {
+		if (open) dialogClosedRef.current = false;
+	}, [open]);
 
 	const handleCycleChange = (cycle: string) => {
 		setSelectedCycle(cycle as RenewalBillingCycle);
@@ -194,6 +228,85 @@ export function SubscriptionRenewalDialog({
 		setStep("payment");
 	};
 
+	/**
+	 * The renewal as the server will price it. Order lines are ex-VAT; the agreed price is
+	 * VAT-inclusive, so the line is converted back and the total is what the server will charge.
+	 */
+	const renewalOrder = React.useMemo(() => {
+		if (!subscription || !selectedCycle) return null;
+		const agreedIncVat = Number.parseFloat(renewalPrice);
+		if (!Number.isFinite(agreedIncVat) || agreedIncVat <= 0) return null;
+		const exVat = reverseCeilVatToExVat(agreedIncVat);
+		if (exVat <= 0) return null;
+		const totalIncVat = computeCeilVatTotals(exVat).totalIncVat;
+		return {
+			currency: (subscription.agreedCurrency || "KES").toUpperCase(),
+			totalIncVat,
+			items: [
+				{
+					productId: subscription.productId,
+					productPlanId: subscription.productPlanId || undefined,
+					billingCycle: selectedCycle,
+					itemPrice: String(exVat),
+					itemSubtotal: String(exVat),
+					description: "renewal",
+					metadata: {
+						existingSubscriptionId: subscription.id,
+						renewalBillingCycle: selectedCycle,
+						source: "manual-renewal-checkout",
+					},
+				},
+			],
+		};
+	}, [subscription, selectedCycle, renewalPrice]);
+
+	/** The amount that will be charged, as a price string (falls back to the plain renewal price). */
+	const chargeAmount = renewalOrder ? String(renewalOrder.totalIncVat) : renewalPrice;
+
+	const failRenewal = (message: string) => {
+		setErrorMessage(message);
+		setStep("error");
+		toast.error(message);
+	};
+
+	/** Polls M-Pesa until the customer pays, declines or the wait runs out. */
+	const waitForMpesaResult = async (checkoutRequestId: string): Promise<MpesaWaitResult> => {
+		for (let attempt = 0; attempt < MPESA_POLL_MAX_ATTEMPTS; attempt += 1) {
+			if (dialogClosedRef.current) {
+				return { ok: false, message: "Payment check stopped because the window was closed." };
+			}
+			try {
+				const res = await utils.paymentGateway.mpesa.queryStkPush.fetch(
+					{ checkoutRequestId },
+					{ staleTime: 0, gcTime: 0 },
+				);
+				const data = res && "data" in res ? res.data : null;
+				const rawCode = data?.resultCode;
+				const code = typeof rawCode === "string" ? Number.parseInt(rawCode, 10) : rawCode;
+				if (code !== undefined && code !== null && !Number.isNaN(code) && !MPESA_PENDING_CODES.has(code)) {
+					if (code === 0) return { ok: true };
+					return {
+						ok: false,
+						message: MPESA_FAILURE_MESSAGES[code] ?? data?.resultDesc ?? "The payment was not completed.",
+					};
+				}
+			} catch (error) {
+				const message = error instanceof Error ? error.message : String(error);
+				if (/UNAUTHORIZED|Authentication|session/i.test(message)) {
+					return { ok: false, message: "Your session may have expired. Please sign in again and retry." };
+				}
+				// Anything else is treated as a hiccup; keep waiting.
+			}
+			await sleep(MPESA_POLL_INTERVAL_MS);
+		}
+		return {
+			ok: false,
+			timedOut: true,
+			message:
+				"We haven't received a confirmation from M-Pesa yet. If money left your account, do not pay again. Contact support and we will apply the renewal from that payment.",
+		};
+	};
+
 	const handleMpesaPayment = async () => {
 		if (!subscription || !selectedCycle) return;
 
@@ -202,61 +315,67 @@ export function SubscriptionRenewalDialog({
 			return;
 		}
 
-		const phoneFormatted = mpesaPhoneNumber.trim().replace(/\D/g, "");
-		if (!phoneFormatted || phoneFormatted.length < 9) {
-			toast.error("Please enter a valid phone number");
+		const phoneFormatted = mpesaPhoneNumber.trim().replace(/[\s-]/g, "");
+		if (!/^(?:254|0)[17]\d{8}$/.test(phoneFormatted)) {
+			toast.error("Enter a valid Kenyan phone number, for example 0712345678");
 			return;
 		}
 
-		const paymentAmount = Number.parseFloat(renewalPrice);
-		if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+		if (!renewalOrder) {
 			toast.error("Invalid renewal price");
 			return;
 		}
+		if (renewalOrder.currency !== "KES") {
+			toast.error("M-Pesa can only be used for renewals priced in KES.");
+			return;
+		}
 
-		const canonicalAmount = canonicalMpesaPaymentAmount(paymentAmount);
+		const billedForUserId = isAgencyUser && subscription.userId ? subscription.userId : undefined;
+		const teamId = subscription.teamId || undefined;
 
 		try {
+			setErrorMessage(null);
+			setProcessingMessage("Sending the payment request to your phone...");
 			setStep("processing");
 			captureEvent("renewal_payment_initiated", {
 				subscription_id: subscription.id,
 				method: "mpesa",
-				amount: canonicalAmount,
+				amount: renewalOrder.totalIncVat,
 			});
 
-			const checkoutResult = await createCheckout.mutateAsync({
-				amount: canonicalAmount.toString(),
+			// The server prices the renewal, charges its own total and saves the order with the payment.
+			const response = await initiateMpesa.mutateAsync({
 				phoneNumber: phoneFormatted,
+				amount: renewalOrder.totalIncVat,
 				accountReference: mpesaAccountReference,
+				transactionDesc: "RENEWAL",
+				checkoutTotalIncVat: renewalOrder.totalIncVat,
+				orderIntent: { items: renewalOrder.items, currency: renewalOrder.currency },
+				...(teamId ? { teamId } : {}),
+				...(billedForUserId ? { billedForUserId } : {}),
 			});
+			const checkoutRequestId = response.data?.checkoutRequestId;
+			if (!checkoutRequestId) {
+				throw new Error("The payment request was sent but we could not track it. Please check your M-Pesa messages.");
+			}
 
-			const payment = resolveMpesaCheckoutPayment({
-				checkoutRequestId: checkoutResult.checkoutRequestId,
-				mpesaReceiptNumber: null,
-			});
+			// Nothing is renewed until M-Pesa confirms the money.
+			setProcessingMessage("Approve the M-Pesa request on your phone. Keep this window open.");
+			const paid = await waitForMpesaResult(checkoutRequestId);
+			if (!paid.ok) {
+				if (dialogClosedRef.current) return;
+				captureEvent("renewal_payment_failed", { subscription_id: subscription.id, timed_out: Boolean(paid.timedOut) });
+				failRenewal(paid.message);
+				return;
+			}
 
-			// Create renewal order
+			setProcessingMessage("Payment received. Applying your renewal...");
 			await createFromPayment.mutateAsync({
-				checkoutRequestId: checkoutResult.checkoutRequestId,
-				items: [
-					{
-						productId: subscription.productId,
-						productPlanId: subscription.productPlanId || undefined,
-						billingCycle: selectedCycle,
-						itemPrice: renewalPrice,
-						itemSubtotal: renewalPrice,
-						description: "renewal",
-						metadata: {
-							existingSubscriptionId: subscription.id,
-							renewalBillingCycle: selectedCycle,
-							source: "manual-renewal-checkout",
-						},
-					},
-				],
-				currency: subscription.agreedCurrency || "KES",
-				teamId: subscription.teamId || undefined,
-				// For agency users: record order under subscription owner, not agency user
-				billedForUserId: isAgencyUser && subscription.userId ? subscription.userId : undefined,
+				checkoutRequestId,
+				items: renewalOrder.items,
+				currency: renewalOrder.currency,
+				...(teamId ? { teamId } : {}),
+				...(billedForUserId ? { billedForUserId } : {}),
 			});
 
 			setStep("success");
@@ -264,54 +383,68 @@ export function SubscriptionRenewalDialog({
 				subscription_id: subscription.id,
 				cycle: selectedCycle,
 			});
-
-			toast.success("Renewal successful! Your subscription has been extended.");
+			void utils.invalidate();
+			toast.success("Payment received. Your renewal is being applied.");
 		} catch (error) {
 			console.error("Renewal payment error:", error);
-			setStep("error");
-			toast.error(error instanceof Error ? error.message : "Renewal payment failed");
+			if (dialogClosedRef.current) return;
+			failRenewal(error instanceof Error ? error.message : "Renewal payment failed");
 		}
 	};
 
+	/** Staff only: record a payment made outside M-Pesa prompts, then renew from that record. */
 	const handleManualRenewal = async () => {
-		if (!subscription || !selectedCycle || !manualTransactionRef.trim()) return;
-
-		const paymentAmount = Number.parseFloat(renewalPrice);
-		if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+		const reference = manualTransactionRef.trim();
+		if (!subscription || !selectedCycle || !reference) return;
+		if (reference.length < 3) {
+			toast.error("Reference must be at least 3 characters");
+			return;
+		}
+		if (!renewalOrder) {
 			toast.error("Invalid renewal price");
 			return;
 		}
 
+		const billedForUserId = isAgencyUser && subscription.userId ? subscription.userId : undefined;
+		const teamId = subscription.teamId || undefined;
+
 		try {
+			setErrorMessage(null);
+			setProcessingMessage("Recording the payment...");
 			setStep("processing");
 			captureEvent("renewal_manual_payment_recorded", {
 				subscription_id: subscription.id,
 				method: "manual",
-				amount: paymentAmount,
+				amount: renewalOrder.totalIncVat,
 			});
 
-			// Create renewal order with manual transaction reference
+			let checkoutRequestId = reference;
+			try {
+				// Creates the successful payment record that the order is created from.
+				const recorded = await recordManualPayment.mutateAsync({
+					transactionReference: reference,
+					amount: renewalOrder.totalIncVat,
+					currency: renewalOrder.currency,
+					gateway: "OTHER",
+					accountReference: mpesaAccountReference || undefined,
+					transactionDesc: `Renewal ${subscription.name || subscription.productName}`.slice(0, 200),
+					...(teamId ? { teamId } : {}),
+					...(billedForUserId ? { billedForUserId } : {}),
+				});
+				checkoutRequestId = recorded.checkoutRequestId;
+			} catch (error) {
+				// A retry after the payment was recorded but the order failed: reuse that record.
+				const message = error instanceof Error ? error.message : "";
+				if (!/already exists/i.test(message)) throw error;
+			}
+
+			setProcessingMessage("Applying the renewal...");
 			await createFromPayment.mutateAsync({
-				checkoutRequestId: manualTransactionRef.trim(),
-				items: [
-					{
-						productId: subscription.productId,
-						productPlanId: subscription.productPlanId || undefined,
-						billingCycle: selectedCycle,
-						itemPrice: renewalPrice,
-						itemSubtotal: renewalPrice,
-						description: "renewal",
-						metadata: {
-							existingSubscriptionId: subscription.id,
-							renewalBillingCycle: selectedCycle,
-							source: "manual-renewal-checkout",
-							manualPayment: true,
-						},
-					},
-				],
-				currency: subscription.agreedCurrency || "KES",
-				teamId: subscription.teamId || undefined,
-				billedForUserId: isAgencyUser && subscription.userId ? subscription.userId : undefined,
+				checkoutRequestId,
+				items: renewalOrder.items,
+				currency: renewalOrder.currency,
+				...(teamId ? { teamId } : {}),
+				...(billedForUserId ? { billedForUserId } : {}),
 			});
 
 			setStep("success");
@@ -319,12 +452,11 @@ export function SubscriptionRenewalDialog({
 				subscription_id: subscription.id,
 				cycle: selectedCycle,
 			});
-
-			toast.success("Renewal recorded successfully! Subscription has been extended.");
+			void utils.invalidate();
+			toast.success("Payment recorded. The renewal is being applied.");
 		} catch (error) {
 			console.error("Manual renewal error:", error);
-			setStep("error");
-			toast.error(error instanceof Error ? error.message : "Failed to record renewal");
+			failRenewal(error instanceof Error ? error.message : "Failed to record renewal");
 		}
 	};
 
@@ -506,7 +638,7 @@ export function SubscriptionRenewalDialog({
 								<div className="flex items-center justify-between">
 									<span className="text-sm font-medium text-muted-foreground">Amount Due</span>
 									<span className="text-xl font-bold">
-										{formatRenewalPrice(renewalPrice, currency)}
+										{formatRenewalPrice(chargeAmount, currency)}
 									</span>
 								</div>
 								<div className="flex items-center justify-between">
@@ -540,11 +672,11 @@ export function SubscriptionRenewalDialog({
 										}
 									>
 										<PaymentMethodContent>
-											{(createCheckout.isPending || createFromPayment.isPending) ? (
+											{(initiateMpesa.isPending || createFromPayment.isPending) ? (
 												<div className="py-8 flex flex-col items-center">
 													<Spinner variant="ellipsis" size={48} className="mb-4 text-primary" />
 													<p className="text-sm font-medium">
-														{createCheckout.isPending ? "Sending payment request..." : "Processing renewal..."}
+														{initiateMpesa.isPending ? "Sending payment request..." : "Processing renewal..."}
 													</p>
 												</div>
 											) : (
@@ -554,13 +686,9 @@ export function SubscriptionRenewalDialog({
 														canEditPaymentDetails={isAgencyUser}
 														phoneNumber={mpesaPhoneNumber}
 														onPhoneNumberChange={(e) => setMpesaPhoneNumber(e.target.value)}
-														amount={renewalPrice}
+														amount={chargeAmount}
 														onAmountChange={() => {}}
-														amountHelperText={
-															isAgencyUser
-																? `Renewal total: ${formatRenewalPrice(renewalPrice, currency)} (editable)`
-																: `Renewal total: ${formatRenewalPrice(renewalPrice, currency)}`
-														}
+														amountHelperText={`Renewal total: ${formatRenewalPrice(chargeAmount, currency)}`}
 														accountReference={mpesaAccountReference}
 														onAccountReferenceChange={(e) => setMpesaAccountReference(e.target.value)}
 														accountRefHelperText={`Reference (${mpesaAccountReference.length}/12)`}
@@ -570,13 +698,13 @@ export function SubscriptionRenewalDialog({
 														<MpesaPayButton
 															onClick={handleMpesaPayment}
 															disabled={
-																createCheckout.isPending ||
+																initiateMpesa.isPending ||
 																createFromPayment.isPending ||
 																!mpesaPhoneNumber.trim() ||
 																!validateMpesaAccountReference(mpesaAccountReference)
 															}
 														>
-															{createCheckout.isPending || createFromPayment.isPending
+															{initiateMpesa.isPending || createFromPayment.isPending
 																? "Processing..."
 																: "Pay with M-Pesa"}
 														</MpesaPayButton>
@@ -634,9 +762,9 @@ export function SubscriptionRenewalDialog({
 														canEditPaymentDetails={isAgencyUser}
 														phoneNumber=""
 														onPhoneNumberChange={() => {}}
-														amount={renewalPrice}
+														amount={chargeAmount}
 														onAmountChange={() => {}}
-														amountHelperText={`Renewal total: ${formatRenewalPrice(renewalPrice, currency)}`}
+														amountHelperText={`Renewal total: ${formatRenewalPrice(chargeAmount, currency)}`}
 														accountReference={mpesaAccountReference}
 														onAccountReferenceChange={(e) => setMpesaAccountReference(e.target.value)}
 														idPrefix="renewal-manual"
@@ -666,7 +794,9 @@ export function SubscriptionRenewalDialog({
 					{step === "processing" && (
 						<div className="flex flex-col items-center justify-center py-12 space-y-4">
 							<div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
-							<p className="text-sm text-muted-foreground">Processing your renewal...</p>
+							<p className="text-sm text-muted-foreground text-center max-w-md" role="status" aria-live="polite">
+								{processingMessage}
+							</p>
 						</div>
 					)}
 
@@ -675,10 +805,11 @@ export function SubscriptionRenewalDialog({
 							<div className="rounded-full bg-green-100 p-3">
 								<Receipt className="h-8 w-8 text-green-600" />
 							</div>
-							<h3 className="text-lg font-semibold">Renewal Successful!</h3>
+							<h3 className="text-lg font-semibold">Payment received</h3>
 							<p className="text-sm text-muted-foreground text-center max-w-md">
-								Your subscription has been renewed and extended to{" "}
-								<strong>{nextExpiry ? nextExpiry.toLocaleDateString() : "the new date"}</strong>.
+								We have received your payment and are applying the renewal. The new expiry date should be{" "}
+								<strong>{nextExpiry ? nextExpiry.toLocaleDateString() : "updated"}</strong> within a few
+								minutes. If the old date still shows after that, contact support.
 							</p>
 						</div>
 					)}
@@ -690,7 +821,7 @@ export function SubscriptionRenewalDialog({
 							</div>
 							<h3 className="text-lg font-semibold">Renewal Failed</h3>
 							<p className="text-sm text-muted-foreground text-center max-w-md">
-								We couldn't process your renewal. Please try again or contact support.
+								{errorMessage ?? "We couldn't process your renewal. Please try again or contact support."}
 							</p>
 						</div>
 					)}

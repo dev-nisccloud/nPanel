@@ -388,9 +388,10 @@ export default function PrivacyPolicyPage() {
           opt-out preferences.
         </li>
         <li>
-          <strong>Backup Data:</strong> Operational backups are retained for up to{" "}
-          <strong>90 days</strong>, after which they are securely deleted. Backup data is not
-          restored to serve individual deletion requests but will expire naturally.
+          <strong>Backup Data:</strong> Operational backups are kept for the period in our{" "}
+          <a href="/sla">Service Level Agreement</a> (daily backups kept for 60 days), after
+          which they are securely deleted. Backup data is not restored to serve individual deletion
+          requests but will expire naturally.
         </li>
         <li>
           <strong>Legal Hold:</strong> Where data is subject to a legal hold, dispute, or

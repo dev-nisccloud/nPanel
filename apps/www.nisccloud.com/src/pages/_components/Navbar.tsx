@@ -6,35 +6,30 @@ import ProductsMegaMenu, {
 } from "./ProductsMegaMenu.tsx";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Menu,
-  X,
-  ChevronDown,
-  Globe,
-  Server,
-  Mail,
-  Cpu,
-  Megaphone,
-  ShoppingCart,
-  PenTool,
-  BarChart2,
-  Zap,
-  TrendingUp,
-  HardDrive,
-  MonitorSmartphone,
-  Users,
-  Code2,
-  Building2,
-  Rocket,
-  Sun,
-  Moon,
-  BookOpen,
-  LifeBuoy,
-  Target,
-  AtSign,
+  Activity,
   ArrowLeftRight,
-  ShieldCheck,
-  Lock,
+  AtSign,
+  BarChart2,
+  BookOpen,
+  Building2,
+  ChevronDown,
+  Code2,
+  FileText,
+  LifeBuoy,
+  Mail,
+  Megaphone,
+  Menu,
+  MonitorSmartphone,
+  Moon,
+  PenTool,
+  Rocket,
+  Server,
   Shield,
+  ShoppingCart,
+  Sun,
+  Target,
+  Users,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { FlowButton } from "@/components/ui/flow-button.tsx";
@@ -70,192 +65,58 @@ type SubItem = {
   label: string;
   desc: string;
   href: string;
-  icon: React.ReactNode;
+  icon: React.ComponentType<{ size?: number }>;
 };
 
 type NavItem = {
   label: string;
   href: string;
+  /** Flat dropdown links. */
   children?: SubItem[];
+  /** Labelled dropdown columns; used instead of `children` when set. */
+  groups?: { label: string; items: SubItem[] }[];
+  /** Footer line inside the dropdown. */
+  footer?: { text: string; cta: string; href: string };
   /** When true, navigates with a full page load (external apps). */
   external?: boolean;
 };
 
-const navItems: NavItem[] = [
-  {
-    label: "Cloud Hosting",
-    href: "/hosting",
-    children: [
-      {
-        label: "Website Hosting",
-        desc: "Simple hosting that stays fast",
-        href: "/hosting/web-hosting",
-        icon: <Server size={16} />,
-      },
-      {
-        label: "Managed WordPress Hosting",
-        desc: "WordPress that loads quickly and stays secure",
-        href: "/hosting/wordpress",
-        icon: <Zap size={16} />,
-      },
-      {
-        label: "VPS Hosting",
-        desc: "Private server power with full control",
-        href: "/hosting/vps",
-        icon: <Cpu size={16} />,
-      },
-      {
-        label: "VDS Hosting",
-        desc: "Dedicated virtual resources when you need more",
-        href: "/hosting/vds",
-        icon: <HardDrive size={16} />,
-      },
-      {
-        label: "Dedicated Servers Hosting",
-        desc: "Whole server, reserved for you",
-        href: "/hosting/dedicated-servers",
-        icon: <TrendingUp size={16} />,
-      },
-      {
-        label: "Business Email Hosting",
-        desc: "Email that uses your own domain",
-        href: "/hosting/email",
-        icon: <Mail size={16} />,
-      },
-      {
-        label: "Domain Registration",
-        desc: ".co.ke, .com and many more endings",
-        href: "/hosting/domains",
-        icon: <Globe size={16} />,
-      },
-      {
-        label: "Domain Transfer",
-        desc: "Move your domain to us with help",
-        href: "/domain-transfer",
-        icon: <ArrowLeftRight size={16} />,
-      },
-    ],
-  },
-  {
-    label: "Marketing & Branding",
-    href: "/services",
-    children: [
-      {
-        label: "Brand Strategy & Positioning",
-        desc: "Clear message, look, and story",
-        href: "/services/brand-identity",
-        icon: <Target size={16} />,
-      },
-      {
-        label: "Social Media Marketing",
-        desc: "Content and posts that bring people in",
-        href: "/services/social-media",
-        icon: <PenTool size={16} />,
-      },
-      {
-        label: "SEO & AI Search",
-        desc: "Show up on Google, Maps and AI answers",
-        href: "/services/seo-ai-search",
-        icon: <BarChart2 size={16} />,
-      },
-      {
-        label: "Paid Advertising",
-        desc: "Google, Meta, and TikTok ads that sell",
-        href: "/services/paid-ads",
-        icon: <Megaphone size={16} />,
-      },
-      {
-        label: "Nisc Outreach",
-        desc: "AI email marketing and campaigns",
-        href: "/services/email-marketing",
-        icon: <AtSign size={16} />,
-      },
-      {
-        label: "Website Design",
-        desc: "Sites built to win trust and sales",
-        href: "/services/website-design",
-        icon: <MonitorSmartphone size={16} />,
-      },
-      {
-        label: "E-commerce Design",
-        desc: "Online stores that make checkout easy",
-        href: "/services/ecommerce",
-        icon: <ShoppingCart size={16} />,
-      },
-      {
-        label: "Custom software",
-        desc: "Web apps, mobile apps and internal tools",
-        href: "/services/software",
-        icon: <Code2 size={16} />,
-      },
-    ],
-  },
-  {
-    label: "Security",
-    href: "/security",
-    children: [
-      {
-        label: "Web Security",
-        desc: "Malware scanning, firewall, and site cleanup",
-        href: "/security",
-        icon: <ShieldCheck size={16} />,
-      },
-      {
-        label: "Email Security",
-        desc: "Spam, phishing, and malware filtering for inbox",
-        href: "/security/email",
-        icon: <Shield size={16} />,
-      },
-      {
-        label: "SSL Certificate",
-        desc: "HTTPS padlock, encryption, and visitor trust",
-        href: "/security/ssl",
-        icon: <Lock size={16} />,
-      },
-    ],
-  },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Portfolio", href: "/work" },
-  { label: "Help", href: DOCS_URL, external: true },
-];
+const dropdownItems = (item: NavItem): SubItem[] => item.groups?.flatMap((g) => g.items) ?? item.children ?? [];
 
 const displayNavItems: NavItem[] = [
-  { ...navItems[0], label: "Products", href: "/products" },
+  { label: "Products", href: "/products", children: [] },
   {
     label: "Solutions",
     href: "/solutions",
-    children: [
+    groups: [
       {
-        label: "For startups",
-        desc: "Launch your brand and business online",
-        href: "/contact?solution=startup",
-        icon: <Rocket size={18} />,
+        label: "By requirement",
+        items: [
+          { label: "Managed Cloud", desc: "We run maintenance, updates and recovery", href: "/security/website-maintenance", icon: Server },
+          { label: "Managed Business Email", desc: "Migration, setup and email administration", href: "/hosting/hybrid-email", icon: Mail },
+          { label: "Managed SEO & AI Search", desc: "Our specialists execute your search plan", href: "/services/seo-ai-search#managed", icon: BarChart2 },
+          { label: "Managed Advertising & Media Buying", desc: "Google, Meta and TikTok campaigns run for you", href: "/services/paid-ads", icon: Megaphone },
+          { label: "Managed Social Media", desc: "Content, publishing and community", href: "/services/social-media", icon: PenTool },
+          { label: "Managed Email Marketing", desc: "Campaigns planned and sent by our team", href: "/services/email-marketing#managed", icon: AtSign },
+          { label: "Brand Strategy & Identity", desc: "Positioning, logos and brand kits", href: "/services/brand-identity", icon: Target },
+          { label: "Website & Ecommerce Development", desc: "Websites and stores built to convert", href: "/services/website-design", icon: MonitorSmartphone },
+          { label: "Custom Software & Applications", desc: "Web apps, mobile apps and internal tools", href: "/services/software", icon: Code2 },
+          { label: "Website Migration", desc: "A planned move of your site and email", href: "/hosting/transfer", icon: ArrowLeftRight },
+          { label: "Enterprise Implementation", desc: "Integrations, rollout and contracts", href: "/contact?solution=enterprise", icon: Shield },
+        ],
       },
       {
-        label: "For growing businesses",
-        desc: "Connect infrastructure and growth",
-        href: "/contact?solution=growth",
-        icon: <TrendingUp size={18} />,
-      },
-      {
-        label: "For enterprises",
-        desc: "Discuss a tailored service scope",
-        href: "/contact?solution=enterprise",
-        icon: <Building2 size={18} />,
-      },
-      {
-        label: "For agencies",
-        desc: "Support for your client projects",
-        href: "/hosting/agency",
-        icon: <Users size={18} />,
-      },
-      {
-        label: "For developers",
-        desc: "Resources for what you build",
-        href: "/hosting/vps",
-        icon: <Code2 size={18} />,
+        label: "By customer",
+        items: [
+          { label: "Businesses", desc: "Get online, reach customers and automate", href: "/pricing", icon: Rocket },
+          { label: "Enterprises", desc: "Scale, controls and implementation options", href: "/contact?solution=enterprise", icon: Building2 },
+          { label: "Agencies", desc: "Host and manage every client from one account", href: "/hosting/agency", icon: Users },
+          { label: "Developers", desc: "Cloud instances, SSH and an email MCP", href: "/hosting/vps", icon: Code2 },
+          { label: "Ecommerce businesses", desc: "Stores, payments and growth tools", href: "/services/ecommerce", icon: ShoppingCart },
+        ],
       },
     ],
+    footer: { text: "Use any product yourself, or let our experts run it.", cta: "Explore Managed Options", href: "/services" },
   },
   { label: "Platform", href: "/platform" },
   { label: "Pricing", href: "/pricing" },
@@ -263,27 +124,45 @@ const displayNavItems: NavItem[] = [
     label: "Resources",
     href: "/resources",
     children: [
-      {
-        label: "Insights & Guides",
-        desc: "Ideas for running and growing your business",
-        href: "/blog",
-        icon: <BookOpen size={18} />,
-      },
-      {
-        label: "Customer Work",
-        desc: "Clients and what we deliver",
-        href: "/work",
-        icon: <Users size={18} />,
-      },
-      {
-        label: "Support Centre",
-        desc: "Find help for your services",
-        href: "/help",
-        icon: <LifeBuoy size={18} />,
-      },
+      { label: "Blog", desc: "Guides for running and growing online", href: "/blog", icon: BookOpen },
+      { label: "Customer work", desc: "Projects we have delivered", href: "/work", icon: Users },
+      { label: "Help centre", desc: "Answers for your products and account", href: "/help", icon: LifeBuoy },
+      { label: "Documentation", desc: "Technical guides for nPanel", href: DOCS_URL, icon: FileText },
+      { label: "Compare", desc: "How Nisc Cloud compares", href: "/compare", icon: ArrowLeftRight },
+      { label: "Status", desc: "Service status and incidents", href: "/status", icon: Activity },
     ],
+    footer: { text: "Already a customer?", cta: "Open nPanel", href: NPANEL_URL },
   },
 ];
+
+function DropdownLink({ child, onClose }: { child: SubItem; onClose: () => void }) {
+  const className = "flex items-start gap-3 p-2.5 rounded-xl hover:bg-muted/60 transition-colors text-left group";
+  const body = (
+    <>
+      <span className="mt-0.5 text-primary shrink-0">
+        <child.icon size={16} />
+      </span>
+      <span>
+        <span className="block text-sm font-medium text-foreground group-hover:text-primary transition-colors leading-snug">
+          {child.label}
+        </span>
+        <span className="block text-xs text-muted-foreground mt-0.5 leading-snug">{child.desc}</span>
+      </span>
+    </>
+  );
+  if (/^https?:/.test(child.href)) {
+    return (
+      <a href={child.href} onClick={onClose} className={className}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <Link to={child.href} onClick={onClose} className={className}>
+      {body}
+    </Link>
+  );
+}
 
 function MegaDropdown({
   item,
@@ -296,7 +175,8 @@ function MegaDropdown({
   onMouseEnter: () => void;
   onMouseLeave: () => void;
 }) {
-  if (!item.children) return null;
+  if (!dropdownItems(item).length) return null;
+  const footer = item.footer ?? { text: "Not sure? We'll help you choose.", cta: "Talk to us", href: "/contact" };
 
   return (
     <motion.div
@@ -304,38 +184,42 @@ function MegaDropdown({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className="glass-surface-strong absolute left-1/2 top-full z-50 mt-1 w-[580px] -translate-x-1/2 overflow-hidden rounded-2xl"
+      className={`glass-surface-strong absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 overflow-hidden rounded-2xl ${item.groups ? "w-[640px]" : "w-[580px]"}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className="p-4 grid grid-cols-2 gap-1">
-        {item.children.map((child) => (
-          <Link
-            key={child.href + child.label}
-            to={child.href}
-            onClick={onClose}
-            className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-muted/60 transition-colors text-left group"
-          >
-            <span className="mt-0.5 text-primary shrink-0">{child.icon}</span>
-            <span>
-              <span className="block text-sm font-medium text-foreground group-hover:text-primary transition-colors leading-snug">
-                {child.label}
-              </span>
-              <span className="block text-xs text-muted-foreground mt-0.5 leading-snug">
-                {child.desc}
-              </span>
-            </span>
-          </Link>
-        ))}
-      </div>
+      {item.groups ? (
+        <div className="space-y-3 p-4">
+          {item.groups.map((group, index) => (
+            <div key={group.label} className={index > 0 ? "border-t border-border pt-3" : undefined}>
+              <p className="px-2.5 pb-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
+              <div className="grid grid-cols-2 gap-1">
+                {group.items.map((child) => (
+                  <DropdownLink key={child.href + child.label} child={child} onClose={onClose} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="p-4 grid grid-cols-2 gap-1">
+          {dropdownItems(item).map((child) => (
+            <DropdownLink key={child.href + child.label} child={child} onClose={onClose} />
+          ))}
+        </div>
+      )}
       <div className="border-t border-border bg-muted/30 px-5 py-3 flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">
-          Not sure? We'll help you choose.
-        </span>
+        <span className="text-xs text-muted-foreground">{footer.text}</span>
         <Button asChild size="sm" variant="ghost" className="text-xs h-7">
-          <Link to="/contact" onClick={onClose}>
-            Talk to us
-          </Link>
+          {/^https?:/.test(footer.href) ? (
+            <a href={footer.href} onClick={onClose}>
+              {footer.cta}
+            </a>
+          ) : (
+            <Link to={footer.href} onClick={onClose}>
+              {footer.cta}
+            </Link>
+          )}
         </Button>
       </div>
     </motion.div>
@@ -470,7 +354,7 @@ export default function Navbar() {
       window.location.assign(item.href);
       return;
     }
-    if (item.children?.length) {
+    if (item.label === "Products" || dropdownItems(item).length) {
       cancelClose();
       setActiveDropdown(activeDropdown === item.href ? null : item.href);
       return;
@@ -512,7 +396,7 @@ export default function Navbar() {
         {/* Desktop nav */}
         <div className="hidden xl:flex flex-1 items-center justify-center gap-1">
           {displayNavItems.map((item) => {
-            const hasDropdown = !!item.children;
+            const hasDropdown = item.label === "Products" || dropdownItems(item).length > 0;
             const isCurrentPage =
               location.pathname === item.href ||
               (item.href !== "/" && location.pathname.startsWith(item.href));
@@ -645,7 +529,7 @@ export default function Navbar() {
               className="px-4 py-3 flex flex-col gap-1 h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain pb-10"
             >
               {displayNavItems.map((item) => {
-                const hasChildren = !!item.children?.length;
+                const hasChildren = item.label === "Products" || dropdownItems(item).length > 0;
                 return (
                   <div key={item.href} ref={menuSectionRef(`item-${item.href}`)}>
                     <button
@@ -679,7 +563,7 @@ export default function Navbar() {
                       )}
                     </button>
                     <AnimatePresence>
-                      {mobileExpanded === item.href && item.children && (
+                      {mobileExpanded === item.href && hasChildren && (
                         <motion.div
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
@@ -762,25 +646,34 @@ export default function Navbar() {
                                   </div>
                                 );
                               })
-                            : item.children.map((child) => (
-                                <Link
-                                  key={child.href + child.label}
-                                  to={child.href}
-                                  onClick={() => setOpen(false)}
-                                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:text-foreground hover:bg-muted/50 transition-colors text-left ${navFocus}`}
-                                >
-                                  <span className="text-primary shrink-0">
-                                    {child.icon}
-                                  </span>
-                                  <span>
-                                    <span className="block font-medium text-foreground">
-                                      {child.label}
-                                    </span>
-                                    <span className="block text-xs text-muted-foreground">
-                                      {child.desc}
-                                    </span>
-                                  </span>
-                                </Link>
+                            : (item.groups ?? [{ label: "", items: item.children ?? [] }]).map((group) => (
+                                <div key={group.label || "links"}>
+                                  {group.label ? (
+                                    <p className="px-3 pt-3 pb-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
+                                  ) : null}
+                                  {group.items.map((child) => (
+                                    <a
+                                      key={child.href + child.label}
+                                      href={child.href}
+                                      onClick={(event) => {
+                                        setOpen(false);
+                                        if (!/^https?:/.test(child.href)) {
+                                          event.preventDefault();
+                                          navigate(child.href);
+                                        }
+                                      }}
+                                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:text-foreground hover:bg-muted/50 transition-colors text-left ${navFocus}`}
+                                    >
+                                      <span className="text-primary shrink-0">
+                                        <child.icon size={18} />
+                                      </span>
+                                      <span>
+                                        <span className="block font-medium text-foreground">{child.label}</span>
+                                        <span className="block text-xs text-muted-foreground">{child.desc}</span>
+                                      </span>
+                                    </a>
+                                  ))}
+                                </div>
                               ))}
                         </motion.div>
                       )}

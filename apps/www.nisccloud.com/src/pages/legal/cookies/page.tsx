@@ -298,9 +298,12 @@ export default function CookiePolicyPage() {
 
       <h3>5.1 Google Analytics & Google Ads</h3>
       <p>
-        We use Google Analytics (GA4) to measure website and nPanel usage. Google Ads cookies are
-        used to measure advertising campaign performance. Google may use the data collected to
-        contextualise and personalise the ads of its own advertising network.
+        We use Google Analytics (GA4) to measure website and nPanel usage. The Analytics tag loads
+        on each visit with cookies turned off. Until you accept, Google receives a cookieless
+        page count and does not store an analytics or advertising cookie. Accepting allows those
+        cookies. Google Ads cookies are used to measure advertising campaign performance. Google
+        may use the data collected to contextualise and personalise the ads of its own advertising
+        network.
       </p>
       <ul>
         <li>Google Privacy Policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a></li>

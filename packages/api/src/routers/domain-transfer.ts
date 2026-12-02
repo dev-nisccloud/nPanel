@@ -24,6 +24,7 @@ import {
 	domainProviderAudienceFromContext,
 	sanitizeDomainProviderMessage,
 } from "../lib/domain-provider-copy";
+import { loadMarginMapCached, withRetailTransferPrices } from "../lib/domain-retail-pricing";
 
 export type { TransferStatus };
 
@@ -207,8 +208,14 @@ export const domainTransferRouter = router({
 		.mutation(async ({ ctx, input }) => {
 			const result = await checkDomainTransferEligibility(input.domain);
 			const audience = domainProviderAudienceFromContext(ctx);
+			// Staff see the registrar's price. Everyone else gets the retail price with Nisc's margin
+			// already applied, so the margin is never sent to the browser.
+			const priced =
+				audience === "agency"
+					? result
+					: withRetailTransferPrices(result, await loadMarginMapCached());
 			return {
-				...result,
+				...priced,
 				error: sanitizeDomainProviderMessage(result.error, audience) ?? null,
 			};
 		}),

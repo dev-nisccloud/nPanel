@@ -25,7 +25,7 @@ type Vendor = {
  * Vendor list prices as published on the vendors' own sites. Introductory or promotional prices
  * are deliberately excluded. The customer's KES price, including Nisc Cloud's margin, is quoted.
  */
-const VENDORS: Record<"microsoft-365" | "google-workspace", Vendor> = {
+export const LICENCE_VENDORS: Record<"microsoft-365" | "google-workspace", Vendor> = {
   "microsoft-365": {
     title: "Microsoft 365",
     checkedOn: "8 November 2026",
@@ -130,8 +130,8 @@ function enquiryUrl(vendor: string, plan: string) {
   return `/contact?${new URLSearchParams({ service: "launch", serviceName: vendor, plan }).toString()}`;
 }
 
-export function LicencePlansSection({ kind }: { kind: keyof typeof VENDORS }) {
-  const vendor = VENDORS[kind];
+export function LicencePlansSection({ kind }: { kind: keyof typeof LICENCE_VENDORS }) {
+  const vendor = LICENCE_VENDORS[kind];
   const explainers = [
     { icon: Users, title: "Priced per user", body: "You pay for each person who needs a licence, and can mix plans across your team." },
     {

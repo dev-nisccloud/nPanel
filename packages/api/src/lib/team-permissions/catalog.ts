@@ -133,6 +133,12 @@ export const TEAM_PERMISSION_CATALOG: readonly TeamPermissionEntry[] = [
 
 	entry("team_settings", "members", "Members", "View or remove team members"),
 	entry("team_settings", "invitations", "Invitations", "View or send and cancel invitations"),
+	entry(
+		"team_settings",
+		"business_profile",
+		"Business profile",
+		"Edit the business facts, services, voice and claims that Zepo, SEO and Outreach use",
+	),
 
 	entry("marketplace", "browse", "Browse", "Browse the marketplace"),
 

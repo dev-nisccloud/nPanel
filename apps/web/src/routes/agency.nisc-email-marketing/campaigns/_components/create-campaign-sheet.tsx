@@ -592,6 +592,14 @@ export function CreateCampaignSheet({ open, onOpenChange, onSuccess }: CreateCam
 	);
 
 	const sendMutation = trpc.niscEmailMarketing.campaigns.send.useMutation({
+		onSuccess: (result) => {
+			const warnings = result && "warnings" in result ? result.warnings : undefined;
+			if (warnings?.length) {
+				toast.warning("Send started, but check your Email Marketing plan", {
+					description: warnings.map((w) => w.message).join(" "),
+				});
+			}
+		},
 		onError: (e) => {
 			toast.error("Failed to start send", { description: e.message });
 			setIsSending(false);
@@ -949,6 +957,13 @@ export function CreateCampaignSheet({ open, onOpenChange, onSuccess }: CreateCam
 						utils.niscEmailMarketing.campaigns.list.invalidate();
 					},
 					onError: (e) => {
+						if (e.data?.code === "PRECONDITION_FAILED") {
+							toast.warning("Saved as a draft. Nothing was sent.", {
+								description: `${e.message} Use Request approval on the campaign list, or fix the issue and send again.`,
+							});
+							utils.niscEmailMarketing.campaigns.list.invalidate();
+							return;
+						}
 						toast.error("Failed to queue send", { description: e.message });
 					},
 				},
@@ -1013,6 +1028,13 @@ export function CreateCampaignSheet({ open, onOpenChange, onSuccess }: CreateCam
 						utils.niscEmailMarketing.campaigns.list.invalidate();
 					},
 					onError: (e) => {
+						if (e.data?.code === "PRECONDITION_FAILED") {
+							toast.warning("Saved as a draft. Nothing was sent.", {
+								description: `${e.message} Use Request approval on the campaign list, or fix the issue and send again.`,
+							});
+							utils.niscEmailMarketing.campaigns.list.invalidate();
+							return;
+						}
 						toast.error("Failed to queue scheduled send", { description: e.message });
 					},
 				},

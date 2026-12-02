@@ -58,6 +58,7 @@ export default function OrganizationSubscriptionsPage() {
 			setViewSubscriptionId(id);
 			setSheetOpen(true);
 		}
+		if (searchParams.get("create") === "1") setCreateSheetOpen(true);
 	}, [searchParams]);
 
 	if (isInvalid) {
@@ -145,6 +146,7 @@ export default function OrganizationSubscriptionsPage() {
 			<CreateSubscriptionSheet
 				open={createSheetOpen}
 				onOpenChange={setCreateSheetOpen}
+				defaultTeamId={teamId}
 			/>
 
 			{renewalEmailSubscriptionId && (

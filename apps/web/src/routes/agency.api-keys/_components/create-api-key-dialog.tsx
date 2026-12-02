@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import {
 	Dialog,
@@ -30,9 +31,17 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 
+const EXPIRY_OPTIONS = [
+	{ days: "30", label: "30 days" },
+	{ days: "90", label: "90 days" },
+	{ days: "180", label: "180 days" },
+	{ days: "365", label: "1 year" },
+] as const;
+
 const createApiKeySchema = z.object({
 	name: z.string().min(1, "Name is required"),
-	permissions: z.array(z.string()).min(1, "Select at least one permission"),
+	expiresInDays: z.enum(["30", "90", "180", "365"]),
+	permissions: z.array(z.string()).min(1, "Select at least one endpoint"),
 });
 
 type CreateApiKeyFormValues = z.infer<typeof createApiKeySchema>;
@@ -56,7 +65,8 @@ export function CreateApiKeyDialog({ open, onOpenChange, onSuccess }: CreateApiK
 		resolver: zodResolver(createApiKeySchema),
 		defaultValues: {
 			name: "",
-			permissions: ["*"],
+			expiresInDays: "90",
+			permissions: [],
 		},
 	});
 
@@ -81,6 +91,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onSuccess }: CreateApiK
 		createMutation.mutate({
 			name: data.name,
 			permissions: data.permissions,
+			expiresAt: new Date(Date.now() + Number(data.expiresInDays) * 24 * 60 * 60 * 1000),
 		});
 	};
 
@@ -193,7 +204,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onSuccess }: CreateApiK
 								<ShieldAlert className="h-4 w-4" />
 								<AlertTitle>Security Info</AlertTitle>
 								<AlertDescription>
-									The generated key acts as your account and inherits your current access levels. Hand it out carefully.
+									The key acts as your account on the endpoints you select, until it expires or you revoke it. Hand it out carefully.
 								</AlertDescription>
 							</Alert>
 						)}
@@ -216,13 +227,39 @@ export function CreateApiKeyDialog({ open, onOpenChange, onSuccess }: CreateApiK
 									/>
 								)}
 
+								{step === 0 && (
+									<FormField
+										control={form.control}
+										name="expiresInDays"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Expires after</FormLabel>
+												<Select value={field.value} onValueChange={field.onChange}>
+													<FormControl>
+														<SelectTrigger className="w-full">
+															<SelectValue />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														{EXPIRY_OPTIONS.map((option) => (
+															<SelectItem key={option.days} value={option.days}>
+																{option.label}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+												<FormDescription>Create a new key before this one expires.</FormDescription>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								)}
+
 								{step === 1 && (
 									<FormField
 										control={form.control}
 										name="permissions"
 										render={({ field }) => {
-											const isFullAccess = field.value.includes("*");
-											
 											return (
 												<FormItem>
 													<div className="mb-4">
@@ -232,75 +269,53 @@ export function CreateApiKeyDialog({ open, onOpenChange, onSuccess }: CreateApiK
 														</FormDescription>
 													</div>
 													
-													<div className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 mb-4 bg-muted/20">
-														<FormControl>
-															<Checkbox
-																id="full-access"
-																checked={isFullAccess}
-																onCheckedChange={(checked) => {
-																	return checked ? field.onChange(["*"]) : field.onChange([]);
-																}}
-															/>
-														</FormControl>
-														<div className="space-y-1.5 leading-none">
-															<FormLabel htmlFor="full-access" className="cursor-pointer text-sm font-medium">
-																Full Access (Wildcard)
-															</FormLabel>
-															<p className="text-xs text-muted-foreground">
-																Allow access to all current and future endpoints without restriction.
-															</p>
-														</div>
-													</div>
-
-													{!isFullAccess && (
-														<div className="rounded-md border p-4 space-y-4">
-															<div className="flex items-center justify-between">
-																<h4 className="text-sm font-medium leading-none">Specific Endpoints</h4>
-																{isLoadingProcedures && (
-																	<div className="flex items-center text-xs text-muted-foreground gap-1.5">
-																		<Spinner className="size-3" />
-																		<span>Loading routes...</span>
-																	</div>
-																)}
-															</div>
-															
-															{isLoadingProcedures ? (
-																<div className="flex h-32 items-center justify-center p-4">
-																	<div className="flex flex-col items-center gap-2">
-																		<Spinner className="size-8 text-primary" />
-																		<span className="text-sm text-muted-foreground">Discovering API routes...</span>
-																	</div>
+													<div className="rounded-md border p-4 space-y-4">
+														<div className="flex items-center justify-between">
+															<h4 className="text-sm font-medium leading-none">Specific Endpoints</h4>
+															{isLoadingProcedures && (
+																<div className="flex items-center text-xs text-muted-foreground gap-1.5">
+																	<Spinner className="size-3" />
+																	<span>Loading routes...</span>
 																</div>
-															) : (
-																<ScrollArea className="h-64 rounded-md border p-4 bg-card">
-																	<div className="space-y-4">
-																		{(procedures || []).map((proc: string) => (
-																			<div key={proc} className="flex items-start space-x-3">
-																				<Checkbox 
-																					id={`proc-${proc}`}
-																					checked={field.value.includes(proc)}
-																					onCheckedChange={(checked) => {
-																						if (checked) {
-																							field.onChange([...field.value.filter(v => v !== "*"), proc]);
-																						} else {
-																							field.onChange(field.value.filter(v => v !== proc && v !== "*"));
-																						}
-																					}}
-																					className="mt-0.5"
-																				/>
-																				<FormLabel 
-																					htmlFor={`proc-${proc}`} 
-																					className="font-mono text-xs cursor-pointer select-none leading-relaxed break-words whitespace-normal break-all sm:break-normal w-full"
-																				>
-																					{proc}
-																				</FormLabel>
-																			</div>
-																		))}
-																	</div>
-																</ScrollArea>
 															)}
 														</div>
-													)}
+														
+														{isLoadingProcedures ? (
+															<div className="flex h-32 items-center justify-center p-4">
+																<div className="flex flex-col items-center gap-2">
+																	<Spinner className="size-8 text-primary" />
+																	<span className="text-sm text-muted-foreground">Discovering API routes...</span>
+																</div>
+															</div>
+														) : (
+															<ScrollArea className="h-64 rounded-md border p-4 bg-card">
+																<div className="space-y-4">
+																	{(procedures || []).map((proc: string) => (
+																		<div key={proc} className="flex items-start space-x-3">
+																			<Checkbox 
+																				id={`proc-${proc}`}
+																				checked={field.value.includes(proc)}
+																				onCheckedChange={(checked) => {
+																					if (checked) {
+																						field.onChange([...field.value, proc]);
+																					} else {
+																						field.onChange(field.value.filter(v => v !== proc));
+																					}
+																				}}
+																				className="mt-0.5"
+																			/>
+																			<FormLabel 
+																				htmlFor={`proc-${proc}`} 
+																				className="font-mono text-xs cursor-pointer select-none leading-relaxed break-words whitespace-normal break-all sm:break-normal w-full"
+																			>
+																				{proc}
+																			</FormLabel>
+																		</div>
+																	))}
+																</div>
+															</ScrollArea>
+														)}
+													</div>
 													<FormMessage />
 												</FormItem>
 											);

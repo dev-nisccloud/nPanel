@@ -9,8 +9,10 @@
  */
 
 import { TRPCError } from "@trpc/server";
-import { db, eq, inArray } from "@npanel/db";
+import { and, db, eq, inArray } from "@npanel/db";
 import { niscClientSubscription, niscProduct, niscProductPlan } from "@npanel/db/schema/products";
+import { team, teamMember } from "@npanel/db/schema/teams";
+import { reverseCeilVatToExVat } from "./convert-price";
 import { parseDomainBundleMetadata } from "./domain-bundle-order";
 import { calculateRenewalPrice } from "./subscription-renewal-pricing";
 import {
@@ -76,11 +78,33 @@ function planFloor(
 	return quote.monthly * months;
 }
 
+/** True when the user owns the subscription directly or through a team they belong to. */
+async function userCanRenewSubscription(
+	userId: string,
+	sub: { userId: string | null; teamId: string | null },
+): Promise<boolean> {
+	if (sub.userId && sub.userId === userId) return true;
+	if (!sub.teamId) return false;
+	const [membership, ownedTeam] = await Promise.all([
+		db.query.teamMember.findFirst({
+			where: and(eq(teamMember.teamId, sub.teamId), eq(teamMember.userId, userId)),
+			columns: { id: true },
+		}),
+		db.query.team.findFirst({
+			where: and(eq(team.id, sub.teamId), eq(team.createdById, userId)),
+			columns: { id: true },
+		}),
+	]);
+	return Boolean(membership || ownedTeam);
+}
+
 async function floorForItem(
 	item: FloorItem,
 	serviceType: string,
 	planBillingCycle: string | null | undefined,
 	label: string,
+	userId: string,
+	beforePayment: boolean,
 ): Promise<{ floor: number; unchecked?: string }> {
 	const meta = item.metadata ?? {};
 
@@ -92,18 +116,40 @@ async function floorForItem(
 			.select({
 				agreedPrice: niscClientSubscription.agreedPrice,
 				billingCycle: niscClientSubscription.billingCycle,
+				userId: niscClientSubscription.userId,
+				teamId: niscClientSubscription.teamId,
 			})
 			.from(niscClientSubscription)
 			.where(eq(niscClientSubscription.id, existingSubscriptionId))
 			.limit(1);
+		// A customer can only renew their own subscriptions (or their team's).
+		if (!sub || !(await userCanRenewSubscription(userId, sub))) {
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: beforePayment
+					? "We couldn't find that subscription on your account. You have not been charged."
+					: "We couldn't match this renewal to your account. If the payment already went through, don't pay again. Contact support and we'll complete it from that payment.",
+			});
+		}
 		const target =
 			(typeof meta.renewalBillingCycle === "string" ? meta.renewalBillingCycle : null) ??
 			item.billingCycle ??
-			sub?.billingCycle ??
+			sub.billingCycle ??
 			null;
-		const price = sub ? Number.parseFloat(calculateRenewalPrice(sub.agreedPrice, sub.billingCycle, target)) : 0;
-		if (!Number.isFinite(price) || price <= 0) return { floor: 0, unchecked: `${label}: renewal without agreed price` };
-		return { floor: price };
+		// The agreed price includes VAT, but order lines are ex-VAT, so compare like with like.
+		const agreedIncVat = Number.parseFloat(
+			calculateRenewalPrice(sub.agreedPrice, sub.billingCycle, target),
+		);
+		if (!Number.isFinite(agreedIncVat) || agreedIncVat <= 0) {
+			// Without an agreed price there is nothing to check a customer's payment against.
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: beforePayment
+					? "This subscription can't be renewed online. Contact support. You have not been charged."
+					: "We couldn't price this renewal. If the payment already went through, don't pay again. Contact support and we'll complete it from that payment.",
+			});
+		}
+		return { floor: reverseCeilVatToExVat(agreedIncVat) };
 	}
 
 	// Servers: base plan price only. OS and add-ons are not floored.
@@ -212,6 +258,8 @@ export async function assertCustomerOrderMeetsPriceFloor(
 			product?.serviceType ?? "",
 			item.productPlanId ? planCycles.get(item.productPlanId) : null,
 			label,
+			context.userId,
+			Boolean(context.beforePayment),
 		);
 		floorSubtotal += result.floor;
 		if (result.unchecked) unchecked.push(result.unchecked);

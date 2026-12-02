@@ -3,6 +3,7 @@ import { crmActivityLog, crmDeal, crmPipelineStage } from "@npanel/db/schema";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 
+import { closeStateForStage, completeFirstReply } from "../../lib/crm-lead-workflow";
 import { protectedProcedure, router } from "../../trpc";
 import {
   generateChanges,
@@ -56,7 +57,7 @@ export const dealsRouter = router({
 
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      const data = await db.query.crmDeal.findMany({
+      const dataQuery = db.query.crmDeal.findMany({
         where: whereClause,
         with: {
           pipeline: true,
@@ -70,10 +71,11 @@ export const dealsRouter = router({
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmDeal)
         .where(whereClause);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,
@@ -179,6 +181,24 @@ export const dealsRouter = router({
             where: eq(crmPipelineStage.id, updates.stageId),
           }),
         ]);
+
+        // Moving to Won or Lost closes the deal; moving back to an open stage reopens it.
+        const closeState = closeStateForStage(toStage?.name);
+        if (closeState || current.isClosed) {
+          await db
+            .update(crmDeal)
+            .set(
+              closeState
+                ? { isClosed: true, isWon: closeState.isWon, actualCloseDate: new Date() }
+                : { isClosed: false, isWon: false, actualCloseDate: null, lostReason: null },
+            )
+            .where(eq(crmDeal.id, id));
+          updated.isClosed = Boolean(closeState);
+          updated.isWon = Boolean(closeState?.isWon);
+        }
+        if (toStage && fromStage && toStage.displayOrder > fromStage.displayOrder) {
+          await completeFirstReply(db, id, current.primaryContactId);
+        }
 
         await logStageChange({
           db: db,

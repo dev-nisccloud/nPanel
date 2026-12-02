@@ -81,10 +81,10 @@ export function DealsDataTable({
             <TableHeader>
               <TableRow>
                 <TableHead>Deal</TableHead>
-                <TableHead>Company</TableHead>
+                <TableHead className="hidden md:table-cell">Company</TableHead>
                 <TableHead>Stage</TableHead>
                 <TableHead>Value</TableHead>
-                <TableHead>Close Date</TableHead>
+                <TableHead className="hidden lg:table-cell">Close Date</TableHead>
                 <TableHead className="w-[70px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -137,10 +137,10 @@ export function DealsDataTable({
           <TableHeader>
             <TableRow>
               <TableHead>Deal</TableHead>
-              <TableHead>Company</TableHead>
+              <TableHead className="hidden md:table-cell">Company</TableHead>
               <TableHead>Stage</TableHead>
               <TableHead>Value</TableHead>
-              <TableHead>Close Date</TableHead>
+              <TableHead className="hidden lg:table-cell">Close Date</TableHead>
               <TableHead className="w-[70px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -174,7 +174,7 @@ export function DealsDataTable({
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     {deal.company ? (
                       <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
                         <Building2 className="h-3 w-3" />
@@ -206,7 +206,7 @@ export function DealsDataTable({
                       {formatCrmMoney(deal.amount, deal.currency)}
                     </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     {deal.expectedCloseDate
                       ? new Date(deal.expectedCloseDate).toLocaleDateString(
                           undefined,

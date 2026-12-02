@@ -1,0 +1,17 @@
+---
+description: Record every change in the shared change log so another developer can see what changed, why, and what was tested.
+alwaysApply: true
+---
+
+# Change log
+
+After any code, config or product change, append one dated bullet to the end of `NISC-CLOUD-WEBSITE-STRATEGY.md` before saying the work is done. This file is the task list the other developer reads. Do not commit it unless asked.
+
+Each bullet starts `- YYYY-MM-DD:` and says, in plain sentences:
+
+- What changed, and the main files or routes.
+- Why it was changed.
+- What was tested and the result.
+- What was not tested, and whether it is committed or deployed.
+
+If a task is only started, say what is done and what is still open. Do not mark work tested unless it was actually run.

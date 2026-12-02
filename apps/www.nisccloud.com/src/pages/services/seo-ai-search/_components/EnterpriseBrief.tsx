@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { Textarea } from "@/components/ui/textarea.tsx";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
 import { trpcMutation } from "@/lib/domain-search/api.ts";
 import { getAttribution } from "@/lib/attribution.ts";
 import { EMAIL_PATTERN } from "@/lib/project-enquiry.ts";
@@ -86,6 +87,7 @@ export function EnterpriseBrief({
   const [brief, setBrief] = React.useState<Brief>(() => briefFromAnswers(answers));
   const [errors, setErrors] = React.useState<Errors>({});
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null);
   const nameRef = React.useRef<HTMLInputElement>(null);
   const emailRef = React.useRef<HTMLInputElement>(null);
 
@@ -145,6 +147,7 @@ export function EnterpriseBrief({
         budget: brief.budget.trim().slice(0, 40) || undefined,
         message: message.slice(0, 5000),
         source: "contact",
+        ...(captchaToken ? { captchaToken } : {}),
       });
       setStatus("sent");
       trackEvent("seo_enterprise_enquiry_success", { goal: brief.goal || null, sites: brief.sites || null });
@@ -286,7 +289,13 @@ export function EnterpriseBrief({
                 .
               </p>
 
-              <Button type="submit" size="lg" className="min-h-11 gap-2" disabled={status === "sending"}>
+              <Turnstile onToken={setCaptchaToken} />
+              <Button
+                type="submit"
+                size="lg"
+                className="min-h-11 gap-2"
+                disabled={status === "sending" || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
+              >
                 {status === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 {status === "sending" ? "Sending…" : status === "error" ? "Try again" : "Send my brief"}
               </Button>

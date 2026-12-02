@@ -2,6 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { trpc } from "@/utils/trpc";
+import { useSeoSuiteScope } from "./seo-suite-scope";
 
 export function CredentialsBanner() {
   const { data, isLoading } = trpc.seoSuite.credentialsStatus.useQuery(undefined, {
@@ -26,11 +27,15 @@ export function CredentialsBanner() {
   );
 }
 
+/** Vendor credentials are a staff concern; customers rely on the server to report lookup failures. */
 export function useCredentialsConfigured() {
+  const { isCustomer } = useSeoSuiteScope();
   const { data, isLoading } = trpc.seoSuite.credentialsStatus.useQuery(undefined, {
+    enabled: !isCustomer,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+  if (isCustomer) return { configured: true, isLoading: false };
   return {
     configured: data?.configured ?? false,
     isLoading,

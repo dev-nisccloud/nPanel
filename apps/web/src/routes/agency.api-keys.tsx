@@ -174,6 +174,7 @@ export default function ApiKeysPage() {
 										<TableHead className="pl-6">Name</TableHead>
 										<TableHead>Permissions</TableHead>
 										<TableHead>Status</TableHead>
+										<TableHead>Expires</TableHead>
 										<TableHead>Last Used</TableHead>
 										<TableHead>Created</TableHead>
 										<TableHead className="w-[100px] pr-6 text-right">
@@ -186,6 +187,8 @@ export default function ApiKeysPage() {
 										// Typecasting because dates from tRPC can come as strings depending on transformer
 										const createdAtDate = typeof key.createdAt === 'string' ? new Date(key.createdAt) : key.createdAt;
 										const lastUsedAtDate = key.lastUsedAt ? (typeof key.lastUsedAt === 'string' ? new Date(key.lastUsedAt) : key.lastUsedAt) : null;
+										const expiresAtDate = key.expiresAt ? new Date(key.expiresAt) : null;
+										const isExpired = expiresAtDate !== null && expiresAtDate.getTime() <= Date.now();
 										
 										return (
 											<TableRow key={key.id}>
@@ -198,11 +201,16 @@ export default function ApiKeysPage() {
 													</Badge>
 												</TableCell>
 												<TableCell>
-													{key.isActive ? (
+													{key.isActive && isExpired ? (
+														<Badge variant="outline" className="text-muted-foreground border-muted-foreground/30 bg-muted/50">Expired</Badge>
+													) : key.isActive ? (
 														<Badge variant="outline" className="border-green-500/50 text-green-600 dark:text-green-500 bg-green-500/10">Active</Badge>
 													) : (
 														<Badge variant="outline" className="text-muted-foreground border-muted-foreground/30 bg-muted/50">Revoked</Badge>
 													)}
+												</TableCell>
+												<TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+													{expiresAtDate ? format(expiresAtDate, "PP") : "No expiry"}
 												</TableCell>
 												<TableCell className="text-xs text-muted-foreground whitespace-nowrap">
 													{lastUsedAtDate ? format(lastUsedAtDate, "PPp") : "Never"}

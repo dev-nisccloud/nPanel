@@ -24,6 +24,7 @@ import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { toast } from "@/components/ui/sonner";
 import { captureEvent } from "@/lib/posthog";
 import { trpc } from "@/utils/trpc";
+import { useSeoSuiteScope } from "./seo-suite-scope";
 import { formatDate, formatNumber, type SeoProject } from "./seo-suite-utils";
 
 interface ReportsAlertsTabProps {
@@ -50,9 +51,10 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
     { projectId },
     { staleTime: 60_000, refetchOnWindowFocus: false },
   );
+  const { isCustomer } = useSeoSuiteScope();
   const usage = trpc.seoSuite.usageSummary.useQuery(
     { projectId },
-    { staleTime: 60_000, refetchOnWindowFocus: false },
+    { enabled: !isCustomer, staleTime: 60_000, refetchOnWindowFocus: false },
   );
 
   const createRule = trpc.seoSuite.createAlertRule.useMutation({
@@ -77,7 +79,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
   });
 
   const loading =
-    rules.isLoading || events.isLoading || reports.isLoading || usage.isLoading;
+    rules.isLoading || events.isLoading || reports.isLoading || (!isCustomer && usage.isLoading);
 
   if (loading) {
     return <Skeleton className="h-48 w-full" />;
@@ -112,6 +114,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
 
   return (
     <div className="space-y-8">
+{!isCustomer && (
       <div className="rounded-lg border bg-card p-4 shadow-sm">
         <p className="text-xs text-muted-foreground">Recent vendor usage (est. cost)</p>
         <p className="mt-1 text-lg font-semibold tracking-tight">
@@ -121,6 +124,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
           </span>
         </p>
       </div>
+      )}
 
       <section className="space-y-3">
         <h3 className="text-sm font-semibold">Create alert rule</h3>

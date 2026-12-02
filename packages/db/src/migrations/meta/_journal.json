@@ -589,6 +589,34 @@
       "when": 1796045449974,
       "tag": "0083_sales_service_order_public_share",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796144440810,
+      "tag": "0084_crm_service_routing",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796144558528,
+      "tag": "0085_ai_action_framework",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796144562460,
+      "tag": "0086_reconcile_schema_drift",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796145580167,
+      "tag": "0087_business_profile",
+      "breakpoints": true
     }
   ]
 }

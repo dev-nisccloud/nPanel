@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils.ts";
+import { applyAnalyticsConsent, loadGoogleAnalytics } from "@/lib/google-analytics.ts";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "@/lib/cookie-settings.ts";
 
 const STORAGE_KEY = "nisc-cookie-consent";
@@ -10,6 +11,24 @@ const STORAGE_KEY = "nisc-cookie-consent";
 const CookieConsent = () => {
   const [shouldRender, setShouldRender] = useState(false);
   const [visible, setVisible] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = bannerRef.current;
+    if (!visible || !el) {
+      root.style.removeProperty("--cookie-banner-offset");
+      return;
+    }
+    const sync = () => root.style.setProperty("--cookie-banner-offset", `${el.offsetHeight}px`);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-banner-offset");
+    };
+  }, [visible, shouldRender]);
 
   useEffect(() => {
     const open = () => {
@@ -17,6 +36,7 @@ const CookieConsent = () => {
       setVisible(true);
     };
     window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
+    if (localStorage.getItem(STORAGE_KEY) === "accepted") loadGoogleAnalytics();
     if (localStorage.getItem(STORAGE_KEY)) {
       return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
     }
@@ -29,6 +49,7 @@ const CookieConsent = () => {
 
   const dismiss = (accepted: boolean) => {
     localStorage.setItem(STORAGE_KEY, accepted ? "accepted" : "rejected");
+    applyAnalyticsConsent(accepted);
     setVisible(false);
     window.setTimeout(() => setShouldRender(false), 500);
     if (accepted) toast.success("Cookies accepted.");
@@ -38,6 +59,7 @@ const CookieConsent = () => {
 
   return (
     <div
+      ref={bannerRef}
       className={cn(
         "pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-6 transition-all duration-500 lg:px-8",
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0",
@@ -54,7 +76,7 @@ const CookieConsent = () => {
                 <Cookie className="h-3.5 w-3.5 text-secondary-foreground" />
               </div>
               <p className="text-sm text-muted-foreground">
-                By clicking accept, you consent to our use of cookies.
+                Analytics and advertising cookies stay off until you accept. Reject keeps only the cookies the site needs to work.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">

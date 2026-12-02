@@ -17,10 +17,10 @@ import { SeoPlans } from "./_components/SeoPlans.tsx";
 import { PlanFinder } from "./_components/PlanFinder.tsx";
 import { ConfirmScopeDialog } from "./_components/ConfirmScopeDialog.tsx";
 import { EnterpriseBrief } from "./_components/EnterpriseBrief.tsx";
-import { FirstThirtyDays, SampleReport, SearchSurfaces, SeoHero, SeoProof } from "./_components/sections.tsx";
+import { HowItWorks, ManagedSeo, SampleReport, SearchSurfaces, SeoHero, SeoProof } from "./_components/sections.tsx";
 
 const DESCRIPTION =
-  "Get found on Google, Maps and AI-powered search with technical improvements, useful content and clear monthly reporting. Compare Search Essentials, Search Growth and Enterprise.";
+  "Audit your website, track your search and AI visibility and let AI plan and carry out approved improvements in nPanel. Search Essentials, Search Growth and Enterprise, with optional managed SEO.";
 
 function scrollToId(id: string) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -98,23 +98,24 @@ export default function SeoAiSearchPage() {
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <Navbar />
       <main id="main-content">
-        <SeoHero onFindPlan={openFinder} onComparePlans={comparePlans} />
+        <SeoHero onStart={comparePlans} onHowItWorks={() => scrollToId("how-it-works")} />
         <SeoProof />
+        <HowItWorks />
         <SearchSurfaces />
         <SeoPlans
           state={state}
           retry={retry}
           matched={matched}
           onChoose={(plan) => choosePlan(plan, "card")}
-          onEnterprise={() => openEnterprise(state.status === "error" ? "fallback" : "card")}
+          onEnterprise={() => openEnterprise(state.status === "ready" ? "card" : "fallback")}
           onFindPlan={openFinder}
         />
-        <FirstThirtyDays />
+        <ManagedSeo />
         <SampleReport />
         <FaqBlock faqs={SEO_FAQS.map((f) => ({ question: f.q, answer: f.a }))} title="Common questions" />
         <ClosingCta
           headline="Not sure where to start?"
-          subtext="Answer a few questions for a plan suggestion, or compare the plans yourself."
+          subtext="Answer a few questions for a plan suggestion, compare the plans yourself, or ask us to run it for you."
           primary={{ label: "Find my plan", href: "#plans", onClick: openFinder }}
           secondary={{ label: "Compare plans", href: "#plans", onClick: comparePlans }}
         />

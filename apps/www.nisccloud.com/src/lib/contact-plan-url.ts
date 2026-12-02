@@ -1,3 +1,12 @@
+/** Contact form service for a plan, so the lead reaches the right sales pipeline. */
+function serviceSlugFor(serviceName: string): string {
+  const name = serviceName.toLowerCase();
+  if (/hosting|domain|server|vps|vds|cloud|wordpress|mail|licen[cs]e/.test(name)) return "launch";
+  if (/website|web design|brand|logo|store/.test(name)) return "create";
+  if (/automation|zepo|outreach/.test(name)) return "automate";
+  return "market";
+}
+
 export function buildContactPlanUrl(params: {
   serviceName: string;
   planName: string;
@@ -24,7 +33,7 @@ export function buildContactPlanUrl(params: {
       ].join("\n");
 
   const search = new URLSearchParams({
-    service: params.serviceSlug ?? "market",
+    service: params.serviceSlug ?? serviceSlugFor(params.serviceName),
     serviceName: params.serviceName,
     plan: params.planName,
     planPrice: String(params.planPrice),

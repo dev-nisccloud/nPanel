@@ -43,6 +43,8 @@ export * from "./ip-records";
 export * from "./zeepo-canvas";
 export * from "./zeepo-agent";
 export * from "./zeepo-ai";
+export * from "./ai-actions";
+export * from "./business-profile";
 export * from "./nisc-email-builder";
 export * from "./nisc-payment-gateway";
 export * from "./pagespeed-insights";

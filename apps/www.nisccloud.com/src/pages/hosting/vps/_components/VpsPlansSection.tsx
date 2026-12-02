@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { buildVpsCartParams, navigateToStorefrontCart } from "@/lib/storefront-cart-url.ts";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { useCurrency } from "@/components/providers/currency.tsx";
 import { convertKesForDisplay, formatCurrency } from "@/lib/currency.ts";
 import { cn } from "@/lib/utils.ts";
@@ -17,10 +18,9 @@ import {
 import { EveryPlanIncludes } from "@/pages/hosting/_components/EveryPlanIncludes.tsx";
 import {
   applyMarginWith,
-  fetchExchangeRatesPublic,
-  fetchFacilitiesPublic,
+  COMPUTE_INVENTORY_ERROR,
+  fetchComputePricingContext,
   fetchVpsPlansPublic,
-  fetchVpsPricingSettings,
   type PricingSettings,
   type VpsPlan,
 } from "@/lib/vps-plans-api.ts";
@@ -115,7 +115,7 @@ function groupBySize(
     const option: LocationOption = {
       plan,
       name: facilities.get(plan.data_center) ?? plan.data_center,
-      monthlyKes: usdToKesRate !== null ? Math.ceil(usd * usdToKesRate) : null,
+      monthlyKes: margin && usdToKesRate !== null ? Math.ceil(usd * usdToKesRate) : null,
     };
     const existing = groups.get(key);
     if (existing) {
@@ -262,6 +262,7 @@ export function VpsPlansSection() {
   const [plans, setPlans] = React.useState<VpsPlan[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
   const [pricingSettings, setPricingSettings] = React.useState<PricingSettings | null>(null);
   const [usdToKesRate, setUsdToKesRate] = React.useState<number | null>(null);
   const [facilities, setFacilities] = React.useState<Map<string, string>>(new Map());
@@ -269,8 +270,10 @@ export function VpsPlansSection() {
   React.useEffect(() => {
     let active = true;
     async function loadAll() {
+      setLoading(true);
+      setError(null);
       try {
-        const [settings, rate, facRes] = await Promise.all([fetchVpsPricingSettings(), fetchExchangeRatesPublic(), fetchFacilitiesPublic()]);
+        const { settings, rate, facilities: facRes } = await fetchComputePricingContext("VPS");
         const all: VpsPlan[] = [];
         let cursor: number | null = 0;
         for (let page = 0; cursor !== null && page < MAX_PAGES; page++) {
@@ -284,7 +287,8 @@ export function VpsPlansSection() {
         setUsdToKesRate(rate);
         setFacilities(new Map(facRes.map((f) => [f.code, f.title])));
       } catch (err: unknown) {
-        if (active) setError(err instanceof Error ? err.message : "Failed to load plans");
+        if (active) setError(COMPUTE_INVENTORY_ERROR);
+        console.error(err);
       } finally {
         if (active) setLoading(false);
       }
@@ -293,7 +297,7 @@ export function VpsPlansSection() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const groups = React.useMemo(
     () => groupBySize(plans, facilities, pricingSettings, usdToKesRate),
@@ -314,7 +318,12 @@ export function VpsPlansSection() {
 
         {error ? (
           <Alert variant="destructive" className="mx-auto mb-8 max-w-2xl">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+              <span>{error}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+                Try again
+              </Button>
+            </AlertDescription>
           </Alert>
         ) : null}
 

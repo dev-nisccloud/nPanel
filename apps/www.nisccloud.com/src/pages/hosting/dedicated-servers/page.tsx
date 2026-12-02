@@ -1,20 +1,18 @@
 import ServicePageShell from "@/pages/_components/ServicePageShell.tsx";
 import { Cpu, HardDrive, MapPin, Network, Server, Settings } from "lucide-react";
 import type { ShowcaseBlock } from "@/pages/_components/ServiceShowcaseSection.tsx";
-import { CloudServersStory } from "@/components/artwork/npanel-stories";
 import { ChassisPowerArt } from "./_components/ChassisPowerArt.tsx";
 import { DedicatedPlansSection } from "./_components/DedicatedPlansSection.tsx";
 import {
-  DedicatedComparison,
   DedicatedExplained,
   DedicatedGettingStarted,
   DedicatedPlanFit,
 } from "./_components/dedicated-content.tsx";
+import { ComputeComparison } from "../_components/ComputeComparison.tsx";
 
 const showcaseBlocks: ShowcaseBlock[] = [
   {
     tag: "Your machine, in nPanel",
-    artwork: <CloudServersStory />,
     caption: false,
     headline: "A whole machine, in the same account as your domains.",
     body: "Choose a physical server and a city. It then sits in nPanel with your domains, email and invoices.",
@@ -107,7 +105,7 @@ export default function DedicatedServersHostingPage() {
       whySectionVariant="simple"
       contentSlots={{
         afterPricing: <DedicatedPlanFit />,
-        afterShowcase: <DedicatedComparison />,
+        afterShowcase: <ComputeComparison current="dedicated" />,
         afterProcess: <DedicatedGettingStarted />,
         beforeFaq: <DedicatedExplained />,
       }}

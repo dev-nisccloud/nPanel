@@ -253,13 +253,16 @@ const MARKETING_PREFS = [
 interface CreateClientSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
+  onSuccess?: (result: { createdOrganization: { id: string; name: string } | null }) => void;
+  /** Pre-fills the form each time the sheet opens, e.g. from a won CRM deal. */
+  initialValues?: Partial<FormData>;
 }
 
 export function CreateClientSheet({
   open,
   onOpenChange,
   onSuccess,
+  initialValues,
 }: CreateClientSheetProps) {
   const utils = trpc.useUtils();
 
@@ -317,7 +320,11 @@ export function CreateClientSheet({
       utils.clients.getAll.invalidate();
       utils.teams.getAll.invalidate();
       onOpenChange(false);
-      onSuccess?.();
+      onSuccess?.({
+        createdOrganization: data.createdOrganization
+          ? { id: data.createdOrganization.id, name: data.createdOrganization.name }
+          : null,
+      });
     },
     onError: (error) => {
       toast.error(error.message || "Failed to create client");
@@ -327,8 +334,10 @@ export function CreateClientSheet({
   React.useEffect(() => {
     if (!open) {
       form.reset(DEFAULT_VALUES);
+    } else if (initialValues) {
+      form.reset({ ...DEFAULT_VALUES, ...initialValues });
     }
-  }, [open, form]);
+  }, [open, form, initialValues]);
 
   const onSubmit = (data: FormData) => {
     const profile = {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
 import { BUDGETS, EMAIL_PATTERN, TIMEFRAMES, sendProjectEnquiry } from "@/lib/project-enquiry.ts";
 import { trackEvent } from "@/lib/track.ts";
 import { useCurrency } from "@/components/providers/currency.tsx";
@@ -125,6 +126,7 @@ export default function ProjectEnquiryFlow({ offer }: { offer: ProjectOffer }) {
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<FieldError | null>(null);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   const selected = offer.packages.find((item) => item.id === packageId);
   const last = STEPS.length - 1;
@@ -207,7 +209,11 @@ export default function ProjectEnquiryFlow({ offer }: { offer: ProjectOffer }) {
     setStatus("submitting");
     setError(null);
     try {
-      await sendProjectEnquiry(offer, { packageId, projectType, timeframe, budget, ready, name, email, phone, company });
+      await sendProjectEnquiry(
+        offer,
+        { packageId, projectType, timeframe, budget, ready, name, email, phone, company },
+        captchaToken,
+      );
       setStatus("success");
       trackEvent("proposal_form_submit_success", { source: offer.id, service: offer.serviceValue });
     } catch {
@@ -481,12 +487,17 @@ export default function ProjectEnquiryFlow({ offer }: { offer: ProjectOffer }) {
                 onChange={(event) => setWebsite(event.target.value)}
               />
 
+              {step === last ? <Turnstile onToken={setCaptchaToken} className="mt-4" /> : null}
               <div className="mt-7 flex items-center justify-between gap-3 border-t border-border pt-5">
                 <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} className="h-11 gap-1.5">
                   <ArrowLeft className="size-4" aria-hidden />
                   Back
                 </Button>
-                <Button type="submit" disabled={status === "submitting"} className="h-11 gap-2 rounded-[10px] px-6 font-semibold">
+                <Button
+                  type="submit"
+                  disabled={status === "submitting" || (step === last && Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
+                  className="h-11 gap-2 rounded-[10px] px-6 font-semibold"
+                >
                   {status === "submitting" ? (
                     <>
                       <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />

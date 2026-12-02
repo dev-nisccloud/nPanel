@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { router, protectedProcedure } from '../../trpc';
+import { router, protectedProcedure, agencyStaffProcedure } from '../../trpc';
+import { assertCanManageRegistrarDomain } from '../../lib/registrar-access';
 import { createOpenProviderClient, OpenProviderApiError } from '../../lib/openprovider-client';
 import type { 
   OpenProviderDnsZoneRequest,
@@ -77,7 +78,7 @@ export const openProviderDnsRouter = router({
   /**
    * Create a DNS zone
    */
-  createZone: protectedProcedure
+  createZone: agencyStaffProcedure
     .input(DnsZoneRequestSchema)
     .mutation(async ({ input }) => {
       try {
@@ -160,7 +161,7 @@ export const openProviderDnsRouter = router({
   /**
    * Search DNS zones
    */
-  searchZones: protectedProcedure
+  searchZones: agencyStaffProcedure
     .input(DnsZoneSearchRequestSchema)
     .query(async ({ input }) => {
       try {
@@ -249,7 +250,8 @@ export const openProviderDnsRouter = router({
       withRecords: z.boolean().optional().default(false),
       withHistory: z.boolean().optional().default(false),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.zoneName });
       try {
         const client = createOpenProviderClient();
         
@@ -354,7 +356,8 @@ export const openProviderDnsRouter = router({
    */
   updateZone: protectedProcedure
     .input(DnsZoneUpdateRequestSchema)
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.zoneName });
       try {
         const client = createOpenProviderClient();
         
@@ -429,7 +432,7 @@ export const openProviderDnsRouter = router({
   /**
    * Delete a DNS zone
    */
-  deleteZone: protectedProcedure
+  deleteZone: agencyStaffProcedure
     .input(z.object({
       zoneName: z.string().min(1, 'Zone name is required'),
     }))
@@ -497,7 +500,8 @@ export const openProviderDnsRouter = router({
       zoneName: z.string().min(1, 'Zone name is required'),
       records: z.array(DnsRecordSchema),
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.zoneName });
       try {
         const client = createOpenProviderClient();
         
@@ -579,7 +583,8 @@ export const openProviderDnsRouter = router({
       zoneName: z.string().min(1, 'Zone name is required'),
       records: z.array(DnsRecordSchema),
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.zoneName });
       try {
         const client = createOpenProviderClient();
         
@@ -661,7 +666,8 @@ export const openProviderDnsRouter = router({
       zoneName: z.string().min(1, 'Zone name is required'),
       records: z.array(DnsRecordSchema),
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.zoneName });
       try {
         const client = createOpenProviderClient();
         
@@ -738,7 +744,7 @@ export const openProviderDnsRouter = router({
   /**
    * Get all DNS zones
    */
-  getAllZones: protectedProcedure
+  getAllZones: agencyStaffProcedure
     .input(z.object({
       limit: z.number().min(1).max(1000).optional().default(100),
       offset: z.number().min(0).optional().default(0),

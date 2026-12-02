@@ -6,301 +6,100 @@ import { prefetchServerPlans } from "@/lib/prefetch-server-plans.ts";
 import {
   AppWindow,
   ArrowRight,
-  Search,
   ArrowLeftRight,
   BarChart2,
   Blocks,
   Briefcase,
-  Bug,
-  Code2,
   Cpu,
-  Film,
-  FolderInput,
   Globe,
   HardDrive,
+  LayoutTemplate,
   Lock,
   Mail,
   Mails,
-  Megaphone,
   Monitor,
-  MonitorSmartphone,
-  Palette,
+  Plug,
+  Search,
   Send,
   Server,
   ServerCog,
-  Share2,
+  Shield,
   ShieldCheck,
-  ShoppingCart,
-  Smartphone,
-  Target,
-  LayoutTemplate,
   Workflow,
-  Wrench,
   Zap,
 } from "lucide-react";
 import { ZepoMascot } from "@/components/zepo-mascot.tsx";
+import { PRODUCTS, productMenuLabel } from "@/lib/product-names.ts";
 
 export const productFamilies = [
   {
-    label: "Cloud & Hosting",
+    label: "Cloud & Infrastructure",
     icon: Server,
     href: "/hosting",
     groups: [
       {
-        label: "Websites",
+        label: "Hosting",
         items: [
-          {
-            label: "Website Hosting",
-            desc: "A dependable home for your website.",
-            href: "/hosting/web-hosting",
-            icon: AppWindow,
-          },
-          {
-            label: "Managed WordPress Hosting",
-            desc: "Hosting for your WordPress website.",
-            href: "/hosting/wordpress",
-            icon: Zap,
-          },
-          {
-            label: "Agency Hosting",
-            desc: "Hosting for your portfolio of client websites.",
-            href: "/hosting/agency",
-            icon: Briefcase,
-          },
+          { label: PRODUCTS.webHosting.name, desc: "Fast, secure hosting for business websites.", href: PRODUCTS.webHosting.href, icon: AppWindow },
+          { label: PRODUCTS.wordpress.name, desc: "WordPress with updates, backups and staging.", href: PRODUCTS.wordpress.href, icon: Zap },
+          { label: PRODUCTS.agency.name, desc: "Host and manage every client site from one account.", href: PRODUCTS.agency.href, icon: Briefcase },
         ],
       },
       {
-        label: "Email",
+        label: "Compute",
         items: [
-          {
-            label: "Business Email · Nisc Mail",
-            desc: "Professional email on your own domain.",
-            href: "/hosting/email",
-            icon: Mail,
-          },
-          {
-            label: "Enterprise Hybrid Email",
-            desc: "Nisc Mail with Google Workspace or Microsoft 365.",
-            href: "/hosting/hybrid-email",
-            icon: Mails,
-          },
-          {
-            label: "Agentic Email Marketing",
-            desc: "Nisc Outreach: AI designs and sends your campaigns.",
-            href: "/services/email-marketing",
-            icon: Send,
-          },
+          { label: productMenuLabel("vps"), desc: "Virtual servers with root access.", href: PRODUCTS.vps.href, icon: Cpu },
+          { label: productMenuLabel("vds"), desc: "Reserved CPU and memory for steady workloads.", href: PRODUCTS.vds.href, icon: HardDrive },
+          { label: PRODUCTS.dedicated.name, desc: "Dedicated physical servers, configured to order.", href: PRODUCTS.dedicated.href, icon: ServerCog },
         ],
       },
       {
-        label: "Cloud Servers",
+        label: "Domains & DNS",
         items: [
-          {
-            label: "VPS Hosting",
-            desc: "Your own server space with root access and room to grow.",
-            href: "/hosting/vps",
-            icon: Cpu,
-          },
-          {
-            label: "VDS Hosting",
-            desc: "Reserved CPU and memory that no neighbour can touch.",
-            href: "/hosting/vds",
-            icon: HardDrive,
-          },
-          {
-            label: "Dedicated Servers",
-            desc: "A whole machine, every core working only for you.",
-            href: "/hosting/dedicated-servers",
-            icon: ServerCog,
-          },
+          { label: "Domain Registration", desc: ".ke, .co.ke, .com and more, with DNS in nPanel.", href: "/hosting/domains", icon: Globe },
+          { label: "Domain Transfer", desc: "Move an existing domain to Nisc Cloud.", href: "/domain-transfer", icon: ArrowLeftRight },
+          { label: "WHOIS Lookup", desc: "Public registration details for any domain.", href: "/whois", icon: Search },
         ],
       },
       {
-        label: "Workspaces and transfers",
+        label: "SSL & Security",
         items: [
-          {
-            label: "Microsoft 365 (Office 365)",
-            desc: "Business email and Microsoft productivity tools.",
-            href: "/hosting/microsoft-365",
-            icon: Monitor,
-          },
-          {
-            label: "Google Workspace",
-            desc: "Gmail and collaboration for your organisation.",
-            href: "/hosting/google-workspace",
-            icon: Blocks,
-          },
-          {
-            label: "Transfer Hosting",
-            desc: "Move your website and emails with a planned migration.",
-            href: "/hosting/transfer",
-            icon: FolderInput,
-          },
+          { label: PRODUCTS.ssl.name, desc: "Sectigo certificates for every kind of site.", href: PRODUCTS.ssl.href, icon: Lock },
+          { label: "Email Security", desc: "Spam, phishing and malware filtering.", href: "/security/email", icon: ShieldCheck },
+          { label: "Website Security", desc: "Scanning, firewall and recovery options.", href: "/security", icon: Shield },
         ],
       },
     ],
   },
-
   {
-    label: "Domains",
-    icon: Globe,
-    href: "/hosting/domains",
+    label: "Email & Collaboration",
+    icon: Mail,
+    href: "/hosting/email",
     items: [
-      {
-        label: "Domain Registration",
-        desc: "Find your next business name.",
-        href: "/hosting/domains",
-        icon: Globe,
-      },
-      {
-        label: "Domain Transfer",
-        desc: "Move an existing domain to Nisc Cloud.",
-        href: "/domain-transfer",
-        icon: ArrowLeftRight,
-      },
-      {
-        label: "WHOIS Lookup",
-        desc: "Look up public domain registration information.",
-        href: "/whois",
-        icon: Search,
-      },
+      { label: PRODUCTS.niscMail.name, desc: "Business email on your own domain.", href: PRODUCTS.niscMail.href, icon: Mail },
+      { label: PRODUCTS.hybridEmail.name, desc: "Nisc Mail with Microsoft 365 or Google Workspace.", href: PRODUCTS.hybridEmail.href, icon: Mails },
+      { label: PRODUCTS.m365.name, desc: "Microsoft licences through Nisc Cloud.", href: PRODUCTS.m365.href, icon: Monitor },
+      { label: PRODUCTS.workspace.name, desc: "Google Workspace licences through Nisc Cloud.", href: PRODUCTS.workspace.href, icon: Blocks },
     ],
   },
-
+  {
+    label: "Marketing & Growth",
+    icon: BarChart2,
+    href: "/services/seo-ai-search",
+    items: [
+      { label: PRODUCTS.seo.name, desc: "Get discovered on search engines and in AI answers.", href: PRODUCTS.seo.href, icon: BarChart2 },
+      { label: PRODUCTS.outreach.name, desc: "Agentic email marketing that drafts and sends campaigns.", href: PRODUCTS.outreach.href, icon: Send },
+    ],
+  },
   {
     label: "AI & Automation",
     icon: Workflow,
     href: "/services/zepo-ai",
     items: [
-      {
-        label: "Zepo AI",
-        desc: "Your assistant inside nPanel, from account to inbox.",
-        href: "/services/zepo-ai",
-        icon: ZepoMascot,
-      },
-      {
-        label: "Nisc Outreach",
-        desc: "AI email marketing that designs from your brand.",
-        href: "/services/email-marketing",
-        icon: Send,
-      },
-      {
-        label: "AI Website Builder",
-        desc: "Describe your business, get a website.",
-        href: "/services/ai-website-builder",
-        icon: LayoutTemplate,
-      },
-    ],
-  },
-
-  {
-    label: "Security",
-    icon: ShieldCheck,
-    href: "/security",
-    items: [
-      {
-        label: "SSL Certificates",
-        desc: "Lock in trust, secure your site with Sectigo SSL.",
-        href: "/security/ssl",
-        icon: Lock,
-      },
-      {
-        label: "Website Malware Removal",
-        desc: "Fix and protect a hacked WordPress or custom-coded site.",
-        href: "/security/malware-removal",
-        icon: Bug,
-      },
-      {
-        label: "Website Maintenance",
-        desc: "Expert support and ongoing security for your website.",
-        href: "/security/website-maintenance",
-        icon: Wrench,
-      },
-    ],
-  },
-
-  {
-    label: "Websites & Applications",
-    icon: MonitorSmartphone,
-    href: "/services/website-design",
-    items: [
-      {
-        label: "Website Design",
-        desc: "Business websites built for action.",
-        href: "/services/website-design",
-        icon: MonitorSmartphone,
-      },
-
-      {
-        label: "E-commerce Websites",
-        desc: "A clearer path from browsing to buying.",
-        href: "/services/ecommerce",
-        icon: ShoppingCart,
-      },
-
-      {
-        label: "Web Applications",
-        desc: "Discuss your custom application.",
-        href: "/services/software",
-        icon: Code2,
-      },
-
-      {
-        label: "Mobile Applications",
-        desc: "Bring your service closer to customers.",
-        href: "/services/software",
-        icon: Smartphone,
-      },
-
-    ],
-  },
-
-  {
-    label: "Brand & Marketing",
-    icon: Palette,
-    href: "/services",
-    items: [
-      {
-        label: "Brand Strategy & Identity",
-        desc: "Positioning, logos and full brand kits.",
-        href: "/services/brand-identity",
-        icon: Target,
-      },
-
-      {
-        label: "Creative & Content Production",
-        desc: "Business video, design and content.",
-        href: "/contact?service=creative-production",
-        icon: Film,
-      },
-
-      {
-        label: "Social Media Management",
-        desc: "A consistent, active brand presence.",
-        href: "/services/social-media",
-        icon: Share2,
-      },
-
-      {
-        label: "Media Buying & PPC",
-        desc: "Reach the people who matter to you.",
-        href: "/services/paid-ads",
-        icon: Megaphone,
-      },
-
-      {
-        label: "SEO & AI Search",
-        desc: "Visibility on Google, Maps and AI answers.",
-        href: "/services/seo-ai-search",
-        icon: BarChart2,
-      },
-
-      {
-        label: "Nisc Outreach",
-        desc: "AI email marketing and campaigns.",
-        href: "/services/email-marketing",
-        icon: Send,
-      },
+      { label: PRODUCTS.zepo.name, desc: "The AI layer across nPanel: answers, drafts and actions.", href: PRODUCTS.zepo.href, icon: ZepoMascot },
+      { label: "Agentic Email Marketing", desc: "Campaigns planned and written by Nisc Outreach.", href: PRODUCTS.outreach.href, icon: Send },
+      { label: "AI Integrations (Email MCP)", desc: "Connect your mailbox to ChatGPT, Claude and more.", href: "/platform#email-mcp", icon: Plug },
+      { label: PRODUCTS.websiteBuilder.name, desc: "Describe your business, get a website.", href: PRODUCTS.websiteBuilder.href, icon: LayoutTemplate },
     ],
   },
 ];
