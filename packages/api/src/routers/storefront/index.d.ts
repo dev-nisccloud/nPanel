@@ -16,24 +16,74 @@
 export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /** Email check + new customer registration. */
     auth: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
-        checkEmail: import("@trpc/server").TRPCQueryProcedure<{
+        sendEmailCode: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 email: string;
+                captchaToken?: string | undefined;
             };
             output: {
-                exists: boolean;
+                sent: true;
+                expiresInMinutes: number;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        verifyEmailCode: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                email: string;
+                code: string;
+            };
+            output: {
+                emailProof: string;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         checkoutIdentity: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -48,7 +98,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
                 profile: {
                     complete: boolean;
-                    missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
+                    missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
                     prefill: {
                         firstName: string;
                         lastName: string;
@@ -68,6 +118,56 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        displayCurrencyPreference: import("@trpc/server").TRPCQueryProcedure<{
+            input: void;
+            output: {
+                authenticated: false;
+                currency: null;
+            } | {
+                authenticated: true;
+                currency: "USD" | "KES" | null;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        updateDisplayCurrencyPreference: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                currency: "USD" | "KES";
+            };
+            output: {
+                currency: "USD" | "KES";
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         completeProfile: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -82,7 +182,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 complete: boolean;
-                missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
+                missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
                 displayName: string;
                 prefill: {
                     firstName: string;
@@ -96,6 +196,16 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         createOrganization: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -108,6 +218,16 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 role: "OWNER";
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         issueCheckoutToken: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -118,6 +238,16 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 teamSlug: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         register: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -127,6 +257,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 phone: string;
                 companyName: string;
                 password: string;
+                emailProof: string;
                 acceptedTermsAndConditions: boolean;
                 planName?: string | undefined;
             };
@@ -136,28 +267,47 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 displayName: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /** Authoritative cart pricing (never trust URL amounts). */
     cart: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         createHandoff: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 serviceType: string;
-                productId?: string | undefined;
                 billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
-                productName?: string | undefined;
+                productId?: string | undefined;
                 locationName?: string | undefined;
+                productName?: string | undefined;
                 providerPriceAmount?: number | undefined;
                 providerPriceCurrency?: string | undefined;
                 customerPriceAmount?: number | undefined;
                 customerPriceCurrency?: string | undefined;
-                planId?: string | undefined;
                 planName?: string | undefined;
+                planId?: string | undefined;
                 bundleDomains?: string[] | undefined;
                 transferProvider?: "kenic" | "openprovider" | undefined;
             };
@@ -165,10 +315,22 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 handoff: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         quote: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 handoff?: string | undefined;
+                currency?: "USD" | "KES" | undefined;
+                billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
                     planId?: string | undefined;
@@ -192,9 +354,13 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     provider?: "kenic" | "openprovider" | undefined;
                 } | undefined;
                 upsellHosting?: {
-                    serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                    serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                     planId: string;
                     billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                } | undefined;
+                upsellOutreach?: {
+                    planId: string;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 } | undefined;
                 hivelocity?: {
                     hivelocityProductId: number;
@@ -203,23 +369,89 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     selectedOptionIds: number[];
                 } | undefined;
             };
-            output: import("../../lib/storefront-cart-pricing").StorefrontCartQuote;
+            output: {
+                quoteToken: string;
+                quoteExpiresAt: number;
+                currency: "KES" | "USD";
+                sourceCurrency: "KES";
+                sourceSubtotal: number;
+                sourceTaxAmount: number;
+                sourceTotal: number;
+                fxRate: number;
+                fxProvider: import("../../lib/fx-rates").FxRateSnapshot["provider"];
+                fxTimestamp: number;
+                fxExpiresAt: number;
+                taxPolicyId: "STANDARD_VAT" | "EXPORT_ZERO_RATED";
+                taxRate: number;
+                taxEvidenceMismatch: boolean;
+                monthlyPrice: number;
+                yearlyPrice: number;
+                planName: string;
+                productName: string;
+                serviceType: string;
+                planId?: string;
+                productId?: string;
+                locationName?: string;
+                billingCycle: import("../../lib/storefront-cart-pricing").StorefrontBillingCycle;
+                subtotal: number;
+                taxAmount: number;
+                total: number;
+            };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /** M-Pesa STK Push initiation + payment status polling. */
     payment: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
-        initiateStkPush: import("@trpc/server").TRPCMutationProcedure<{
+        getPaystackAvailability: import("@trpc/server").TRPCQueryProcedure<{
+            input: void;
+            output: {
+                enabled: boolean;
+                usdEnabled: boolean;
+                kesEnabled: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        initiatePaystackCheckout: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 storefrontToken: string;
-                phone: string;
                 cart: {
                     handoff?: string | undefined;
+                    currency?: "USD" | "KES" | undefined;
+                    billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
                         planId?: string | undefined;
@@ -243,9 +475,13 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                         provider?: "kenic" | "openprovider" | undefined;
                     } | undefined;
                     upsellHosting?: {
-                        serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                        serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                         planId: string;
                         billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    } | undefined;
+                    upsellOutreach?: {
+                        planId: string;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                     } | undefined;
                     hivelocity?: {
                         hivelocityProductId: number;
@@ -254,12 +490,111 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                         selectedOptionIds: number[];
                     } | undefined;
                 };
+                quoteToken: string;
+                email: string;
+            };
+            output: {
+                reference: string;
+                accessCode: string;
+                amount: number;
+                currency: "USD" | "KES";
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        getPaystackPaymentStatus: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                storefrontToken: string;
+                reference: string;
+            };
+            output: {
+                status: string;
+                reference: string;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        initiateStkPush: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                storefrontToken: string;
+                phone: string;
+                cart: {
+                    handoff?: string | undefined;
+                    currency?: "USD" | "KES" | undefined;
+                    billingCountry?: string | undefined;
+                    main?: {
+                        serviceType?: string | undefined;
+                        planId?: string | undefined;
+                        productId?: string | undefined;
+                        planName?: string | undefined;
+                        productName?: string | undefined;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
+                        locationName?: string | undefined;
+                        bundleDomains?: string[] | undefined;
+                        transferProvider?: "kenic" | "openprovider" | undefined;
+                        providerPriceAmount?: number | undefined;
+                        providerPriceCurrency?: string | undefined;
+                        customerPriceAmount?: number | undefined;
+                        customerPriceCurrency?: string | undefined;
+                    } | undefined;
+                    transferAuthCode?: string | undefined;
+                    upsellDomain?: {
+                        domain: string;
+                        isExisting?: boolean | undefined;
+                        isTransfer?: boolean | undefined;
+                        provider?: "kenic" | "openprovider" | undefined;
+                    } | undefined;
+                    upsellHosting?: {
+                        serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
+                        planId: string;
+                        billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    } | undefined;
+                    upsellOutreach?: {
+                        planId: string;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
+                    } | undefined;
+                    hivelocity?: {
+                        hivelocityProductId: number;
+                        locationName: string;
+                        selectedOsId: string;
+                        selectedOptionIds: number[];
+                    } | undefined;
+                };
+                quoteToken: string;
             };
             output: {
                 checkoutRequestId: string;
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         queryStkPush: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -268,6 +603,16 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../payment-gateway/mpesa/query-stk-push-status").StkPushQueryResult;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         pollPaymentStatus: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -288,12 +633,24 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 failureReason: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         initiateJengaCheckout: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 storefrontToken: string;
                 cart: {
                     handoff?: string | undefined;
+                    currency?: "USD" | "KES" | undefined;
+                    billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
                         planId?: string | undefined;
@@ -317,9 +674,13 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                         provider?: "kenic" | "openprovider" | undefined;
                     } | undefined;
                     upsellHosting?: {
-                        serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                        serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                         planId: string;
                         billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    } | undefined;
+                    upsellOutreach?: {
+                        planId: string;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                     } | undefined;
                     hivelocity?: {
                         hivelocityProductId: number;
@@ -328,6 +689,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                         selectedOptionIds: number[];
                     } | undefined;
                 };
+                quoteToken: string;
                 customer: {
                     customerFirstName: string;
                     customerLastName: string;
@@ -347,6 +709,16 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getJengaPaymentStatus: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -366,16 +738,36 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     productId: string | undefined;
                     billingCycle: string | undefined;
                     primaryDomain: string | undefined;
+                    quoteToken: string | undefined;
                 } | null;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /** Order creation + handoff to order processor after confirmed payment. */
     orders: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         createFromPayment: import("@trpc/server").TRPCMutationProcedure<{
@@ -383,11 +775,14 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 storefrontToken: string;
                 checkoutRequestId: string;
                 productId: string;
+                quoteToken: string;
                 planId?: string | undefined;
                 billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 primaryDomain?: string | undefined;
                 cart?: {
                     handoff?: string | undefined;
+                    currency?: "USD" | "KES" | undefined;
+                    billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
                         planId?: string | undefined;
@@ -411,9 +806,13 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                         provider?: "kenic" | "openprovider" | undefined;
                     } | undefined;
                     upsellHosting?: {
-                        serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                        serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                         planId: string;
                         billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    } | undefined;
+                    upsellOutreach?: {
+                        planId: string;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                     } | undefined;
                     hivelocity?: {
                         hivelocityProductId: number;
@@ -422,6 +821,8 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                         selectedOptionIds: number[];
                     } | undefined;
                 } | undefined;
+                serverHostname?: string | undefined;
+                transferNameservers?: "nisc" | "keep" | undefined;
             };
             output: {
                 orderId: string;
@@ -429,6 +830,131 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 teamSlug: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+    }>>;
+    /** Public website forms → CRM contact, company, and Website Leads deal. */
+    leads: import("@trpc/server").TRPCBuiltRouter<{
+        ctx: import("../..").Context;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+        transformer: false;
+    }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+        submit: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                name: string;
+                email: string;
+                phone?: string | undefined;
+                company?: string | undefined;
+                service?: string | undefined;
+                serviceName?: string | undefined;
+                budget?: string | undefined;
+                message?: string | undefined;
+                plan?: string | undefined;
+                planPrice?: string | undefined;
+                source?: "contact" | "chat" | undefined;
+                attribution?: {
+                    channel?: string | undefined;
+                    source?: string | undefined;
+                    medium?: string | undefined;
+                    campaign?: string | undefined;
+                    term?: string | undefined;
+                    landing?: string | undefined;
+                    referrer?: string | undefined;
+                    firstChannel?: string | undefined;
+                    firstSource?: string | undefined;
+                } | undefined;
+                elapsedMs?: number | undefined;
+                captchaToken?: string | undefined;
+            };
+            output: {
+                ok: true;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+    }>>;
+    /** Trusted country hint for initial display currency only. */
+    location: import("@trpc/server").TRPCBuiltRouter<{
+        ctx: import("../..").Context;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+        transformer: false;
+    }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+        detect: import("@trpc/server").TRPCQueryProcedure<{
+            input: void;
+            output: {
+                countryCode: string | null;
+                currency: import("@npanel/location").StorefrontCurrency;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        displayFx: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                currency: "USD" | "KES";
+            };
+            output: {
+                rate: number;
+                retrievedAt: number;
+                expiresAt: number;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

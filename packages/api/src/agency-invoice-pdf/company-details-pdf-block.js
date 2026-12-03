@@ -11,31 +11,31 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  */
 import * as React from "react";
 import { Text, View } from "@react-pdf/renderer";
-import { pdfContainers, pdfInvoiceMeta } from "./pdf-styles";
-function buildBillToBody(input) {
+import { pdfContainers, pdfInvoiceMeta, pdfPartyEmphasis } from "./pdf-styles";
+function buildBillToLines(input) {
     const cityLine = [input.companyCity, input.companyState, input.companyZip]
         .filter((x) => x != null && String(x).trim() !== "")
         .join(", ");
-    const parts = [
-        input.companyName,
+    const rest = [
         input.email,
         input.companyAddress,
         cityLine || null,
         input.companyCountry,
         input.companyTaxId != null && String(input.companyTaxId).trim() !== ""
-            ? `Tax ID: ${input.companyTaxId}`
+            ? `PIN: ${input.companyTaxId}`
             : null,
-    ];
-    return parts
+    ]
         .filter((v) => v != null && String(v).trim() !== "")
         .map((v) => String(v).trim())
         .join("\n");
+    const name = input.companyName?.trim() || null;
+    return { name, rest };
 }
 export function PdfCompanyDetailsBlock(props) {
-    const body = buildBillToBody(props);
+    const { name, rest } = buildBillToLines(props);
     const hasLabel = props.label != null && String(props.label).trim() !== "";
-    if (!body && !hasLabel) {
+    if (!name && !rest && !hasLabel) {
         return null;
     }
-    return (_jsx(View, { style: pdfContainers.CompanyDetails, children: _jsxs(View, { style: { paddingTop: 4, paddingBottom: 4 }, children: [hasLabel ? (_jsx(Text, { style: [pdfInvoiceMeta.label, { marginBottom: 4 }], children: props.label })) : null, body ? (_jsx(Text, { style: pdfInvoiceMeta.valueBillTo, wrap: true, children: body })) : null] }) }));
+    return (_jsx(View, { style: pdfContainers.CompanyDetails, children: _jsxs(View, { style: { paddingTop: 4, paddingBottom: 4 }, children: [hasLabel ? (_jsx(Text, { style: [pdfInvoiceMeta.label, { marginBottom: 4 }], children: props.label })) : null, name || rest ? (_jsxs(Text, { style: pdfInvoiceMeta.valueBillTo, wrap: true, children: [name ? (_jsxs(Text, { style: pdfPartyEmphasis, children: [name, rest ? "\n" : ""] })) : null, rest] })) : null] }) }));
 }

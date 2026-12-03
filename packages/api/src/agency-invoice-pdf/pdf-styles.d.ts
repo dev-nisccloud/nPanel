@@ -97,7 +97,7 @@ export declare const pdfContainers: {
         paddingLeft: number;
         paddingRight: number;
     };
-    /** Reserve space so body content does not overlap the fixed eTIMS fiscal footer. */
+    /** Reserve space so body content does not overlap the fixed payment strip and eTIMS footer. */
     pageWithEtimsFooter: {
         fontFamily: string;
         paddingTop: number;
@@ -141,8 +141,20 @@ export declare const pdfContainers: {
  * CSS px @ 96dpi → PDF pt: 180×60 → 135×45 (3:1).
  */
 export declare const pdfBrandingLogoBox: {
-    readonly width: 135;
-    readonly height: 45;
+    readonly width: 108;
+    readonly height: 36;
+};
+/** Names, document title, and term values: the facts the invoice insists on. */
+export declare const pdfPartyEmphasis: {
+    fontSize: number;
+    fontWeight: "bold";
+    color: string;
+};
+/** Address, email, and PIN lines. Same size as the emphasis lines, without the weight. */
+export declare const pdfPartyDetail: {
+    fontSize: number;
+    fontWeight: "normal";
+    color: string;
 };
 /**
  * Shared with `InvoiceTermsPdf` (invoice no / dates) and `CompanyDetailsPdf` (Bill To):
@@ -173,9 +185,9 @@ export declare const pdfInvoiceMeta: {
      * `lineHeight` is a **unitless multiplier** (like CSS), not points   `13` would mean 13× fontSize.
      */
     valueBillTo: {
-        fontSize: number;
-        fontWeight: "medium";
-        color: string;
         lineHeight: number;
+        fontSize: number;
+        fontWeight: "normal";
+        color: string;
     };
 };

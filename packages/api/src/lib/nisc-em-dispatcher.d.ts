@@ -2,6 +2,11 @@ type DispatchResult = {
     ran: false;
     reason: "LOCK_HELD";
 } | {
+    ran: false;
+    reason: "POLICY_BLOCKED";
+    code: string;
+    message: string;
+} | {
     ran: true;
     claimed: number;
     sent: number;
@@ -20,6 +25,8 @@ type DispatchResult = {
     workRemaining: boolean;
     /** Count of eligible emails still pending at the end of the run. */
     remainingEligible: number;
+    /** Rows handed to SES with no recorded result yet; a later run marks them UNCERTAIN. */
+    awaitingSweep: number;
 };
 export type NiscEmDispatchDebug = {
     startedAt: string;
@@ -47,6 +54,14 @@ export type NiscEmDispatchDebug = {
     };
     warnings: string[];
 };
+/**
+ * How to treat a failed SendRawEmail call:
+ *  - "uncertain": the request may have reached SES (connection reset or timed out without an
+ *    HTTP response). Resending could deliver twice, so the row is held for reconciliation.
+ *  - "retryable": SES answered with a throttle or 5xx, or the connection never opened.
+ *  - "permanent": SES rejected the message.
+ */
+export declare function classifySesFailure(error: unknown): "uncertain" | "retryable" | "permanent";
 export declare function dispatchNiscEmEmailQueueWithDebug(params?: {
     campaignId: string;
     maxRuntimeMs?: number;

@@ -16,8 +16,10 @@
 import { router } from "../../trpc";
 import { storefrontAuthRouter } from "./auth";
 import { storefrontCartRouter } from "./cart";
+import { storefrontLeadsRouter } from "./leads";
 import { storefrontPaymentRouter } from "./payment";
 import { storefrontOrdersRouter } from "./orders";
+import { storefrontLocationRouter } from "./location";
 export const storefrontRouter = router({
     /** Email check + new customer registration. */
     auth: storefrontAuthRouter,
@@ -27,4 +29,8 @@ export const storefrontRouter = router({
     payment: storefrontPaymentRouter,
     /** Order creation + handoff to order processor after confirmed payment. */
     orders: storefrontOrdersRouter,
+    /** Public website forms → CRM contact, company, and Website Leads deal. */
+    leads: storefrontLeadsRouter,
+    /** Trusted country hint for initial display currency only. */
+    location: storefrontLocationRouter,
 });

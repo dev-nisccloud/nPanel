@@ -2,48 +2,27 @@
  * Shared TLD margin helpers: normalize extension names, extract from domains,
  * apply PERCENTAGE/FIXED + roundOff, and load default + per-extension overrides.
  */
-import { and, eq } from "@npanel/db";
+import { and, eq, notExists, notInArray } from "@npanel/db";
 import { db } from "@npanel/db";
+import { user } from "@npanel/db/schema/auth";
 import { tldSettings } from "@npanel/db/schema/nameservers";
-/** Lowercase, strip leading dots: `.COM` / `com` → `com`. */
-export function normalizeTldExtension(input) {
-    return input.trim().toLowerCase().replace(/^\.+/, "");
-}
+import { applyMargin, extractExtensionFromDomain, normalizeTldExtension, resolveMarginForExtension, NEUTRAL_MARGIN_CONFIG, NEUTRAL_MARGIN_MAP, } from "./tld-margin-math";
+export { applyMargin, extractExtensionFromDomain, normalizeTldExtension, resolveMarginForExtension, NEUTRAL_MARGIN_CONFIG, NEUTRAL_MARGIN_MAP, };
+/** Roles that may own the platform's margin and default-nameserver rows. */
+export const TLD_SETTING_STAFF_ROLES = ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"];
 /**
- * Extension from a domain: everything after the first label.
- * `example.co.ke` → `co.ke`, `foo.com` → `com`.
+ * Rows that count for pricing and for default nameservers.
+ *
+ * Customers can own TLD setting rows of their own (for example a nameserver preference), but a
+ * customer's row must never change prices or the nameservers given to other people's domains.
+ * A row counts unless its owner exists and is not staff, so rows whose owner was deleted keep
+ * working and no price changes silently.
  */
-export function extractExtensionFromDomain(domain) {
-    const normalized = domain.trim().toLowerCase();
-    const idx = normalized.indexOf(".");
-    if (idx < 0)
-        return normalizeTldExtension(normalized);
-    return normalized.slice(idx + 1);
-}
-/** Same formula as use-domain-pricing / agent pricing. */
-export function applyMargin(price, margin) {
-    if (!margin)
-        return price;
-    let finalPrice = price;
-    if (margin.marginType === "PERCENTAGE" && margin.percentageMargin) {
-        const pct = parseFloat(margin.percentageMargin);
-        if (!Number.isNaN(pct)) {
-            finalPrice = price + (price * pct) / 100;
-        }
-    }
-    else if (margin.marginType === "FIXED" && margin.fixedMargin) {
-        const fixed = parseFloat(margin.fixedMargin);
-        if (!Number.isNaN(fixed)) {
-            finalPrice = price + fixed;
-        }
-    }
-    if (margin.roundOff) {
-        const step = parseFloat(margin.roundOff);
-        if (!Number.isNaN(step) && step > 0) {
-            finalPrice = Math.ceil(finalPrice / step) * step;
-        }
-    }
-    return finalPrice;
+export function staffOwnedTldSetting() {
+    return notExists(db
+        .select({ one: user.id })
+        .from(user)
+        .where(and(eq(user.id, tldSettings.userId), notInArray(user.role, [...TLD_SETTING_STAFF_ROLES]))));
 }
 function toMarginConfig(row) {
     return {
@@ -68,7 +47,8 @@ export async function loadMarginMap() {
         roundOff: tldSettings.roundOff,
         isDefault: tldSettings.isDefault,
     })
-        .from(tldSettings);
+        .from(tldSettings)
+        .where(staffOwnedTldSetting());
     let defaultConfig = null;
     const overrides = {};
     for (const row of rows) {
@@ -86,17 +66,6 @@ export async function loadMarginMap() {
     }
     return { default: defaultConfig, overrides };
 }
-/** Resolve override for extension/domain, else platform default. */
-export function resolveMarginForExtension(map, extensionOrDomain) {
-    if (!extensionOrDomain)
-        return map.default;
-    const key = extensionOrDomain.includes(".")
-        ? extractExtensionFromDomain(extensionOrDomain)
-        : normalizeTldExtension(extensionOrDomain);
-    if (key && map.overrides[key])
-        return map.overrides[key];
-    return map.default;
-}
 export async function findOverrideByExtension(extension) {
     const key = normalizeTldExtension(extension);
     if (!key)
@@ -112,7 +81,7 @@ export async function findOverrideByExtension(extension) {
         isDefault: tldSettings.isDefault,
     })
         .from(tldSettings)
-        .where(and(eq(tldSettings.isDefault, false), eq(tldSettings.name, key)))
+        .where(and(eq(tldSettings.isDefault, false), eq(tldSettings.name, key), staffOwnedTldSetting()))
         .limit(1);
     return row ? toMarginConfig(row) : null;
 }
@@ -128,7 +97,7 @@ export async function findDefaultMargin() {
         isDefault: tldSettings.isDefault,
     })
         .from(tldSettings)
-        .where(eq(tldSettings.isDefault, true))
+        .where(and(eq(tldSettings.isDefault, true), staffOwnedTldSetting()))
         .limit(1);
     return row ? toMarginConfig(row) : null;
 }

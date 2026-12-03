@@ -1,17 +1,19 @@
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, inArray, or } from "@npanel/db";
+import { and, desc, eq, inArray, like, or } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice, invoiceTransaction } from "@npanel/db/schema/invoicing";
 import { quotation } from "@npanel/db/schema/quotations";
 import { serviceSubscription } from "@npanel/db/schema/service-subscriptions";
 import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
-import { team, teamMember } from "@npanel/db/schema/teams";
+import { team, teamInvite, teamMember } from "@npanel/db/schema/teams";
 import { customerIntegration, customerIntegrationActivityLog, userActivityLog, userProfile, } from "@npanel/db/schema/auth-extras";
-import { session as sessionTable, user } from "@npanel/db/schema/auth";
+import { account, session as sessionTable, user, verification } from "@npanel/db/schema/auth";
 import * as crypto from "crypto";
-import { auth } from "@npanel/auth";
+import { auth, createSetPasswordLink } from "@npanel/auth";
+import { suppressSignupVerificationEmail } from "@npanel/auth/admin-created-account";
+import { hashCredentialPassword } from "@npanel/auth/hash-credential-password";
 import { renderAccountCreatedEmail } from "../lib/email-templates";
 import { sendEmail } from "../lib/email";
 import { sendPleskXmlRequest } from "../lib/plesk/xml-client";
@@ -51,13 +53,75 @@ function toClientOutput(client) {
     });
 }
 const getAllClientsOutputSchema = z.array(clientOutputSchema);
+const teamMemberRoleSchema = z.enum(["OWNER", "ADMIN", "MEMBER", "VIEWER"]);
+const createClientProfileInputSchema = z.object({
+    firstName: z.string().max(50).optional(),
+    lastName: z.string().max(50).optional(),
+    phone: z.string().max(50).optional(),
+    address: z.string().max(255).optional(),
+    city: z.string().max(100).optional(),
+    state: z.string().max(100).optional(),
+    country: z.string().max(100).optional(),
+    postalCode: z.string().max(20).optional(),
+});
 const createClientInputSchema = z.object({
     name: z.string().min(1, "Name is required"),
     email: z.string().email("Invalid email address"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
     role: z.enum(["CUSTOMER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN", "AGENCY_USER"]).optional().default("CUSTOMER"),
+    profile: createClientProfileInputSchema.optional(),
+    createOrganization: z
+        .object({
+        name: z.string().min(2, "Organization name must be at least 2 characters").max(100),
+        baseCurrency: z.string().length(3, "Currency must be a 3-letter code").default("KES"),
+    })
+        .optional(),
+    addToOrganizations: z
+        .array(z.object({
+        teamId: z.string().min(1, "Organization is required"),
+        role: teamMemberRoleSchema.default("MEMBER"),
+    }))
+        .max(50)
+        .optional()
+        .refine((memberships) => {
+        if (!memberships || memberships.length === 0)
+            return true;
+        const teamIds = memberships.map((membership) => membership.teamId);
+        return new Set(teamIds).size === teamIds.length;
+    }, { message: "Each organization can only be selected once" }),
 }).merge(userEmailPreferencesInputSchema).merge(userAdminFieldsInputSchema);
-const createClientOutputSchema = clientOutputSchema;
+const createClientOutputSchema = clientOutputSchema.extend({
+    createdOrganization: z
+        .object({
+        id: z.string(),
+        name: z.string(),
+        slug: z.string(),
+    })
+        .nullable(),
+    addedMemberships: z.array(z.object({
+        teamId: z.string(),
+        teamName: z.string(),
+        role: teamMemberRoleSchema,
+    })),
+});
+function trimToNull(value) {
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : null;
+}
+async function allocateUniqueTeamSlug(query, name) {
+    const baseSlug = name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "org";
+    let slug = baseSlug;
+    let counter = 1;
+    while (true) {
+        const [existing] = await query.select({ id: team.id }).from(team).where(eq(team.slug, slug)).limit(1);
+        if (!existing)
+            return slug;
+        slug = `${baseSlug}-${counter}`;
+        counter++;
+    }
+}
 const updateClientInputSchema = z.object({
     userId: z.string(),
     name: z.string().optional(),
@@ -83,6 +147,16 @@ const requestPasswordResetInputSchema = z.object({
     userId: z.string(),
 });
 const requestPasswordResetOutputSchema = z.object({
+    success: z.boolean(),
+});
+const resetPasswordInputSchema = z.object({
+    userId: z.string().min(1),
+    newPassword: z
+        .string()
+        .min(8, "Password must be at least 8 characters")
+        .max(128, "Password must be at most 128 characters"),
+});
+const resetPasswordOutputSchema = z.object({
     success: z.boolean(),
 });
 const getClientSessionsInputSchema = z.object({
@@ -214,6 +288,15 @@ async function getUserRole(userId, sessionUser) {
 function isAgencyRole(role) {
     return ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role);
 }
+/** Finer access is enforced by agency RBAC before the handler runs. */
+function assertAgencyStaff(role, message) {
+    if (!isAgencyRole(role)) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message,
+        });
+    }
+}
 function parseInvoiceAmount(amount) {
     if (!amount)
         return 0;
@@ -228,6 +311,7 @@ function mapInvoiceStatusToBucket(status) {
         case "DRAFT":
             return "draft";
         case "SENT":
+        case "UNPAID":
         case "OVERDUE":
         case "PARTIALLY_PAID":
             return "unpaid";
@@ -307,14 +391,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to create clients",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to create clients
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to create clients",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to create clients");
         const userId = session.user.id;
         // Check if user with this email already exists
         const [existingUser] = await db
@@ -328,12 +406,53 @@ export const clientsRouter = router({
                 message: "A user with this email already exists",
             });
         }
+        const requestedMemberships = input.addToOrganizations ?? [];
+        const existingTeamsForMembership = [];
+        if (requestedMemberships.length > 0) {
+            const requestedTeamIds = requestedMemberships.map((membership) => membership.teamId);
+            const existingTeams = await db
+                .select({
+                id: team.id,
+                name: team.name,
+                isActive: team.isActive,
+            })
+                .from(team)
+                .where(inArray(team.id, requestedTeamIds));
+            const existingById = new Map(existingTeams.map((row) => [row.id, row]));
+            const missingTeamIds = requestedTeamIds.filter((teamId) => !existingById.has(teamId));
+            if (missingTeamIds.length > 0) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "One or more selected organizations were not found",
+                });
+            }
+            const inactiveTeam = existingTeams.find((row) => !row.isActive);
+            if (inactiveTeam) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: `The organization "${inactiveTeam.name}" is inactive`,
+                });
+            }
+            for (const membership of requestedMemberships) {
+                const existingTeam = existingById.get(membership.teamId);
+                if (!existingTeam)
+                    continue;
+                existingTeamsForMembership.push({
+                    id: existingTeam.id,
+                    name: existingTeam.name,
+                    role: membership.role,
+                });
+            }
+        }
         // Use Better Auth's signUpEmail API to create the user
         // This properly handles password hashing and account creation
+        // The person chooses their own password from the emailed link; this one is never shown.
+        const placeholderPassword = crypto.randomBytes(24).toString("base64url");
+        suppressSignupVerificationEmail(input.email);
         const signupResult = await auth.api.signUpEmail({
             body: {
                 email: input.email,
-                password: input.password,
+                password: placeholderPassword,
                 name: input.name,
                 // Agency-created accounts bypass the public sign-up form; terms are implied.
                 acceptedTermsAndConditions: true,
@@ -367,41 +486,205 @@ export const clientsRouter = router({
                 message: "User was created but could not be retrieved",
             });
         }
-        const extraFieldUpdates = {
-            ...(input.role && input.role !== updatedUser.role ? { role: input.role } : {}),
-            ...pickEmailPreferenceUpdates(input),
-            ...pickAdminFieldUpdates(input),
-            ...(input.acceptedTermsAndConditions === undefined
-                ? { acceptedTermsAndConditions: true }
-                : {}),
+        const createdUserId = updatedUser.id;
+        const profile = input.profile;
+        const profileFields = {
+            firstName: trimToNull(profile?.firstName),
+            lastName: trimToNull(profile?.lastName),
+            phone: trimToNull(profile?.phone),
+            address: trimToNull(profile?.address),
+            city: trimToNull(profile?.city),
+            state: trimToNull(profile?.state),
+            country: trimToNull(profile?.country),
+            postalCode: trimToNull(profile?.postalCode),
         };
-        if (Object.keys(extraFieldUpdates).length > 0) {
-            await db
-                .update(user)
-                .set(extraFieldUpdates)
-                .where(eq(user.id, updatedUser.id));
-            const [refetchedUser] = await db
-                .select()
-                .from(user)
-                .where(eq(user.id, updatedUser.id))
-                .limit(1);
-            updatedUser = refetchedUser;
+        const hasProfileFields = Object.values(profileFields).some((value) => value !== null);
+        let createdOrganization = null;
+        let addedMemberships = [];
+        try {
+            const setupResult = await db.transaction(async (tx) => {
+                const now = new Date();
+                const extraFieldUpdates = {
+                    ...(input.role && input.role !== updatedUser.role ? { role: input.role } : {}),
+                    ...pickEmailPreferenceUpdates(input),
+                    ...pickAdminFieldUpdates(input),
+                    ...(input.acceptedTermsAndConditions === undefined
+                        ? { acceptedTermsAndConditions: true }
+                        : {}),
+                };
+                if (Object.keys(extraFieldUpdates).length > 0) {
+                    await tx.update(user).set(extraFieldUpdates).where(eq(user.id, createdUserId));
+                }
+                if (hasProfileFields) {
+                    await tx.insert(userProfile).values({
+                        id: crypto.randomUUID(),
+                        userId: createdUserId,
+                        ...profileFields,
+                        createdAt: now,
+                        updatedAt: now,
+                    });
+                }
+                let createdOrg = null;
+                const memberships = [];
+                let lastAccessedTeamId = null;
+                if (input.createOrganization) {
+                    const slug = await allocateUniqueTeamSlug(tx, input.createOrganization.name);
+                    const [newTeam] = await tx
+                        .insert(team)
+                        .values({
+                        id: crypto.randomUUID(),
+                        name: input.createOrganization.name.trim(),
+                        slug,
+                        baseCurrency: input.createOrganization.baseCurrency,
+                        isActive: true,
+                        createdById: createdUserId,
+                        createdAt: now,
+                        updatedAt: now,
+                    })
+                        .returning({
+                        id: team.id,
+                        name: team.name,
+                        slug: team.slug,
+                    });
+                    if (!newTeam) {
+                        throw new TRPCError({
+                            code: "INTERNAL_SERVER_ERROR",
+                            message: "Failed to create organization for the client",
+                        });
+                    }
+                    await tx.insert(teamMember).values({
+                        id: crypto.randomUUID(),
+                        teamId: newTeam.id,
+                        userId: createdUserId,
+                        role: "OWNER",
+                        createdAt: now,
+                        updatedAt: now,
+                    });
+                    await tx.insert(userActivityLog).values({
+                        id: crypto.randomUUID(),
+                        userId: createdUserId,
+                        action: "TEAM_CREATED",
+                        description: `Created team: ${newTeam.name}`,
+                        metadata: {
+                            teamId: newTeam.id,
+                            teamName: newTeam.name,
+                            teamSlug: newTeam.slug,
+                            createdById: createdUserId,
+                            createdOnBehalfBy: userId,
+                            createdOnBehalfByEmail: session.user.email,
+                        },
+                        ipAddress: null,
+                        userAgent: null,
+                        createdAt: now,
+                    });
+                    createdOrg = newTeam;
+                    lastAccessedTeamId = newTeam.id;
+                }
+                if (existingTeamsForMembership.length > 0) {
+                    for (const existingTeam of existingTeamsForMembership) {
+                        const alreadyOwnerOfSameTeam = createdOrg !== null && createdOrg.id === existingTeam.id;
+                        if (alreadyOwnerOfSameTeam)
+                            continue;
+                        await tx.insert(teamMember).values({
+                            id: crypto.randomUUID(),
+                            teamId: existingTeam.id,
+                            userId: createdUserId,
+                            role: existingTeam.role,
+                            createdAt: now,
+                            updatedAt: now,
+                        });
+                        if (input.email) {
+                            await tx
+                                .update(teamInvite)
+                                .set({ status: "CANCELLED", updatedAt: now })
+                                .where(and(eq(teamInvite.teamId, existingTeam.id), eq(teamInvite.email, input.email), eq(teamInvite.status, "PENDING")));
+                        }
+                        await tx.insert(userActivityLog).values({
+                            id: crypto.randomUUID(),
+                            userId,
+                            action: "TEAM_MEMBER_ADDED_BY_ADMIN",
+                            description: `Added ${input.email} to ${existingTeam.name} as ${existingTeam.role}`,
+                            metadata: {
+                                teamId: existingTeam.id,
+                                teamName: existingTeam.name,
+                                addedUserId: createdUserId,
+                                addedUserEmail: input.email,
+                                role: existingTeam.role,
+                                addedBy: userId,
+                                addedByEmail: session.user.email,
+                            },
+                            ipAddress: null,
+                            userAgent: null,
+                            createdAt: now,
+                        });
+                        memberships.push({
+                            teamId: existingTeam.id,
+                            teamName: existingTeam.name,
+                            role: existingTeam.role,
+                        });
+                        if (!lastAccessedTeamId) {
+                            lastAccessedTeamId = existingTeam.id;
+                        }
+                    }
+                }
+                if (lastAccessedTeamId) {
+                    await tx
+                        .update(user)
+                        .set({ lastAccessedTeamId, updatedAt: now })
+                        .where(eq(user.id, createdUserId));
+                }
+                await tx.insert(userActivityLog).values({
+                    id: crypto.randomUUID(),
+                    userId: createdUserId,
+                    action: "ACCOUNT_CREATED_BY_ADMIN",
+                    description: `Account created by admin: ${session.user.email}`,
+                    metadata: {
+                        createdBy: userId,
+                        createdByEmail: session.user.email,
+                        role: input.role,
+                        profileSaved: hasProfileFields,
+                        createdOrganizationId: createdOrg?.id ?? null,
+                        addedTeamIds: memberships.map((membership) => membership.teamId),
+                    },
+                    ipAddress: null,
+                    userAgent: null,
+                    createdAt: now,
+                });
+                return { createdOrg, memberships };
+            });
+            createdOrganization = setupResult.createdOrg;
+            addedMemberships = setupResult.memberships;
         }
-        if (!updatedUser) {
+        catch (setupError) {
+            try {
+                await db.delete(user).where(eq(user.id, createdUserId));
+            }
+            catch (cleanupError) {
+                console.error("Failed to roll back client after setup error:", cleanupError);
+            }
+            if (setupError instanceof TRPCError) {
+                throw setupError;
+            }
             throw new TRPCError({
                 code: "INTERNAL_SERVER_ERROR",
-                message: "User could not be retrieved after update",
+                message: setupError instanceof Error
+                    ? setupError.message
+                    : "Client account was created but organization setup failed. The account was rolled back.",
             });
         }
-        // Send custom credentials email
+        const [refetchedUser] = await db.select().from(user).where(eq(user.id, createdUserId)).limit(1);
+        if (!refetchedUser) {
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "User could not be retrieved after setup",
+            });
+        }
+        updatedUser = refetchedUser;
         try {
-            const frontendUrl = process.env.CORS_ORIGIN || "http://localhost:3002";
-            const loginLink = `${frontendUrl}/auth/login`;
             const html = await renderAccountCreatedEmail({
                 userFirstname: input.name,
                 email: input.email,
-                password: input.password, // Send plain password in email (they should change it)
-                loginLink,
+                setPasswordLink: await createSetPasswordLink(updatedUser.id),
             });
             await sendEmail({
                 to: input.email,
@@ -412,24 +695,12 @@ export const clientsRouter = router({
         catch (emailError) {
             // Log email error but don't fail the creation
             console.error("Failed to send account creation email:", emailError);
-            // Still log activity even if email fails
         }
-        // Log activity
-        await db.insert(userActivityLog).values({
-            id: crypto.randomUUID(),
-            userId: updatedUser.id,
-            action: "ACCOUNT_CREATED_BY_ADMIN",
-            description: `Account created by admin: ${session.user.email}`,
-            metadata: {
-                createdBy: userId,
-                createdByEmail: session.user.email,
-                role: input.role,
-            },
-            ipAddress: null,
-            userAgent: null,
-            createdAt: new Date(),
-        });
-        return toClientOutput(updatedUser);
+        return {
+            ...toClientOutput(updatedUser),
+            createdOrganization,
+            addedMemberships,
+        };
     }),
     // Update client
     update: protectedProcedure
@@ -443,14 +714,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to update clients",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to update clients
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to update clients",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to update clients");
         const userId = session.user.id;
         // Batch: Find user and check email availability in parallel (if email is being changed)
         const [existingUser, emailExists] = await Promise.all([
@@ -555,14 +820,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to change client status",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to change status
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to change client status",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to change client status");
         const userId = session.user.id;
         // Find the user
         const [existingUser] = await db
@@ -697,6 +956,91 @@ export const clientsRouter = router({
             });
         }
     }),
+    // Set a client's password directly. Agency super admin only. No email is sent.
+    resetPassword: protectedProcedure
+        .input(resetPasswordInputSchema)
+        .output(resetPasswordOutputSchema)
+        .mutation(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to reset a password",
+            });
+        }
+        // Session role is not trusted for this override.
+        const [actor] = await db
+            .select({ role: user.role })
+            .from(user)
+            .where(eq(user.id, session.user.id))
+            .limit(1);
+        if (!actor || actor.role !== "AGENCY_SUPER_ADMIN") {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only an agency super admin can reset a client password",
+            });
+        }
+        const [targetUser] = await db
+            .select({ id: user.id })
+            .from(user)
+            .where(eq(user.id, input.userId))
+            .limit(1);
+        if (!targetUser) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "User not found",
+            });
+        }
+        const hashedPassword = await hashCredentialPassword(input.newPassword);
+        const now = new Date();
+        await db.transaction(async (tx) => {
+            const [credentialAccount] = await tx
+                .select({ id: account.id })
+                .from(account)
+                .where(and(eq(account.userId, targetUser.id), eq(account.providerId, "credential")))
+                .limit(1);
+            if (credentialAccount) {
+                await tx
+                    .update(account)
+                    .set({
+                    password: hashedPassword,
+                    updatedAt: now,
+                })
+                    .where(eq(account.id, credentialAccount.id));
+            }
+            else {
+                await tx.insert(account).values({
+                    id: crypto.randomUUID(),
+                    accountId: targetUser.id,
+                    providerId: "credential",
+                    userId: targetUser.id,
+                    password: hashedPassword,
+                    createdAt: now,
+                    updatedAt: now,
+                });
+            }
+            // Drop unused email reset links so they cannot overwrite this password.
+            await tx
+                .delete(verification)
+                .where(and(eq(verification.value, targetUser.id), like(verification.identifier, "reset-password:%")));
+            await tx.insert(userActivityLog).values({
+                id: crypto.randomUUID(),
+                userId: targetUser.id,
+                action: "PASSWORD_RESET_BY_ADMIN",
+                description: `Password reset by agency super admin: ${session.user.email}`,
+                metadata: {
+                    resetBy: session.user.id,
+                    resetByEmail: session.user.email,
+                },
+                ipAddress: null,
+                userAgent: null,
+                createdAt: now,
+            });
+        });
+        return {
+            success: true,
+        };
+    }),
     // Get client sessions
     getSessions: protectedProcedure
         .input(getClientSessionsInputSchema)
@@ -811,14 +1155,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to update profile",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to update profiles
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to update profiles",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to update profiles");
         const userId = session.user.id;
         // Find the user
         const [existingUser] = await db
@@ -985,14 +1323,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to create integrations",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to create integrations
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to create integrations",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to create integrations");
         const userId = session.user.id;
         // Get user and profile information
         const [targetUser] = await db
@@ -1351,14 +1683,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to check email verification status",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to check verification
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to check email verification status",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to check email verification status");
         // Get integration
         const [integration] = await db
             .select()
@@ -1465,14 +1791,8 @@ export const clientsRouter = router({
                 message: "You must be logged in to send email verification",
             });
         }
-        // Only allow AGENCY_SUPER_ADMIN to send verification
         const userRole = await getUserRole(session.user.id);
-        if (userRole !== "AGENCY_SUPER_ADMIN") {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission to send email verification",
-            });
-        }
+        assertAgencyStaff(userRole, "You do not have permission to send email verification");
         const userId = session.user.id;
         // Get integration
         const [integration] = await db

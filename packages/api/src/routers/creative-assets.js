@@ -331,7 +331,7 @@ function assertCreativeAssetAgencyMutate(assetCreatedBy, userId, userRole) {
     if (!isAgencyUser(userRole)) {
         throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Only agency users can perform this action",
+            message: "Only Nisc HQ staff can perform this action",
         });
     }
     assertOwnerOrSuperAdmin(assetCreatedBy, userId, userRole, "asset");
@@ -357,7 +357,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can create creative assets",
+                message: "Only Nisc HQ staff can create creative assets",
             });
         }
         const [teamRow] = await db
@@ -464,7 +464,7 @@ export const creativeAssetsRouter = router({
             // Customers cannot upload versions
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can upload new versions",
+                message: "Only Nisc HQ staff can upload new versions",
             });
         }
         // Get the latest version to set previousVersionId
@@ -548,7 +548,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can approve versions internally",
+                message: "Only Nisc HQ staff can approve versions internally",
             });
         }
         const version = await db.query.creativeAssetVersion.findFirst({
@@ -664,7 +664,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can reject versions internally",
+                message: "Only Nisc HQ staff can reject versions internally",
             });
         }
         const version = await db.query.creativeAssetVersion.findFirst({
@@ -727,7 +727,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can make versions public",
+                message: "Only Nisc HQ staff can make versions public",
             });
         }
         const version = await db.query.creativeAssetVersion.findFirst({
@@ -969,7 +969,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can update version status",
+                message: "Only Nisc HQ staff can update version status",
             });
         }
         const version = await db.query.creativeAssetVersion.findFirst({
@@ -1104,7 +1104,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can make versions private",
+                message: "Only Nisc HQ staff can make versions private",
             });
         }
         const version = await db.query.creativeAssetVersion.findFirst({
@@ -1653,7 +1653,7 @@ export const creativeAssetsRouter = router({
         if (!targetUserRow || !isAgencyUser(targetUserRow.role)) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
-                message: "Target user must be an agency user",
+                message: "Target user must be an Nisc HQ staff",
             });
         }
         const [assetRow] = await db
@@ -1744,7 +1744,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can update creative assets",
+                message: "Only Nisc HQ staff can update creative assets",
             });
         }
         const asset = await db.query.creativeAsset.findFirst({
@@ -1840,7 +1840,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can archive creative assets",
+                message: "Only Nisc HQ staff can archive creative assets",
             });
         }
         const asset = await db.query.creativeAsset.findFirst({
@@ -1901,7 +1901,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can unarchive creative assets",
+                message: "Only Nisc HQ staff can unarchive creative assets",
             });
         }
         const asset = await db.query.creativeAsset.findFirst({
@@ -1972,7 +1972,7 @@ export const creativeAssetsRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can run AI image analysis",
+                message: "Only Nisc HQ staff can run AI image analysis",
             });
         }
         if (!env.REPLICATE_API_TOKEN?.trim()) {

@@ -1,7 +1,16 @@
 export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -12,7 +21,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
     auth: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         generateAuthUrl: import("@trpc/server").TRPCMutationProcedure<{
@@ -33,6 +51,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         generateToken: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -55,6 +83,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         refreshToken: import("@trpc/server").TRPCMutationProcedure<{
             input: Record<string, never> | undefined;
@@ -68,6 +106,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getStoredCredentials: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -98,6 +146,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getProfile: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -120,6 +178,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         disconnect: import("@trpc/server").TRPCMutationProcedure<{
             input: void;
@@ -130,6 +198,16 @@ export declare const instagramRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

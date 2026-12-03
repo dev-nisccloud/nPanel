@@ -9,13 +9,13 @@ function assertRead(role) {
     if (skipEtimsAuthChecks())
         return;
     if (!isAgencyUser(role))
-        throw new TRPCError({ code: "FORBIDDEN", message: "Only agency users can access eTIMS imports data." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only Nisc HQ staff can access eTIMS imports data." });
 }
 function assertWrite(role) {
     if (skipEtimsAuthChecks())
         return;
     if (!isSuperAdmin(role))
-        throw new TRPCError({ code: "FORBIDDEN", message: "Only agency super admins can update eTIMS imported items." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only Nisc HQ super admins can update eTIMS imported items." });
 }
 export const etimsImportsRouter = router({
     /**

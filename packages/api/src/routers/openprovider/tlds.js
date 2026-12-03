@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { router, protectedProcedure } from '../../trpc';
+// Every procedure in this file is Nisc HQ staff only (see agencyStaffProcedure in trpc.ts).
+import { router, agencyStaffProcedure as protectedProcedure } from '../../trpc';
 import { createOpenProviderClient, OpenProviderApiError } from '../../lib/openprovider-client';
 import { getRedisClient } from '../../lib/redis';
 /** 1 hour  matches openprovider README; avoids repeated 2500-TLD fetches that trip proxies. */

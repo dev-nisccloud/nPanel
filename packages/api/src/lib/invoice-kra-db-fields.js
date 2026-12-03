@@ -1,4 +1,5 @@
 import { initialInvoiceKraFields } from "./invoice-kra-status";
+import { normalizeEtimsReceiptVerifyUrl } from "./etims-receipt-url";
 function parseOptionalDate(value) {
     if (value === undefined)
         return undefined;
@@ -41,7 +42,6 @@ export function mapInvoiceKraDetailFields(invoice) {
         kraInvoiceNumber: stringOrNull(invoice.kraInvoiceNumber),
         kraReceiptNumber: stringOrNull(invoice.kraReceiptNumber),
         kraSignature: stringOrNull(invoice.kraSignature),
-        kraQrCode: stringOrNull(invoice.kraQrCode),
         kraVerifiedDate: invoice.kraVerifiedDate instanceof Date
             ? invoice.kraVerifiedDate
             : invoice.kraVerifiedDate
@@ -60,7 +60,8 @@ export function mapInvoiceKraDetailFields(invoice) {
                 ? new Date(invoice.kraLastAttemptAt)
                 : null,
         kraAttemptCount: typeof invoice.kraAttemptCount === "number" ? invoice.kraAttemptCount : null,
-        kraVerificationUrl: stringOrNull(invoice.kraVerificationUrl),
+        kraVerificationUrl: normalizeEtimsReceiptVerifyUrl(stringOrNull(invoice.kraVerificationUrl)),
+        kraQrCode: normalizeEtimsReceiptVerifyUrl(stringOrNull(invoice.kraQrCode)),
         kraSyncPayload: invoice.kraSyncPayload ?? null,
         kraSyncResponse: invoice.kraSyncResponse ?? null,
     };

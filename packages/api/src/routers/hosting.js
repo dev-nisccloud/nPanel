@@ -1030,7 +1030,7 @@ export const hostingRouter = router({
         else if (!isAgencySuperAdminRole(userRole)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can modify unlinked subscriptions",
+                message: "Only Nisc HQ super admins can modify unlinked subscriptions",
             });
         }
         // Build update data - only include fields that are provided

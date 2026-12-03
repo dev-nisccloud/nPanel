@@ -1,13 +1,22 @@
 export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamId?: string | undefined;
-            status?: "PENDING" | "PROCESSING" | "CANCELLED" | "FAILED" | "REFUNDED" | "COMPLETED" | "PARTIAL" | undefined;
+            status?: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED" | "REFUNDED" | "PARTIAL" | undefined;
             type?: "CUSTOM_SERVICE" | "EMAIL_HOSTING" | "DOMAIN_REGISTRATION" | "DOMAIN_RENEWAL" | "DOMAIN_TRANSFER" | "HOSTING_SUBSCRIPTION" | "HOSTING_RENEWAL" | "HOSTING_UPGRADE" | "SSL_CERTIFICATE" | "BACKUP_SERVICE" | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
@@ -19,7 +28,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 teamId: string | null;
                 createdBy: string | null;
                 type: "CUSTOM_SERVICE" | "EMAIL_HOSTING" | "DOMAIN_REGISTRATION" | "DOMAIN_RENEWAL" | "DOMAIN_TRANSFER" | "HOSTING_SUBSCRIPTION" | "HOSTING_RENEWAL" | "HOSTING_UPGRADE" | "SSL_CERTIFICATE" | "BACKUP_SERVICE";
-                status: "PENDING" | "PROCESSING" | "CANCELLED" | "FAILED" | "REFUNDED" | "COMPLETED" | "PARTIAL";
+                status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED" | "REFUNDED" | "PARTIAL";
                 description: string | null;
                 domainId: string | null;
                 hostingSubscriptionId: string | null;
@@ -63,7 +72,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     description: string | null;
                     adminDescription: string | null;
                     notes: string | null;
-                    status: "PENDING" | "FAILED" | "PROVISIONED" | "SKIPPED" | "PROVISIONING";
+                    status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
                     isProvisioned: boolean;
                     provisioningError: string | null;
                     hostingSubscriptionId: string | null;
@@ -87,6 +96,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSummary: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -97,6 +116,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             pending: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSummaryByTeam: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -109,6 +138,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             pending: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -120,7 +159,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             teamId: string | null;
             createdBy: string | null;
             type: "CUSTOM_SERVICE" | "EMAIL_HOSTING" | "DOMAIN_REGISTRATION" | "DOMAIN_RENEWAL" | "DOMAIN_TRANSFER" | "HOSTING_SUBSCRIPTION" | "HOSTING_RENEWAL" | "HOSTING_UPGRADE" | "SSL_CERTIFICATE" | "BACKUP_SERVICE";
-            status: "PENDING" | "PROCESSING" | "CANCELLED" | "FAILED" | "REFUNDED" | "COMPLETED" | "PARTIAL";
+            status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED" | "REFUNDED" | "PARTIAL";
             description: string | null;
             domainId: string | null;
             hostingSubscriptionId: string | null;
@@ -164,7 +203,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 description: string | null;
                 adminDescription: string | null;
                 notes: string | null;
-                status: "PENDING" | "FAILED" | "PROVISIONED" | "SKIPPED" | "PROVISIONING";
+                status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
                 isProvisioned: boolean;
                 provisioningError: string | null;
                 hostingSubscriptionId: string | null;
@@ -186,6 +225,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getTeamDomains: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -196,6 +245,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             domainName: string;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createHostingOrder: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -215,7 +274,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 teamId: string | null;
                 createdBy: string | null;
                 type: "CUSTOM_SERVICE" | "EMAIL_HOSTING" | "DOMAIN_REGISTRATION" | "DOMAIN_RENEWAL" | "DOMAIN_TRANSFER" | "HOSTING_SUBSCRIPTION" | "HOSTING_RENEWAL" | "HOSTING_UPGRADE" | "SSL_CERTIFICATE" | "BACKUP_SERVICE";
-                status: "PENDING" | "PROCESSING" | "CANCELLED" | "FAILED" | "REFUNDED" | "COMPLETED" | "PARTIAL";
+                status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED" | "REFUNDED" | "PARTIAL";
                 description: string | null;
                 domainId: string | null;
                 hostingSubscriptionId: string | null;
@@ -259,7 +318,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     description: string | null;
                     adminDescription: string | null;
                     notes: string | null;
-                    status: "PENDING" | "FAILED" | "PROVISIONED" | "SKIPPED" | "PROVISIONING";
+                    status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
                     isProvisioned: boolean;
                     provisioningError: string | null;
                     hostingSubscriptionId: string | null;
@@ -290,6 +349,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     checkTeamBillingSettings: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -312,6 +381,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createServiceOrder: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -339,7 +418,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 teamId: string | null;
                 createdBy: string | null;
                 type: "CUSTOM_SERVICE" | "EMAIL_HOSTING" | "DOMAIN_REGISTRATION" | "DOMAIN_RENEWAL" | "DOMAIN_TRANSFER" | "HOSTING_SUBSCRIPTION" | "HOSTING_RENEWAL" | "HOSTING_UPGRADE" | "SSL_CERTIFICATE" | "BACKUP_SERVICE";
-                status: "PENDING" | "PROCESSING" | "CANCELLED" | "FAILED" | "REFUNDED" | "COMPLETED" | "PARTIAL";
+                status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED" | "REFUNDED" | "PARTIAL";
                 description: string | null;
                 domainId: string | null;
                 hostingSubscriptionId: string | null;
@@ -383,7 +462,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     description: string | null;
                     adminDescription: string | null;
                     notes: string | null;
-                    status: "PENDING" | "FAILED" | "PROVISIONED" | "SKIPPED" | "PROVISIONING";
+                    status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
                     isProvisioned: boolean;
                     provisioningError: string | null;
                     hostingSubscriptionId: string | null;
@@ -409,7 +488,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 niscServicePlanId: string;
                 planName: string;
                 planType: string;
-                status: "PENDING" | "FAILED" | "PROVISIONED" | "SKIPPED" | "PROVISIONING";
+                status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
                 isProvisioned: boolean;
                 provisioningError: string | null;
                 hostingSubscription?: {
@@ -430,7 +509,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             orderItemStatuses?: {
                 planName: string;
                 planType: string;
-                status: "PENDING" | "FAILED" | "PROVISIONED" | "SKIPPED" | "PROVISIONING";
+                status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
                 provisioningError: string | null;
                 domainName: string | null;
             }[] | undefined;
@@ -438,6 +517,16 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             invoiceNumber?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -447,5 +536,15 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

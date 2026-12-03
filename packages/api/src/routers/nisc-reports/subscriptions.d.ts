@@ -1,7 +1,16 @@
 export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     mrrDashboard: import("@trpc/server").TRPCQueryProcedure<{
@@ -42,6 +51,16 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             totalActive: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     mrrMovement: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -72,6 +91,16 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             periodLabel: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     statusSummary: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -99,6 +128,16 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             mrr: number;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -137,6 +176,16 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     renewalForecast: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -171,6 +220,16 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             daysUntilRenewal: number;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     churn: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -208,6 +267,16 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             churnRate: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     upgrades: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -238,5 +307,15 @@ export declare const niscSubscriptionsRouter: import("@trpc/server").TRPCBuiltRo
             eventDate: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

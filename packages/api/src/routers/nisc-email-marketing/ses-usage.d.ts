@@ -1,7 +1,16 @@
 export declare const niscEmailMarketingSesUsageRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     quotaLive: import("@trpc/server").TRPCQueryProcedure<{
@@ -13,6 +22,16 @@ export declare const niscEmailMarketingSesUsageRouter: import("@trpc/server").TR
             remaining24HourSend: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listDomainsLive: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -36,6 +55,16 @@ export declare const niscEmailMarketingSesUsageRouter: import("@trpc/server").TR
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     verifyDomainLive: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -53,6 +82,16 @@ export declare const niscEmailMarketingSesUsageRouter: import("@trpc/server").TR
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     connectToNPanel: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -65,6 +104,16 @@ export declare const niscEmailMarketingSesUsageRouter: import("@trpc/server").TR
             alreadyConnected: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     disconnectFromNPanel: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -74,5 +123,15 @@ export declare const niscEmailMarketingSesUsageRouter: import("@trpc/server").TR
             ok: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

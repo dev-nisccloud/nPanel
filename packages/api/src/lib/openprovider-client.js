@@ -410,6 +410,34 @@ export class OpenProviderClient {
         }
     }
     /**
+     * Trade a domain to a new owner (TLDs that do not allow owner update).
+     */
+    async tradeDomain(params) {
+        try {
+            return await this.makeRequest('POST', '/domains/trade', params);
+        }
+        catch (error) {
+            if (error instanceof OpenProviderApiError) {
+                throw error;
+            }
+            throw new OpenProviderApiError(0, 'Failed to trade domain', error);
+        }
+    }
+    /**
+     * Retrieve a domain by OpenProvider id.
+     */
+    async getDomain(id) {
+        try {
+            return await this.makeRequest('GET', `/domains/${id}`);
+        }
+        catch (error) {
+            if (error instanceof OpenProviderApiError) {
+                throw error;
+            }
+            throw new OpenProviderApiError(0, 'Failed to get domain', error);
+        }
+    }
+    /**
      * Update domain attributes
      */
     async updateDomain(id, params) {

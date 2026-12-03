@@ -6,11 +6,13 @@ import { z } from "zod";
 export const invoiceStatusSchema = z.enum([
     "DRAFT",
     "SENT",
+    "UNPAID",
     "PARTIALLY_PAID",
     "PAID",
     "OVERDUE",
     "CANCELLED",
     "WRITTEN_OFF",
+    "REFUNDED",
 ]);
 export const invoicePaymentStatusSchema = z.enum([
     "PENDING",
@@ -56,13 +58,26 @@ export const nullableDateInputSchema = z
     .nullable();
 /** KRA eTIMS fiscal footer + verification URL (customer-safe when synced). */
 export const etimsFiscalFieldsSchema = z.object({
-    rcptSign: z.string(),
+    rcptSign: nullableStringSchema,
     intrlData: nullableStringSchema,
     curRcptNo: nullableStringSchema,
     totRcptNo: nullableStringSchema,
     sdcDateTime: nullableStringSchema,
     sdcDateTimeDisplay: nullableStringSchema,
     verificationUrl: nullableStringSchema,
+    sdcId: nullableStringSchema,
+    receiptLabel: nullableStringSchema,
+    cuInvoiceNo: nullableStringSchema,
+    intrlDataDashed: nullableStringSchema,
+    rcptSignDashed: nullableStringSchema,
+    scuDate: nullableStringSchema,
+    scuTime: nullableStringSchema,
+    tisReceiptNumber: nullableStringSchema,
+    tisDate: nullableStringSchema,
+    tisTime: nullableStringSchema,
+    originalCuInvoiceNo: nullableStringSchema,
+    itemCount: z.number().int().min(0).nullable().optional(),
+    salesTyCd: nullableStringSchema,
 });
 export const invoiceKraFieldsSchema = z.object({
     kraInvoiceNumber: nullableStringSchema,
@@ -225,12 +240,20 @@ export const creditNoteDetailSchema = creditNoteOutputSchema.extend({
     taxPercentage: z.coerce.number().min(0).max(100).optional().nullable(),
     note: nullableStringSchema,
     etimsFiscal: etimsFiscalFieldsSchema.nullable().optional(),
+    originalCuInvoiceNo: nullableStringSchema,
 });
 export const issueCreditNoteInputSchema = z.object({
     invoiceId: z.string().uuid(),
     rfdRsnCd: z.enum(["01", "02", "03", "04", "05", "06"]),
     reason: nullableStringSchema,
     note: nullableStringSchema,
+});
+export const refundInvoiceInputSchema = z.object({
+    invoiceId: z.string().uuid(),
+    reason: z.string().min(1, "Refund reason is required"),
+    note: nullableStringSchema,
+    /** KRA refund reason code (01-06). Only required if invoice was KRA-synced. */
+    rfdRsnCd: z.enum(["01", "02", "03", "04", "05", "06"]).optional(),
 });
 /**
  * Core invoice schemas.
@@ -262,6 +285,8 @@ const invoiceBaseSchemaFields = {
     currency: z.string().min(1).default("KES"),
     creditedAmount: nullableStringSchema,
     creditBalance: nullableStringSchema,
+    amountPaid: nullableStringSchema,
+    amountRemaining: nullableStringSchema,
     issueDate: nullableDateInputSchema,
     dueDate: nullableDateInputSchema,
     paidAt: nullableDateInputSchema,
@@ -321,6 +346,8 @@ export const invoiceDetailSchema = invoiceSummarySchema.extend({
     discount: nullableStringSchema,
     creditedAmount: nullableStringSchema,
     creditBalance: nullableStringSchema,
+    amountPaid: nullableStringSchema,
+    amountRemaining: nullableStringSchema,
     issueDate: z.date().nullable(),
     paidAt: z.date().nullable(),
     sentAt: z.date().nullable(),
@@ -392,6 +419,9 @@ export const updatePaymentInputSchema = z.object({
 }).refine((data) => data.type !== "PARTIAL" || (data.amountPaid != null && data.amountPaid.trim() !== ""), {
     message: "Amount paid is required for partial payment",
     path: ["amountPaid"],
+});
+export const applyCheckoutPaymentInputSchema = z.object({
+    checkoutRequestId: z.string().min(1),
 });
 /**
  * Schema for next invoice number response

@@ -4,6 +4,7 @@ import { and, eq, ilike, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscClientSubscription, niscProduct, niscProductPlan, } from "@npanel/db/schema/products";
 import { team, teamMember } from "@npanel/db/schema/teams";
+import { assertTeamModulePermission } from "../../lib/team-permissions/assert";
 /** Optional team scope for Hivelocity device calls - both fields required together. */
 export const teamHivelocityAccessSchema = z
     .object({
@@ -162,6 +163,13 @@ export async function assertHivelocityDeviceLinkedToTeam(params) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Team not found" });
     }
     await assertUserCanReadTeamCloud(teamId, params.userId, params.role);
+    await assertTeamModulePermission({
+        teamId,
+        userId: params.userId,
+        userRole: params.role,
+        module: `servers.${params.category === "dedicated" ? "dedicated" : params.category}`,
+        access: "read",
+    });
     const allowed = await collectHivelocityDeviceIdsForTeam(teamId, params.category);
     if (!allowed.has(params.deviceId)) {
         throw new TRPCError({ code: "FORBIDDEN", message: "You do not have access to this server" });

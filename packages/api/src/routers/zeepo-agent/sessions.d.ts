@@ -1,7 +1,16 @@
 export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -12,15 +21,25 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
         output: {
             data: {
                 id: string;
+                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
-                title: string | null;
             } | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -31,18 +50,28 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
         output: {
             data: {
                 id: string;
+                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
-                title: string | null;
             }[];
             total: any;
             page: number;
             limit: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -51,25 +80,28 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
         output: {
             data: {
                 id: string;
+                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
-                title: string | null;
                 messages: {
-                    id: string;
-                    role: string;
-                    createdAt: Date;
-                    metadata: unknown;
-                    sessionId: string;
-                    content: string | null;
-                    toolCalls: unknown;
-                    toolCallId: string | null;
+                    [x: string]: any;
                 }[];
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateTitle: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -81,6 +113,16 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
             title: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -90,5 +132,15 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
             success: true;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

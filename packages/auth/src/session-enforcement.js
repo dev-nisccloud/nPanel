@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { db, eq } from "@npanel/db";
 import { session } from "@npanel/db/schema/auth";
 import { userActivityLog } from "@npanel/db/schema/auth-extras";
-import { isSessionLifetimeExpired, nextIdleSessionExpiry, normalizeIpAddress, normalizeUserAgent, SESSION_TOUCH_THROTTLE_MS, } from "./session-policy";
+import { isSessionLifetimeExpired, ipsIndicateNetworkChange, nextIdleSessionExpiry, normalizeIpAddress, normalizeUserAgent, SESSION_TOUCH_THROTTLE_MS, } from "./session-policy";
 import { invalidateSessionCache, readCachedSessionValidation, writeCachedSessionValidation, } from "./session-cache";
 export async function invalidateSessionById(sessionId) {
     await db.delete(session).where(eq(session.id, sessionId));
@@ -139,7 +139,7 @@ export async function validateAndRefreshIdleSessionById(sessionId, opts) {
     // Impersonation must not trigger customer IP step-up / security emails.
     const ipAnomaly = isImpersonation
         ? false
-        : Boolean(boundIp && requestIp && boundIp !== requestIp);
+        : ipsIndicateNetworkChange(boundIp, requestIp);
     let effectiveBoundIp = boundIp;
     if (!boundIp && requestIp) {
         await db
@@ -173,11 +173,15 @@ export async function validateAndRefreshIdleSessionById(sessionId, opts) {
             ipAnomaly,
             userId: row.userId,
         };
-        await writeCachedSessionValidation(sessionId, valid, {
-            boundUserAgent: effectiveBoundUa,
-            boundIpAddress: effectiveBoundIp,
-            userId: row.userId,
-        });
+        // Do not cache anomalous sessions: a concurrent step-up updates the bound
+        // IP and must be visible on the next request instead of a stale cache hit.
+        if (!ipAnomaly) {
+            await writeCachedSessionValidation(sessionId, valid, {
+                boundUserAgent: effectiveBoundUa,
+                boundIpAddress: effectiveBoundIp,
+                userId: row.userId,
+            });
+        }
         return valid;
     }
     const expiresAt = nextIdleSessionExpiry(now);
@@ -201,11 +205,13 @@ export async function validateAndRefreshIdleSessionById(sessionId, opts) {
         rotatedToken,
         userId: row.userId,
     };
-    await writeCachedSessionValidation(sessionId, extended, {
-        boundUserAgent: effectiveBoundUa,
-        boundIpAddress: effectiveBoundIp,
-        userId: row.userId,
-    });
+    if (!ipAnomaly) {
+        await writeCachedSessionValidation(sessionId, extended, {
+            boundUserAgent: effectiveBoundUa,
+            boundIpAddress: effectiveBoundIp,
+            userId: row.userId,
+        });
+    }
     return extended;
 }
 /** Update bound IP after successful step-up (MFA or password re-auth). */

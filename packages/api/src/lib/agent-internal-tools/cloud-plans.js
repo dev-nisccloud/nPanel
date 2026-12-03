@@ -225,7 +225,7 @@ async function resolveNiscProductId(kind) {
     const canonical = KIND_TO_CANONICAL_ID[kind];
     const serviceType = KIND_TO_SERVICE_TYPE[kind];
     const products = await db.query.niscProduct.findMany({
-        where: and(eq(niscProduct.isActive, true), or(eq(niscProduct.serviceType, serviceType), ilike(niscProduct.name, `%${kind} hosting%`))),
+        where: and(eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), or(eq(niscProduct.serviceType, serviceType), ilike(niscProduct.name, `%${kind} hosting%`))),
         columns: { id: true },
     });
     return pickActivePlanlessProductId(products, canonical) ?? canonical;

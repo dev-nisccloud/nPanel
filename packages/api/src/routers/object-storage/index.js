@@ -11,6 +11,7 @@ const CUSTOMER_UPLOAD_LIMITS = {
     [STORAGE_PREFIXES.ZEEPO_AGENT]: 16 * 1024 * 1024, // 16MB (chat attachments)
     [STORAGE_PREFIXES.ZEEPO_AI]: 16 * 1024 * 1024, // 16MB (Zeepo AI chat attachments)
     [STORAGE_PREFIXES.FILES]: 50 * 1024 * 1024, // 50MB (support ticket attachments)
+    [STORAGE_PREFIXES.EMAIL_MARKETING_UPLOADS]: 50 * 1024 * 1024, // 50MB (image-only campaign emails)
 };
 /** Customer uploads per user per hour (presigned URL grants). */
 const CUSTOMER_UPLOAD_RATE_LIMIT = 30;
@@ -20,7 +21,7 @@ function isAgencyUser(role) {
 }
 function assertAgencyUser(role) {
     if (!isAgencyUser(role)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Only agency users can access object storage." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only Nisc HQ staff can access object storage." });
     }
 }
 function formatMb(bytes) {
@@ -44,7 +45,7 @@ function assertCanCreateUploadUrl(params) {
     if (!maxSize) {
         throw new TRPCError({
             code: "FORBIDDEN",
-            message: "This upload type is only available to agency users.",
+            message: "This upload type is only available to Nisc HQ staff.",
         });
     }
     if (params.fileSize > maxSize) {

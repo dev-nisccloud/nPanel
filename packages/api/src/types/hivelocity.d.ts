@@ -53,8 +53,8 @@ export declare const hivelocityProductStockSchema: z.ZodObject<{
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
         available: "available";
-        limited: "limited";
         unavailable: "unavailable";
+        limited: "limited";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -120,8 +120,8 @@ export declare const hivelocityProductByIdResponseSchema: z.ZodUnion<readonly [z
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
         available: "available";
-        limited: "limited";
         unavailable: "unavailable";
+        limited: "limited";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -164,8 +164,8 @@ export declare const hivelocityProductByIdResponseSchema: z.ZodUnion<readonly [z
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
         available: "available";
-        limited: "limited";
         unavailable: "unavailable";
+        limited: "limited";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;

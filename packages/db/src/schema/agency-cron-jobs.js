@@ -98,6 +98,7 @@ export const agencyCronJobSetting = pgTable("agency_cron_job_setting", {
 export const agencyCronJobActivity = pgTable("agency_cron_job_activity", {
     id: text("id").primaryKey(),
     jobKey: text("job_key").notNull(),
+    /** enabled | disabled */
     action: text("action").notNull(),
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at").defaultNow().notNull(),

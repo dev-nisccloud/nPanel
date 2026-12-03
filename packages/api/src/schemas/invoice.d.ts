@@ -8,6 +8,8 @@ export declare const invoiceStatusSchema: z.ZodEnum<{
     DRAFT: "DRAFT";
     SENT: "SENT";
     CANCELLED: "CANCELLED";
+    REFUNDED: "REFUNDED";
+    UNPAID: "UNPAID";
     PARTIALLY_PAID: "PARTIALLY_PAID";
     PAID: "PAID";
     OVERDUE: "OVERDUE";
@@ -24,6 +26,7 @@ export declare const invoiceLineItemCreateSchema: z.ZodObject<{
     quantity: z.ZodNumber;
     price: z.ZodString;
     total: z.ZodString;
+    billingCycle: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>>;
 }, z.core.$strip>;
 export type InvoiceLineItemCreate = z.infer<typeof invoiceLineItemCreateSchema>;

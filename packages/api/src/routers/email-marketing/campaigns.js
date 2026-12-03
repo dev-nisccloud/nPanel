@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, ilike, or, sql } from "@npanel/db";
+import { and, count, desc, eq, ilike, inArray, or, sql } from "@npanel/db";
 import * as crypto from "crypto";
 import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
@@ -12,6 +12,8 @@ import { renderCampaignCreatedEmail, renderCampaignScheduledEmail, renderCampaig
 import { campaignCreateInputSchema, campaignUpdateInputSchema, campaignListFiltersSchema, campaignDetailSchema, campaignListResponseSchema, campaignSendInputSchema, campaignCancelInputSchema, campaignRecipientSummarySchema, campaignRecipientAddInputSchema, campaignRecipientListFiltersSchema, campaignRecipientListResponseSchema, } from "./schemas";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc";
+import { decideCampaignSend } from "../../lib/ai-action-rules";
+import { loadActionPolicy, OUTREACH_SEND_ACTION } from "../../lib/outreach-send-guard";
 /** Build campaign view link using VITE_PUBLIC_APP_URL as-is (no extra redirects). */
 function getCampaignViewLink(campaignId) {
     const base = (process.env.VITE_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
@@ -494,18 +496,37 @@ export const emailMarketingCampaignsRouter = router({
                 campaign.scheduledAt.getTime() > now.getTime()
                 ? campaign.scheduledAt
                 : null;
-        const [sendJob] = await db
-            .insert(emailCampaignSendJob)
-            .values({
-            id: crypto.randomUUID(),
-            campaignId: campaign.id,
-            status: "QUEUED",
-            scheduledFor,
-            createdAt: now,
-            updatedAt: now,
-        })
-            .returning({
-            id: emailCampaignSendJob.id,
+        if (campaign.teamId) {
+            const policy = await loadActionPolicy(campaign.teamId, OUTREACH_SEND_ACTION);
+            const decision = decideCampaignSend({ mode: policy.mode, channel: "manual" });
+            if (!decision.allowed) {
+                throw new TRPCError({ code: "PRECONDITION_FAILED", message: decision.message });
+            }
+        }
+        const sendJob = await db.transaction(async (tx) => {
+            await tx.execute(sql `select pg_advisory_xact_lock(hashtext(${`email_campaign_send:${campaign.id}`}))`);
+            const [open] = await tx
+                .select({ id: emailCampaignSendJob.id })
+                .from(emailCampaignSendJob)
+                .where(and(eq(emailCampaignSendJob.campaignId, campaign.id), inArray(emailCampaignSendJob.status, ["QUEUED", "RUNNING"])))
+                .limit(1);
+            if (open) {
+                throw new TRPCError({ code: "CONFLICT", message: "This campaign is already queued to send." });
+            }
+            const [job] = await tx
+                .insert(emailCampaignSendJob)
+                .values({
+                id: crypto.randomUUID(),
+                campaignId: campaign.id,
+                status: "QUEUED",
+                scheduledFor,
+                createdAt: now,
+                updatedAt: now,
+            })
+                .returning({
+                id: emailCampaignSendJob.id,
+            });
+            return job;
         });
         if (!sendJob) {
             throw new TRPCError({
@@ -697,7 +718,7 @@ export const emailMarketingCampaignsRouter = router({
         });
         // Notify: email + in-app notification
         const viewCampaignLink = getCampaignViewLink(input.id);
-        const campaignsListLink = (process.env.VITE_PUBLIC_APP_URL ?? "").replace(/\/$/, "") + "/agency/email-marketing/campaigns";
+        const campaignsListLink = (process.env.VITE_PUBLIC_APP_URL ?? "").replace(/\/$/, "") + "/hq/email-marketing/campaigns";
         try {
             const [user] = await db.select({ name: userTable.name, email: userTable.email }).from(userTable).where(eq(userTable.id, userId)).limit(1);
             if (user?.email) {

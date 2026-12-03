@@ -3,8 +3,7 @@
  * and subscription add-on purchase detail (not shown on customer invoices).
  */
 import { hivelocityInvoiceLineSchema, } from "../routers/nisc-service-orders-schemas";
-import { resolveHostingServiceLabel, addBillingCycleToDate, } from "./nisc-order-invoice-line-items";
-import { formatNiscDate } from "./nisc-datetime-format";
+import { resolveHostingServiceLabel, formatInvoiceSubscriptionPeriod, } from "./nisc-order-invoice-line-items";
 const HIVELOCITY_SERVICE_TYPES = new Set([
     "vps_hosting",
     "vds_hosting",
@@ -28,26 +27,8 @@ export function isHivelocityOrderItem(item) {
         return true;
     return parseHivelocityInvoiceLinesFromMetadata(item.metadata) != null;
 }
-function billingCycleLabel(billingCycle) {
-    switch (billingCycle) {
-        case "MONTHLY":
-            return "1 month";
-        case "YEARLY":
-            return "1 year";
-        case "BIENNIALLY":
-            return "2 years";
-        default:
-            return "1 year";
-    }
-}
 function formatSubscriptionPeriod(subscriptionStart, billingCycle) {
-    const startStr = formatNiscDate(subscriptionStart);
-    const expiry = addBillingCycleToDate(subscriptionStart, billingCycle);
-    const cycle = billingCycleLabel(billingCycle);
-    if (expiry) {
-        return `Subscription: ${startStr} – ${formatNiscDate(expiry)} (${cycle})`;
-    }
-    return `Subscription: ${startStr} – (${cycle})`;
+    return formatInvoiceSubscriptionPeriod(subscriptionStart, billingCycle);
 }
 function readHostname(metadata) {
     if (!metadata || typeof metadata !== "object")

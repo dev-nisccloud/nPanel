@@ -12,6 +12,8 @@ export const niscProduct = pgTable("nisc_product", {
     category: text("category").notNull(),
     serviceType: text("service_type").notNull(),
     isActive: boolean("is_active").default(true).notNull(),
+    /** When true, omit this product from every catalog and pricing read. */
+    hidden: boolean("hidden").default(false).notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
     features: jsonb("features").notNull().default(emptyJsonbArray),
     highlights: jsonb("highlights").notNull().default(emptyJsonbArray),
@@ -33,6 +35,7 @@ export const niscProduct = pgTable("nisc_product", {
     index("nisc_product_category_idx").on(table.category),
     index("nisc_product_serviceType_idx").on(table.serviceType),
     index("nisc_product_isActive_idx").on(table.isActive),
+    index("nisc_product_hidden_idx").on(table.hidden),
     index("nisc_product_isAddOn_idx").on(table.isAddOn),
     uniqueIndex("nisc_product_etimsItemCd_unique").on(table.etimsItemCd),
 ]);
@@ -79,6 +82,8 @@ export const niscProductPlan = pgTable("nisc_product_plan", {
     isPopular: boolean("is_popular").default(false).notNull(),
     isRecommended: boolean("is_recommended").default(false).notNull(),
     isActive: boolean("is_active").default(true).notNull(),
+    /** When true, omit this plan from every catalog and pricing read. */
+    hidden: boolean("hidden").default(false).notNull(),
     isDefault: boolean("is_default").default(false).notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
     pleskServicePlanId: text("plesk_service_plan_id"),
@@ -95,6 +100,7 @@ export const niscProductPlan = pgTable("nisc_product_plan", {
     index("nisc_product_plan_productId_idx").on(table.productId),
     index("nisc_product_plan_pricingModel_idx").on(table.pricingModel),
     index("nisc_product_plan_isActive_idx").on(table.isActive),
+    index("nisc_product_plan_hidden_idx").on(table.hidden),
     index("nisc_product_plan_isDefault_idx").on(table.isDefault),
 ]);
 // --- NiscProductPlanUsage ----------------------------------------------------
@@ -140,6 +146,8 @@ export const niscClientSubscription = pgTable("nisc_client_subscription", {
     // `nisc_order` is in `./nisc-orders`; no FK here to avoid `products` ↔ `nisc-orders` import cycle.
     orderId: text("order_id"),
     niscOrderId: text("nisc_order_id"),
+    // Link to invoice (for subscription invoicing)
+    invoiceId: text("invoice_id"),
     subscribedBy: text("subscribed_by"),
     recordedBy: text("recorded_by"),
     status: text("status").default("PENDING").notNull(),
@@ -179,6 +187,9 @@ export const niscClientSubscription = pgTable("nisc_client_subscription", {
     hostingSubscriptionId: text("hosting_subscription_id").unique(),
     notes: text("notes"),
     metadata: jsonb("metadata"),
+    /** Delivery tracker for one-time (non-renewable) services. */
+    progressPercent: integer("progress_percent"),
+    progressStatus: text("progress_status"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
         .defaultNow()
@@ -199,6 +210,7 @@ export const niscClientSubscription = pgTable("nisc_client_subscription", {
     index("nisc_client_subscription_productPlanId_idx").on(table.productPlanId),
     index("nisc_client_subscription_orderId_idx").on(table.orderId),
     index("nisc_client_subscription_niscOrderId_idx").on(table.niscOrderId),
+    index("nisc_client_subscription_invoiceId_idx").on(table.invoiceId),
     index("nisc_client_subscription_status_idx").on(table.status),
     index("nisc_client_subscription_upgradedToSubscriptionId_idx").on(table.upgradedToSubscriptionId),
     index("nisc_client_subscription_downgradedToSubscriptionId_idx").on(table.downgradedToSubscriptionId),
@@ -209,6 +221,8 @@ export const niscClientSubscription = pgTable("nisc_client_subscription", {
     index("nisc_client_subscription_nextRenewalDate_idx").on(table.nextRenewalDate),
     index("nisc_client_subscription_expiryDate_idx").on(table.expiryDate),
     index("nisc_client_subscription_subscriptionDate_idx").on(table.subscriptionDate),
+    index("nisc_client_subscription_progressStatus_idx").on(table.progressStatus),
+    index("nisc_client_subscription_billingCycle_idx").on(table.billingCycle),
 ]);
 // --- NiscClientSubscriptionUsage ---------------------------------------------
 export const niscClientSubscriptionUsage = pgTable("nisc_client_subscription_usage", {
@@ -280,6 +294,25 @@ export const niscClientSubscriptionRenewal = pgTable("nisc_client_subscription_r
     index("nisc_client_subscription_renewal_status_idx").on(table.status),
 ]);
 // --- Activity logs -----------------------------------------------------------
+export const niscClientSubscriptionNote = pgTable("nisc_client_subscription_note", {
+    id: text("id").primaryKey(),
+    subscriptionId: text("subscription_id")
+        .notNull()
+        .references(() => niscClientSubscription.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+        .notNull()
+        .references(() => user.id, { onDelete: "restrict" }),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => /* @__PURE__ */ new Date())
+        .notNull(),
+}, (table) => [
+    index("nisc_client_subscription_note_subscriptionId_idx").on(table.subscriptionId),
+    index("nisc_client_subscription_note_userId_idx").on(table.userId),
+    index("nisc_client_subscription_note_createdAt_idx").on(table.createdAt),
+]);
 export const niscClientSubscriptionActivityLog = pgTable("nisc_client_subscription_activity_log", {
     id: text("id").primaryKey(),
     subscriptionId: text("subscription_id")
@@ -491,9 +524,20 @@ export const niscClientSubscriptionRelations = relations(niscClientSubscription,
     }),
     usageRecords: many(niscClientSubscriptionUsage),
     renewals: many(niscClientSubscriptionRenewal),
+    notesEntries: many(niscClientSubscriptionNote),
     activityLogs: many(niscClientSubscriptionActivityLog),
     promoRedeems: many(niscProductPromoRedeem),
     commissionEntries: many(niscCommissionEntry),
+}));
+export const niscClientSubscriptionNoteRelations = relations(niscClientSubscriptionNote, ({ one }) => ({
+    subscription: one(niscClientSubscription, {
+        fields: [niscClientSubscriptionNote.subscriptionId],
+        references: [niscClientSubscription.id],
+    }),
+    author: one(user, {
+        fields: [niscClientSubscriptionNote.userId],
+        references: [user.id],
+    }),
 }));
 export const niscClientSubscriptionUsageRelations = relations(niscClientSubscriptionUsage, ({ one, many }) => ({
     subscription: one(niscClientSubscription, {

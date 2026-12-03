@@ -7,21 +7,31 @@ import { user } from "@npanel/db/schema/auth";
 import { creditNote, creditNoteActivityLog, creditNoteCounter, invoice, invoiceActivityLog, invoiceCounter, invoiceLineItem, invoiceTransaction, invoiceTransactionActivityLog, } from "@npanel/db/schema/invoicing";
 import { order } from "@npanel/db/schema/orders";
 import { niscOrder } from "@npanel/db/schema/nisc-orders";
+import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
 import { cronWorkflowRunInvoice } from "@npanel/db/schema/cron-workflow-runs";
 import { team, teamMember } from "@npanel/db/schema/teams";
 import { protectedProcedure, router } from "../../trpc";
-import { resolveInvoicePaymentMethod } from "../../lib/invoice-payment-method";
+import { resolveInvoicePaymentMethod, mapGatewayPaymentToInvoiceTransaction } from "../../lib/invoice-payment-method";
+import { computeInvoicePaymentState, parseInvoiceMoney, roundInvoiceMoney, } from "../../lib/invoice-payment-state";
 import { buildInvoiceKraInsertFields, buildInvoiceKraUpdateFields, mapInvoiceKraDetailFields, } from "../../lib/invoice-kra-db-fields";
+import { buildCuInvoiceNo, extractSdcIdFromKraBody } from "../../lib/etims-scu-print";
+import { stampInvoiceLineProductTaxBands } from "../../lib/invoice-kra-mapper";
+import { extractEtimsFiscalFieldsFromCreditNote, extractEtimsFiscalFieldsFromInvoice, } from "../../lib/etims-fiscal-fields";
+import { resolveInvoiceEtimsVerificationUrl } from "../../lib/etims-receipt-url";
+import { getEtimsContext, loadDeviceSdcId, peekDeviceSdcId } from "../../lib/etims-config";
 import { scheduleInvoiceKraSyncAfterCreate } from "../../lib/qstash/invoice-kra-sync-worker";
 import { prepareInvoiceEmailDelivery, sendInvoiceReminderEmail, } from "../../lib/invoice-email-delivery";
+import { formatInvoiceDate } from "../../lib/nisc-datetime-format";
 import { processInvoiceKraSync, } from "../../lib/invoice-kra-sync";
 import { isInvoiceKraSynced, kraStatusLabel, } from "../../lib/invoice-kra-status";
 import { sanitizeInvoiceDetailForCustomer } from "../../lib/invoice-customer-view";
+import { fulfillPaidInvoiceRenewals } from "../../lib/invoice-renewal-fulfillment";
+import { applySuccessfulPaymentToInvoice, invoiceIdFromPaymentMetadata, } from "../../lib/invoice-apply-gateway-payment";
 import { sanitizeCreditNoteDetailForCustomer, } from "../../lib/credit-note-customer-view";
 import { buildCreditNoteKraInsertFields, mapCreditNoteKraDetailFields, } from "../../lib/credit-note-kra-db-fields";
 import { processCreditNoteKraSync, } from "../../lib/credit-note-kra-sync";
 import { COMPANY_LOGO_URL } from "../../lib/company-branding";
-import { activityLogSchema, creditNoteInputSchema, creditNoteOutputSchema, creditNoteDetailSchema, creditNoteListFiltersSchema, creditNoteListResponseSchema, creditNoteSummarySchema, issueCreditNoteInputSchema, invoiceCreateInputSchema, invoiceDetailSchema, invoiceLineItemOutputSchema, invoiceListFiltersSchema, invoiceListResponseSchema, invoicePaymentStatusSchema, invoiceStatusSchema, invoiceSummarySchema, invoiceTeamsSummaryFiltersSchema, invoiceTeamsSummaryResponseSchema, invoiceTeamSummarySchema, invoiceTransactionInputSchema, invoiceTransactionOutputSchema, invoiceUpdateInputSchema, nextInvoiceNumberSchema, nullableStringSchema, submitInvoiceSchema, updatePaymentInputSchema, } from "./schemas";
+import { activityLogSchema, creditNoteInputSchema, creditNoteOutputSchema, creditNoteDetailSchema, creditNoteListFiltersSchema, creditNoteListResponseSchema, creditNoteSummarySchema, issueCreditNoteInputSchema, refundInvoiceInputSchema, invoiceCreateInputSchema, invoiceDetailSchema, invoiceLineItemOutputSchema, invoiceListFiltersSchema, invoiceListResponseSchema, invoicePaymentStatusSchema, invoiceStatusSchema, invoiceSummarySchema, invoiceTeamsSummaryFiltersSchema, invoiceTeamsSummaryResponseSchema, invoiceTeamSummarySchema, invoiceTransactionInputSchema, invoiceTransactionOutputSchema, invoiceUpdateInputSchema, nextInvoiceNumberSchema, nullableStringSchema, submitInvoiceSchema, updatePaymentInputSchema, applyCheckoutPaymentInputSchema, } from "./schemas";
 const isAgencyUser = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role);
 const isAgencySuperAdmin = (role) => role === "AGENCY_SUPER_ADMIN";
 // // Unused function commented out
@@ -95,6 +105,14 @@ async function ensureTeamAccess(_db, userId, role, teamId) {
             message: "You do not have access to this team.",
         });
     }
+    const { assertTeamPermission } = await import("../../lib/team-permissions/assert");
+    await assertTeamPermission({
+        teamId,
+        userId,
+        userRole: role,
+        key: "billing.invoices_view",
+        access: "read",
+    });
 }
 async function ensureTeamMutationAccess(_db, userId, role, teamId) {
     if (isAgencySuperAdmin(role)) {
@@ -114,12 +132,14 @@ async function ensureTeamMutationAccess(_db, userId, role, teamId) {
     if (!teamRow) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Team not found." });
     }
-    if (teamRow.createdById !== userId) {
-        throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Only the team owner can modify team invoices.",
-        });
-    }
+    const { assertTeamPermission } = await import("../../lib/team-permissions/assert");
+    await assertTeamPermission({
+        teamId,
+        userId,
+        userRole: role,
+        key: "billing.invoices_create",
+        access: "write",
+    });
 }
 async function ensureInvoiceAccess(_db, userId, role, invoiceId) {
     const invAcc = await db.query.invoice.findFirst({
@@ -339,6 +359,14 @@ function buildInvoiceUpdateData(input, userId) {
     Object.assign(data, buildInvoiceKraUpdateFields(input));
     return data;
 }
+function buildOriginalCuInvoiceNo(inv) {
+    if (!inv)
+        return null;
+    const sdcId = peekDeviceSdcId() ?? extractSdcIdFromKraBody(inv.kraSyncResponse);
+    const curRcptNo = (typeof inv.kraReceiptNumber === "string" && inv.kraReceiptNumber.trim()) ||
+        null;
+    return buildCuInvoiceNo({ sdcId, curRcptNo, receiptLabel: "NS" });
+}
 function mapInvoiceDetail(invoice) {
     const lineItems = invoice.lineItems.map((item) => invoiceLineItemOutputSchema.parse({
         id: item.id,
@@ -354,7 +382,7 @@ function mapInvoiceDetail(invoice) {
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
     }));
-    const transactions = invoice.transactions.map((transaction) => invoiceTransactionOutputSchema.parse({
+    const transactions = (invoice.transactions ?? []).map((transaction) => invoiceTransactionOutputSchema.parse({
         id: transaction.id,
         invoiceId: transaction.invoiceId,
         reference: transaction.reference,
@@ -407,12 +435,19 @@ function mapInvoiceDetail(invoice) {
         userAgent: log.userAgent ?? null,
         createdAt: log.createdAt,
     }));
+    const paymentState = computeInvoicePaymentState({
+        amount: invoice.amount,
+        amountPaid: invoice.amountPaid,
+        creditBalance: invoice.creditBalance,
+        status: invoice.status,
+        transactions: invoice.transactions ?? [],
+    });
     return invoiceDetailSchema.parse({
         id: invoice.id,
         invoiceNumber: invoice.invoiceNumber,
         customerName: invoice.customerName,
         customerEmail: invoice.customerEmail,
-        status: invoice.status,
+        status: paymentState.status,
         amount: invoice.amount,
         currency: invoice.currency,
         dueDate: invoice.dueDate,
@@ -427,9 +462,11 @@ function mapInvoiceDetail(invoice) {
         vat: invoice.vat,
         discount: invoice.discount,
         creditedAmount: invoice.creditedAmount,
-        creditBalance: invoice.creditBalance,
+        creditBalance: paymentState.creditBalance,
+        amountPaid: paymentState.amountPaid,
+        amountRemaining: paymentState.amountRemaining,
         issueDate: invoice.issueDate,
-        paidAt: invoice.paidAt,
+        paidAt: paymentState.fullyPaid ? invoice.paidAt : null,
         sentAt: invoice.sentAt,
         reminderSentAt: invoice.reminderSentAt,
         viewedAt: invoice.viewedAt,
@@ -448,9 +485,23 @@ function mapInvoiceDetail(invoice) {
         ...(invoice.topBlock !== undefined && { topBlock: invoice.topBlock }),
         ...(invoice.bottomBlock !== undefined && { bottomBlock: invoice.bottomBlock }),
         ...mapInvoiceKraDetailFields(invoice),
+        etimsFiscal: extractEtimsFiscalFieldsFromInvoice({
+            ...invoice,
+            invoiceNumber: invoice.invoiceNumber,
+            issueDate: invoice.issueDate,
+            lineItems,
+        }, {
+            sdcId: peekDeviceSdcId(),
+        }),
     });
 }
 async function fetchInvoiceDetail(tx, invoiceId) {
+    try {
+        await loadDeviceSdcId();
+    }
+    catch (error) {
+        console.warn("[invoicing] device CU ID unavailable; loading invoice without it", error);
+    }
     const inv = await tx.query.invoice.findFirst({
         where: eq(invoice.id, invoiceId),
         with: {
@@ -483,7 +534,147 @@ async function fetchInvoiceDetail(tx, invoiceId) {
             message: "Invoice not found.",
         });
     }
-    return inv;
+    if (Array.isArray(inv.lineItems)) {
+        await stampInvoiceLineProductTaxBands(inv.lineItems);
+    }
+    return reconcileInvoicePaymentFromNiscOrder(tx, inv);
+}
+async function reconcileInvoicePaymentFromNiscOrder(tx, inv) {
+    let transactions = [...(inv.transactions ?? [])];
+    const [linkedById] = await tx
+        .select({
+        paymentTransactionId: niscOrder.paymentTransactionId,
+        invoiceNumber: niscOrder.invoiceNumber,
+        metadata: niscOrder.metadata,
+    })
+        .from(niscOrder)
+        .where(eq(niscOrder.invoiceId, inv.id))
+        .limit(1);
+    let linkedOrder = linkedById ?? null;
+    if (!linkedOrder && inv.invoiceNumber) {
+        const [linkedByNumber] = await tx
+            .select({
+            paymentTransactionId: niscOrder.paymentTransactionId,
+            invoiceNumber: niscOrder.invoiceNumber,
+            metadata: niscOrder.metadata,
+        })
+            .from(niscOrder)
+            .where(eq(niscOrder.invoiceNumber, inv.invoiceNumber))
+            .limit(1);
+        linkedOrder = linkedByNumber ?? null;
+    }
+    const paymentTxId = linkedOrder?.paymentTransactionId?.trim() || null;
+    let paymentRow = null;
+    if (paymentTxId) {
+        const [pt] = await tx
+            .select()
+            .from(paymentTransaction)
+            .where(eq(paymentTransaction.id, paymentTxId))
+            .limit(1);
+        paymentRow = pt ?? null;
+    }
+    const metadataPaid = linkedOrder?.metadata &&
+        typeof linkedOrder.metadata === "object" &&
+        !Array.isArray(linkedOrder.metadata)
+        ? parseInvoiceMoney(linkedOrder.metadata.amountPaid)
+        : 0;
+    const paymentSucceeded = !!paymentRow && (paymentRow.status ?? "").trim().toUpperCase() === "SUCCESS";
+    const gatewayPaid = roundInvoiceMoney(paymentSucceeded
+        ? parseInvoiceMoney(paymentRow.paidAmount || paymentRow.amount)
+        : metadataPaid);
+    const invoiceTotal = roundInvoiceMoney(parseInvoiceMoney(inv.amount));
+    const now = new Date();
+    if (paymentSucceeded && paymentRow && gatewayPaid > 0) {
+        const mapped = mapGatewayPaymentToInvoiceTransaction(inv.id, paymentRow);
+        const completed = transactions.filter((txRow) => (txRow.status ?? "").toUpperCase() === "COMPLETED");
+        try {
+            if (transactions.length === 0) {
+                const insertedId = crypto.randomUUID();
+                await tx.insert(invoiceTransaction).values({
+                    id: insertedId,
+                    invoiceId: mapped.invoiceId,
+                    reference: mapped.reference,
+                    providerReference: mapped.providerReference,
+                    status: mapped.status,
+                    method: mapped.method,
+                    amount: mapped.amount,
+                    currency: mapped.currency,
+                    paidAt: mapped.paidAt,
+                    notes: mapped.notes,
+                    recordedBy: mapped.recordedBy,
+                    metadata: { paymentTransactionId: paymentRow.id },
+                    createdAt: mapped.createdAt,
+                    updatedAt: mapped.updatedAt,
+                });
+                transactions = [{ ...mapped, id: insertedId, activityLogs: [] }];
+            }
+            else if (completed.length === 1 &&
+                completed[0] &&
+                roundInvoiceMoney(parseInvoiceMoney(completed[0].amount)) !== gatewayPaid &&
+                (roundInvoiceMoney(parseInvoiceMoney(completed[0].amount)) === invoiceTotal ||
+                    roundInvoiceMoney(parseInvoiceMoney(inv.amountPaid)) === invoiceTotal)) {
+                await tx
+                    .update(invoiceTransaction)
+                    .set({
+                    amount: String(gatewayPaid),
+                    updatedAt: now,
+                })
+                    .where(eq(invoiceTransaction.id, completed[0].id));
+                transactions = transactions.map((txRow) => txRow.id === completed[0].id ? { ...txRow, amount: String(gatewayPaid) } : txRow);
+            }
+        }
+        catch {
+            if (transactions.length === 0) {
+                transactions = [mapped];
+            }
+        }
+    }
+    const paymentState = computeInvoicePaymentState({
+        amount: inv.amount,
+        amountPaid: gatewayPaid > 0 ? gatewayPaid : inv.amountPaid,
+        creditBalance: inv.creditBalance,
+        status: inv.status,
+        transactions,
+    });
+    const storedPaid = roundInvoiceMoney(parseInvoiceMoney(inv.amountPaid));
+    const storedRemaining = roundInvoiceMoney(parseInvoiceMoney(inv.amountRemaining));
+    const fieldsDiffer = storedPaid !== paymentState.paid ||
+        storedRemaining !== paymentState.remaining ||
+        inv.status !== paymentState.status ||
+        (paymentState.fullyPaid ? !inv.paidAt : !!inv.paidAt);
+    if (fieldsDiffer && inv.status !== "CANCELLED" && inv.status !== "WRITTEN_OFF" && inv.status !== "REFUNDED") {
+        const dueDate = paymentState.fullyPaid
+            ? inv.dueDate
+            : (inv.dueDate ?? new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000));
+        try {
+            await tx
+                .update(invoice)
+                .set({
+                status: paymentState.status,
+                amountPaid: paymentState.amountPaid,
+                amountRemaining: paymentState.amountRemaining,
+                creditBalance: paymentState.creditBalance,
+                paidAt: paymentState.fullyPaid ? (inv.paidAt ?? now) : null,
+                dueDate,
+                updatedAt: now,
+            })
+                .where(eq(invoice.id, inv.id));
+        }
+        catch {
+            // Read path should still return corrected figures even if the heal write fails.
+        }
+        return {
+            ...inv,
+            status: paymentState.status,
+            amountPaid: paymentState.amountPaid,
+            amountRemaining: paymentState.amountRemaining,
+            creditBalance: paymentState.creditBalance,
+            paidAt: paymentState.fullyPaid ? (inv.paidAt ?? now) : null,
+            dueDate,
+            transactions,
+        };
+    }
+    return { ...inv, transactions };
 }
 async function logInvoiceActivity(tx, params) {
     const logData = {
@@ -698,10 +889,26 @@ function mapCreditNoteDetail(raw) {
         subtotal: inv.subtotal,
         tax: inv.tax,
         taxPercentage: inv.taxPercentage ?? null,
+        originalCuInvoiceNo: buildOriginalCuInvoiceNo(inv),
         ...mapCreditNoteKraDetailFields(cn),
+        etimsFiscal: extractEtimsFiscalFieldsFromCreditNote({
+            ...cn,
+            creditNumber: cn.creditNumber,
+            issuedAt: cn.issuedAt,
+            lineItems,
+            originalCuInvoiceNo: buildOriginalCuInvoiceNo(inv),
+        }, {
+            sdcId: peekDeviceSdcId(),
+        }),
     });
 }
 async function fetchCreditNoteDetail(tx, creditNoteId) {
+    try {
+        await loadDeviceSdcId();
+    }
+    catch (error) {
+        console.warn("[invoicing] device CU ID unavailable; loading credit note without it", error);
+    }
     const cn = await tx.query.creditNote.findFirst({
         where: eq(creditNote.id, creditNoteId),
         with: {
@@ -722,6 +929,10 @@ async function fetchCreditNoteDetail(tx, creditNoteId) {
             code: "NOT_FOUND",
             message: "Credit note not found.",
         });
+    }
+    const invoiceLines = cn.invoice?.lineItems;
+    if (Array.isArray(invoiceLines)) {
+        await stampInvoiceLineProductTaxBands(invoiceLines);
     }
     return mapCreditNoteDetail({ creditNote: cn, invoice: cn.invoice });
 }
@@ -837,7 +1048,7 @@ export const invoicingRouter = router({
             teamId: invoice.teamId,
             teamName: team.name,
             invoiceCount: count(),
-            unpaidCount: sql `count(*) filter (where ${invoice.status} in ('SENT', 'PARTIALLY_PAID', 'OVERDUE'))`.mapWith(Number),
+            unpaidCount: sql `count(*) filter (where ${invoice.status} in ('SENT', 'UNPAID', 'PARTIALLY_PAID', 'OVERDUE'))`.mapWith(Number),
             lastInvoiceAt: max(invoice.createdAt),
         })
             .from(invoice)
@@ -912,12 +1123,33 @@ export const invoicingRouter = router({
             ? mapped
             : sanitizeInvoiceDetailForCustomer(mapped);
     }),
+    getByKraInvoiceNumber: protectedProcedure
+        .input(z.object({ kraInvoiceNumber: z.string().min(1) }))
+        .output(invoiceDetailSchema.nullable())
+        .query(async ({ ctx, input }) => {
+        const user = await getAuthenticatedUser(ctx);
+        if (!isAgencyUser(user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can look up invoices by KRA number.",
+            });
+        }
+        const row = await db.query.invoice.findFirst({
+            where: eq(invoice.kraInvoiceNumber, input.kraInvoiceNumber),
+            columns: { id: true },
+        });
+        if (!row)
+            return null;
+        await ensureInvoiceAccess(db, user.id, user.role, row.id);
+        const invoiceDetail = await fetchInvoiceDetail(db, row.id);
+        return mapInvoiceDetail(invoiceDetail);
+    }),
     updatePayment: protectedProcedure
         .input(updatePaymentInputSchema)
         .output(invoiceDetailSchema)
         .mutation(async ({ ctx, input }) => {
         const user = await getAuthenticatedUser(ctx);
-        await ensureInvoiceMutationAccess(db, user.id, user.role, input.invoiceId);
+        await ensureInvoiceAccess(db, user.id, user.role, input.invoiceId);
         const invRows = await db
             .select({
             id: invoice.id,
@@ -925,6 +1157,7 @@ export const invoicingRouter = router({
             amount: invoice.amount,
             currency: invoice.currency,
             paymentDetails: invoice.paymentDetails,
+            amountPaid: invoice.amountPaid,
         })
             .from(invoice)
             .where(eq(invoice.id, input.invoiceId))
@@ -933,35 +1166,53 @@ export const invoicingRouter = router({
         if (!inv) {
             throw new TRPCError({ code: "NOT_FOUND", message: "Invoice not found." });
         }
-        if (inv.status === "PAID") {
+        if (inv.status === "CANCELLED" || inv.status === "WRITTEN_OFF" || inv.status === "REFUNDED") {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This invoice can no longer accept payments.",
+            });
+        }
+        const existingTxs = await db
+            .select({ amount: invoiceTransaction.amount, status: invoiceTransaction.status })
+            .from(invoiceTransaction)
+            .where(eq(invoiceTransaction.invoiceId, input.invoiceId));
+        const paymentState = computeInvoicePaymentState({
+            amount: inv.amount,
+            amountPaid: inv.amountPaid,
+            status: inv.status,
+            transactions: existingTxs,
+        });
+        if (paymentState.fullyPaid) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
                 message: "Invoice is already fully paid.",
             });
         }
+        const alreadyPaid = paymentState.paid;
+        const totalAmountNum = Number.parseFloat(inv.amount ?? "0") || 0;
+        const remainingBefore = Math.max(0, Math.round((totalAmountNum - alreadyPaid) * 100) / 100);
         const totalAmount = inv.amount ?? "0";
-        const amountToRecord = input.type === "COMPLETE" ? totalAmount : (input.amountPaid ?? "0").trim();
+        const amountToRecord = input.type === "COMPLETE"
+            ? String(remainingBefore > 0 ? remainingBefore : totalAmountNum)
+            : (input.amountPaid ?? "0").trim();
+        const recordedNum = Number.parseFloat(amountToRecord) || 0;
+        const newPaid = Math.round((alreadyPaid + recordedNum) * 100) / 100;
+        const newRemaining = Math.max(0, Math.round((totalAmountNum - newPaid) * 100) / 100);
+        const newCredit = Math.max(0, Math.round((newPaid - totalAmountNum) * 100) / 100);
+        const nowPaidInFull = newRemaining <= 0;
         await db.transaction(async (tx) => {
             const now = new Date();
-            if (input.type === "COMPLETE") {
-                await tx
-                    .update(invoice)
-                    .set({
-                    status: "PAID",
-                    paidAt: now,
-                    updatedAt: now,
-                })
-                    .where(eq(invoice.id, input.invoiceId));
-            }
-            else {
-                await tx
-                    .update(invoice)
-                    .set({
-                    status: "PARTIALLY_PAID",
-                    updatedAt: now,
-                })
-                    .where(eq(invoice.id, input.invoiceId));
-            }
+            await tx
+                .update(invoice)
+                .set({
+                status: nowPaidInFull ? "PAID" : "PARTIALLY_PAID",
+                paidAt: nowPaidInFull ? now : null,
+                amountPaid: String(newPaid),
+                amountRemaining: String(newRemaining),
+                creditBalance: newCredit > 0 ? String(newCredit) : "0",
+                updatedAt: now,
+            })
+                .where(eq(invoice.id, input.invoiceId));
             const transactionId = crypto.randomUUID();
             const paymentMethod = resolveInvoicePaymentMethod(null, inv.paymentDetails);
             await tx.insert(invoiceTransaction).values({
@@ -986,7 +1237,120 @@ export const invoicingRouter = router({
                 metadata: { type: input.type, amount: amountToRecord },
             });
         });
+        if (nowPaidInFull) {
+            try {
+                const fulfillment = await fulfillPaidInvoiceRenewals(input.invoiceId, user.id);
+                if (!fulfillment.ok || !fulfillment.skipped) {
+                    await logInvoiceActivity(db, {
+                        invoiceId: input.invoiceId,
+                        userId: user.id,
+                        action: "RENEWAL_FULFILLMENT",
+                        description: fulfillment.ok
+                            ? `Invoice paid; renewal order ${fulfillment.orderNumber} (${fulfillment.status}).`
+                            : `Invoice paid; renewal fulfillment failed: ${fulfillment.error}`,
+                        metadata: fulfillment,
+                    });
+                }
+            }
+            catch (err) {
+                const message = err instanceof Error ? err.message : String(err);
+                await logInvoiceActivity(db, {
+                    invoiceId: input.invoiceId,
+                    userId: user.id,
+                    action: "RENEWAL_FULFILLMENT",
+                    description: `Invoice paid; renewal fulfillment failed: ${message}`,
+                    metadata: { ok: false, error: message },
+                });
+            }
+        }
         const updated = await fetchInvoiceDetail(db, input.invoiceId);
+        return mapInvoiceDetail({
+            ...updated,
+            lineItems: updated.lineItems.map((item) => ({
+                id: item.id,
+                invoiceId: item.invoiceId,
+                position: item.position,
+                name: item.name,
+                description: item.description,
+                quantity: item.quantity,
+                unit: item.unit,
+                price: item.price,
+                discount: item.discount,
+                total: item.total,
+                ...(item.metadata !== undefined && { metadata: item.metadata }),
+                createdAt: item.createdAt,
+                updatedAt: item.updatedAt,
+            })),
+            transactions: updated.transactions.map((transaction) => ({
+                id: transaction.id,
+                invoiceId: transaction.invoiceId,
+                reference: transaction.reference,
+                providerReference: transaction.providerReference,
+                status: transaction.status,
+                method: transaction.method,
+                amount: transaction.amount,
+                currency: transaction.currency,
+                paidAt: transaction.paidAt,
+                notes: transaction.notes,
+                metadata: transaction.metadata,
+                balanceBefore: transaction.balanceBefore,
+                balanceAfter: transaction.balanceAfter,
+                recordedBy: transaction.recordedBy,
+                createdAt: transaction.createdAt,
+                updatedAt: transaction.updatedAt,
+                activityLogs: transaction.activityLogs,
+            })),
+            creditNote: updated.creditNote
+                ? creditNoteOutputSchema.parse({
+                    ...updated.creditNote,
+                    activityLogs: updated.creditNote.activityLogs,
+                })
+                : null,
+            activityLogs: updated.activityLogs,
+        });
+    }),
+    applyCheckoutPayment: protectedProcedure
+        .input(applyCheckoutPaymentInputSchema)
+        .output(invoiceDetailSchema)
+        .mutation(async ({ ctx, input }) => {
+        const user = await getAuthenticatedUser(ctx);
+        const [pay] = await db
+            .select({
+            id: paymentTransaction.id,
+            status: paymentTransaction.status,
+            metadata: paymentTransaction.metadata,
+            userId: paymentTransaction.userId,
+            teamId: paymentTransaction.teamId,
+            checkoutRequestId: paymentTransaction.checkoutRequestId,
+        })
+            .from(paymentTransaction)
+            .where(eq(paymentTransaction.checkoutRequestId, input.checkoutRequestId))
+            .limit(1);
+        if (!pay) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Payment not found." });
+        }
+        const invoiceId = invoiceIdFromPaymentMetadata(pay.metadata);
+        if (!invoiceId) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This payment is not linked to an invoice.",
+            });
+        }
+        await ensureInvoiceAccess(db, user.id, user.role, invoiceId);
+        if (pay.status !== "SUCCESS") {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Payment is not complete yet.",
+            });
+        }
+        const result = await applySuccessfulPaymentToInvoice(pay.id);
+        if (!result.ok) {
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: result.error,
+            });
+        }
+        const updated = await fetchInvoiceDetail(db, invoiceId);
         return mapInvoiceDetail({
             ...updated,
             lineItems: updated.lineItems.map((item) => ({
@@ -1276,6 +1640,43 @@ export const invoicingRouter = router({
             void scheduleInvoiceKraSyncAfterCreate(input.id, { status: input.status });
         }
         return mapInvoiceDetail(invoiceDetail);
+    }),
+    linkToOrganization: protectedProcedure
+        .input(z.object({
+        invoiceId: z.string().uuid(),
+        teamId: z.string().min(1),
+    }))
+        .output(z.object({ teamId: z.string(), teamName: z.string() }))
+        .mutation(async ({ ctx, input }) => {
+        const user = await getAuthenticatedUser(ctx);
+        const current = await ensureInvoiceMutationAccess(db, user.id, user.role, input.invoiceId);
+        await ensureTeamMutationAccess(db, user.id, user.role, input.teamId);
+        const [org] = await db
+            .select({ id: team.id, name: team.name })
+            .from(team)
+            .where(eq(team.id, input.teamId))
+            .limit(1);
+        if (!org) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Organization not found." });
+        }
+        const now = new Date();
+        await db
+            .update(invoice)
+            .set({
+            teamId: org.id,
+            updatedBy: user.id,
+            updatedAt: now,
+        })
+            .where(eq(invoice.id, input.invoiceId));
+        await logInvoiceActivity(db, {
+            invoiceId: input.invoiceId,
+            userId: user.id,
+            action: "UPDATE",
+            description: current.teamId
+                ? `Reassigned invoice to ${org.name}`
+                : `Linked invoice to ${org.name}`,
+        });
+        return { teamId: org.id, teamName: org.name };
     }),
     updateStatus: protectedProcedure
         .input(z.object({
@@ -1588,6 +1989,7 @@ export const invoicingRouter = router({
                 : {
                     logoUrl: companyLogoUrl,
                 };
+            const invoiceStatus = input.status ?? "DRAFT";
             const invoiceData = buildInvoiceData({
                 ...input,
                 invoiceNumber,
@@ -1596,7 +1998,9 @@ export const invoicingRouter = router({
                 token,
                 createdBy: user.id,
                 updatedBy: user.id,
-                status: "DRAFT", // Saved only; send from invoice details when verified
+                status: invoiceStatus,
+                sentAt: invoiceStatus === "SENT" ? new Date().toISOString() : input.sentAt,
+                paidAt: invoiceStatus === "PAID" ? new Date().toISOString() : input.paidAt,
             });
             const now = new Date();
             await tx.insert(invoice).values({
@@ -1639,6 +2043,11 @@ export const invoicingRouter = router({
             });
             savedInvoice = await fetchInvoiceDetail(tx, invoiceId);
         });
+        const createdStatus = input.status ?? "DRAFT";
+        const hasManualSignature = Boolean(input.kraSignature?.trim());
+        if (!hasManualSignature) {
+            void scheduleInvoiceKraSyncAfterCreate(invoiceId, { status: createdStatus });
+        }
         return mapInvoiceDetail(savedInvoice);
     }),
     deleteInvoice: protectedProcedure
@@ -1726,11 +2135,7 @@ export const invoicingRouter = router({
         const formatDate = (date) => {
             if (!date)
                 return "N/A";
-            return new Date(date).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-            });
+            return formatInvoiceDate(date) || "N/A";
         };
         const emailHtml = await renderInvoiceDeliveryEmail({
             customerName: invoiceDetail.customerName || "Valued Customer",
@@ -1773,6 +2178,9 @@ export const invoicingRouter = router({
             });
         }
         catch (emailError) {
+            const message = emailError instanceof Error && emailError.message.trim()
+                ? emailError.message
+                : "Failed to send email reminder";
             console.error("Failed to send invoice reminder email:", emailError);
             await logInvoiceActivity(db, {
                 invoiceId: input.invoiceId,
@@ -1780,12 +2188,12 @@ export const invoicingRouter = router({
                 action: "EMAIL_ERROR",
                 description: "Failed to send invoice reminder email",
                 metadata: {
-                    error: emailError instanceof Error ? emailError.message : "Unknown error",
+                    error: message,
                 },
             });
             throw new TRPCError({
                 code: "INTERNAL_SERVER_ERROR",
-                message: "Failed to send email reminder",
+                message,
             });
         }
         const updatedInvoiceDetail = await fetchInvoiceDetail(db, input.invoiceId);
@@ -1847,6 +2255,52 @@ export const invoicingRouter = router({
             message,
             invoice: mapInvoiceDetail(after),
         };
+    }),
+    /** Rewrite the stored QR payload from the current eTIMS verify link. */
+    regenerateKraQr: protectedProcedure
+        .input(z.object({ invoiceId: z.string().uuid() }))
+        .output(z.object({ verificationUrl: z.string() }))
+        .mutation(async ({ ctx, input }) => {
+        const user = await getAuthenticatedUser(ctx);
+        await ensureInvoiceMutationAccess(db, user.id, user.role, input.invoiceId);
+        const current = await fetchInvoiceDetail(db, input.invoiceId);
+        let receiptOpts;
+        try {
+            const etims = await getEtimsContext();
+            receiptOpts = {
+                tin: etims.oscu.tin,
+                bhfId: etims.oscu.bhfId,
+                isSandbox: etims.isSandbox,
+            };
+        }
+        catch {
+            receiptOpts = undefined;
+        }
+        const verificationUrl = resolveInvoiceEtimsVerificationUrl(current, receiptOpts);
+        if (!verificationUrl) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This invoice has no eTIMS receipt to rebuild the QR code from.",
+            });
+        }
+        const now = new Date();
+        await db
+            .update(invoice)
+            .set({
+            kraVerificationUrl: verificationUrl,
+            kraQrCode: verificationUrl,
+            updatedAt: now,
+            updatedBy: user.id,
+        })
+            .where(eq(invoice.id, input.invoiceId));
+        await logInvoiceActivity(db, {
+            invoiceId: input.invoiceId,
+            userId: user.id,
+            action: "UPDATE",
+            description: "Regenerated the eTIMS QR code from the current verification link",
+            metadata: { kraVerificationUrl: verificationUrl },
+        });
+        return { verificationUrl };
     }),
     listCreditNotes: protectedProcedure
         .input(creditNoteListFiltersSchema)
@@ -1935,6 +2389,26 @@ export const invoicingRouter = router({
             ? detail
             : sanitizeCreditNoteDetailForCustomer(detail);
     }),
+    getCreditNoteByKraInvoiceNumber: protectedProcedure
+        .input(z.object({ kraInvoiceNumber: z.string().min(1) }))
+        .output(creditNoteDetailSchema.nullable())
+        .query(async ({ ctx, input }) => {
+        const user = await getAuthenticatedUser(ctx);
+        if (!isAgencyUser(user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can look up credit notes by KRA number.",
+            });
+        }
+        const row = await db.query.creditNote.findFirst({
+            where: eq(creditNote.kraInvoiceNumber, input.kraInvoiceNumber),
+            columns: { id: true },
+        });
+        if (!row)
+            return null;
+        await ensureCreditNoteAccess(db, user.id, user.role, row.id);
+        return fetchCreditNoteDetail(db, row.id);
+    }),
     issueCreditNote: protectedProcedure
         .input(issueCreditNoteInputSchema)
         .output(creditNoteDetailSchema)
@@ -1943,7 +2417,7 @@ export const invoicingRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can issue credit notes.",
+                message: "Only Nisc HQ staff can issue credit notes.",
             });
         }
         await ensureInvoiceMutationAccess(db, user.id, user.role, input.invoiceId);
@@ -2053,7 +2527,7 @@ export const invoicingRouter = router({
         if (!isAgencyUser(user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can retry KRA sync.",
+                message: "Only Nisc HQ staff can retry KRA sync.",
             });
         }
         await ensureCreditNoteAccess(db, user.id, user.role, input.creditNoteId);
@@ -2195,6 +2669,147 @@ export const invoicingRouter = router({
             })),
             total,
         };
+    }),
+    refundInvoice: protectedProcedure
+        .input(refundInvoiceInputSchema)
+        .output(invoiceDetailSchema)
+        .mutation(async ({ ctx, input }) => {
+        const user = await getAuthenticatedUser(ctx);
+        if (!isAgencyUser(user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can refund invoices.",
+            });
+        }
+        await ensureInvoiceMutationAccess(db, user.id, user.role, input.invoiceId);
+        const inv = await db.query.invoice.findFirst({
+            where: eq(invoice.id, input.invoiceId),
+            columns: {
+                id: true,
+                teamId: true,
+                invoiceNumber: true,
+                amount: true,
+                currency: true,
+                status: true,
+                kraStatus: true,
+            },
+            with: { creditNote: { columns: { id: true } } },
+        });
+        if (!inv) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Invoice not found." });
+        }
+        // Check if invoice can be refunded
+        if (inv.status === "REFUNDED") {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This invoice is already refunded.",
+            });
+        }
+        if (inv.status === "CANCELLED" || inv.status === "WRITTEN_OFF") {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Cannot refund a cancelled or written-off invoice.",
+            });
+        }
+        // If the invoice was KRA-synced, we need a refund reason code to create a credit note
+        const wasKraSynced = isInvoiceKraSynced(inv.kraStatus);
+        if (wasKraSynced && !input.rfdRsnCd) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "KRA refund reason code is required for KRA-synced invoices.",
+            });
+        }
+        if (wasKraSynced && inv.creditNote) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This invoice already has a credit note.",
+            });
+        }
+        const now = new Date();
+        let creditNoteId = null;
+        await db.transaction(async (tx) => {
+            // Update invoice status to REFUNDED
+            await tx
+                .update(invoice)
+                .set({
+                status: "REFUNDED",
+                updatedAt: now,
+                updatedBy: user.id,
+            })
+                .where(eq(invoice.id, input.invoiceId));
+            await logInvoiceActivity(tx, {
+                invoiceId: input.invoiceId,
+                userId: user.id,
+                action: "REFUNDED",
+                description: `Invoice refunded: ${input.reason}`,
+                metadata: {
+                    reason: input.reason,
+                    note: input.note ?? null,
+                    wasKraSynced,
+                },
+            });
+            // If the invoice was KRA-synced, create a credit note
+            if (wasKraSynced && input.rfdRsnCd && inv.amount) {
+                creditNoteId = crypto.randomUUID();
+                const creditNumber = await generateNextCreditNoteNumber(tx);
+                await tx.insert(creditNote).values({
+                    id: creditNoteId,
+                    invoiceId: input.invoiceId,
+                    teamId: inv.teamId,
+                    creditNumber,
+                    status: "ISSUED",
+                    amount: inv.amount,
+                    currency: inv.currency ?? "KES",
+                    reason: stringOrNull(input.reason),
+                    note: stringOrNull(input.note),
+                    issuedAt: now,
+                    kraRefundReasonCode: input.rfdRsnCd,
+                    originalInvoiceNumber: inv.invoiceNumber,
+                    createdBy: user.id,
+                    updatedBy: user.id,
+                    createdAt: now,
+                    updatedAt: now,
+                    ...buildCreditNoteKraInsertFields(),
+                });
+                await tx
+                    .update(invoice)
+                    .set({
+                    creditedAmount: inv.amount,
+                    updatedAt: now,
+                })
+                    .where(eq(invoice.id, input.invoiceId));
+                await logCreditNoteActivity(tx, {
+                    creditNoteId,
+                    userId: user.id,
+                    action: "CREATE",
+                    description: `Credit note ${creditNumber} created from refund`,
+                    metadata: { rfdRsnCd: input.rfdRsnCd, invoiceId: input.invoiceId },
+                });
+                await logInvoiceActivity(tx, {
+                    invoiceId: input.invoiceId,
+                    userId: user.id,
+                    action: "CREDIT_NOTE_ISSUED",
+                    description: `Credit note ${creditNumber} issued from refund`,
+                    metadata: { creditNoteId, creditNumber },
+                });
+            }
+        });
+        // If a credit note was created for a KRA-synced invoice, sync it to KRA
+        if (creditNoteId) {
+            const kraResult = await processCreditNoteKraSync(creditNoteId);
+            if (!kraResult.ok && !("skipped" in kraResult && kraResult.skipped)) {
+                await logCreditNoteActivity(db, {
+                    creditNoteId,
+                    userId: user.id,
+                    action: "KRA_SYNC",
+                    description: "KRA credit note sync failed",
+                    metadata: {
+                        reason: "reason" in kraResult ? kraResult.reason : "Unknown error",
+                    },
+                });
+            }
+        }
+        return fetchInvoiceDetail(db, input.invoiceId);
     }),
 });
 /** For server-side PDF generation (e.g. Nisc auto-invoice email). Skips auth. */

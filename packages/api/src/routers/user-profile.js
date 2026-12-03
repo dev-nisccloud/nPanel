@@ -6,6 +6,7 @@ import { TRPCError } from "@trpc/server";
 import { db } from "@npanel/db";
 import { session, user } from "@npanel/db/schema/auth";
 import { userActivityLog, userProfile } from "@npanel/db/schema/auth-extras";
+import { team, teamMember } from "@npanel/db/schema/teams";
 import { mapUserAdminFields, mapUserEmailPreferences } from "../lib/user-extra-fields";
 import { invalidateSessionCache } from "@npanel/auth/session-cache";
 // Zod schemas for API - independent from database schema
@@ -30,6 +31,7 @@ const userInfoOutputSchema = z.object({
         state: z.string().nullable(),
         country: z.string().nullable(),
         postalCode: z.string().nullable(),
+        customerGuideCompletedAt: z.date().nullable(),
     })
         .nullable(),
 });
@@ -122,6 +124,7 @@ function mapProfileRow(p) {
         state: p.state,
         country: p.country,
         postalCode: p.postalCode,
+        customerGuideCompletedAt: p.customerGuideCompletedAt ?? null,
     };
 }
 function isAgencyUserRole(role) {
@@ -204,6 +207,42 @@ export const userProfileRouter = router({
             updatedAt: u.updatedAt,
             profile: mapProfileRow(p),
         };
+    }),
+    /**
+     * Remember that this user finished or dismissed the customer dashboard tour.
+     * Stored on the user profile, not on a team.
+     */
+    setCustomerGuideCompleted: protectedProcedure
+        .input(z.object({ completed: z.boolean() }))
+        .output(z.object({ success: z.boolean() }))
+        .mutation(async ({ input, ctx }) => {
+        const userId = ctx.session?.user?.id;
+        if (!userId) {
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+        }
+        const now = new Date();
+        const completedAt = input.completed ? now : null;
+        const [existing] = await db
+            .select({ id: userProfile.id })
+            .from(userProfile)
+            .where(eq(userProfile.userId, userId))
+            .limit(1);
+        if (existing) {
+            await db
+                .update(userProfile)
+                .set({ customerGuideCompletedAt: completedAt, updatedAt: now })
+                .where(eq(userProfile.userId, userId));
+        }
+        else {
+            await db.insert(userProfile).values({
+                id: crypto.randomUUID(),
+                userId,
+                customerGuideCompletedAt: completedAt,
+                createdAt: now,
+                updatedAt: now,
+            });
+        }
+        return { success: true };
     }),
     /**
      * Update user profile information
@@ -615,7 +654,7 @@ export const userProfileRouter = router({
         if (!isAgencyUserRole(actor.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can list customers for registrant selection.",
+                message: "Only Nisc HQ staff can list customers for registrant selection.",
             });
         }
         const rows = await db
@@ -660,5 +699,38 @@ export const userProfileRouter = router({
                 missingFields,
             });
         });
+    }),
+    /**
+     * Agency: organizations a customer belongs to, so checkout can link the order to that team.
+     */
+    listTeamsForCustomer: protectedProcedure
+        .input(z.object({ userId: z.string().min(1) }))
+        .output(z.array(z.object({
+        id: z.string(),
+        name: z.string(),
+        slug: z.string(),
+    })))
+        .query(async ({ ctx, input }) => {
+        const actor = getActor(ctx);
+        if (!isAgencyUserRole(actor.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can list a customer's organizations.",
+            });
+        }
+        const memberships = await db
+            .select({ id: team.id, name: team.name, slug: team.slug })
+            .from(teamMember)
+            .innerJoin(team, eq(team.id, teamMember.teamId))
+            .where(eq(teamMember.userId, input.userId));
+        const created = await db
+            .select({ id: team.id, name: team.name, slug: team.slug })
+            .from(team)
+            .where(eq(team.createdById, input.userId));
+        const byId = new Map();
+        for (const row of [...memberships, ...created]) {
+            byId.set(row.id, row);
+        }
+        return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
     }),
 });

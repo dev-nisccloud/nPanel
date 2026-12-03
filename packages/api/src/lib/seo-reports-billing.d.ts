@@ -3,7 +3,14 @@
  */
 /** Stable product id - seeded by apps/server/src/scripts/seed-seo-reports-product.ts */
 export declare const NISC_SEO_REPORTS_PRODUCT_ID = "nisc-seo-reports";
+/** Plans on sale. Enterprise is hidden and priced per client by agency staff. */
 export declare const NISC_SEO_REPORTS_PLAN_IDS: {
+    readonly essentials: "nisc-seo-reports-plan-essentials";
+    readonly growth: "nisc-seo-reports-plan-search-growth";
+    readonly enterprise: "nisc-seo-reports-plan-enterprise";
+};
+/** Retired plans: hidden from sale but kept active so existing subscriptions renew. */
+export declare const NISC_SEO_REPORTS_LEGACY_PLAN_IDS: {
     readonly starter: "nisc-seo-reports-plan-starter";
     readonly growth: "nisc-seo-reports-plan-growth";
     readonly pro: "nisc-seo-reports-plan-pro";

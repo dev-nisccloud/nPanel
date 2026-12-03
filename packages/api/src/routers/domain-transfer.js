@@ -13,6 +13,8 @@ import { executeKenicTransferRequest } from "../lib/kenic-transfer-request";
 import { getMemberTeamIds, isAgencyUserRole, userIsAgencyStaff, } from "../lib/domain-transfer-access";
 import { listOutgoingKenicTransfers } from "../lib/list-outgoing-kenic-transfers";
 import { checkDomainTransferEligibility, } from "../lib/domain-transfer-check";
+import { domainProviderAudienceFromContext, sanitizeDomainProviderMessage, } from "../lib/domain-provider-copy";
+import { loadMarginMapCached, withRetailTransferPrices } from "../lib/domain-retail-pricing";
 const checkTransferInputSchema = z.object({
     domain: z.string().min(1, "Domain is required"),
 });
@@ -147,7 +149,19 @@ export const domainTransferRouter = router({
      */
     checkTransfer: publicProcedure
         .input(checkTransferInputSchema)
-        .mutation(async ({ input }) => checkDomainTransferEligibility(input.domain)),
+        .mutation(async ({ ctx, input }) => {
+        const result = await checkDomainTransferEligibility(input.domain);
+        const audience = domainProviderAudienceFromContext(ctx);
+        // Staff see the registrar's price. Everyone else gets the retail price with Nisc's margin
+        // already applied, so the margin is never sent to the browser.
+        const priced = audience === "agency"
+            ? result
+            : withRetailTransferPrices(result, await loadMarginMapCached());
+        return {
+            ...priced,
+            error: sanitizeDomainProviderMessage(result.error, audience) ?? null,
+        };
+    }),
     /**
      * Initiate domain transfer: save to DB (DomainTransferRequest) then send to provider (KENIC or OpenProvider).
      * EPP/auth code is required. Caller must be authenticated.
@@ -170,18 +184,12 @@ export const domainTransferRouter = router({
         const userRole = ctx.session.user.role;
         const now = new Date();
         const id = crypto.randomUUID();
-        if (input.teamId && !isAgencyUserRole(userRole)) {
-            const [membership] = await db
-                .select({ id: teamMember.id })
-                .from(teamMember)
-                .where(and(eq(teamMember.teamId, input.teamId), eq(teamMember.userId, userId)))
-                .limit(1);
-            if (!membership) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "You do not have access to this team.",
-                });
-            }
+        // Submits straight to the registry with no payment, so customers must go through checkout.
+        if (!isAgencyUserRole(userRole) && !(await userIsAgencyStaff(userId))) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Transfers start after payment at checkout.",
+            });
         }
         await db.insert(domainTransferRequest).values({
             id,
@@ -304,7 +312,7 @@ export const domainTransferRouter = router({
             if (!isAgencyUserRole(userRole) && !(await userIsAgencyStaff(userId))) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "Only agency users can create a transfer for another user.",
+                    message: "Only Nisc HQ staff can create a transfer for another user.",
                 });
             }
             const [target] = await db
@@ -373,11 +381,22 @@ export const domainTransferRouter = router({
             customerPriceCurrency: domainTransferRequest.customerPriceCurrency,
             teamId: domainTransferRequest.teamId,
             niscOrderId: domainTransferRequest.niscOrderId,
+            createdById: domainTransferRequest.createdById,
         })
             .from(domainTransferRequest)
             .where(eq(domainTransferRequest.id, input.id))
             .limit(1);
         if (!row) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Transfer request not found.",
+            });
+        }
+        const callerId = ctx.session.user.id;
+        const isStaff = isAgencyUserRole(ctx.session.user.role) || (await userIsAgencyStaff(callerId));
+        const ownsRequest = row.createdById === callerId ||
+            (row.teamId !== null && (await getMemberTeamIds(callerId)).includes(row.teamId));
+        if (!isStaff && !ownsRequest) {
             throw new TRPCError({
                 code: "NOT_FOUND",
                 message: "Transfer request not found.",
@@ -424,7 +443,7 @@ export const domainTransferRouter = router({
         if (!isAgencyUserRole(userRole)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can delete transfer requests.",
+                message: "Only Nisc HQ staff can delete transfer requests.",
             });
         }
         const [row] = await db

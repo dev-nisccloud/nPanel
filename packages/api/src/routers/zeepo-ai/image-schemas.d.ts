@@ -4,20 +4,20 @@ export declare const generateImagesArgsSchema: z.ZodObject<{
     prompts: z.ZodOptional<z.ZodArray<z.ZodString>>;
     count: z.ZodDefault<z.ZodNumber>;
     aspect_ratio: z.ZodDefault<z.ZodEnum<{
-        "1:1": "1:1";
-        "2:3": "2:3";
+        "21:9": "21:9";
+        "16:9": "16:9";
         "3:2": "3:2";
+        "5:4": "5:4";
+        "1:1": "1:1";
+        "4:5": "4:5";
+        "2:3": "2:3";
+        "9:16": "9:16";
         "3:4": "3:4";
         "4:3": "4:3";
-        "4:5": "4:5";
-        "5:4": "5:4";
-        "9:16": "9:16";
-        "16:9": "16:9";
-        "21:9": "21:9";
     }>>;
     intent: z.ZodDefault<z.ZodEnum<{
-        design: "design";
         draft: "draft";
+        design: "design";
         photo: "photo";
         logo: "logo";
         mockup: "mockup";
@@ -49,16 +49,16 @@ export declare const createImagePresentationArgsSchema: z.ZodObject<{
         imageUrl: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
     aspect_ratio: z.ZodDefault<z.ZodEnum<{
-        "1:1": "1:1";
-        "2:3": "2:3";
+        "21:9": "21:9";
+        "16:9": "16:9";
         "3:2": "3:2";
+        "5:4": "5:4";
+        "1:1": "1:1";
+        "4:5": "4:5";
+        "2:3": "2:3";
+        "9:16": "9:16";
         "3:4": "3:4";
         "4:3": "4:3";
-        "4:5": "4:5";
-        "5:4": "5:4";
-        "9:16": "9:16";
-        "16:9": "16:9";
-        "21:9": "21:9";
     }>>;
 }, z.core.$strip>;
 export type CreateImagePresentationArgs = z.infer<typeof createImagePresentationArgsSchema>;
@@ -72,8 +72,8 @@ export declare const saveZeepoAiEditedImageSchema: z.ZodObject<{
     parentId: z.ZodOptional<z.ZodString>;
     imageUrl: z.ZodString;
     operationType: z.ZodDefault<z.ZodEnum<{
-        instruction: "instruction";
         style: "style";
+        instruction: "instruction";
         original: "original";
         erase: "erase";
         background_swap: "background_swap";
@@ -92,10 +92,10 @@ export declare const styleTransferSchema: z.ZodObject<{
     parentId: z.ZodOptional<z.ZodString>;
     imageUrl: z.ZodString;
     style: z.ZodEnum<{
+        anime: "anime";
+        cinematic: "cinematic";
         watercolor: "watercolor";
         oil_painting: "oil_painting";
-        cinematic: "cinematic";
-        anime: "anime";
         pixel_art: "pixel_art";
         neon: "neon";
         pencil_sketch: "pencil_sketch";

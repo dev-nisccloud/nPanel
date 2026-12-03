@@ -79,10 +79,10 @@ export declare const styleTransferSchema: z.ZodObject<{
     parentId: z.ZodOptional<z.ZodString>;
     imageUrl: z.ZodString;
     style: z.ZodEnum<{
+        anime: "anime";
+        cinematic: "cinematic";
         watercolor: "watercolor";
         oil_painting: "oil_painting";
-        cinematic: "cinematic";
-        anime: "anime";
         pixel_art: "pixel_art";
         neon: "neon";
         pencil_sketch: "pencil_sketch";

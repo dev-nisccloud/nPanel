@@ -203,3 +203,19 @@ export declare function renderStorefrontWelcomeEmail({ firstName, email, tempora
     verificationLink?: string;
     planName?: string;
 }): Promise<string>;
+export declare function renderCheckoutEmailCodeEmail(props: {
+    otpCode: string;
+    expiresInMinutes: number;
+} | {
+    signInLink: string;
+}): Promise<string>;
+/** Staff email: a new website lead is waiting in the CRM. Never includes the visitor's message. */
+export declare function renderNewLeadEmail(props: {
+    leadName: string;
+    company?: string;
+    service: string;
+    budget?: string;
+    form: string;
+    existingCustomer: boolean;
+    leadLink: string;
+}): Promise<string>;

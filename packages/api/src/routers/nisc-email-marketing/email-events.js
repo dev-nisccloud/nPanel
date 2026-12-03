@@ -8,13 +8,25 @@ import { user } from "@npanel/db/schema/auth";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc";
 import { campaignEventSummaryInputSchema, campaignEventSummarySchema, emailEventListFiltersSchema, emailEventListResponseSchema, emailGlobalEventsInputSchema, emailGlobalEventsResponseSchema, topClickedLinksInputSchema, topClickedLinksResponseSchema, } from "../email-marketing/schemas";
-async function assertTeamMember(teamId, userId) {
+import { assertTeamModulePermission } from "../../lib/team-permissions/assert";
+async function assertTeamMember(teamId, userId, role) {
+    if (isAgencyUserRole(role))
+        return { id: "agency" };
     const [member] = await db
         .select({ id: teamMember.id })
         .from(teamMember)
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
-    return member ?? null;
+    if (!member)
+        return null;
+    await assertTeamModulePermission({
+        teamId,
+        userId,
+        userRole: role,
+        module: "email_marketing",
+        access: "read",
+    });
+    return member;
 }
 function isAgencyUserRole(role) {
     if (!role)

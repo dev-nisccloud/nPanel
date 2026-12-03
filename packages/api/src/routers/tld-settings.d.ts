@@ -1,14 +1,23 @@
 export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             name: string;
             nameserverGroupId?: string | undefined;
-            marginType?: "FIXED" | "PERCENTAGE" | undefined;
+            marginType?: "PERCENTAGE" | "FIXED" | undefined;
             percentageMargin?: string | undefined;
             fixedMargin?: string | undefined;
             roundOff?: string | undefined;
@@ -45,6 +54,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -82,6 +101,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getDefault: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -117,6 +146,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Resolve margin for a TLD extension: custom override if present, else platform default.
@@ -161,6 +200,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Compact map for client batch pricing: default + overrides keyed by normalized extension.
@@ -191,6 +240,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Create or update a non-default per-extension margin override.
@@ -198,7 +257,7 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
     upsertExtensionMargin: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             extension: string;
-            marginType: "FIXED" | "PERCENTAGE";
+            marginType: "PERCENTAGE" | "FIXED";
             percentageMargin?: string | undefined;
             fixedMargin?: string | undefined;
             roundOff?: string | undefined;
@@ -235,6 +294,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Delete a per-extension override so pricing falls back to the platform default.
@@ -248,13 +317,23 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             limit?: number | undefined;
             offset?: number | undefined;
             search?: string | undefined;
-            marginType?: "FIXED" | "PERCENTAGE" | undefined;
+            marginType?: "PERCENTAGE" | "FIXED" | undefined;
             nameserverGroupId?: string | undefined;
         };
         output: {
@@ -295,13 +374,23 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
             name?: string | undefined;
             nameserverGroupId?: string | undefined;
-            marginType?: "FIXED" | "PERCENTAGE" | undefined;
+            marginType?: "PERCENTAGE" | "FIXED" | undefined;
             percentageMargin?: string | undefined;
             fixedMargin?: string | undefined;
             roundOff?: string | undefined;
@@ -338,6 +427,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -348,6 +447,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getActivityLogs: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -376,6 +485,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     bulkDelete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -386,6 +505,16 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     setDefault: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -423,5 +552,15 @@ export declare const tldSettingsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

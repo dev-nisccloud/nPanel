@@ -1,7 +1,16 @@
 export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getSupportedCurrencies: import("@trpc/server").TRPCQueryProcedure<{
@@ -12,6 +21,16 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             symbol: string;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getExchangeRates: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -27,6 +46,16 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Drops cached rates for the base currency, fetches fresh rates from the provider,
@@ -46,6 +75,16 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     convertPrices: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -66,6 +105,16 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getApiConfigStatus: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -76,6 +125,16 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             monthlyLimit: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getCacheStatus: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -86,6 +145,16 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             cacheAge?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getApiUsageStatus: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -96,5 +165,15 @@ export declare const currencyConversionRouter: import("@trpc/server").TRPCBuiltR
             status: "warning" | "normal" | "critical";
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

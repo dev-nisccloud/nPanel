@@ -4,157 +4,7 @@ import type { CreditNoteDetail, InvoiceDetail } from "./schemas";
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DbLike = typeof db | DbTransaction;
 declare function mapInvoiceDetail(invoice: any): InvoiceDetail;
-declare function fetchInvoiceDetail(tx: DbLike, invoiceId: string): Promise<{
-    id: string;
-    status: string;
-    createdAt: Date;
-    updatedAt: Date;
-    teamId: string | null;
-    createdBy: string;
-    subtotal: string | null;
-    currency: string;
-    metadata: unknown;
-    customerId: string | null;
-    customerName: string | null;
-    customerEmail: string | null;
-    invoiceNumber: string | null;
-    token: string;
-    amount: string | null;
-    tax: string | null;
-    taxPercentage: number | null;
-    vat: string | null;
-    discount: string | null;
-    creditedAmount: string | null;
-    creditBalance: string | null;
-    issueDate: Date | null;
-    dueDate: Date | null;
-    paidAt: Date | null;
-    sentAt: Date | null;
-    reminderSentAt: Date | null;
-    viewedAt: Date | null;
-    note: string | null;
-    internalNote: string | null;
-    fromDetails: unknown;
-    customerDetails: unknown;
-    paymentDetails: unknown;
-    noteDetails: unknown;
-    template: unknown;
-    topBlock: unknown;
-    bottomBlock: unknown;
-    updatedBy: string | null;
-    kraInvoiceNumber: string | null;
-    kraReceiptNumber: string | null;
-    kraSignature: string | null;
-    kraQrCode: string | null;
-    kraVerifiedDate: Date | null;
-    kraStatus: string | null;
-    kraError: string | null;
-    kraSubmittedAt: Date | null;
-    kraLastAttemptAt: Date | null;
-    kraAttemptCount: number;
-    kraVerificationUrl: string | null;
-    kraSyncPayload: unknown;
-    kraSyncResponse: unknown;
-    activityLogs: {
-        id: string;
-        createdAt: Date;
-        userId: string;
-        metadata: unknown;
-        description: string | null;
-        invoiceId: string;
-        action: string;
-        ipAddress: string | null;
-        userAgent: string | null;
-    }[];
-    creditNote: {
-        id: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        teamId: string | null;
-        createdBy: string;
-        currency: string;
-        metadata: unknown;
-        amount: string;
-        note: string | null;
-        updatedBy: string | null;
-        kraInvoiceNumber: string | null;
-        kraReceiptNumber: string | null;
-        kraSignature: string | null;
-        kraQrCode: string | null;
-        kraVerifiedDate: Date | null;
-        kraStatus: string | null;
-        kraError: string | null;
-        kraSubmittedAt: Date | null;
-        kraLastAttemptAt: Date | null;
-        kraAttemptCount: number;
-        kraVerificationUrl: string | null;
-        kraSyncPayload: unknown;
-        kraSyncResponse: unknown;
-        invoiceId: string;
-        creditNumber: string | null;
-        reason: string | null;
-        issuedAt: Date | null;
-        appliedAt: Date | null;
-        kraRefundReasonCode: string | null;
-        originalInvoiceNumber: string | null;
-        activityLogs: {
-            id: string;
-            createdAt: Date;
-            userId: string;
-            metadata: unknown;
-            description: string | null;
-            action: string;
-            ipAddress: string | null;
-            userAgent: string | null;
-            creditNoteId: string;
-        }[];
-    };
-    lineItems: {
-        id: string;
-        name: string | null;
-        createdAt: Date;
-        updatedAt: Date;
-        total: string | null;
-        metadata: unknown;
-        description: string | null;
-        price: string | null;
-        discount: string | null;
-        invoiceId: string;
-        position: number;
-        quantity: number | null;
-        unit: string | null;
-    }[];
-    transactions: {
-        id: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        currency: string;
-        notes: string | null;
-        metadata: unknown;
-        amount: string;
-        paidAt: Date | null;
-        invoiceId: string;
-        recordedBy: string | null;
-        balanceBefore: string | null;
-        balanceAfter: string | null;
-        reference: string | null;
-        providerReference: string | null;
-        method: string;
-        activityLogs: {
-            id: string;
-            createdAt: Date;
-            userId: string;
-            metadata: unknown;
-            description: string | null;
-            action: string;
-            ipAddress: string | null;
-            userAgent: string | null;
-            invoiceTransactionId: string;
-        }[];
-    }[];
-}>;
+declare function fetchInvoiceDetail(tx: DbLike, invoiceId: string): Promise<any>;
 declare function mapCreditNoteDetail(raw: {
     creditNote: Record<string, unknown>;
     invoice: Record<string, unknown> | null | undefined;
@@ -206,7 +56,7 @@ declare function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string): Promis
     kraSignature?: string | null | undefined;
     kraQrCode?: string | null | undefined;
     kraVerifiedDate?: Date | null | undefined;
-    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
     kraError?: string | null | undefined;
     kraSubmittedAt?: Date | null | undefined;
     kraLastAttemptAt?: Date | null | undefined;
@@ -225,26 +75,49 @@ declare function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string): Promis
     taxPercentage?: number | null | undefined;
     note?: string | null | undefined;
     etimsFiscal?: {
-        rcptSign: string;
+        rcptSign?: string | null | undefined;
         intrlData?: string | null | undefined;
         curRcptNo?: string | null | undefined;
         totRcptNo?: string | null | undefined;
         sdcDateTime?: string | null | undefined;
         sdcDateTimeDisplay?: string | null | undefined;
         verificationUrl?: string | null | undefined;
+        sdcId?: string | null | undefined;
+        receiptLabel?: string | null | undefined;
+        cuInvoiceNo?: string | null | undefined;
+        intrlDataDashed?: string | null | undefined;
+        rcptSignDashed?: string | null | undefined;
+        scuDate?: string | null | undefined;
+        scuTime?: string | null | undefined;
+        tisReceiptNumber?: string | null | undefined;
+        tisDate?: string | null | undefined;
+        tisTime?: string | null | undefined;
+        originalCuInvoiceNo?: string | null | undefined;
+        itemCount?: number | null | undefined;
+        salesTyCd?: string | null | undefined;
     } | null | undefined;
+    originalCuInvoiceNo?: string | null | undefined;
 }>;
 export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamId?: string | undefined;
             unassignedOnly?: boolean | undefined;
-            status?: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
+            status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             search?: string | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
@@ -252,7 +125,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             invoices: {
                 id: string;
-                status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+                status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
                 currency: string;
                 dueDate: Date | null;
                 createdAt: Date;
@@ -263,11 +136,21 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount?: string | null | undefined;
                 teamId?: string | null | undefined;
                 teamName?: string | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             }[];
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listTeamsSummary: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -283,6 +166,16 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -290,7 +183,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -316,11 +209,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -348,7 +241,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -357,6 +250,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -394,7 +289,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -433,16 +328,224 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    getByKraInvoiceNumber: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            kraInvoiceNumber: string;
+        };
+        output: {
+            id: string;
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
+            currency: string;
+            dueDate: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+            issueDate: Date | null;
+            paidAt: Date | null;
+            sentAt: Date | null;
+            reminderSentAt: Date | null;
+            viewedAt: Date | null;
+            lineItems: {
+                position: number;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                name?: string | null | undefined;
+                description?: string | null | undefined;
+                quantity?: number | null | undefined;
+                unit?: string | null | undefined;
+                price?: string | null | undefined;
+                discount?: string | null | undefined;
+                total?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            }[];
+            transactions: {
+                invoiceId: string;
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
+                amount: string;
+                currency: string;
+                id: string;
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
+                paidAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+                reference?: string | null | undefined;
+                providerReference?: string | null | undefined;
+                notes?: string | null | undefined;
+                balanceBefore?: string | null | undefined;
+                balanceAfter?: string | null | undefined;
+                recordedBy?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                activityLogs?: {
+                    id: string;
+                    userId: string;
+                    action: string;
+                    createdAt: Date;
+                    description?: string | null | undefined;
+                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    ipAddress?: string | null | undefined;
+                    userAgent?: string | null | undefined;
+                }[] | undefined;
+            }[];
+            invoiceNumber?: string | null | undefined;
+            customerName?: string | null | undefined;
+            customerEmail?: string | null | undefined;
+            amount?: string | null | undefined;
+            teamId?: string | null | undefined;
+            teamName?: string | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+            customerId?: string | null | undefined;
+            subtotal?: string | null | undefined;
+            tax?: string | null | undefined;
+            taxPercentage?: number | null | undefined;
+            vat?: string | null | undefined;
+            discount?: string | null | undefined;
+            creditedAmount?: string | null | undefined;
+            creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
+            note?: string | null | undefined;
+            internalNote?: string | null | undefined;
+            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            creditNote?: {
+                invoiceId: string;
+                amount: string;
+                currency: string;
+                createdBy: string;
+                id: string;
+                status: "DRAFT" | "ISSUED" | "APPLIED" | "VOIDED";
+                issuedAt: Date | null;
+                appliedAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+                teamId?: string | null | undefined;
+                creditNumber?: string | null | undefined;
+                reason?: string | null | undefined;
+                note?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                updatedBy?: string | null | undefined;
+                activityLogs?: {
+                    id: string;
+                    userId: string;
+                    action: string;
+                    createdAt: Date;
+                    description?: string | null | undefined;
+                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    ipAddress?: string | null | undefined;
+                    userAgent?: string | null | undefined;
+                }[] | undefined;
+                kraRefundReasonCode?: string | null | undefined;
+                originalInvoiceNumber?: string | null | undefined;
+                kraInvoiceNumber?: string | null | undefined;
+                kraReceiptNumber?: string | null | undefined;
+                kraSignature?: string | null | undefined;
+                kraQrCode?: string | null | undefined;
+                kraVerifiedDate?: Date | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+                kraError?: string | null | undefined;
+                kraSubmittedAt?: Date | null | undefined;
+                kraLastAttemptAt?: Date | null | undefined;
+                kraAttemptCount?: number | null | undefined;
+                kraVerificationUrl?: string | null | undefined;
+                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            } | null | undefined;
+            activityLogs?: {
+                id: string;
+                userId: string;
+                action: string;
+                createdAt: Date;
+                description?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                ipAddress?: string | null | undefined;
+                userAgent?: string | null | undefined;
+            }[] | undefined;
+            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            template?: Record<string, unknown> | unknown[] | null | undefined;
+            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            kraInvoiceNumber?: string | null | undefined;
+            kraReceiptNumber?: string | null | undefined;
+            kraSignature?: string | null | undefined;
+            kraQrCode?: string | null | undefined;
+            kraVerifiedDate?: Date | null | undefined;
+            kraError?: string | null | undefined;
+            kraSubmittedAt?: Date | null | undefined;
+            kraLastAttemptAt?: Date | null | undefined;
+            kraAttemptCount?: number | null | undefined;
+            kraVerificationUrl?: string | null | undefined;
+            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            etimsFiscal?: {
+                rcptSign?: string | null | undefined;
+                intrlData?: string | null | undefined;
+                curRcptNo?: string | null | undefined;
+                totRcptNo?: string | null | undefined;
+                sdcDateTime?: string | null | undefined;
+                sdcDateTimeDisplay?: string | null | undefined;
+                verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
+            } | null | undefined;
+        } | null;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updatePayment: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -452,7 +555,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -478,11 +581,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -510,7 +613,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -519,6 +622,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -556,7 +661,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -595,16 +700,224 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    applyCheckoutPayment: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            checkoutRequestId: string;
+        };
+        output: {
+            id: string;
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
+            currency: string;
+            dueDate: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+            issueDate: Date | null;
+            paidAt: Date | null;
+            sentAt: Date | null;
+            reminderSentAt: Date | null;
+            viewedAt: Date | null;
+            lineItems: {
+                position: number;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                name?: string | null | undefined;
+                description?: string | null | undefined;
+                quantity?: number | null | undefined;
+                unit?: string | null | undefined;
+                price?: string | null | undefined;
+                discount?: string | null | undefined;
+                total?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            }[];
+            transactions: {
+                invoiceId: string;
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
+                amount: string;
+                currency: string;
+                id: string;
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
+                paidAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+                reference?: string | null | undefined;
+                providerReference?: string | null | undefined;
+                notes?: string | null | undefined;
+                balanceBefore?: string | null | undefined;
+                balanceAfter?: string | null | undefined;
+                recordedBy?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                activityLogs?: {
+                    id: string;
+                    userId: string;
+                    action: string;
+                    createdAt: Date;
+                    description?: string | null | undefined;
+                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    ipAddress?: string | null | undefined;
+                    userAgent?: string | null | undefined;
+                }[] | undefined;
+            }[];
+            invoiceNumber?: string | null | undefined;
+            customerName?: string | null | undefined;
+            customerEmail?: string | null | undefined;
+            amount?: string | null | undefined;
+            teamId?: string | null | undefined;
+            teamName?: string | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+            customerId?: string | null | undefined;
+            subtotal?: string | null | undefined;
+            tax?: string | null | undefined;
+            taxPercentage?: number | null | undefined;
+            vat?: string | null | undefined;
+            discount?: string | null | undefined;
+            creditedAmount?: string | null | undefined;
+            creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
+            note?: string | null | undefined;
+            internalNote?: string | null | undefined;
+            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            creditNote?: {
+                invoiceId: string;
+                amount: string;
+                currency: string;
+                createdBy: string;
+                id: string;
+                status: "DRAFT" | "ISSUED" | "APPLIED" | "VOIDED";
+                issuedAt: Date | null;
+                appliedAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+                teamId?: string | null | undefined;
+                creditNumber?: string | null | undefined;
+                reason?: string | null | undefined;
+                note?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                updatedBy?: string | null | undefined;
+                activityLogs?: {
+                    id: string;
+                    userId: string;
+                    action: string;
+                    createdAt: Date;
+                    description?: string | null | undefined;
+                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    ipAddress?: string | null | undefined;
+                    userAgent?: string | null | undefined;
+                }[] | undefined;
+                kraRefundReasonCode?: string | null | undefined;
+                originalInvoiceNumber?: string | null | undefined;
+                kraInvoiceNumber?: string | null | undefined;
+                kraReceiptNumber?: string | null | undefined;
+                kraSignature?: string | null | undefined;
+                kraQrCode?: string | null | undefined;
+                kraVerifiedDate?: Date | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+                kraError?: string | null | undefined;
+                kraSubmittedAt?: Date | null | undefined;
+                kraLastAttemptAt?: Date | null | undefined;
+                kraAttemptCount?: number | null | undefined;
+                kraVerificationUrl?: string | null | undefined;
+                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            } | null | undefined;
+            activityLogs?: {
+                id: string;
+                userId: string;
+                action: string;
+                createdAt: Date;
+                description?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                ipAddress?: string | null | undefined;
+                userAgent?: string | null | undefined;
+            }[] | undefined;
+            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            template?: Record<string, unknown> | unknown[] | null | undefined;
+            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            kraInvoiceNumber?: string | null | undefined;
+            kraReceiptNumber?: string | null | undefined;
+            kraSignature?: string | null | undefined;
+            kraQrCode?: string | null | undefined;
+            kraVerifiedDate?: Date | null | undefined;
+            kraError?: string | null | undefined;
+            kraSubmittedAt?: Date | null | undefined;
+            kraLastAttemptAt?: Date | null | undefined;
+            kraAttemptCount?: number | null | undefined;
+            kraVerificationUrl?: string | null | undefined;
+            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            etimsFiscal?: {
+                rcptSign?: string | null | undefined;
+                intrlData?: string | null | undefined;
+                curRcptNo?: string | null | undefined;
+                totRcptNo?: string | null | undefined;
+                sdcDateTime?: string | null | undefined;
+                sdcDateTimeDisplay?: string | null | undefined;
+                verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
+            } | null | undefined;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getNextInvoiceNumber: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -613,6 +926,16 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             nextNumber: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -624,7 +947,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             template?: Record<string, unknown> | unknown[] | null | undefined;
             topBlock?: Record<string, unknown> | unknown[] | null | undefined;
             bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            status?: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
+            status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             token?: string | undefined;
             lineItems?: {
                 id?: string | undefined;
@@ -640,12 +963,12 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
             transactions?: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 id?: string | undefined;
                 reference?: string | null | undefined;
                 providerReference?: string | null | undefined;
-                status?: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED" | undefined;
+                status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
                 currency?: string | undefined;
                 paidAt?: unknown;
                 notes?: string | null | undefined;
@@ -675,7 +998,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: unknown;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: unknown;
             kraLastAttemptAt?: unknown;
@@ -698,6 +1021,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             currency?: string | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             issueDate?: unknown;
             dueDate?: unknown;
             paidAt?: unknown;
@@ -711,7 +1036,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -737,11 +1062,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -769,7 +1094,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -778,6 +1103,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -815,7 +1142,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -854,16 +1181,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -875,16 +1225,16 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             template?: Record<string, unknown> | unknown[] | null | undefined;
             topBlock?: Record<string, unknown> | unknown[] | null | undefined;
             bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            status?: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
+            status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             token?: string | undefined;
             transactions?: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 id?: string | undefined;
                 reference?: string | null | undefined;
                 providerReference?: string | null | undefined;
-                status?: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED" | undefined;
+                status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
                 currency?: string | undefined;
                 paidAt?: unknown;
                 notes?: string | null | undefined;
@@ -914,7 +1264,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: unknown;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: unknown;
             kraLastAttemptAt?: unknown;
@@ -936,6 +1286,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             currency?: string | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             issueDate?: unknown;
             dueDate?: unknown;
             paidAt?: unknown;
@@ -962,7 +1314,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -988,11 +1340,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -1020,7 +1372,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1029,6 +1381,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -1066,7 +1420,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -1105,26 +1459,70 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    linkToOrganization: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            invoiceId: string;
+            teamId: string;
+        };
+        output: {
+            teamId: string;
+            teamName: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             note?: string | null | undefined;
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -1150,11 +1548,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -1182,7 +1580,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1191,6 +1589,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -1228,7 +1628,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -1267,26 +1667,49 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     recordTransaction: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             invoiceId: string;
-            method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+            method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
             amount: string;
             id?: string | undefined;
             reference?: string | null | undefined;
             providerReference?: string | null | undefined;
-            status?: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED" | undefined;
+            status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
             currency?: string | undefined;
             paidAt?: unknown;
             notes?: string | null | undefined;
@@ -1297,7 +1720,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -1323,11 +1746,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -1355,7 +1778,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1364,6 +1787,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -1401,7 +1826,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -1440,16 +1865,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteTransaction: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -1458,7 +1906,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -1484,11 +1932,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -1516,7 +1964,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1525,6 +1973,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -1562,7 +2012,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -1601,16 +2051,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     upsertCreditNote: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -1631,7 +2104,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -1657,11 +2130,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -1689,7 +2162,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1698,6 +2171,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -1735,7 +2210,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -1774,16 +2249,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteCreditNote: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -1791,7 +2289,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -1817,11 +2315,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -1849,7 +2347,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1858,6 +2356,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -1895,7 +2395,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -1934,16 +2434,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     submitInvoice: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -1955,7 +2478,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             template?: Record<string, unknown> | unknown[] | null | undefined;
             topBlock?: Record<string, unknown> | unknown[] | null | undefined;
             bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            status?: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
+            status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             token?: string | undefined;
             lineItems?: {
                 id?: string | undefined;
@@ -1971,12 +2494,12 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
             transactions?: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 id?: string | undefined;
                 reference?: string | null | undefined;
                 providerReference?: string | null | undefined;
-                status?: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED" | undefined;
+                status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
                 currency?: string | undefined;
                 paidAt?: unknown;
                 notes?: string | null | undefined;
@@ -2006,7 +2529,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: unknown;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: unknown;
             kraLastAttemptAt?: unknown;
@@ -2029,6 +2552,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             currency?: string | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             issueDate?: unknown;
             dueDate?: unknown;
             paidAt?: unknown;
@@ -2044,7 +2569,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -2070,11 +2595,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -2102,7 +2627,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -2111,6 +2636,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -2148,7 +2675,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -2187,16 +2714,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteInvoice: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -2206,6 +2756,16 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     bulkDeleteInvoices: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -2216,6 +2776,16 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             deletedCount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     resendEmailReminder: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -2227,7 +2797,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
             currency: string;
             dueDate: Date | null;
             createdAt: Date;
@@ -2253,11 +2823,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -2285,7 +2855,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount?: string | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -2294,6 +2864,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             creditedAmount?: string | null | undefined;
             creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
             metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -2331,7 +2903,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -2370,16 +2942,39 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
             kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     retryKraSync: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -2392,7 +2987,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
             invoice: {
                 id: string;
-                status: "DRAFT" | "SENT" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "OVERDUE" | "WRITTEN_OFF";
+                status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
                 currency: string;
                 dueDate: Date | null;
                 createdAt: Date;
@@ -2418,11 +3013,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
                 transactions: {
                     invoiceId: string;
-                    method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                    method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                     amount: string;
                     currency: string;
                     id: string;
-                    status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                    status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                     paidAt: Date | null;
                     createdAt: Date;
                     updatedAt: Date;
@@ -2450,7 +3045,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount?: string | null | undefined;
                 teamId?: string | null | undefined;
                 teamName?: string | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 customerId?: string | null | undefined;
                 subtotal?: string | null | undefined;
                 tax?: string | null | undefined;
@@ -2459,6 +3054,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 discount?: string | null | undefined;
                 creditedAmount?: string | null | undefined;
                 creditBalance?: string | null | undefined;
+                amountPaid?: string | null | undefined;
+                amountRemaining?: string | null | undefined;
                 note?: string | null | undefined;
                 internalNote?: string | null | undefined;
                 metadata?: Record<string, unknown> | unknown[] | null | undefined;
@@ -2496,7 +3093,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     kraSignature?: string | null | undefined;
                     kraQrCode?: string | null | undefined;
                     kraVerifiedDate?: Date | null | undefined;
-                    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                     kraError?: string | null | undefined;
                     kraSubmittedAt?: Date | null | undefined;
                     kraLastAttemptAt?: Date | null | undefined;
@@ -2535,17 +3132,60 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
                 kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
                 etimsFiscal?: {
-                    rcptSign: string;
+                    rcptSign?: string | null | undefined;
                     intrlData?: string | null | undefined;
                     curRcptNo?: string | null | undefined;
                     totRcptNo?: string | null | undefined;
                     sdcDateTime?: string | null | undefined;
                     sdcDateTimeDisplay?: string | null | undefined;
                     verificationUrl?: string | null | undefined;
+                    sdcId?: string | null | undefined;
+                    receiptLabel?: string | null | undefined;
+                    cuInvoiceNo?: string | null | undefined;
+                    intrlDataDashed?: string | null | undefined;
+                    rcptSignDashed?: string | null | undefined;
+                    scuDate?: string | null | undefined;
+                    scuTime?: string | null | undefined;
+                    tisReceiptNumber?: string | null | undefined;
+                    tisDate?: string | null | undefined;
+                    tisTime?: string | null | undefined;
+                    originalCuInvoiceNo?: string | null | undefined;
+                    itemCount?: number | null | undefined;
+                    salesTyCd?: string | null | undefined;
                 } | null | undefined;
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Rewrite the stored QR payload from the current eTIMS verify link. */
+    regenerateKraQr: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            invoiceId: string;
+        };
+        output: {
+            verificationUrl: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listCreditNotes: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -2569,13 +3209,23 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 invoiceNumber?: string | null | undefined;
                 customerName?: string | null | undefined;
                 customerEmail?: string | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 originalInvoiceNumber?: string | null | undefined;
                 teamId?: string | null | undefined;
             }[];
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getCreditNoteById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -2628,7 +3278,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: Date | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: Date | null | undefined;
             kraLastAttemptAt?: Date | null | undefined;
@@ -2647,16 +3297,145 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             taxPercentage?: number | null | undefined;
             note?: string | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
+            originalCuInvoiceNo?: string | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    getCreditNoteByKraInvoiceNumber: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            kraInvoiceNumber: string;
+        };
+        output: {
+            invoiceId: string;
+            amount: string;
+            currency: string;
+            createdBy: string;
+            id: string;
+            status: "DRAFT" | "ISSUED" | "APPLIED" | "VOIDED";
+            issuedAt: Date | null;
+            appliedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+            lineItems: {
+                position: number;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                name?: string | null | undefined;
+                description?: string | null | undefined;
+                quantity?: number | null | undefined;
+                unit?: string | null | undefined;
+                price?: string | null | undefined;
+                discount?: string | null | undefined;
+                total?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            }[];
+            teamId?: string | null | undefined;
+            creditNumber?: string | null | undefined;
+            reason?: string | null | undefined;
+            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            updatedBy?: string | null | undefined;
+            activityLogs?: {
+                id: string;
+                userId: string;
+                action: string;
+                createdAt: Date;
+                description?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                ipAddress?: string | null | undefined;
+                userAgent?: string | null | undefined;
+            }[] | undefined;
+            kraRefundReasonCode?: string | null | undefined;
+            originalInvoiceNumber?: string | null | undefined;
+            kraInvoiceNumber?: string | null | undefined;
+            kraReceiptNumber?: string | null | undefined;
+            kraSignature?: string | null | undefined;
+            kraQrCode?: string | null | undefined;
+            kraVerifiedDate?: Date | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+            kraError?: string | null | undefined;
+            kraSubmittedAt?: Date | null | undefined;
+            kraLastAttemptAt?: Date | null | undefined;
+            kraAttemptCount?: number | null | undefined;
+            kraVerificationUrl?: string | null | undefined;
+            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            invoiceNumber?: string | null | undefined;
+            customerName?: string | null | undefined;
+            customerEmail?: string | null | undefined;
+            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            subtotal?: string | null | undefined;
+            tax?: string | null | undefined;
+            taxPercentage?: number | null | undefined;
+            note?: string | null | undefined;
+            etimsFiscal?: {
+                rcptSign?: string | null | undefined;
+                intrlData?: string | null | undefined;
+                curRcptNo?: string | null | undefined;
+                totRcptNo?: string | null | undefined;
+                sdcDateTime?: string | null | undefined;
+                sdcDateTimeDisplay?: string | null | undefined;
+                verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
+            } | null | undefined;
+            originalCuInvoiceNo?: string | null | undefined;
+        } | null;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     issueCreditNote: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -2712,7 +3491,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: Date | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: Date | null | undefined;
             kraLastAttemptAt?: Date | null | undefined;
@@ -2731,16 +3510,40 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             taxPercentage?: number | null | undefined;
             note?: string | null | undefined;
             etimsFiscal?: {
-                rcptSign: string;
+                rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
                 curRcptNo?: string | null | undefined;
                 totRcptNo?: string | null | undefined;
                 sdcDateTime?: string | null | undefined;
                 sdcDateTimeDisplay?: string | null | undefined;
                 verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
             } | null | undefined;
+            originalCuInvoiceNo?: string | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     retryCreditNoteKraSync: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -2798,7 +3601,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "FAILED" | "SKIPPED" | "SUBMITTING" | "SYNCED" | "VERIFIED" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: Date | null | undefined;
                 kraLastAttemptAt?: Date | null | undefined;
@@ -2817,32 +3620,56 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 taxPercentage?: number | null | undefined;
                 note?: string | null | undefined;
                 etimsFiscal?: {
-                    rcptSign: string;
+                    rcptSign?: string | null | undefined;
                     intrlData?: string | null | undefined;
                     curRcptNo?: string | null | undefined;
                     totRcptNo?: string | null | undefined;
                     sdcDateTime?: string | null | undefined;
                     sdcDateTimeDisplay?: string | null | undefined;
                     verificationUrl?: string | null | undefined;
+                    sdcId?: string | null | undefined;
+                    receiptLabel?: string | null | undefined;
+                    cuInvoiceNo?: string | null | undefined;
+                    intrlDataDashed?: string | null | undefined;
+                    rcptSignDashed?: string | null | undefined;
+                    scuDate?: string | null | undefined;
+                    scuTime?: string | null | undefined;
+                    tisReceiptNumber?: string | null | undefined;
+                    tisDate?: string | null | undefined;
+                    tisTime?: string | null | undefined;
+                    originalCuInvoiceNo?: string | null | undefined;
+                    itemCount?: number | null | undefined;
+                    salesTyCd?: string | null | undefined;
                 } | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listTransactions: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             limit?: number | undefined;
             offset?: number | undefined;
-            status?: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED" | undefined;
+            status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
         };
         output: {
             transactions: {
                 invoiceId: string;
-                method: "MPESA" | "OTHER" | "BANK_TRANSFER" | "CHEQUE" | "CASH" | "CARD";
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "REFUNDED" | "COMPLETED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -2868,6 +3695,204 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    refundInvoice: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            invoiceId: string;
+            reason: string;
+            note?: string | null | undefined;
+            rfdRsnCd?: "01" | "02" | "03" | "04" | "05" | "06" | undefined;
+        };
+        output: {
+            id: string;
+            status: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF";
+            currency: string;
+            dueDate: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+            issueDate: Date | null;
+            paidAt: Date | null;
+            sentAt: Date | null;
+            reminderSentAt: Date | null;
+            viewedAt: Date | null;
+            lineItems: {
+                position: number;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                name?: string | null | undefined;
+                description?: string | null | undefined;
+                quantity?: number | null | undefined;
+                unit?: string | null | undefined;
+                price?: string | null | undefined;
+                discount?: string | null | undefined;
+                total?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            }[];
+            transactions: {
+                invoiceId: string;
+                method: "BANK_TRANSFER" | "MPESA" | "CHEQUE" | "CASH" | "CARD" | "OTHER";
+                amount: string;
+                currency: string;
+                id: string;
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
+                paidAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+                reference?: string | null | undefined;
+                providerReference?: string | null | undefined;
+                notes?: string | null | undefined;
+                balanceBefore?: string | null | undefined;
+                balanceAfter?: string | null | undefined;
+                recordedBy?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                activityLogs?: {
+                    id: string;
+                    userId: string;
+                    action: string;
+                    createdAt: Date;
+                    description?: string | null | undefined;
+                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    ipAddress?: string | null | undefined;
+                    userAgent?: string | null | undefined;
+                }[] | undefined;
+            }[];
+            invoiceNumber?: string | null | undefined;
+            customerName?: string | null | undefined;
+            customerEmail?: string | null | undefined;
+            amount?: string | null | undefined;
+            teamId?: string | null | undefined;
+            teamName?: string | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+            customerId?: string | null | undefined;
+            subtotal?: string | null | undefined;
+            tax?: string | null | undefined;
+            taxPercentage?: number | null | undefined;
+            vat?: string | null | undefined;
+            discount?: string | null | undefined;
+            creditedAmount?: string | null | undefined;
+            creditBalance?: string | null | undefined;
+            amountPaid?: string | null | undefined;
+            amountRemaining?: string | null | undefined;
+            note?: string | null | undefined;
+            internalNote?: string | null | undefined;
+            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            creditNote?: {
+                invoiceId: string;
+                amount: string;
+                currency: string;
+                createdBy: string;
+                id: string;
+                status: "DRAFT" | "ISSUED" | "APPLIED" | "VOIDED";
+                issuedAt: Date | null;
+                appliedAt: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+                teamId?: string | null | undefined;
+                creditNumber?: string | null | undefined;
+                reason?: string | null | undefined;
+                note?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                updatedBy?: string | null | undefined;
+                activityLogs?: {
+                    id: string;
+                    userId: string;
+                    action: string;
+                    createdAt: Date;
+                    description?: string | null | undefined;
+                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    ipAddress?: string | null | undefined;
+                    userAgent?: string | null | undefined;
+                }[] | undefined;
+                kraRefundReasonCode?: string | null | undefined;
+                originalInvoiceNumber?: string | null | undefined;
+                kraInvoiceNumber?: string | null | undefined;
+                kraReceiptNumber?: string | null | undefined;
+                kraSignature?: string | null | undefined;
+                kraQrCode?: string | null | undefined;
+                kraVerifiedDate?: Date | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null | undefined;
+                kraError?: string | null | undefined;
+                kraSubmittedAt?: Date | null | undefined;
+                kraLastAttemptAt?: Date | null | undefined;
+                kraAttemptCount?: number | null | undefined;
+                kraVerificationUrl?: string | null | undefined;
+                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            } | null | undefined;
+            activityLogs?: {
+                id: string;
+                userId: string;
+                action: string;
+                createdAt: Date;
+                description?: string | null | undefined;
+                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                ipAddress?: string | null | undefined;
+                userAgent?: string | null | undefined;
+            }[] | undefined;
+            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            template?: Record<string, unknown> | unknown[] | null | undefined;
+            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            kraInvoiceNumber?: string | null | undefined;
+            kraReceiptNumber?: string | null | undefined;
+            kraSignature?: string | null | undefined;
+            kraQrCode?: string | null | undefined;
+            kraVerifiedDate?: Date | null | undefined;
+            kraError?: string | null | undefined;
+            kraSubmittedAt?: Date | null | undefined;
+            kraLastAttemptAt?: Date | null | undefined;
+            kraAttemptCount?: number | null | undefined;
+            kraVerificationUrl?: string | null | undefined;
+            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            etimsFiscal?: {
+                rcptSign?: string | null | undefined;
+                intrlData?: string | null | undefined;
+                curRcptNo?: string | null | undefined;
+                totRcptNo?: string | null | undefined;
+                sdcDateTime?: string | null | undefined;
+                sdcDateTimeDisplay?: string | null | undefined;
+                verificationUrl?: string | null | undefined;
+                sdcId?: string | null | undefined;
+                receiptLabel?: string | null | undefined;
+                cuInvoiceNo?: string | null | undefined;
+                intrlDataDashed?: string | null | undefined;
+                rcptSignDashed?: string | null | undefined;
+                scuDate?: string | null | undefined;
+                scuTime?: string | null | undefined;
+                tisReceiptNumber?: string | null | undefined;
+                tisDate?: string | null | undefined;
+                tisTime?: string | null | undefined;
+                originalCuInvoiceNo?: string | null | undefined;
+                itemCount?: number | null | undefined;
+                salesTyCd?: string | null | undefined;
+            } | null | undefined;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;
 /** For server-side PDF generation (e.g. Nisc auto-invoice email). Skips auth. */

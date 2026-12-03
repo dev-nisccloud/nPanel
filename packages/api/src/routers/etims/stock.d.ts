@@ -1,7 +1,16 @@
 export declare const etimsStockRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -14,18 +23,64 @@ export declare const etimsStockRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             success: boolean;
-            data: unknown;
-            errorMessage?: undefined;
+            data: {
+                itemList: {
+                    itemCd: string;
+                    itemNm: string;
+                    sarTyCd: string;
+                    sarNo: number | null;
+                    qty: string;
+                    ocrnDt: string;
+                    remark: string | null;
+                    createdAt: string;
+                }[];
+                stockList: {
+                    itemCd: string;
+                    itemNm: string;
+                    rsdQty: string | null;
+                    updatedAt: string;
+                }[];
+                kra: unknown;
+            };
         } | {
             success: boolean;
-            data: null;
-            errorMessage: string;
+            data: {
+                itemList: {
+                    itemCd: string;
+                    itemNm: string;
+                    sarTyCd: string;
+                    sarNo: number | null;
+                    qty: string;
+                    ocrnDt: string;
+                    remark: string | null;
+                    createdAt: string;
+                }[];
+                stockList: {
+                    itemCd: string;
+                    itemNm: string;
+                    rsdQty: string | null;
+                    updatedAt: string;
+                }[];
+                kra?: undefined;
+            };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Record stock in/out transaction.
      * POST /insertStockIO
+     *
+     * Must succeed before saveStockMaster. KRA: "Stock IO is empty, consider adding items to the stock IO first."
      */
     sendStockIO: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -70,18 +125,31 @@ export declare const etimsStockRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             success: boolean;
-            data: unknown;
-            errorMessage?: undefined;
-        } | {
-            success: boolean;
             data: null;
             errorMessage: string;
+        } | {
+            success: boolean;
+            data: unknown;
+            errorMessage?: undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update the stock master record with current on-hand quantity.
      * POST /saveStockMaster
+     *
+     * KRA requires a stock I/O row first. If master is called first (Gava dashboard order),
+     * seed an adjustment-in I/O for that item, then retry master.
      */
     saveStockMaster: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -104,5 +172,15 @@ export declare const etimsStockRouter: import("@trpc/server").TRPCBuiltRouter<{
             errorMessage: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

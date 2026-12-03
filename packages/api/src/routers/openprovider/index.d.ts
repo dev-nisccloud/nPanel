@@ -1,7 +1,16 @@
 export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -10,7 +19,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
     auth: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         login: import("@trpc/server").TRPCMutationProcedure<{
@@ -28,6 +46,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         validateToken: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -39,6 +67,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getStatus: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -49,6 +87,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -57,7 +105,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
     tlds: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getTlds: import("@trpc/server").TRPCQueryProcedure<{
@@ -72,6 +129,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
             } | undefined;
             output: any;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getTldsPost: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -98,6 +165,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getPopularTlds: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -115,6 +192,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getTldByExtension: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -129,6 +216,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         searchTlds: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -150,6 +247,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -158,7 +265,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
     domains: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         checkAvailability: import("@trpc/server").TRPCQueryProcedure<{
@@ -177,6 +293,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
             };
             output: any;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         register: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -221,6 +347,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         transfer: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -256,6 +392,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         search: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -304,6 +450,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -369,6 +525,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -405,6 +571,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         renew: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -426,6 +602,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getAuthCode: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -442,6 +628,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         resetAuthCode: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -459,6 +655,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -479,6 +685,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         restore: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -496,6 +712,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getPricing: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -503,7 +729,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                     name: string;
                     extension: string;
                 };
-                operation: "create" | "renew" | "transfer" | "restore";
+                operation: "create" | "transfer" | "renew" | "restore";
                 period?: number | undefined;
                 additional_data?: {
                     idn_script?: string | undefined;
@@ -541,11 +767,21 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 meta: {
                     priced_at: string;
                     domain: string;
-                    operation: "create" | "renew" | "transfer" | "restore";
+                    operation: "create" | "transfer" | "renew" | "restore";
                     period: number;
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getAdditionalData: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -567,6 +803,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getCustomerAdditionalData: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -590,6 +836,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         completeTransferFoaConfirmation: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -603,6 +859,95 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        getHandles: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                domainId: number;
+            };
+            output: {
+                owner: string;
+                admin: string;
+                tech: string;
+                billing: string;
+                support: {
+                    owner: boolean;
+                    admin: boolean;
+                    tech: boolean;
+                    billing: boolean;
+                };
+                tradeAvailable: boolean | null;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        updateContact: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                domainId: number;
+                domain: string;
+                intent: "replace" | "update";
+                contact: {
+                    first_name: string;
+                    last_name: string;
+                    email: string;
+                    phone: string;
+                    street: string;
+                    city: string;
+                    zipcode: string;
+                    country: string;
+                    company_name?: string | undefined;
+                    fax?: string | undefined;
+                    number?: string | undefined;
+                    state?: string | undefined;
+                };
+                applyToAll?: boolean | undefined;
+                role?: "owner" | "admin" | "tech" | "billing" | undefined;
+                teamSlug?: string | undefined;
+            };
+            output: {
+                success: boolean;
+                method: "replace";
+                handle: string;
+                usedTrade: boolean;
+                emailVerificationStarted: boolean;
+                split: boolean;
+            } | {
+                success: boolean;
+                method: "update";
+                handle: string;
+                emailVerificationStarted: boolean;
+                split: boolean;
+                usedTrade: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -611,7 +956,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
     customers: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         create: import("@trpc/server").TRPCMutationProcedure<{
@@ -649,6 +1003,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         search: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -681,6 +1045,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -718,6 +1092,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getByHandle: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -737,6 +1121,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         searchByEmail: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -764,6 +1158,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         searchByCompany: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -791,6 +1195,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getAll: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -817,6 +1231,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         completeContactEmailVerification: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -830,6 +1254,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         startEmailVerification: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -850,6 +1284,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         checkEmailVerificationStatus: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -872,6 +1316,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -880,7 +1334,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
     dns: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         createZone: import("@trpc/server").TRPCMutationProcedure<{
@@ -914,6 +1377,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         searchZones: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -955,6 +1428,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getZone: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -990,6 +1473,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 message?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateZone: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1030,6 +1523,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         deleteZone: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1047,6 +1550,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         addRecords: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1071,6 +1584,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateRecords: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1095,6 +1618,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         removeRecords: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1119,6 +1652,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getAllZones: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -1157,6 +1700,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -1165,7 +1718,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
     reseller: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getInfo: import("@trpc/server").TRPCQueryProcedure<{
@@ -1179,6 +1741,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 data: any;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getBalance: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -1188,6 +1760,16 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 currency: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -1241,5 +1823,15 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

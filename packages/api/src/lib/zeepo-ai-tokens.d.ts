@@ -1,3 +1,4 @@
+export declare const ZEEPO_AI_AGENCY_ADJUSTMENT_OPERATION = "agency_adjustment";
 export declare function isZeepoAiAgencyUser(role: string | null | undefined): boolean;
 declare function formatTokenBalance(n: number): string;
 export type ZeepoAiTokenBalanceResult = {
@@ -68,15 +69,14 @@ export declare function listZeepoAiTokenLedger(params: {
     limit?: number;
 }): Promise<{
     id: string;
-    createdAt: Date;
     description: string | null;
-    modelId: string | null;
+    createdAt: Date;
+    balanceAfter: string;
     operationType: string;
+    modelId: string | null;
     direction: string;
     tokens: string;
-    balanceAfter: string;
 }[]>;
-export declare const ZEEPO_AI_AGENCY_ADJUSTMENT_OPERATION = "agency_adjustment";
 export type ZeepoAiWalletForSubscription = {
     subscriptionId: string;
     subscriptionUsageId: string;

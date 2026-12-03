@@ -1,8 +1,17 @@
-import { Download, NiscBackupListResponse } from "../../types/nisc-backup";
+import { Download } from "../../types/nisc-backup";
 export declare const niscBackupDownloadsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
@@ -13,8 +22,21 @@ export declare const niscBackupDownloadsRouter: import("@trpc/server").TRPCBuilt
             orderby?: string | undefined;
             order?: "asc" | "desc" | undefined;
         };
-        output: NiscBackupListResponse<Download>;
+        output: {
+            downloads: Download[];
+            total: number;
+        };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -22,6 +44,16 @@ export declare const niscBackupDownloadsRouter: import("@trpc/server").TRPCBuilt
         };
         output: Download;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     manageNotes: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -30,6 +62,16 @@ export declare const niscBackupDownloadsRouter: import("@trpc/server").TRPCBuilt
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Queue a full backup snapshot for download (NiscBackup Downloads API shape). */
     queueSnapshot: import("@trpc/server").TRPCMutationProcedure<{
@@ -38,5 +80,15 @@ export declare const niscBackupDownloadsRouter: import("@trpc/server").TRPCBuilt
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

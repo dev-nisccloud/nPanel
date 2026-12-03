@@ -23,6 +23,8 @@ export const emailCampaignStatusSchema = z.enum([
 export const audienceContactStatusSchema = z.enum([
     "SUBSCRIBED",
     "UNSUBSCRIBED",
+    "BOUNCED",
+    "COMPLAINED",
 ]);
 export const emailEventTypeSchema = z.enum([
     "email_bounced",

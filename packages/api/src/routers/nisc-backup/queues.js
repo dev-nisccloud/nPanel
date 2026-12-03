@@ -1,18 +1,23 @@
 import { protectedProcedure, router } from "../../trpc";
 import { NiscBackupListResponse, QueueGroup, QueueItem, QueuePriority } from "../../types/nisc-backup";
 import { z } from "zod";
-import { extractList, idSchema, niscBackupCall, niscBackupCallSafe, NISC_BACKUP_QUEUE_TYPE_RESTORE, listSchema, queueItemSchema, } from "./_helpers";
+import { buildAddQueueItemsParams, extractList, idSchema, jetBackupNewestFirst, niscBackupCall, niscBackupCallSafe, NISC_BACKUP_QUEUE_TYPE_RESTORE, listSchema, queueItemSchema, restoreQueueOptionsSchema, sortByDateDesc, } from "./_helpers";
 export const niscBackupQueuesRouter = router({
-    /** Queue a full backup snapshot for restore (NiscBackup Queues API shape). */
+    /** Queue a backup snapshot for restore. Omit `items` for a full-account restore. */
     queueSnapshot: protectedProcedure
         .input(z.object({
         snapshot_id: z.string(),
-    }))
+        items: z.array(z.string()).optional(),
+    }).merge(restoreQueueOptionsSchema))
         .mutation(async ({ input }) => {
-        return niscBackupCall("addQueueItems", {
+        return niscBackupCall("addQueueItems", buildAddQueueItemsParams({
             type: NISC_BACKUP_QUEUE_TYPE_RESTORE,
             snapshot_id: input.snapshot_id,
-        });
+            items: input.items,
+            merge: input.merge,
+            terminate: input.terminate,
+            suspend: input.suspend,
+        }));
     }),
     addItems: protectedProcedure
         .input(z.object({
@@ -38,7 +43,7 @@ export const niscBackupQueuesRouter = router({
         const groups = [];
         const errors = [];
         for (const queueType of types) {
-            const result = await niscBackupCallSafe("listQueueGroups", { ...rest, type: queueType });
+            const result = await niscBackupCallSafe("listQueueGroups", { ...jetBackupNewestFirst(rest, "created"), type: queueType });
             if (result.success) {
                 groups.push(...extractList(result.data, ["groups", "items", "queue_groups"]));
             }
@@ -46,7 +51,8 @@ export const niscBackupQueuesRouter = router({
                 errors.push(result.message);
             }
         }
-        if (groups.length === 0 && errors.length > 0) {
+        const sorted = sortByDateDesc(groups, (group) => group.created);
+        if (sorted.length === 0 && errors.length > 0) {
             return {
                 groups: [],
                 total: 0,
@@ -54,8 +60,8 @@ export const niscBackupQueuesRouter = router({
             };
         }
         return {
-            groups,
-            total: groups.length,
+            groups: sorted,
+            total: sorted.length,
             warning: errors.length > 0 ? errors[0] : undefined,
         };
     }),

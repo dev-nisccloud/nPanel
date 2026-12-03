@@ -1,4 +1,4 @@
-import { eq } from "@npanel/db";
+import { eq, inArray } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice } from "@npanel/db/schema/invoicing";
 import { niscOrder } from "@npanel/db/schema/nisc-orders";
@@ -38,7 +38,7 @@ function normalizeTaxBand(value) {
     }
     return "B";
 }
-function readMainProductIdFromLineMetadata(metadata) {
+export function readMainProductIdFromLineMetadata(metadata) {
     if (!metadata || typeof metadata !== "object")
         return null;
     const meta = metadata;
@@ -298,7 +298,7 @@ export async function buildKraSalesTransactionForInvoice(invoiceId) {
         salesSttsCd: "02",
         cfmDt: dt14,
         salesDt,
-        stockRlsDt: dt14,
+        stockRlsDt: null,
         totItemCnt: itemList.length,
         ...taxBands,
         totAmt: taxBands.totTaxblAmt,
@@ -404,7 +404,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         salesSttsCd: "02",
         cfmDt: dt14,
         salesDt,
-        stockRlsDt: dt14,
+        stockRlsDt: null,
         rfdDt: dt14,
         rfdRsnCd: rfdRsnCd,
         totItemCnt: itemList.length,
@@ -425,6 +425,35 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         itemList,
     };
     return { ok: true, transaction };
+}
+/** Copy the product's KRA tax band onto line metadata when the line does not already have one. */
+export async function stampInvoiceLineProductTaxBands(lineItems) {
+    const ids = new Set();
+    for (const item of lineItems) {
+        const id = readMainProductIdFromLineMetadata(item.metadata);
+        if (id)
+            ids.add(id);
+    }
+    if (ids.size === 0)
+        return;
+    const products = await db.query.niscProduct.findMany({
+        where: inArray(niscProduct.id, [...ids]),
+        columns: { id: true, etimsTaxTyCd: true },
+    });
+    const taxByProductId = new Map(products.map((product) => [product.id, product.etimsTaxTyCd]));
+    for (const item of lineItems) {
+        const productId = readMainProductIdFromLineMetadata(item.metadata);
+        const band = productId ? taxByProductId.get(productId) : null;
+        if (!productId || !band)
+            continue;
+        const meta = item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
+            ? { ...item.metadata }
+            : {};
+        if (typeof meta.etimsTaxTyCd === "string" && meta.etimsTaxTyCd.trim())
+            continue;
+        meta.etimsTaxTyCd = band;
+        item.metadata = meta;
+    }
 }
 /** Main nisc product id on the invoice line (service; add-ons roll into line total). */
 export function buildNiscInvoiceLineMetadata(input) {

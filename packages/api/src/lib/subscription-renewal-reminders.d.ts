@@ -6,24 +6,6 @@ export declare const RENEWAL_REMINDER_DEDUPE_HOURS = 23;
 export declare const RENEWAL_REMINDER_STALE_MS: number;
 export declare const SUBSCRIPTION_RENEWAL_REMINDERS_JOB_KEY: "subscription-renewal-reminders";
 export declare const RENEWAL_REMINDER_CRON_DISABLED_MESSAGE = "Cron is off";
-export declare function isRenewalReminderCronEnabled(): Promise<boolean>;
-export declare function getRenewalReminderCronSetting(): Promise<{
-    enabled: boolean;
-    updatedAt: Date | null;
-    updatedByUserId: string | null;
-}>;
-export declare function setRenewalReminderCronEnabled(enabled: boolean, userId: string): Promise<{
-    enabled: boolean;
-    changed: boolean;
-}>;
-export declare function listRenewalReminderCronActivity(limit?: number): Promise<{
-    id: string;
-    action: string;
-    createdAt: Date;
-    userId: string | null;
-    userName: string | null;
-    userEmail: string | null;
-}[]>;
 export type SubscriptionRenewalRemindersPayload = {
     offset?: number;
     limit?: number;
@@ -62,10 +44,30 @@ export declare function createRenewalReminderRun(opts: {
     triggeredByUserId?: string | null;
     qstashMessageId?: string | null;
 }): Promise<string>;
+export declare function isRenewalReminderCronEnabled(): Promise<boolean>;
+export declare function getRenewalReminderCronSetting(): Promise<{
+    enabled: boolean;
+    updatedAt: Date | null;
+    updatedByUserId: string | null;
+}>;
+export declare function setRenewalReminderCronEnabled(enabled: boolean, userId: string): Promise<{
+    enabled: boolean;
+    changed: boolean;
+}>;
+export declare function listRenewalReminderCronActivity(limit?: number): Promise<{
+    id: string;
+    action: string;
+    createdAt: Date;
+    userId: string | null;
+    userName: string | null;
+    userEmail: string | null;
+}[]>;
 /**
- * Scan every client subscription: sync dates, set ACTIVE/EXPIRED from those dates,
- * and send renewal reminder emails for rows expired or due within {@link RENEWAL_REMINDER_WINDOW_DAYS}.
- * Persists run + per-subscription item logs.
+ * Scan client subscriptions except Zeepo AI and Zeepo AI Agent: sync dates (expiry is
+ * canonical; next renewal mirrors it; missing dates are backfilled from subscription date +
+ * billing cycle), set ACTIVE/EXPIRED from those dates, and send renewal reminder emails for
+ * rows expired or due within {@link RENEWAL_REMINDER_WINDOW_DAYS}. Persists run +
+ * per-subscription item logs.
  */
 export declare function processSubscriptionRenewalReminders(opts?: SubscriptionRenewalRemindersPayload): Promise<SubscriptionRenewalRemindersResult>;
 export declare function markRenewalReminderContinuationFailed(runId: string, error: string): Promise<void>;
