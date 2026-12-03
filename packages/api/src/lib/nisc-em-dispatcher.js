@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { getRedisClient } from "./redis";
 import { getSesSendQuotaSnapshot } from "./ses-quota";
 import { getSesClient, sendSesRawEmail } from "./ses-client";
+import { authorizeDispatchRun, syncOutreachActionsForCampaign } from "./ai-action-service";
 // =============================================================================
 // Constants
 // =============================================================================
@@ -287,6 +288,95 @@ function isRetryableSesError(error) {
         return true;
     return false;
 }
+/**
+ * How to treat a failed SendRawEmail call:
+ *  - "uncertain": the request may have reached SES (connection reset or timed out without an
+ *    HTTP response). Resending could deliver twice, so the row is held for reconciliation.
+ *  - "retryable": SES answered with a throttle or 5xx, or the connection never opened.
+ *  - "permanent": SES rejected the message.
+ */
+export function classifySesFailure(error) {
+    if (error && typeof error === "object") {
+        const anyErr = error;
+        const hasResponse = Boolean(anyErr.$metadata?.httpStatusCode);
+        if (!hasResponse) {
+            const tokens = [anyErr.name, anyErr.code, anyErr.errno?.toString(), anyErr.message]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+            const neverConnected = ["enotfound", "eai_again", "econnrefused", "enetunreach"].some((t) => tokens.includes(t));
+            const maybeDelivered = !neverConnected &&
+                ["timeout", "timedout", "econnreset", "socket hang up", "epipe", "econnaborted", "network error", "aborted"].some((t) => tokens.includes(t));
+            if (maybeDelivered)
+                return "uncertain";
+        }
+    }
+    return isRetryableSesError(error) ? "retryable" : "permanent";
+}
+/**
+ * Rows handed to SES whose result was never recorded (worker crashed, or the SENT write failed)
+ * become UNCERTAIN after the visibility timeout instead of being sent again.
+ */
+async function markStaleAttemptsUncertain(campaignId, now) {
+    const staleCutoff = new Date(now.getTime() - STALE_SENDING_RECLAIM_MS);
+    const res = await db.execute(sql `
+    update nisc_em_email
+       set status = 'UNCERTAIN',
+           error_message = 'Sent to the provider but the result was not recorded. Not resent automatically.',
+           updated_at = ${now}
+     where campaign_id = ${campaignId}
+       and status = 'SENDING'
+       and ses_message_id is null
+       and send_attempted_at is not null
+       and send_attempted_at <= ${staleCutoff}
+  `);
+    return Number(res.rowCount ?? 0);
+}
+/**
+ * Re-checks suppression and unsubscribes immediately before sending. Rows for suppressed or
+ * unsubscribed addresses are marked SUPPRESSED and are not sent. Returns the ids that may send.
+ */
+async function filterSuppressed(teamId, batch, now) {
+    if (batch.length === 0)
+        return new Set();
+    const emails = [...new Set(batch.map((b) => b.toEmail.trim().toLowerCase()))];
+    const emailList = sql.join(emails.map((e) => sql `${e}`), sql `, `);
+    const res = await db.execute(sql `
+    select lower(s.email) as email
+      from nisc_em_suppression s
+     where lower(s.email) in (${emailList})
+       and (s.team_id is null ${teamId ? sql `or s.team_id = ${teamId}` : sql ``})
+    union
+    select lower(c.email) as email
+      from nisc_em_contact c
+      join nisc_em_audience a on a.id = c.audience_id
+     where lower(c.email) in (${emailList})
+       and ${teamId ? sql `a.team_id = ${teamId}` : sql `false`}
+       and (c.status <> 'SUBSCRIBED' or c.unsubscribed_at is not null)
+  `);
+    const blocked = new Set(res.rows.map((r) => r.email));
+    const blockedIds = batch.filter((b) => blocked.has(b.toEmail.trim().toLowerCase())).map((b) => b.id);
+    if (blockedIds.length > 0) {
+        await db
+            .update(niscEmEmail)
+            .set({
+            status: "SUPPRESSED",
+            errorMessage: "Skipped: the address is suppressed or unsubscribed.",
+            updatedAt: now,
+        })
+            .where(and(inArray(niscEmEmail.id, blockedIds), eq(niscEmEmail.status, "SENDING")));
+    }
+    return new Set(batch.filter((b) => !blocked.has(b.toEmail.trim().toLowerCase())).map((b) => b.id));
+}
+/** Records that this row is about to go to SES. Returns false if the row is no longer ours. */
+async function markSendAttempt(emailId, now) {
+    const rows = await db
+        .update(niscEmEmail)
+        .set({ sendAttemptedAt: now, updatedAt: now })
+        .where(and(eq(niscEmEmail.id, emailId), eq(niscEmEmail.status, "SENDING")))
+        .returning({ id: niscEmEmail.id });
+    return rows.length > 0;
+}
 // =============================================================================
 // TTL lease lock (replaces session advisory lock)
 // =============================================================================
@@ -362,7 +452,7 @@ async function claimQueuedEmails(params) {
       join ${niscEmCampaign} c on c.id = e.campaign_id
       where (
               e.status = 'QUEUED'
-              or (e.status = 'SENDING' and e.updated_at <= ${staleCutoff})
+              or (e.status = 'SENDING' and e.send_attempted_at is null and e.updated_at <= ${staleCutoff})
             )
         and c.id = ${campaignId}
         and (
@@ -402,7 +492,7 @@ async function countEligiblePending(now, campaignId) {
     join ${niscEmCampaign} c on c.id = e.campaign_id
     where (
             e.status = 'QUEUED'
-            or (e.status = 'SENDING' and e.updated_at <= ${staleCutoff})
+            or (e.status = 'SENDING' and e.send_attempted_at is null and e.updated_at <= ${staleCutoff})
           )
       and c.id = ${campaignId}
       and (
@@ -513,6 +603,7 @@ async function writeFailureStatus(emailId, retryable, message, now) {
                 .update(niscEmEmail)
                 .set({
                 status: retryable ? "QUEUED" : "FAILED",
+                ...(retryable ? { sendAttemptedAt: null } : {}),
                 errorMessage: message.slice(0, 2000),
                 updatedAt: now,
             })
@@ -549,6 +640,7 @@ async function requeueUnattemptedBatchEmails(emailIds, now) {
         .update(niscEmEmail)
         .set({
         status: "QUEUED",
+        sendAttemptedAt: null,
         updatedAt: now,
     })
         .where(inArray(niscEmEmail.id, emailIds));
@@ -569,7 +661,7 @@ async function updateCampaignStatuses(campaignId) {
         sentCount: sql `count(*) filter (
         where ${niscEmEmail.status} in ('SENT', 'DELIVERED', 'OPENED', 'CLICKED', 'BOUNCED', 'COMPLAINED')
       )`,
-        failedCount: sql `count(*) filter (where ${niscEmEmail.status} = 'FAILED')`,
+        failedCount: sql `count(*) filter (where ${niscEmEmail.status} in ('FAILED', 'UNCERTAIN'))`,
     })
         .from(niscEmEmail)
         .where(eq(niscEmEmail.campaignId, campaignId))
@@ -610,6 +702,30 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
     const debugNow = new Date();
     const eligibleQueuedCountAtStart = await countEligibleQueuedEmails(debugNow, campaignId);
     const eligibleByStatusAtStart = await countEligibleEmailsByStatus(debugNow, campaignId);
+    const gate = await authorizeDispatchRun(campaignId);
+    if (!gate.allowed) {
+        console.warn(JSON.stringify({ msg: "nisc_em_dispatch_policy_blocked", campaignId, code: gate.code }));
+        return {
+            result: { ran: false, reason: "POLICY_BLOCKED", code: gate.code, message: gate.message },
+            debug: {
+                startedAt: startedAt.toISOString(),
+                maxRuntimeMs,
+                claimBatchSize,
+                ratePerSecond: 0,
+                rateLimiterMode: "redis_global",
+                lockHolder: null,
+                quota: { maxSendRate: 0, max24HourSend: 0, sentLast24Hours: 0 },
+                queue: {
+                    eligibleQueuedCountAtStart,
+                    eligibleQueuedCountAtEnd: eligibleQueuedCountAtStart,
+                    eligibleByStatusAtStart,
+                    eligibleByStatusAtEnd: eligibleByStatusAtStart,
+                },
+                errors: { byMessage: [] },
+                warnings: [`policy_blocked:${gate.code}`],
+            },
+        };
+    }
     const lockKey = buildLeaseKey(campaignId);
     const holder = `${process.pid}-${randomUUID()}`;
     const lockOk = await tryAcquireLease(lockKey, holder, new Date());
@@ -662,6 +778,9 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
     let consecutiveThrottleCount = 0;
     let lastStatusFlushMs = startedMs;
     try {
+        const markedUncertain = await markStaleAttemptsUncertain(campaignId, new Date());
+        if (markedUncertain > 0)
+            warnings.push(`marked_uncertain:${markedUncertain}`);
         const sesQuota = await getSesSendQuotaSnapshot();
         const envRate = envInt("NISC_EM_MAX_SEND_RATE");
         const configuredRate = envRate && envRate > 0 ? envRate : 14;
@@ -683,6 +802,7 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
                 where: (tbl, { inArray }) => inArray(tbl.id, campaignIds),
                 columns: {
                     id: true,
+                    teamId: true,
                     subject: true,
                     fromEmail: true,
                     fromName: true,
@@ -692,6 +812,7 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
                 },
             });
             const campaignById = new Map(campaigns.map((c) => [c.id, c]));
+            const sendable = await filterSuppressed(campaignById.get(campaignId)?.teamId ?? null, batch, new Date());
             let cutShortAtIndex = null;
             for (let i = 0; i < batch.length; i++) {
                 if (Date.now() - startedMs >= maxRuntimeMs) {
@@ -699,6 +820,8 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
                     break;
                 }
                 const email = batch[i];
+                if (!sendable.has(email.id))
+                    continue;
                 const campaign = campaignById.get(email.campaignId);
                 if (!campaign) {
                     permanentlyFailed += 1;
@@ -717,6 +840,18 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
                 // ---------------------------------------------------------------------
                 // SES send   isolate so DB write errors can't be classified as SES errors
                 // ---------------------------------------------------------------------
+                let attemptMarked = false;
+                try {
+                    attemptMarked = await markSendAttempt(email.id, new Date());
+                }
+                catch {
+                    attemptMarked = false;
+                }
+                if (!attemptMarked) {
+                    await requeueUnattemptedBatchEmails([email.id], new Date()).catch(() => { });
+                    requeued += 1;
+                    continue;
+                }
                 let sesResponse;
                 try {
                     try {
@@ -769,8 +904,22 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
                 else {
                     const err = sesResponse.error;
                     const msg = err instanceof Error ? err.message : "Unknown SES send error";
-                    const retryable = isRetryableSesError(err);
+                    const disposition = classifySesFailure(err);
+                    const retryable = disposition === "retryable";
                     errorCounts.set(msg, (errorCounts.get(msg) ?? 0) + 1);
+                    if (disposition === "uncertain") {
+                        await db
+                            .update(niscEmEmail)
+                            .set({
+                            status: "UNCERTAIN",
+                            errorMessage: `Provider outcome unknown: ${msg}`.slice(0, 2000),
+                            updatedAt: new Date(),
+                        })
+                            .where(eq(niscEmEmail.id, email.id))
+                            .catch(() => { });
+                        warnings.push(`uncertain:${email.id}`);
+                        continue;
+                    }
                     if (retryable) {
                         throttled += 1;
                         requeued += 1;
@@ -822,9 +971,21 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
         catch (err) {
             warnings.push(`final_rollup_failed:${err instanceof Error ? err.message : String(err)}`);
         }
+        try {
+            await syncOutreachActionsForCampaign(campaignId, { kind: "worker" });
+        }
+        catch (err) {
+            warnings.push(`action_sync_failed:${err instanceof Error ? err.message : String(err)}`);
+        }
         const eligibleQueuedCountAtEnd = await countEligibleQueuedEmails(new Date(), campaignId);
         const eligibleByStatusAtEnd = await countEligibleEmailsByStatus(new Date(), campaignId);
         const remainingEligible = await countEligiblePending(new Date(), campaignId);
+        const sweepRes = await db.execute(sql `
+      select count(*)::int as n from nisc_em_email
+       where campaign_id = ${campaignId} and status = 'SENDING'
+         and send_attempted_at is not null and ses_message_id is null
+    `);
+        const awaitingSweep = Number(sweepRes.rows[0]?.n ?? 0);
         return {
             result: {
                 ran: true,
@@ -836,6 +997,7 @@ export async function dispatchNiscEmEmailQueueWithDebug(params) {
                 elapsedMs: Date.now() - startedMs,
                 workRemaining: remainingEligible > 0,
                 remainingEligible,
+                awaitingSweep,
             },
             debug: {
                 startedAt: startedAt.toISOString(),

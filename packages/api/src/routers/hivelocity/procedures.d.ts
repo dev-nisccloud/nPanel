@@ -1,5 +1,6 @@
 export declare const hivelocityProcedure: import("@trpc/server").TRPCProcedureBuilder<import("../..").Context, object, {
     ipAddress: string | null | undefined;
+    userAgent: string | null;
     session: {
         user: import("../..").SessionUser;
         session: {
@@ -26,4 +27,17 @@ export declare const hivelocityProcedure: import("@trpc/server").TRPCProcedureBu
     req: import("hono").HonoRequest<any, unknown>;
     getCookie: (name: string) => string | undefined;
     setCookie: (name: string, value: string, options?: import("../../context").CookieOptions) => void;
-}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false>;
+    db: import("drizzle-orm/node-postgres").NodePgDatabase<typeof import("@npanel/db/schema")> & {
+        $client: import("pg").Pool;
+    };
+    ip: string | null;
+}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, {
+    message: string;
+    data: {
+        stack: string | undefined;
+        code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+        httpStatus: number;
+        path?: string;
+    };
+    code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+}>;

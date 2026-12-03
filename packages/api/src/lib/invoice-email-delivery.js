@@ -1,19 +1,10 @@
 import * as crypto from "crypto";
-import { TRPCError } from "@trpc/server";
 import { generateInvoicePdfBuffer } from "./generate-invoice-pdf";
 import { getInvoiceDetailForPdf } from "./invoice-for-pdf";
-import { ensureInvoiceKraSyncedForDelivery, } from "./invoice-kra-sync";
-import { invoiceRequiresKraSyncBeforeEmail, isInvoiceKraSynced } from "./invoice-kra-status";
+import { isInvoiceKraSynced } from "./invoice-kra-status";
 import { sanitizeInvoicePdfFilename } from "./invoice-pdf-data";
 export async function prepareInvoiceEmailDelivery(dbClient, invoiceId) {
-    let invoiceDetail = await getInvoiceDetailForPdf(dbClient, invoiceId);
-    if (invoiceRequiresKraSyncBeforeEmail(invoiceDetail.kraStatus)) {
-        const kraResult = await ensureInvoiceKraSyncedForDelivery(invoiceId);
-        if (!kraResult.ok) {
-            throw kraSyncPreconditionError(kraResult);
-        }
-        invoiceDetail = await getInvoiceDetailForPdf(dbClient, invoiceId);
-    }
+    const invoiceDetail = await getInvoiceDetailForPdf(dbClient, invoiceId);
     const pdfBuffer = await generateInvoicePdfBuffer(invoiceDetail);
     const pdfFilename = sanitizeInvoicePdfFilename(invoiceDetail.invoiceNumber ?? "Invoice");
     return {
@@ -22,13 +13,6 @@ export async function prepareInvoiceEmailDelivery(dbClient, invoiceId) {
         pdfFilename,
         kraSynced: isInvoiceKraSynced(invoiceDetail.kraStatus),
     };
-}
-function kraSyncPreconditionError(result) {
-    return new TRPCError({
-        code: "PRECONDITION_FAILED",
-        message: `Invoice must be synced to KRA eTIMS before email can be sent. ${result.reason}`,
-        cause: { kraStatus: result.kraStatus, reason: result.reason },
-    });
 }
 const stripHeaderUnsafe = (value) => value.replace(/[\r\n]+/g, " ").trim();
 const toRfc2047Utf8 = (value) => {

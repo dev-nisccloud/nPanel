@@ -1,3 +1,4 @@
+import type { TeamPermissionGrantedAccess, TeamPermissionKey } from "../team-permissions/catalog";
 export declare function isAgencyUserRole(role: string | null | undefined): boolean;
 /**
  * Agency staff may act on any Plesk webspace. Customers must have a linked
@@ -8,4 +9,6 @@ export declare function assertCanAccessPleskSite(params: {
     userId: string;
     role: string | null | undefined;
     teamId?: string;
+    key?: TeamPermissionKey;
+    access?: TeamPermissionGrantedAccess;
 }): Promise<void>;

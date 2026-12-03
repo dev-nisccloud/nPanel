@@ -7,6 +7,8 @@ export declare const invoiceStatusSchema: z.ZodEnum<{
     DRAFT: "DRAFT";
     SENT: "SENT";
     CANCELLED: "CANCELLED";
+    REFUNDED: "REFUNDED";
+    UNPAID: "UNPAID";
     PARTIALLY_PAID: "PARTIALLY_PAID";
     PAID: "PAID";
     OVERDUE: "OVERDUE";
@@ -39,10 +41,10 @@ export type CreditNoteStatusType = z.infer<typeof creditNoteStatusSchema>;
 export declare const invoiceKraStatusSchema: z.ZodEnum<{
     PENDING: "PENDING";
     NOT_APPLICABLE: "NOT_APPLICABLE";
+    SYNCED: "SYNCED";
     FAILED: "FAILED";
     SKIPPED: "SKIPPED";
     SUBMITTING: "SUBMITTING";
-    SYNCED: "SYNCED";
     VERIFIED: "VERIFIED";
 }>;
 export type InvoiceKraStatusType = z.infer<typeof invoiceKraStatusSchema>;
@@ -54,13 +56,26 @@ export declare const nullableJsonSchema: z.ZodNullable<z.ZodOptional<z.ZodUnion<
 export declare const nullableDateInputSchema: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
 /** KRA eTIMS fiscal footer + verification URL (customer-safe when synced). */
 export declare const etimsFiscalFieldsSchema: z.ZodObject<{
-    rcptSign: z.ZodString;
+    rcptSign: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     intrlData: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     curRcptNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     totRcptNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     sdcDateTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     sdcDateTimeDisplay: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     verificationUrl: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    sdcId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    receiptLabel: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    cuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    intrlDataDashed: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    rcptSignDashed: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    scuDate: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    scuTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    tisReceiptNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    tisDate: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    tisTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    originalCuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    itemCount: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    salesTyCd: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, z.core.$strip>;
 export type EtimsFiscalFieldsType = z.infer<typeof etimsFiscalFieldsSchema>;
 export declare const invoiceKraFieldsSchema: z.ZodObject<{
@@ -72,10 +87,10 @@ export declare const invoiceKraFieldsSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -272,10 +287,10 @@ export declare const creditNoteOutputSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -306,10 +321,10 @@ export declare const creditNoteSummarySchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     originalInvoiceNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -351,10 +366,10 @@ export declare const creditNoteListResponseSchema: z.ZodObject<{
         kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
             PENDING: "PENDING";
             NOT_APPLICABLE: "NOT_APPLICABLE";
+            SYNCED: "SYNCED";
             FAILED: "FAILED";
             SKIPPED: "SKIPPED";
             SUBMITTING: "SUBMITTING";
-            SYNCED: "SYNCED";
             VERIFIED: "VERIFIED";
         }>>>;
         originalInvoiceNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -404,10 +419,10 @@ export declare const creditNoteDetailSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -442,14 +457,28 @@ export declare const creditNoteDetailSchema: z.ZodObject<{
     taxPercentage: z.ZodNullable<z.ZodOptional<z.ZodCoercedNumber<unknown>>>;
     note: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     etimsFiscal: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-        rcptSign: z.ZodString;
+        rcptSign: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         intrlData: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         curRcptNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         totRcptNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         sdcDateTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         sdcDateTimeDisplay: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         verificationUrl: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        sdcId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        receiptLabel: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        cuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        intrlDataDashed: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        rcptSignDashed: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        scuDate: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        scuTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        tisReceiptNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        tisDate: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        tisTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        originalCuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        itemCount: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        salesTyCd: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     }, z.core.$strip>>>;
+    originalCuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, z.core.$strip>;
 export type CreditNoteDetail = z.infer<typeof creditNoteDetailSchema>;
 export declare const issueCreditNoteInputSchema: z.ZodObject<{
@@ -466,6 +495,20 @@ export declare const issueCreditNoteInputSchema: z.ZodObject<{
     note: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, z.core.$strip>;
 export type IssueCreditNoteInput = z.infer<typeof issueCreditNoteInputSchema>;
+export declare const refundInvoiceInputSchema: z.ZodObject<{
+    invoiceId: z.ZodString;
+    reason: z.ZodString;
+    note: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    rfdRsnCd: z.ZodOptional<z.ZodEnum<{
+        "01": "01";
+        "02": "02";
+        "03": "03";
+        "04": "04";
+        "05": "05";
+        "06": "06";
+    }>>;
+}, z.core.$strip>;
+export type RefundInvoiceInput = z.infer<typeof refundInvoiceInputSchema>;
 /**
  * Core invoice schemas.
  */
@@ -490,6 +533,8 @@ export declare const invoiceCreateInputSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         CANCELLED: "CANCELLED";
+        REFUNDED: "REFUNDED";
+        UNPAID: "UNPAID";
         PARTIALLY_PAID: "PARTIALLY_PAID";
         PAID: "PAID";
         OVERDUE: "OVERDUE";
@@ -565,10 +610,10 @@ export declare const invoiceCreateInputSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -593,6 +638,8 @@ export declare const invoiceCreateInputSchema: z.ZodObject<{
     currency: z.ZodDefault<z.ZodString>;
     creditedAmount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     creditBalance: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountPaid: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountRemaining: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     issueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
     dueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
     paidAt: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
@@ -618,6 +665,8 @@ export declare const invoiceUpdateInputSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         CANCELLED: "CANCELLED";
+        REFUNDED: "REFUNDED";
+        UNPAID: "UNPAID";
         PARTIALLY_PAID: "PARTIALLY_PAID";
         PAID: "PAID";
         OVERDUE: "OVERDUE";
@@ -681,10 +730,10 @@ export declare const invoiceUpdateInputSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -708,6 +757,8 @@ export declare const invoiceUpdateInputSchema: z.ZodObject<{
     currency: z.ZodDefault<z.ZodString>;
     creditedAmount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     creditBalance: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountPaid: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountRemaining: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     issueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
     dueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
     paidAt: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
@@ -743,6 +794,8 @@ export declare const invoiceSummarySchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         CANCELLED: "CANCELLED";
+        REFUNDED: "REFUNDED";
+        UNPAID: "UNPAID";
         PARTIALLY_PAID: "PARTIALLY_PAID";
         PAID: "PAID";
         OVERDUE: "OVERDUE";
@@ -758,10 +811,10 @@ export declare const invoiceSummarySchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
 }, z.core.$strip>;
@@ -775,6 +828,8 @@ export declare const invoiceDetailSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         CANCELLED: "CANCELLED";
+        REFUNDED: "REFUNDED";
+        UNPAID: "UNPAID";
         PARTIALLY_PAID: "PARTIALLY_PAID";
         PAID: "PAID";
         OVERDUE: "OVERDUE";
@@ -790,10 +845,10 @@ export declare const invoiceDetailSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     customerId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -804,6 +859,8 @@ export declare const invoiceDetailSchema: z.ZodObject<{
     discount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     creditedAmount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     creditBalance: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountPaid: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountRemaining: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     issueDate: z.ZodNullable<z.ZodDate>;
     paidAt: z.ZodNullable<z.ZodDate>;
     sentAt: z.ZodNullable<z.ZodDate>;
@@ -908,10 +965,10 @@ export declare const invoiceDetailSchema: z.ZodObject<{
         kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
             PENDING: "PENDING";
             NOT_APPLICABLE: "NOT_APPLICABLE";
+            SYNCED: "SYNCED";
             FAILED: "FAILED";
             SKIPPED: "SKIPPED";
             SUBMITTING: "SUBMITTING";
-            SYNCED: "SYNCED";
             VERIFIED: "VERIFIED";
         }>>>;
         kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -952,13 +1009,26 @@ export declare const invoiceDetailSchema: z.ZodObject<{
     kraSyncPayload: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     kraSyncResponse: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     etimsFiscal: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-        rcptSign: z.ZodString;
+        rcptSign: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         intrlData: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         curRcptNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         totRcptNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         sdcDateTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         sdcDateTimeDisplay: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         verificationUrl: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        sdcId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        receiptLabel: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        cuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        intrlDataDashed: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        rcptSignDashed: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        scuDate: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        scuTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        tisReceiptNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        tisDate: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        tisTime: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        originalCuInvoiceNo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        itemCount: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        salesTyCd: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
 export type InvoiceDetail = z.infer<typeof invoiceDetailSchema>;
@@ -972,6 +1042,8 @@ export declare const invoiceListFiltersSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         CANCELLED: "CANCELLED";
+        REFUNDED: "REFUNDED";
+        UNPAID: "UNPAID";
         PARTIALLY_PAID: "PARTIALLY_PAID";
         PAID: "PAID";
         OVERDUE: "OVERDUE";
@@ -992,6 +1064,8 @@ export declare const invoiceListResponseSchema: z.ZodObject<{
             DRAFT: "DRAFT";
             SENT: "SENT";
             CANCELLED: "CANCELLED";
+            REFUNDED: "REFUNDED";
+            UNPAID: "UNPAID";
             PARTIALLY_PAID: "PARTIALLY_PAID";
             PAID: "PAID";
             OVERDUE: "OVERDUE";
@@ -1007,10 +1081,10 @@ export declare const invoiceListResponseSchema: z.ZodObject<{
         kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
             PENDING: "PENDING";
             NOT_APPLICABLE: "NOT_APPLICABLE";
+            SYNCED: "SYNCED";
             FAILED: "FAILED";
             SKIPPED: "SKIPPED";
             SUBMITTING: "SUBMITTING";
-            SYNCED: "SYNCED";
             VERIFIED: "VERIFIED";
         }>>>;
     }, z.core.$strip>>;
@@ -1051,6 +1125,10 @@ export declare const updatePaymentInputSchema: z.ZodObject<{
     amountPaid: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 export type UpdatePaymentInput = z.infer<typeof updatePaymentInputSchema>;
+export declare const applyCheckoutPaymentInputSchema: z.ZodObject<{
+    checkoutRequestId: z.ZodString;
+}, z.core.$strip>;
+export type ApplyCheckoutPaymentInput = z.infer<typeof applyCheckoutPaymentInputSchema>;
 /**
  * Schema for next invoice number response
  */
@@ -1075,6 +1153,8 @@ export declare const submitInvoiceSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         CANCELLED: "CANCELLED";
+        REFUNDED: "REFUNDED";
+        UNPAID: "UNPAID";
         PARTIALLY_PAID: "PARTIALLY_PAID";
         PAID: "PAID";
         OVERDUE: "OVERDUE";
@@ -1150,10 +1230,10 @@ export declare const submitInvoiceSchema: z.ZodObject<{
     kraStatus: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         PENDING: "PENDING";
         NOT_APPLICABLE: "NOT_APPLICABLE";
+        SYNCED: "SYNCED";
         FAILED: "FAILED";
         SKIPPED: "SKIPPED";
         SUBMITTING: "SUBMITTING";
-        SYNCED: "SYNCED";
         VERIFIED: "VERIFIED";
     }>>>;
     kraError: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -1178,6 +1258,8 @@ export declare const submitInvoiceSchema: z.ZodObject<{
     currency: z.ZodDefault<z.ZodString>;
     creditedAmount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     creditBalance: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountPaid: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    amountRemaining: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     issueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
     dueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
     paidAt: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;

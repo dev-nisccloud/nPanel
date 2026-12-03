@@ -1,6 +1,5 @@
 /**
- * Claim a webhook/event id exactly once. Returns true if this is the first
- * delivery; false if already processed. When Redis is down, returns true
- * (DB-level guards should still apply).
+ * Claim a webhook/event id exactly once in Postgres. The unique constraint is
+ * the durable authority across restarts and concurrent server instances.
  */
-export declare function claimWebhookEvent(namespace: string, eventId: string, ttlSec?: number): Promise<boolean>;
+export declare function claimWebhookEvent(namespace: string, eventId: string, _ttlSec?: number): Promise<boolean>;

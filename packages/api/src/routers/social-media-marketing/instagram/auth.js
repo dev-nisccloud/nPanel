@@ -182,7 +182,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Instagram integration tokens',
+                    message: 'Only Nisc HQ staff can manage Instagram integration tokens',
                 });
             }
             const appId = getInstagramAppId();
@@ -242,7 +242,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(userRole)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Instagram integration tokens',
+                    message: 'Only Nisc HQ staff can manage Instagram integration tokens',
                 });
             }
             const redirectUri = input.redirectUri || getDefaultRedirectUri();
@@ -427,7 +427,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(userRole)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Instagram integration tokens',
+                    message: 'Only Nisc HQ staff can manage Instagram integration tokens',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({
@@ -520,7 +520,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can view Instagram integration credentials',
+                    message: 'Only Nisc HQ staff can view Instagram integration credentials',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({
@@ -575,7 +575,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can view Instagram profile',
+                    message: 'Only Nisc HQ staff can view Instagram profile',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({
@@ -635,7 +635,7 @@ export const instagramAuthRouter = router({
         if (!isAgencyUserRole(ctx.session?.user?.role)) {
             throw new TRPCError({
                 code: 'FORBIDDEN',
-                message: 'Only agency users can manage Instagram integration tokens',
+                message: 'Only Nisc HQ staff can manage Instagram integration tokens',
             });
         }
         const integration = await db.query.socialMediaIntegration.findFirst({

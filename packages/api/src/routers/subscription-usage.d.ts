@@ -1,7 +1,16 @@
 export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /** Get existing usage row or create one for (subscriptionId, usageKind). Optionally set initialCredits on create. */
@@ -21,6 +30,16 @@ export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRo
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get a single usage row by id. */
     getUsageById: import("@trpc/server").TRPCQueryProcedure<{
@@ -37,6 +56,16 @@ export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRo
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** List all usage rows for a subscription. */
     listForSubscription: import("@trpc/server").TRPCQueryProcedure<{
@@ -53,6 +82,16 @@ export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRo
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Set credits to an absolute value and log the change. */
     setCredits: import("@trpc/server").TRPCMutationProcedure<{
@@ -72,6 +111,16 @@ export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRo
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Add or subtract credits (delta: positive = add, negative = consume) and log. Returns updated usage. */
     addCredits: import("@trpc/server").TRPCMutationProcedure<{
@@ -96,6 +145,16 @@ export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRo
             newCredits: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** List activity logs for a subscription usage row. */
     listActivityLogs: import("@trpc/server").TRPCQueryProcedure<{
@@ -119,5 +178,15 @@ export declare const subscriptionUsageRouter: import("@trpc/server").TRPCBuiltRo
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

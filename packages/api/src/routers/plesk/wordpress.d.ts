@@ -1,14 +1,23 @@
 export declare const wordpressRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             domain?: string | undefined;
             installationIds?: number[] | undefined;
-            sortBy?: "title" | "version" | "displayTitle" | "ownerName" | undefined;
+            sortBy?: "title" | "version" | "ownerName" | "displayTitle" | undefined;
             sortOrder?: "asc" | "desc" | undefined;
         } | undefined;
         output: {
@@ -21,13 +30,23 @@ export declare const wordpressRouter: import("@trpc/server").TRPCBuiltRouter<{
                 filters: {
                     domain: string | null;
                     installationIds: number[] | null;
-                    sortBy: "title" | "version" | "displayTitle" | "ownerName";
+                    sortBy: "title" | "version" | "ownerName" | "displayTitle";
                     sortOrder: "asc" | "desc";
                 };
                 note: string;
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -44,5 +63,15 @@ export declare const wordpressRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

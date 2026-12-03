@@ -1,7 +1,7 @@
 import { and, eq, isNull, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice } from "@npanel/db/schema/invoicing";
-import { getEtimsContext } from "./etims-config";
+import { getEtimsContext, saveTrnsSalesOnKra } from "./etims-config";
 import { buildEtimsReceiptVerifyUrl, extractRcptSignFromKraResponse, parseKraSdcDateTime, } from "./etims-receipt-url";
 import { buildKraSalesTransactionForInvoice } from "./invoice-kra-mapper";
 import { isInvoiceKraAwaitingSync, isInvoiceKraInFlight, isInvoiceKraSynced, } from "./invoice-kra-status";
@@ -112,7 +112,7 @@ export async function processInvoiceKraSync(invoiceId) {
     }
     const payload = built.transaction;
     try {
-        const response = await etimsContext.client.saveTrnsSalesOsdc(etimsContext.oscu, payload);
+        const response = await saveTrnsSalesOnKra(etimsContext.client, etimsContext.oscu, etimsContext.isSandbox, payload);
         const rcptSign = extractRcptSignFromKraResponse(response);
         const body = response.data;
         const curRcptNo = body?.curRcptNo != null ? String(body.curRcptNo) : null;

@@ -1,9 +1,56 @@
 export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+    getDisplayCurrencyPreference: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            currency: "USD" | "KES" | null;
+            updatedAt: Date | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    updateDisplayCurrencyPreference: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            currency: "USD" | "KES";
+        };
+        output: {
+            currency: "USD" | "KES" | null;
+            updatedAt: Date | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
     getNotificationPreferences: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
         output: {
@@ -14,6 +61,16 @@ export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
             notificationPreferencesUpdatedAt: Date | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateNotificationPreferences: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -30,6 +87,16 @@ export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
             notificationPreferencesUpdatedAt: Date | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getEmailPreferences: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -44,6 +111,16 @@ export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
             smsMarketingAccepted: boolean | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateEmailPreferences: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -67,5 +144,15 @@ export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
             smsMarketingAccepted: boolean | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

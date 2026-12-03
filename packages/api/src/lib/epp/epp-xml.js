@@ -256,6 +256,61 @@ export function buildDomainInfoXml(domain, authInfo) {
 </epp>`;
 }
 /**
+ * Build EPP domain:renew command (RFC 5731 §3.2.3).
+ * curExpDate is required so repeated renews cannot stack accidentally.
+ */
+export function buildDomainRenewXml(params) {
+    const period = params.periodYears != null && params.periodYears > 0
+        ? `\n        <domain:period unit="y">${params.periodYears}</domain:period>`
+        : "";
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<epp xmlns="urn:ietf:params:xml:ns:epp-1.0" xmlns:domain="urn:ietf:params:xml:ns:domain-1.0">
+  <command>
+    <renew>
+      <domain:renew>
+        <domain:name>${escapeXml(params.domain)}</domain:name>
+        <domain:curExpDate>${escapeXml(params.curExpDate)}</domain:curExpDate>${period}
+      </domain:renew>
+    </renew>
+    <clTRID>${escapeXml(clTrId())}</clTRID>
+  </command>
+</epp>`;
+}
+/**
+ * Build EPP contact:update command (RFC 5733).
+ */
+export function buildContactUpdateXml(params) {
+    const chgParts = [];
+    if (params.postalInfo) {
+        chgParts.push(formatPostalInfo(params.postalInfo, "int"));
+    }
+    if (params.voice != null && params.voice !== "") {
+        chgParts.push(`    <contact:voice>${escapeXml(params.voice)}</contact:voice>`);
+    }
+    if (params.fax !== undefined) {
+        chgParts.push(params.fax
+            ? `    <contact:fax>${escapeXml(params.fax)}</contact:fax>`
+            : `    <contact:fax/>`);
+    }
+    if (params.email != null && params.email !== "") {
+        chgParts.push(`    <contact:email>${escapeXml(params.email)}</contact:email>`);
+    }
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<epp xmlns="urn:ietf:params:xml:ns:epp-1.0" xmlns:contact="urn:ietf:params:xml:ns:contact-1.0">
+  <command>
+    <update>
+      <contact:update>
+    <contact:id>${escapeXml(params.id)}</contact:id>
+    <contact:chg>
+${chgParts.join("\n")}
+    </contact:chg>
+      </contact:update>
+    </update>
+    <clTRID>${escapeXml(clTrId())}</clTRID>
+  </command>
+</epp>`;
+}
+/**
  * Build EPP contact:info command (RFC 5733).
  */
 export function buildContactInfoXml(id, authInfo) {
@@ -275,7 +330,7 @@ export function buildContactInfoXml(id, authInfo) {
 </epp>`;
 }
 /**
- * Build EPP domain:update command (RFC 5731) for nameservers.
+ * Build EPP domain:update command (RFC 5731) for nameservers, lock, and contacts.
  */
 export function buildDomainUpdateXml(params) {
     const addParts = [];
@@ -286,6 +341,11 @@ export function buildDomainUpdateXml(params) {
     if (params.addStatus && params.addStatus.length > 0) {
         for (const status of params.addStatus) {
             addParts.push(`        <domain:status s="${escapeXml(status)}"/>`);
+        }
+    }
+    if (params.addContacts) {
+        for (const c of params.addContacts) {
+            addParts.push(`        <domain:contact type="${escapeXml(c.type)}">${escapeXml(c.id)}</domain:contact>`);
         }
     }
     const addEl = addParts.length > 0
@@ -301,11 +361,23 @@ export function buildDomainUpdateXml(params) {
             remParts.push(`        <domain:status s="${escapeXml(status)}"/>`);
         }
     }
+    if (params.remContacts) {
+        for (const c of params.remContacts) {
+            remParts.push(`        <domain:contact type="${escapeXml(c.type)}">${escapeXml(c.id)}</domain:contact>`);
+        }
+    }
     const remEl = remParts.length > 0
         ? `\n      <domain:rem>\n${remParts.join("\n")}\n      </domain:rem>`
         : "";
-    const chgEl = params.authInfo != null
-        ? `\n      <domain:chg>\n        <domain:authInfo>\n          <domain:pw>${escapeXml(params.authInfo)}</domain:pw>\n        </domain:authInfo>\n      </domain:chg>`
+    const chgParts = [];
+    if (params.registrant) {
+        chgParts.push(`        <domain:registrant>${escapeXml(params.registrant)}</domain:registrant>`);
+    }
+    if (params.authInfo != null) {
+        chgParts.push(`        <domain:authInfo>\n          <domain:pw>${escapeXml(params.authInfo)}</domain:pw>\n        </domain:authInfo>`);
+    }
+    const chgEl = chgParts.length > 0
+        ? `\n      <domain:chg>\n${chgParts.join("\n")}\n      </domain:chg>`
         : "";
     return `<?xml version="1.0" encoding="UTF-8"?>
 <epp xmlns="urn:ietf:params:xml:ns:epp-1.0" xmlns:domain="urn:ietf:params:xml:ns:domain-1.0">

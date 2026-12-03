@@ -11,7 +11,16 @@ export declare const PLESK_WEBSPACE_STATUS: {
 export declare const subscriptionsSuspendRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -24,11 +33,23 @@ export declare const subscriptionsSuspendRouter: import("@trpc/server").TRPCBuil
             suspendedBy?: "admin" | "customer" | "reseller" | undefined;
         };
         output: {
+            niscSubscriptionId: string | null;
+            hostingSubscriptionId: string | null;
             raw: string;
             parsed: Record<string, unknown>;
             status: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Reactivate a suspended subscription (status 0 = active).
@@ -38,10 +59,22 @@ export declare const subscriptionsSuspendRouter: import("@trpc/server").TRPCBuil
             id: number;
         };
         output: {
+            niscSubscriptionId: string | null;
+            hostingSubscriptionId: string | null;
             raw: string;
             parsed: Record<string, unknown>;
             status: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

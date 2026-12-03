@@ -2,14 +2,23 @@ import type { Context } from "../context";
 export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getList: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamId?: string | undefined;
             assignedToId?: string | undefined;
-            status?: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | undefined;
+            status?: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
             type?: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS" | undefined;
             limit?: number | undefined;
@@ -21,7 +30,8 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             lastMessage: string | null;
             lastMessageAt: Date | null;
             unreadCount: number;
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            visibility: "CUSTOMER" | "AGENCY";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             subject?: string | null | undefined;
             customerName?: string | undefined;
@@ -29,6 +39,16 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             isGuest?: boolean | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -41,11 +61,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description: string | null;
             type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
             assignedToId: string | null;
+            customerUserId: string | null;
+            visibility: "CUSTOMER" | "AGENCY";
             lastMessageId: string | null;
             lastMessageAt: Date | null;
             lastMessagePreview: string | null;
@@ -81,8 +103,23 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 name: string | null;
                 email: string;
             } | null | undefined;
+            customerUser?: {
+                id: string;
+                name: string | null;
+                email: string;
+            } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -93,6 +130,8 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             source?: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE" | undefined;
             teamId?: string | undefined;
             metadata?: unknown;
+            visibility?: "CUSTOMER" | "AGENCY" | undefined;
+            customerUserId?: string | undefined;
         };
         output: {
             id: string;
@@ -101,11 +140,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description: string | null;
             type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
             assignedToId: string | null;
+            customerUserId: string | null;
+            visibility: "CUSTOMER" | "AGENCY";
             lastMessageId: string | null;
             lastMessageAt: Date | null;
             lastMessagePreview: string | null;
@@ -141,8 +182,23 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 name: string | null;
                 email: string;
             } | null | undefined;
+            customerUser?: {
+                id: string;
+                name: string | null;
+                email: string;
+            } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -151,7 +207,7 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description?: string | undefined;
             type?: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
-            status?: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | undefined;
+            status?: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED" | undefined;
             assignedToId?: string | null | undefined;
             internalNotes?: string | undefined;
             metadata?: unknown;
@@ -163,11 +219,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description: string | null;
             type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
             assignedToId: string | null;
+            customerUserId: string | null;
+            visibility: "CUSTOMER" | "AGENCY";
             lastMessageId: string | null;
             lastMessageAt: Date | null;
             lastMessagePreview: string | null;
@@ -203,8 +261,23 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 name: string | null;
                 email: string;
             } | null | undefined;
+            customerUser?: {
+                id: string;
+                name: string | null;
+                email: string;
+            } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getMessages: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -244,6 +317,16 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createMessage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -287,6 +370,16 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markMessageRead: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -322,6 +415,16 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     assign: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -335,11 +438,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description: string | null;
             type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
             assignedToId: string | null;
+            customerUserId: string | null;
+            visibility: "CUSTOMER" | "AGENCY";
             lastMessageId: string | null;
             lastMessageAt: Date | null;
             lastMessagePreview: string | null;
@@ -375,13 +480,28 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 name: string | null;
                 email: string;
             } | null | undefined;
+            customerUser?: {
+                id: string;
+                name: string | null;
+                email: string;
+            } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             ticketId: string;
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
         };
         output: {
             id: string;
@@ -390,11 +510,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description: string | null;
             type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
             assignedToId: string | null;
+            customerUserId: string | null;
+            visibility: "CUSTOMER" | "AGENCY";
             lastMessageId: string | null;
             lastMessageAt: Date | null;
             lastMessagePreview: string | null;
@@ -430,8 +552,23 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 name: string | null;
                 email: string;
             } | null | undefined;
+            customerUser?: {
+                id: string;
+                name: string | null;
+                email: string;
+            } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     archive: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -444,11 +581,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             description: string | null;
             type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
             assignedToId: string | null;
+            customerUserId: string | null;
+            visibility: "CUSTOMER" | "AGENCY";
             lastMessageId: string | null;
             lastMessageAt: Date | null;
             lastMessagePreview: string | null;
@@ -484,8 +623,23 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 name: string | null;
                 email: string;
             } | null | undefined;
+            customerUser?: {
+                id: string;
+                name: string | null;
+                email: string;
+            } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markAllTicketMessagesAsRead: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -500,11 +654,13 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 description: string | null;
                 type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
                 priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-                status: "OPEN" | "CANCELLED" | "CLOSED" | "IN_PROGRESS" | "WAITING" | "RESOLVED";
+                status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
                 source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
                 createdById: string;
                 teamId: string | null;
                 assignedToId: string | null;
+                customerUserId: string | null;
+                visibility: "CUSTOMER" | "AGENCY";
                 lastMessageId: string | null;
                 lastMessageAt: Date | null;
                 lastMessagePreview: string | null;
@@ -540,9 +696,24 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                     name: string | null;
                     email: string;
                 } | null | undefined;
+                customerUser?: {
+                    id: string;
+                    name: string | null;
+                    email: string;
+                } | null | undefined;
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get ticket summary statistics
@@ -561,5 +732,15 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             closedTotal: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

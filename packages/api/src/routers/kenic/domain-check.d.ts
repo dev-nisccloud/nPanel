@@ -4,6 +4,21 @@ export type EppResultExtValue = {
     value?: string;
     reason?: string;
 };
+type KenicCheckResult = {
+    loginSuccess: boolean;
+    loginResultCode?: string;
+    loginResultMsg?: string;
+    loginResultExtValue?: EppResultExtValue;
+    raw: string;
+    parsed: Record<string, unknown> | null;
+    normalized?: DomainCheckNormalized | null;
+    parseError?: string;
+    checkResultCode: string | null;
+    checkResultMsg: string | null;
+    checkResultExtValue?: EppResultExtValue;
+    batched?: boolean;
+    batchCount?: number;
+};
 /**
  * KENIC EPP domain check router.
  * Connects, login, sends domain:check, returns raw and parsed response for type discovery.
@@ -11,7 +26,16 @@ export type EppResultExtValue = {
 export declare const kenicDomainCheckRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -30,43 +54,18 @@ export declare const kenicDomainCheckRouter: import("@trpc/server").TRPCBuiltRou
             subphase?: string | undefined;
             includeRestoreFee?: boolean | undefined;
         };
-        output: {
-            raw: string;
-            parsed: null;
-            checkResultCode: null;
-            checkResultMsg: null;
-            loginResultExtValue?: EppResultExtValue | undefined;
-            loginSuccess: boolean;
-            loginResultCode: string;
-            loginResultMsg: string;
-            parseError?: undefined;
-        } | {
-            loginSuccess: boolean;
-            raw: string;
-            parsed: null;
-            parseError: string;
-            checkResultCode: null;
-            checkResultMsg: null;
-        } | {
-            checkResultExtValue?: EppResultExtValue | undefined;
-            loginSuccess: boolean;
-            raw: string;
-            parsed: Record<string, unknown>;
-            normalized: null;
-            checkResultCode: string;
-            checkResultMsg: string;
-            parseError?: undefined;
-        } | {
-            batched?: boolean | undefined;
-            batchCount?: number | undefined;
-            loginSuccess: boolean;
-            raw: string | undefined;
-            parsed: Record<string, unknown> | undefined;
-            normalized: DomainCheckNormalized | null;
-            checkResultCode: string;
-            checkResultMsg: string;
-            parseError?: undefined;
-        };
+        output: KenicCheckResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;
+export {};

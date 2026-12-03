@@ -12,7 +12,16 @@
 export declare const mpesaRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -36,6 +45,23 @@ export declare const mpesaRouter: import("@trpc/server").TRPCBuiltRouter<{
             callbackUrl?: string | undefined;
             teamId?: string | undefined;
             checkoutTotalIncVat?: number | undefined;
+            billedForUserId?: string | undefined;
+            invoiceId?: string | undefined;
+            orderIntent?: {
+                items: {
+                    productId: string;
+                    itemPrice: string;
+                    itemSubtotal: string;
+                    productPlanId?: string | null | undefined;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY" | "ONE_TIME" | undefined;
+                    primaryDomain?: string | undefined;
+                    description?: string | undefined;
+                    domainSubscriptionId?: string | undefined;
+                    metadata?: Record<string, unknown> | null | undefined;
+                }[];
+                currency?: string | undefined;
+                skipInvoice?: boolean | undefined;
+            } | undefined;
         };
         output: {
             success: boolean;
@@ -49,6 +75,16 @@ export declare const mpesaRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get payment status by checkout ID (DB-only, no M-Pesa API).
@@ -69,6 +105,16 @@ export declare const mpesaRouter: import("@trpc/server").TRPCBuiltRouter<{
             resultDesc: string | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Query STK Push payment status (Daraja-first polling).
@@ -97,5 +143,15 @@ export declare const mpesaRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

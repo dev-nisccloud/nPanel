@@ -1,7 +1,16 @@
 export declare const wordpressSubscriptionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getDetailWithSubscription: import("@trpc/server").TRPCQueryProcedure<{
@@ -20,6 +29,16 @@ export declare const wordpressSubscriptionsRouter: import("@trpc/server").TRPCBu
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getByInstallationId: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -34,6 +53,16 @@ export declare const wordpressSubscriptionsRouter: import("@trpc/server").TRPCBu
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     linkToTeam: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -46,6 +75,16 @@ export declare const wordpressSubscriptionsRouter: import("@trpc/server").TRPCBu
             id: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     unlinkFromTeam: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -55,6 +94,16 @@ export declare const wordpressSubscriptionsRouter: import("@trpc/server").TRPCBu
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateSubscription: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -66,5 +115,15 @@ export declare const wordpressSubscriptionsRouter: import("@trpc/server").TRPCBu
             id: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

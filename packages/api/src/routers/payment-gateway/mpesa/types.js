@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createFromPaymentInputSchema } from "../../nisc-service-orders-schemas";
 /**
  * STK Push request parameters
  */
@@ -18,6 +19,22 @@ export const StkPushRequestSchema = z.object({
     teamId: z.string().optional(), // Optional team ID for team payments
     /** Tax-inclusive checkout total; used to reject underpayment (and allow agency overpay). */
     checkoutTotalIncVat: z.number().positive().optional(),
+    /** For agency users creating payment for a customer - transaction will be created for this user instead of the initiating agency user */
+    billedForUserId: z.string().optional(),
+    /** When set, a successful payment is applied to this invoice instead of creating a new order. */
+    invoiceId: z.string().optional(),
+    /**
+     * The cart being paid for. Customers must send it (unless paying an invoice): the server checks
+     * it against the catalogue, charges its own total and keeps it on the payment so the order can
+     * be completed even if the browser closes.
+     */
+    orderIntent: z
+        .object({
+        items: createFromPaymentInputSchema.shape.items,
+        currency: z.string().default("KES"),
+        skipInvoice: z.boolean().optional(),
+    })
+        .optional(),
 });
 /**
  * STK Push Query request parameters

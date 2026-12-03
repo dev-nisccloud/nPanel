@@ -154,7 +154,12 @@ export async function sendEmail({ to, subject, html, text, cc, bcc, maxRetries =
                 ...(configSet ? { ConfigurationSetName: configSet } : {}),
             });
             console.log("Email sent successfully via SES:", res.MessageId);
-            return { id: res.MessageId };
+            return {
+                id: res.MessageId,
+                fromEmail,
+                fromName,
+                replyTo,
+            };
         }
         catch (err) {
             lastError = err;
@@ -205,7 +210,12 @@ export async function sendEmailWithPdf({ to, subject, html, attachmentFilename, 
                 ...(configSet ? { ConfigurationSetName: configSet } : {}),
             });
             console.log("Email with PDF sent successfully via SES:", res.MessageId);
-            return { id: res.MessageId };
+            return {
+                id: res.MessageId,
+                fromEmail,
+                fromName,
+                replyTo,
+            };
         }
         catch (err) {
             lastError = err;

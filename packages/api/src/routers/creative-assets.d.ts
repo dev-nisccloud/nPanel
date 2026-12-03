@@ -2,7 +2,16 @@ import type { Context } from "../context";
 export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -34,6 +43,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     uploadVersion: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -80,6 +99,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     approveVersionInternally: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -118,6 +147,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     rejectVersionInternally: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -157,6 +196,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     makeVersionPublic: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -195,6 +244,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     approveVersionPublicly: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -233,6 +292,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     rejectVersionPublicly: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -272,6 +341,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateVersionStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -311,6 +390,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     makeVersionPrivate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -349,6 +438,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getByTeam: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -424,6 +523,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             } | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -497,6 +606,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             } | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -572,6 +691,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     addComment: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -594,6 +723,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getComments: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -624,6 +763,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateComment: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -643,6 +792,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteComment: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -652,6 +811,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     grantPermissions: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -681,6 +850,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -712,6 +891,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     archive: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -738,6 +927,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     unarchive: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -764,6 +963,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Synchronous AI vision analysis (Replicate Claude Haiku); persists one row per run. Asset creator or super admin. */
     runAiImageAnalysis: import("@trpc/server").TRPCMutationProcedure<{
@@ -798,6 +1007,16 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** History + latest payloads for AI analysis tab (same access as viewing the version comments). */
     listAiImageAnalyses: import("@trpc/server").TRPCQueryProcedure<{
@@ -846,5 +1065,15 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             } | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -1,0 +1,22 @@
+export type InvoiceLinkedSubscription = {
+    id: string;
+    name: string | null;
+    teamId: string | null;
+    userId: string | null;
+    recordedBy: string | null;
+    subscribedBy: string | null;
+    productId: string;
+    productPlanId: string | null;
+    billingCycle: string | null;
+    agreedPrice: string | null;
+    agreedCurrency: string | null;
+    expiryDate: Date | null;
+    nextRenewalDate: Date | null;
+    primaryDomain: string | null;
+    openProviderId: number | null;
+    status: string;
+    productName: string;
+    serviceType: string;
+};
+export declare function resolveLinkedSubscriptionsForInvoice(invoiceId: string): Promise<InvoiceLinkedSubscription[]>;
+export declare function isRenewalInvoiceMetadata(metadata: unknown): boolean;

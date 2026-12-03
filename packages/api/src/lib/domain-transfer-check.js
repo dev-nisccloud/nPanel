@@ -1,6 +1,85 @@
 import { isKenicDomain } from "./epp/kenic-tlds";
-import { rdapLookup } from "./rdap/client";
+import { rdapLookup } from "./whois/rdap-client";
 import { createOpenProviderClient, OpenProviderApiError } from "./openprovider-client";
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** ICANN Transfer Policy for gTLDs; Nisc applies the same 60-day window to KeNIC (.ke) as a registrar. */
+const TRANSFER_WINDOW_DAYS = 60;
+const EXPIRING_SOON_DAYS = 14;
+const RDAP_TIMEOUT_MS = 8000;
+function hasStatus(statuses, ...needles) {
+    return statuses.some((raw) => {
+        const status = raw.toLowerCase().replace(/[\s_-]/g, "");
+        return needles.some((needle) => status === needle || status.includes(needle));
+    });
+}
+function parseDate(value) {
+    if (!value)
+        return null;
+    const time = new Date(value).getTime();
+    return Number.isNaN(time) ? null : time;
+}
+/** Turn an RDAP record into blockers and warnings. */
+export function buildTransferDetails(whois, opts = {}) {
+    const now = opts.now ?? Date.now();
+    const statuses = whois.status ?? [];
+    const blockers = [];
+    const warnings = [];
+    if (hasStatus(statuses, "pendingdelete"))
+        blockers.push("pending_delete");
+    if (hasStatus(statuses, "redemptionperiod", "pendingrestore"))
+        blockers.push("redemption");
+    if (hasStatus(statuses, "pendingtransfer"))
+        blockers.push("pending_transfer");
+    if (hasStatus(statuses, "servertransferprohibited"))
+        blockers.push("registry_lock");
+    let eligibleFrom = null;
+    const registered = parseDate(whois.registrationDate);
+    const transferred = parseDate(whois.transferDate);
+    if (registered != null && now - registered < TRANSFER_WINDOW_DAYS * DAY_MS) {
+        blockers.push("recently_registered");
+        eligibleFrom = registered + TRANSFER_WINDOW_DAYS * DAY_MS;
+    }
+    if (transferred != null && now - transferred < TRANSFER_WINDOW_DAYS * DAY_MS) {
+        blockers.push("recently_transferred");
+        eligibleFrom = Math.max(eligibleFrom ?? 0, transferred + TRANSFER_WINDOW_DAYS * DAY_MS);
+    }
+    if (hasStatus(statuses, "clienttransferprohibited"))
+        blockers.push("registrar_lock");
+    const expires = parseDate(whois.expiryDate);
+    if (expires != null && !blockers.includes("redemption") && !blockers.includes("pending_delete")) {
+        if (expires < now)
+            warnings.push("expired");
+        else if (expires - now < EXPIRING_SOON_DAYS * DAY_MS)
+            warnings.push("expiring_soon");
+    }
+    return {
+        registrar: whois.registrar?.name ?? null,
+        registrarUrl: whois.registrar?.url?.startsWith("http") && !/\/entity\/|rdap\./i.test(whois.registrar.url)
+            ? whois.registrar.url
+            : null,
+        registeredAt: whois.registrationDate,
+        expiresAt: whois.expiryDate,
+        lastTransferredAt: whois.transferDate,
+        statuses,
+        blockers,
+        warnings,
+        eligibleFrom: eligibleFrom != null ? new Date(eligibleFrom).toISOString() : null,
+        checkedAt: new Date(now).toISOString(),
+    };
+}
+async function lookupRegistry(domain) {
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), RDAP_TIMEOUT_MS));
+    return Promise.race([rdapLookup(domain).catch(() => null), timeout]);
+}
+const BLOCKER_SUMMARY = {
+    pending_delete: "This domain is about to be deleted by the registry and cannot be transferred.",
+    redemption: "This domain expired and is in its redemption period. Restore it at the current registrar first.",
+    pending_transfer: "A transfer for this domain is already in progress.",
+    registry_lock: "The registry has locked this domain. Ask the current registrar to remove the registry lock.",
+    recently_registered: "This domain was registered less than 60 days ago. It can transfer once 60 days have passed.",
+    recently_transferred: "This domain was transferred less than 60 days ago. It can transfer again once 60 days have passed.",
+    registrar_lock: "This domain is locked at the current registrar. Unlock it there, then check again.",
+};
 export function parseTransferDomain(input) {
     const trimmed = input.trim().toLowerCase();
     if (!trimmed || trimmed.includes(" "))
@@ -24,6 +103,7 @@ export function parseTransferDomain(input) {
 }
 function buildReturn(transferStatus, transferrable, provider, parsed, opts) {
     return {
+        details: opts.details ?? null,
         transferStatus,
         transferrable,
         provider,
@@ -57,6 +137,23 @@ export async function checkDomainTransferEligibility(domain) {
         };
     }
     const provider = isKenicDomain(parsed.full) ? "kenic" : "openprovider";
+    const whois = await lookupRegistry(parsed.full);
+    const registryAnswered = whois != null && (whois.error == null || whois.error === "Domain not found");
+    const details = whois && whois.error == null
+        ? buildTransferDetails(whois)
+        : null;
+    if (registryAnswered && whois?.error === "Domain not found" && provider === "openprovider") {
+        return buildReturn("available", false, provider, parsed, {
+            error: "This domain is available for registration, not transfer.",
+        });
+    }
+    if (details && details.blockers.length > 0) {
+        const onlyLocks = details.blockers.every((b) => b === "registrar_lock" || b === "registry_lock");
+        return buildReturn(onlyLocks ? "locked" : "unavailable", false, provider, parsed, {
+            error: BLOCKER_SUMMARY[details.blockers[0]],
+            details,
+        });
+    }
     if (provider === "kenic") {
         const KENIC_STANDARD_TRANSFER_KES = 2100;
         return buildReturn("pending_check", true, "kenic", parsed, {
@@ -64,22 +161,10 @@ export async function checkDomainTransferEligibility(domain) {
             currency: "KES",
             createPrice: KENIC_STANDARD_TRANSFER_KES,
             createCurrency: "KES",
+            details,
         });
     }
-    const rdap = await rdapLookup(parsed.full);
-    if (rdap.rdapAvailable) {
-        if (!rdap.exists) {
-            return buildReturn("available", false, "openprovider", parsed, {
-                error: "This domain is available for registration, not transfer.",
-            });
-        }
-        if (rdap.locked) {
-            return buildReturn("locked", false, "openprovider", parsed, {
-                error: "This domain is locked at the current registrar. Unlock it in your registrar's control panel, then wait about 15 seconds for the change to take effect before checking again.",
-            });
-        }
-    }
-    else {
+    if (!registryAnswered) {
         try {
             const client = createOpenProviderClient();
             await client.authenticate({
@@ -156,6 +241,7 @@ export async function checkDomainTransferEligibility(domain) {
         if (pricingResponse.code !== 0) {
             return buildReturn("ready", true, "openprovider", parsed, {
                 error: pricingResponse.desc ?? "Transfer price could not be retrieved.",
+                details,
             });
         }
         const priceObj = pricingResponse.data?.price;
@@ -165,6 +251,7 @@ export async function checkDomainTransferEligibility(domain) {
         return buildReturn("ready", true, "openprovider", parsed, {
             price: price != null ? Number(price) : null,
             currency: price != null ? currency : null,
+            details,
         });
     }
     catch (error) {
@@ -173,6 +260,6 @@ export async function checkDomainTransferEligibility(domain) {
             : error instanceof Error
                 ? error.message
                 : "Failed to get transfer price.";
-        return buildReturn("ready", true, "openprovider", parsed, { error: message });
+        return buildReturn("ready", true, "openprovider", parsed, { error: message, details });
     }
 }

@@ -113,7 +113,7 @@ async function fetchRecentGenerationSummaries(sessionId) {
 async function fetchSessionContext(params) {
     const u = await db.query.user.findFirst({
         where: eq(userTable.id, params.userId),
-        columns: { name: true, email: true },
+        columns: { name: true, email: true, role: true },
     });
     let teamInfo = {
         id: params.teamId,
@@ -137,7 +137,7 @@ async function fetchSessionContext(params) {
     }
     return {
         nowIso: new Date().toISOString(),
-        user: { name: u?.name ?? null, email: u?.email ?? null },
+        user: { name: u?.name ?? null, email: u?.email ?? null, role: u?.role ?? null },
         team: teamInfo,
         sessionTitle: params.sessionTitle,
         sessionCreatedAtIso: params.sessionCreatedAt.toISOString(),
@@ -673,7 +673,7 @@ export const zeepoAgentChatRouter = router({
                             if (billingCtx.teamId &&
                                 !(await zeepoAgentHasTokensRemaining(billingCtx.teamId))) {
                                 resultPayload = {
-                                    error: "Insufficient tokens to start media generation. Purchase more tokens to continue.",
+                                    error: "Not enough credits to start media generation. Buy more credits to continue.",
                                 };
                             }
                             else {

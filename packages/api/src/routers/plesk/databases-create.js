@@ -2,7 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { protectedProcedure, router } from "../../trpc";
 import { assertCanAccessPleskSite } from "../../lib/plesk/hosting-access";
-import { addPleskDatabaseUser, fetchPleskDatabaseById, fetchPleskDatabaseUsers, generateDatabasePassword, getSharedHostingDbHost, portForDatabaseType, setPleskDefaultDatabaseUser, } from "../../lib/plesk/database-ops";
+import { addPleskDatabaseUser, assertDatabaseEngineAllowed, fetchPleskDatabaseById, fetchPleskDatabaseUsers, generateDatabasePassword, getSharedHostingDbHost, setPleskDefaultDatabaseUser, } from "../../lib/plesk/database-ops";
 import { escapeXml, pleskOperationError, pleskXmlInt, sendPleskXmlOrThrow, asArray, } from "../../lib/plesk/xml-utils";
 function buildDatabaseCreateXml(siteId, data) {
     let dbServerIdXml = "";
@@ -40,7 +40,8 @@ export const databasesCreateRouter = router({
             .string()
             .min(1, { message: "Database name is required" })
             .max(64, { message: "Database name must be at most 64 characters" }),
-        type: z.enum(["mysql", "postgresql", "mssql"]).optional().default("mysql"),
+        engine: z.enum(["mariadb", "postgresql", "mysql"]).optional(),
+        type: z.enum(["mysql", "postgresql", "mssql"]).optional(),
         dbServerId: z.number().optional(),
         username: usernameSchema,
         password: passwordSchema.optional(),
@@ -51,6 +52,8 @@ export const databasesCreateRouter = router({
                 siteId: input.siteId,
                 userId: ctx.session.user.id,
                 role: ctx.session.user.role,
+                key: "hosting.databases",
+                access: "write",
             });
             if (!/^[a-zA-Z0-9_]+$/.test(input.name)) {
                 throw new TRPCError({
@@ -58,10 +61,21 @@ export const databasesCreateRouter = router({
                     message: "Database name can only contain letters, numbers, and underscores",
                 });
             }
+            const engine = await assertDatabaseEngineAllowed({
+                siteId: input.siteId,
+                engine: input.engine,
+                type: input.type,
+            });
+            if (input.dbServerId != null && input.dbServerId !== engine.serverId) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "That database server is not available for this subscription.",
+                });
+            }
             const { xml, parsed } = await sendPleskXmlOrThrow(buildDatabaseCreateXml(input.siteId, {
                 name: input.name,
-                type: input.type ?? "mysql",
-                dbServerId: input.dbServerId,
+                type: engine.pleskType,
+                dbServerId: engine.serverId,
             }));
             const addDb = parsed.packet?.database;
             const result = asArray(addDb?.["add-db"]?.result)[0];
@@ -111,9 +125,12 @@ export const databasesCreateRouter = router({
                 username: createdUser?.login ?? input.username,
                 password,
                 type: created.type,
+                engine: engine.id,
+                engineLabel: engine.label,
+                version: engine.version,
                 localHost: "localhost",
                 remoteHost: getSharedHostingDbHost(),
-                port: portForDatabaseType(created.type),
+                port: engine.port,
             };
         }
         catch (error) {

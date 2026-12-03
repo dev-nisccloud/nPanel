@@ -2,7 +2,16 @@ import { type Context } from "../trpc";
 export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -14,24 +23,115 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             transactionReference: string;
             amount: number;
             currency?: string | undefined;
-            gateway?: "MPESA" | "JENGA" | "OTHER" | undefined;
+            gateway?: "MPESA" | "OTHER" | "JENGA" | undefined;
             accountReference?: string | undefined;
             transactionDesc?: string | undefined;
             teamId?: string | undefined;
             notes?: string | undefined;
+            billedForUserId?: string | undefined;
         };
         output: {
             transactionId: `${string}-${string}-${string}-${string}-${string}`;
             checkoutRequestId: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Staff only: payments that succeeded but never produced an order (browser closed, a network
+     * error after paying, ...). Only payments whose cart was saved at checkout can be listed.
+     */
+    listUnmatched: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            id: string;
+            customerName: string | null;
+            customerEmail: string | null;
+            organization: string | null;
+            gateway: string;
+            currency: string;
+            paidAmount: number;
+            expectedAmount: number | null;
+            reference: string | null;
+            phoneNumber: string | null;
+            paidAt: Date;
+            lines: {
+                product: string;
+                detail: string | null;
+            }[];
+            canComplete: boolean;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Staff only: create the order for a paid-but-unmatched payment from the cart saved at checkout. */
+    completeUnmatched: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            transactionId: string;
+        };
+        output: {
+            success: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Staff only: take a payment off the unmatched list, flagging it for a refund or dismissing it. */
+    resolveUnmatched: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            transactionId: string;
+            action: "REFUND_NEEDED" | "DISMISSED";
+            note?: string | undefined;
+        };
+        output: {
+            success: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             limit?: number | undefined;
             offset?: number | undefined;
-            status?: "PENDING" | "PROCESSING" | "CANCELLED" | "SUCCESS" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED" | undefined;
-            gateway?: "MPESA" | "JENGA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | undefined;
+            status?: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED" | undefined;
+            gateway?: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | undefined;
+            teamId?: string | undefined;
+            unassignedOnly?: boolean | undefined;
         };
         output: {
             transactions: {
@@ -39,8 +139,9 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
                 userId: string;
                 teamId: string | null;
                 userName: string | null;
-                gateway: "MPESA" | "JENGA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
-                status: "PENDING" | "PROCESSING" | "CANCELLED" | "SUCCESS" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                teamName: string | null;
+                gateway: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
+                status: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED";
                 amount: string;
                 currency: string;
                 accountReference: string | null;
@@ -55,6 +156,16 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -66,7 +177,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             teamId: string | null;
             userName: string | null;
             teamName: string | null;
-            gateway: "MPESA" | "JENGA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
+            gateway: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
             gatewayStatus: string | null;
             gatewayMessage: string | null;
             gatewayTransactionId: string | null;
@@ -79,7 +190,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             accountReference: string | null;
             transactionDesc: string | null;
             phoneNumber: string | null;
-            status: "PENDING" | "PROCESSING" | "CANCELLED" | "SUCCESS" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+            status: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED";
             rawResponse: unknown;
             rawError: unknown;
             initiatedAt: Date;
@@ -92,6 +203,16 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get summary statistics for payment transactions
@@ -108,5 +229,15 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             activeTotal: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

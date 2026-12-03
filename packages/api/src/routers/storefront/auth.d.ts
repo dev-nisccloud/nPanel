@@ -6,7 +6,8 @@
  *  • A forced db.update({ role: "CUSTOMER" }) runs after better-auth creates
  *    the account, neutralising any default better-auth may assign.
  *  • Input schema has no `role` field at all.
- *  • `checkEmail` returns only { exists: boolean }  no names, IDs, or metadata.
+ *  • New customers confirm their email with a 6-digit code before `register`. The code
+ *    response never says whether the email already has an account.
  *  • `register` returns only a short-lived storefrontToken + minimal display data.
  *  • `checkoutIdentity` / `issueCheckoutToken` / `completeProfile` /
  *    `createOrganization` may read an optional Better Auth session from
@@ -17,23 +18,63 @@
 export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
-     * Check whether an email address is already registered.
-     * Returns ONLY { exists: boolean }  never exposes any user data.
-     *
-     * Rate limit: enforced upstream (server middleware / Cloudflare).
+     * Email a 6-digit code to confirm a new checkout email. Existing accounts get a sign-in
+     * link instead of a code; the response is identical either way.
      */
-    checkEmail: import("@trpc/server").TRPCQueryProcedure<{
+    sendEmailCode: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             email: string;
+            captchaToken?: string | undefined;
         };
         output: {
-            exists: boolean;
+            sent: true;
+            expiresInMinutes: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Check the emailed code and return a short-lived proof for `register`. */
+    verifyEmailCode: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            email: string;
+            code: string;
+        };
+        output: {
+            emailProof: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Single cart probe: is the browser signed into nPanel?
@@ -53,7 +94,7 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             };
             profile: {
                 complete: boolean;
-                missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
+                missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
                 prefill: {
                     firstName: string;
                     lastName: string;
@@ -73,6 +114,56 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    displayCurrencyPreference: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            authenticated: false;
+            currency: null;
+        } | {
+            authenticated: true;
+            currency: "USD" | "KES" | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    updateDisplayCurrencyPreference: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            currency: "USD" | "KES";
+        };
+        output: {
+            currency: "USD" | "KES";
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Complete the caller's own profile for storefront purchases (domains, etc.).
@@ -91,7 +182,7 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: {
             complete: boolean;
-            missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
+            missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
             displayName: string;
             prefill: {
                 firstName: string;
@@ -105,6 +196,16 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Create an organization (team) for the signed-in caller as OWNER.
@@ -121,6 +222,16 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             role: "OWNER";
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Issue a short-lived storefrontToken for an existing session + selected team.
@@ -135,6 +246,16 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             teamSlug: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Register a new customer from the landing page checkout.
@@ -159,6 +280,7 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             phone: string;
             companyName: string;
             password: string;
+            emailProof: string;
             acceptedTermsAndConditions: boolean;
             planName?: string | undefined;
         };
@@ -168,5 +290,15 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             displayName: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

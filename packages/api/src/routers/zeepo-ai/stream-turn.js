@@ -777,7 +777,7 @@ export async function streamZeepoAiTurn(params) {
             const client = getAnthropicClient();
             let loopMessages = [...anthropicMessages];
             let iterations = 0;
-            const maxIterations = 6;
+            const maxIterations = 10;
             while (iterations < maxIterations) {
                 iterations += 1;
                 if (signal?.aborted) {

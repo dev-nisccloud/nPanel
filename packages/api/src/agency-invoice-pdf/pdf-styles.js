@@ -88,22 +88,22 @@ export const pdfUtils = StyleSheet.create({
 export const pdfContainers = StyleSheet.create({
     page: {
         fontFamily: "Geist",
-        paddingTop: 28,
-        paddingBottom: 28,
+        paddingTop: 16,
+        paddingBottom: 20,
         paddingLeft: 0,
         paddingRight: 0,
     },
-    /** Reserve space so body content does not overlap the fixed eTIMS fiscal footer. */
+    /** Reserve space so body content does not overlap the fixed payment strip and eTIMS footer. */
     pageWithEtimsFooter: {
         fontFamily: "Geist",
-        paddingTop: 28,
-        paddingBottom: 72,
+        paddingTop: 14,
+        paddingBottom: 188,
         paddingLeft: 0,
         paddingRight: 0,
     },
     invoiceTerms: {
         paddingHorizontal: 40,
-        paddingVertical: 20,
+        paddingVertical: 8,
         display: 'flex',
         alignItems: "center",
         flexDirection: 'row',
@@ -126,8 +126,8 @@ export const pdfContainers = StyleSheet.create({
         display: "flex",
         justifyContent: "flex-start",
         alignItems: "flex-start",
-        height: 40,
-        marginBottom: 12,
+        height: 32,
+        marginBottom: 6,
     }
 });
 /**
@@ -137,8 +137,20 @@ export const pdfContainers = StyleSheet.create({
  * CSS px @ 96dpi → PDF pt: 180×60 → 135×45 (3:1).
  */
 export const pdfBrandingLogoBox = {
-    width: 135,
-    height: 45,
+    width: 108,
+    height: 36,
+};
+/** Names, document title, and term values: the facts the invoice insists on. */
+export const pdfPartyEmphasis = {
+    fontSize: 9,
+    fontWeight: "bold",
+    color: "#111827",
+};
+/** Address, email, and PIN lines. Same size as the emphasis lines, without the weight. */
+export const pdfPartyDetail = {
+    fontSize: 9,
+    fontWeight: "normal",
+    color: colors.gray600,
 };
 /**
  * Shared with `InvoiceTermsPdf` (invoice no / dates) and `CompanyDetailsPdf` (Bill To):
@@ -146,15 +158,11 @@ export const pdfBrandingLogoBox = {
  */
 export const pdfInvoiceMeta = {
     label: {
-        fontSize: 11,
+        fontSize: 9,
         textTransform: "uppercase",
         color: colors.gray500,
     },
-    value: {
-        fontSize: 12,
-        fontWeight: "bold",
-        color: "#111827",
-    },
+    value: pdfPartyEmphasis,
     /** Right column: invoice number, issued, due date */
     rowTerms: {
         display: "flex",
@@ -169,9 +177,7 @@ export const pdfInvoiceMeta = {
      * `lineHeight` is a **unitless multiplier** (like CSS), not points   `13` would mean 13× fontSize.
      */
     valueBillTo: {
-        fontSize: 10,
-        fontWeight: "medium",
-        color: "#111827",
+        ...pdfPartyDetail,
         lineHeight: 1.2,
     },
 };

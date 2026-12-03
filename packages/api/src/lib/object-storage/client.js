@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client, } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client, } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getObjectStorageConfig, getPublicObjectUrl, } from "./config";
 let cachedClient = null;
@@ -40,6 +40,17 @@ export async function putObjectBuffer(params) {
         ContentType: params.contentType,
     }));
     return { key: params.key, publicUrl: getPublicObjectUrl(params.key) };
+}
+export async function getObjectBuffer(key) {
+    const { client, config } = getClient();
+    const response = await client.send(new GetObjectCommand({
+        Bucket: config.bucket,
+        Key: key,
+    }));
+    const bytes = await response.Body?.transformToByteArray();
+    if (!bytes)
+        throw new Error("Stored file was empty");
+    return Buffer.from(bytes);
 }
 export async function createPresignedUploadUrl(params) {
     const { client, config } = getClient();

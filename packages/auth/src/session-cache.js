@@ -1,4 +1,4 @@
-import { SESSION_TOUCH_THROTTLE_MS, normalizeUserAgent } from "./session-policy";
+import { SESSION_TOUCH_THROTTLE_MS, ipsIndicateNetworkChange, normalizeIpAddress, normalizeUserAgent, } from "./session-policy";
 import { getAuthRedisClient } from "./redis";
 const CACHE_PREFIX = "npanel:session:idle:";
 const REAUTH_PREFIX = "npanel:session:reauth:";
@@ -55,9 +55,9 @@ export async function readCachedSessionValidation(sessionId, opts) {
             if (boundUa && !requestUa) {
                 return null;
             }
-            const requestIp = opts?.ipAddress?.trim() || null;
-            const boundIp = raw.boundIpAddress?.trim() || null;
-            const ipAnomaly = Boolean(boundIp && requestIp && boundIp !== requestIp);
+            const requestIp = normalizeIpAddress(opts?.ipAddress);
+            const boundIp = normalizeIpAddress(raw.boundIpAddress);
+            const ipAnomaly = ipsIndicateNetworkChange(boundIp, requestIp);
             return {
                 status: "valid",
                 expiresAt,

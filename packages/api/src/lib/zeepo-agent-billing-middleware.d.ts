@@ -31,6 +31,7 @@ export declare const zeepoAgentBillingMiddleware: import("@trpc/server").TRPCMid
         sessionId: string | null;
     } | null;
     ipAddress: string | null | undefined;
+    userAgent: string | null;
     session: import("..").Session;
     apiKey: {
         id: string;
@@ -45,4 +46,8 @@ export declare const zeepoAgentBillingMiddleware: import("@trpc/server").TRPCMid
     req: import("hono").HonoRequest<any, unknown>;
     getCookie: (name: string) => string | undefined;
     setCookie: (name: string, value: string, options?: import("../context").CookieOptions) => void;
+    db: import("drizzle-orm/node-postgres").NodePgDatabase<typeof import("@npanel/db/schema")> & {
+        $client: import("pg").Pool;
+    };
+    ip: string | null;
 }, unknown>;

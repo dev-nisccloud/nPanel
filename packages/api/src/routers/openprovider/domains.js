@@ -1,9 +1,15 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { router, publicProcedure, protectedProcedure } from '../../trpc';
+import { router, publicProcedure, protectedProcedure, agencyStaffProcedure } from '../../trpc';
 import { createOpenProviderClient, OpenProviderApiError } from '../../lib/openprovider-client';
 import { submitTransferFoaConfirmation } from '../../lib/openprovider-transfer-foa';
 import { getRedisClient } from '../../lib/redis';
+import { updateContactProcedure } from './update-contact';
+import { assertAgencySuperAdmin } from '../../lib/domain-transfer-access';
+import { domainProviderAudienceFromContext } from "../../lib/domain-provider-copy";
+import { loadMarginMapCached, retailAmount, withRetailPrices } from "../../lib/domain-retail-pricing";
+import { assertCanManageRegistrarDomain, loadOwnedRegistrarDomains, ownsDomain, } from "../../lib/registrar-access";
+import { userIsAgencyStaff } from "../../lib/domain-transfer-access";
 /** Whether an OpenProvider error indicates expired/invalid auth (retry with re-auth). */
 function isOpenProviderAuthError(error) {
     return error instanceof OpenProviderApiError && (error.code === 401 || error.code === 403);
@@ -147,161 +153,59 @@ const CustomerAdditionalDataRequestSchema = z.object({
     extension: z.string().min(1, 'Extension is required'),
     name: z.string().optional(),
 });
-export const openProviderDomainsRouter = router({
-    /**
-     * Check domain availability and pricing
-     */
-    checkAvailability: publicProcedure
-        .input(DomainCheckRequestSchema)
-        .query(async ({ input }) => {
-        try {
-            // P1-6: Check Redis cache before making API call
-            const redis = getRedisClient();
-            let cacheKey = null;
-            if (redis && input.name) {
-                // Create cache key from input parameters
-                // Sort a copy only for the cache key  never mutate request extension order.
-                const extensionsKey = input.extensions
-                    ? [...input.extensions].sort().join(',')
-                    : 'all';
-                cacheKey = `domain-check:${input.name}:${extensionsKey}:${input.with_price}:${input.with_whois}`;
-                try {
-                    const cached = await redis.get(cacheKey);
-                    if (cached) {
-                        // Return cached response
-                        const cachedResponse = typeof cached === 'string' ? JSON.parse(cached) : cached;
-                        return {
-                            ...cachedResponse,
-                            meta: {
-                                ...cachedResponse.meta,
-                                cached: true,
-                            },
-                        };
-                    }
-                }
-                catch (cacheError) {
-                    console.error('Failed to read from cache:', cacheError);
-                    // Continue with API call if cache read fails
-                }
-            }
-            const client = createOpenProviderClient();
-            // Use token from Redis when available to skip auth round-trip (resilient + performant across cold starts)
-            if (!client.isAuthenticated()) {
-                let hasToken = false;
-                if (redis) {
-                    try {
-                        const cachedToken = await redis.get(OPENPROVIDER_TOKEN_KEY);
-                        if (cachedToken) {
-                            const parsed = typeof cachedToken === 'string' ? JSON.parse(cachedToken) : cachedToken;
-                            if (parsed?.token && typeof parsed.expiresAt === 'number' && parsed.expiresAt > Date.now()) {
-                                client.setToken(parsed.token);
-                                hasToken = true;
-                            }
-                        }
-                    }
-                    catch {
-                        // Ignore Redis parse/read errors; fall back to auth
-                    }
-                }
-                if (!hasToken) {
-                    try {
-                        const authResponse = await client.authenticate({
-                            username: process.env.OPENPROVIDER_USERNAME,
-                            password: process.env.OPENPROVIDER_PASSWORD,
-                            ip: process.env.OPENPROVIDER_IP,
-                        });
-                        if (redis && authResponse?.data?.token) {
-                            const expiresAt = Date.now() + OPENPROVIDER_TOKEN_TTL_SEC * 1000;
-                            await redis.setex(OPENPROVIDER_TOKEN_KEY, OPENPROVIDER_TOKEN_TTL_SEC, JSON.stringify({ token: authResponse.data.token, expiresAt })).catch(() => { });
-                        }
-                    }
-                    catch (authError) {
-                        throw new TRPCError({
-                            code: 'INTERNAL_SERVER_ERROR',
-                            message: 'OpenProvider service unavailable. Please check your environment credentials.',
-                        });
-                    }
-                }
-            }
-            let checkRequest;
-            if (input.name && !input.domains) {
-                // Extensions are required when checking by name (validated by schema)
-                const extensionsToUse = (input.extensions ?? []).map(ext => ext.startsWith('.') ? ext : `.${ext}`);
-                checkRequest = {
-                    domains: extensionsToUse.map(extension => ({
-                        name: input.name,
-                        extension: extension.startsWith('.') ? extension.substring(1) : extension,
-                    })),
-                    with_price: input.with_price,
-                    with_whois: input.with_whois,
-                    additional_data: input.additional_data,
-                };
-            }
-            else {
-                checkRequest = {
-                    domains: input.domains.map(domain => ({
-                        name: domain.name,
-                        extension: domain.extension.startsWith('.') ? domain.extension.substring(1) : domain.extension,
-                    })),
-                    with_price: input.with_price,
-                    with_whois: input.with_whois,
-                    additional_data: input.additional_data,
-                };
-            }
-            const doCheck = async () => {
-                if (checkRequest.domains && checkRequest.domains.length > 15) {
-                    const batchSize = 15;
-                    const batches = [];
-                    for (let i = 0; i < checkRequest.domains.length; i += batchSize) {
-                        batches.push({
-                            domains: checkRequest.domains.slice(i, i + batchSize),
-                            with_price: checkRequest.with_price,
-                            with_whois: checkRequest.with_whois,
-                            additional_data: checkRequest.additional_data,
-                        });
-                    }
-                    const batchResults = [];
-                    const CONCURRENCY_LIMIT = 5;
-                    let currentBatchIndex = 0;
-                    // Worker function to process batches from the queue
-                    const worker = async () => {
-                        while (currentBatchIndex < batches.length) {
-                            const batchIndex = currentBatchIndex++;
-                            const batch = batches[batchIndex];
-                            if (!batch)
-                                continue;
-                            try {
-                                const batchResponse = await client.checkDomains(batch);
-                                if (batchResponse.code !== 0) {
-                                    throw new TRPCError({ code: 'BAD_REQUEST', message: batchResponse.desc });
-                                }
-                                batchResults.push(...(batchResponse.data.results || []));
-                            }
-                            catch (error) {
-                                console.error(`Batch ${batchIndex + 1} failed:`, error);
-                                // We continue processing even if one batch fails, to return partial results
-                            }
-                        }
-                    };
-                    // Start up to CONCURRENCY_LIMIT workers
-                    const workers = Array.from({ length: Math.min(CONCURRENCY_LIMIT, batches.length) }, () => worker());
-                    await Promise.all(workers);
-                    return { code: 0, desc: "OK", data: { results: batchResults } };
-                }
-                const checkResponse = await client.checkDomains(checkRequest);
-                if (checkResponse.code !== 0) {
-                    throw new TRPCError({ code: 'BAD_REQUEST', message: checkResponse.desc });
-                }
-                return checkResponse;
-            };
-            let checkResponse;
+/** The availability check as OpenProvider returns it, with the registrar's own prices. */
+async function runDomainAvailabilityCheck(input) {
+    try {
+        // P1-6: Check Redis cache before making API call
+        const redis = getRedisClient();
+        let cacheKey = null;
+        if (redis && input.name) {
+            // Create cache key from input parameters
+            // Sort a copy only for the cache key  never mutate request extension order.
+            const extensionsKey = input.extensions
+                ? [...input.extensions].sort().join(',')
+                : 'all';
+            cacheKey = `domain-check:${input.name}:${extensionsKey}:${input.with_price}:${input.with_whois}`;
             try {
-                checkResponse = await doCheck();
+                const cached = await redis.get(cacheKey);
+                if (cached) {
+                    // Return cached response
+                    const cachedResponse = typeof cached === 'string' ? JSON.parse(cached) : cached;
+                    return {
+                        ...cachedResponse,
+                        meta: {
+                            ...cachedResponse.meta,
+                            cached: true,
+                        },
+                    };
+                }
             }
-            catch (firstError) {
-                if (isOpenProviderAuthError(firstError)) {
-                    if (redis)
-                        await redis.del(OPENPROVIDER_TOKEN_KEY).catch(() => { });
+            catch (cacheError) {
+                console.error('Failed to read from cache:', cacheError);
+                // Continue with API call if cache read fails
+            }
+        }
+        const client = createOpenProviderClient();
+        // Use token from Redis when available to skip auth round-trip (resilient + performant across cold starts)
+        if (!client.isAuthenticated()) {
+            let hasToken = false;
+            if (redis) {
+                try {
+                    const cachedToken = await redis.get(OPENPROVIDER_TOKEN_KEY);
+                    if (cachedToken) {
+                        const parsed = typeof cachedToken === 'string' ? JSON.parse(cachedToken) : cachedToken;
+                        if (parsed?.token && typeof parsed.expiresAt === 'number' && parsed.expiresAt > Date.now()) {
+                            client.setToken(parsed.token);
+                            hasToken = true;
+                        }
+                    }
+                }
+                catch {
+                    // Ignore Redis parse/read errors; fall back to auth
+                }
+            }
+            if (!hasToken) {
+                try {
                     const authResponse = await client.authenticate({
                         username: process.env.OPENPROVIDER_USERNAME,
                         password: process.env.OPENPROVIDER_PASSWORD,
@@ -311,69 +215,185 @@ export const openProviderDomainsRouter = router({
                         const expiresAt = Date.now() + OPENPROVIDER_TOKEN_TTL_SEC * 1000;
                         await redis.setex(OPENPROVIDER_TOKEN_KEY, OPENPROVIDER_TOKEN_TTL_SEC, JSON.stringify({ token: authResponse.data.token, expiresAt })).catch(() => { });
                     }
-                    checkResponse = await doCheck();
                 }
-                else if (isOpenProviderTransientError(firstError)) {
-                    await new Promise(resolve => setTimeout(resolve, OPENPROVIDER_TRANSIENT_RETRY_DELAY_MS));
-                    checkResponse = await doCheck();
-                }
-                else {
-                    throw firstError;
+                catch (authError) {
+                    throw new TRPCError({
+                        code: 'INTERNAL_SERVER_ERROR',
+                        message: 'OpenProvider service unavailable. Please check your environment credentials.',
+                    });
                 }
             }
-            const response = {
-                success: true,
-                data: checkResponse.data,
-                meta: {
-                    checked_at: new Date().toISOString(),
-                    total_domains_checked: checkRequest.domains?.length || 0,
-                    request_type: input.name ? 'name_with_specific_extensions' : 'specific_domains',
-                    cached: false,
-                },
-            };
-            // Cache the response (10 min) to reduce OpenProvider load and improve repeat-search latency
-            if (redis && cacheKey) {
-                try {
-                    await redis.setex(cacheKey, DOMAIN_CHECK_CACHE_TTL_SEC, JSON.stringify(response));
-                }
-                catch (cacheError) {
-                    console.error('Failed to cache response:', cacheError);
-                    // Don't throw error - caching failure shouldn't break the API
-                }
-            }
-            return response;
         }
-        catch (error) {
-            console.error('OpenProvider domain check error:', error);
-            if (error instanceof z.ZodError) {
-                throw new TRPCError({
-                    code: 'BAD_REQUEST',
-                    message: 'Invalid request data',
-                    cause: error.issues.map((err) => ({
-                        field: err.path.join('.'),
-                        message: err.message,
-                    })),
+        let checkRequest;
+        if (input.name && !input.domains) {
+            // Extensions are required when checking by name (validated by schema)
+            const extensionsToUse = (input.extensions ?? []).map(ext => ext.startsWith('.') ? ext : `.${ext}`);
+            checkRequest = {
+                domains: extensionsToUse.map(extension => ({
+                    name: input.name,
+                    extension: extension.startsWith('.') ? extension.substring(1) : extension,
+                })),
+                with_price: input.with_price,
+                with_whois: input.with_whois,
+                additional_data: input.additional_data,
+            };
+        }
+        else {
+            checkRequest = {
+                domains: input.domains.map(domain => ({
+                    name: domain.name,
+                    extension: domain.extension.startsWith('.') ? domain.extension.substring(1) : domain.extension,
+                })),
+                with_price: input.with_price,
+                with_whois: input.with_whois,
+                additional_data: input.additional_data,
+            };
+        }
+        const doCheck = async () => {
+            if (checkRequest.domains && checkRequest.domains.length > 15) {
+                const batchSize = 15;
+                const batches = [];
+                for (let i = 0; i < checkRequest.domains.length; i += batchSize) {
+                    batches.push({
+                        domains: checkRequest.domains.slice(i, i + batchSize),
+                        with_price: checkRequest.with_price,
+                        with_whois: checkRequest.with_whois,
+                        additional_data: checkRequest.additional_data,
+                    });
+                }
+                const batchResults = [];
+                const CONCURRENCY_LIMIT = 5;
+                let currentBatchIndex = 0;
+                // Worker function to process batches from the queue
+                const worker = async () => {
+                    while (currentBatchIndex < batches.length) {
+                        const batchIndex = currentBatchIndex++;
+                        const batch = batches[batchIndex];
+                        if (!batch)
+                            continue;
+                        try {
+                            const batchResponse = await client.checkDomains(batch);
+                            if (batchResponse.code !== 0) {
+                                throw new TRPCError({ code: 'BAD_REQUEST', message: batchResponse.desc });
+                            }
+                            batchResults.push(...(batchResponse.data.results || []));
+                        }
+                        catch (error) {
+                            console.error(`Batch ${batchIndex + 1} failed:`, error);
+                            // We continue processing even if one batch fails, to return partial results
+                        }
+                    }
+                };
+                // Start up to CONCURRENCY_LIMIT workers
+                const workers = Array.from({ length: Math.min(CONCURRENCY_LIMIT, batches.length) }, () => worker());
+                await Promise.all(workers);
+                return { code: 0, desc: "OK", data: { results: batchResults } };
+            }
+            const checkResponse = await client.checkDomains(checkRequest);
+            if (checkResponse.code !== 0) {
+                throw new TRPCError({ code: 'BAD_REQUEST', message: checkResponse.desc });
+            }
+            return checkResponse;
+        };
+        let checkResponse;
+        try {
+            checkResponse = await doCheck();
+        }
+        catch (firstError) {
+            if (isOpenProviderAuthError(firstError)) {
+                if (redis)
+                    await redis.del(OPENPROVIDER_TOKEN_KEY).catch(() => { });
+                const authResponse = await client.authenticate({
+                    username: process.env.OPENPROVIDER_USERNAME,
+                    password: process.env.OPENPROVIDER_PASSWORD,
+                    ip: process.env.OPENPROVIDER_IP,
                 });
+                if (redis && authResponse?.data?.token) {
+                    const expiresAt = Date.now() + OPENPROVIDER_TOKEN_TTL_SEC * 1000;
+                    await redis.setex(OPENPROVIDER_TOKEN_KEY, OPENPROVIDER_TOKEN_TTL_SEC, JSON.stringify({ token: authResponse.data.token, expiresAt })).catch(() => { });
+                }
+                checkResponse = await doCheck();
             }
-            if (error instanceof OpenProviderApiError) {
-                throw new TRPCError({
-                    code: error.code >= 400 && error.code < 500 ? 'BAD_REQUEST' : 'INTERNAL_SERVER_ERROR',
-                    message: error.description,
-                });
+            else if (isOpenProviderTransientError(firstError)) {
+                await new Promise(resolve => setTimeout(resolve, OPENPROVIDER_TRANSIENT_RETRY_DELAY_MS));
+                checkResponse = await doCheck();
             }
-            if (error instanceof TRPCError) {
-                throw error;
+            else {
+                throw firstError;
             }
+        }
+        const response = {
+            success: true,
+            data: checkResponse.data,
+            meta: {
+                checked_at: new Date().toISOString(),
+                total_domains_checked: checkRequest.domains?.length || 0,
+                request_type: input.name ? 'name_with_specific_extensions' : 'specific_domains',
+                cached: false,
+            },
+        };
+        // Cache the response (10 min) to reduce OpenProvider load and improve repeat-search latency
+        if (redis && cacheKey) {
+            try {
+                await redis.setex(cacheKey, DOMAIN_CHECK_CACHE_TTL_SEC, JSON.stringify(response));
+            }
+            catch (cacheError) {
+                console.error('Failed to cache response:', cacheError);
+                // Don't throw error - caching failure shouldn't break the API
+            }
+        }
+        return response;
+    }
+    catch (error) {
+        console.error('OpenProvider domain check error:', error);
+        if (error instanceof z.ZodError) {
             throw new TRPCError({
-                code: 'INTERNAL_SERVER_ERROR',
-                message: 'Internal server error',
+                code: 'BAD_REQUEST',
+                message: 'Invalid request data',
+                cause: error.issues.map((err) => ({
+                    field: err.path.join('.'),
+                    message: err.message,
+                })),
             });
         }
+        if (error instanceof OpenProviderApiError) {
+            throw new TRPCError({
+                code: error.code >= 400 && error.code < 500 ? 'BAD_REQUEST' : 'INTERNAL_SERVER_ERROR',
+                message: error.description,
+            });
+        }
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+        throw new TRPCError({
+            code: 'INTERNAL_SERVER_ERROR',
+            message: 'Internal server error',
+        });
+    }
+}
+export const openProviderDomainsRouter = router({
+    /**
+     * Check domain availability and pricing
+     */
+    checkAvailability: publicProcedure
+        .input(DomainCheckRequestSchema)
+        .query(async ({ ctx, input }) => {
+        const raw = await runDomainAvailabilityCheck(input);
+        // Nisc HQ staff see the registrar's price and the real margin. Everyone else gets the retail
+        // price with the margin already applied, and never the registrar's price.
+        if (domainProviderAudienceFromContext(ctx) === "agency")
+            return raw;
+        const map = await loadMarginMapCached();
+        return {
+            ...raw,
+            data: { ...raw.data, results: withRetailPrices(raw.data?.results ?? [], map) },
+            meta: { ...raw.meta, pricesIncludeMargin: true },
+        };
     }),
     /**
      * Register a new domain
      */
-    register: protectedProcedure
+    register: agencyStaffProcedure
         .input(DomainRegistrationRequestSchema)
         .mutation(async ({ input }) => {
         try {
@@ -458,7 +478,7 @@ export const openProviderDomainsRouter = router({
     /**
      * Transfer a domain from another registrar
      */
-    transfer: protectedProcedure
+    transfer: agencyStaffProcedure
         .input(DomainTransferRequestSchema)
         .mutation(async ({ input }) => {
         try {
@@ -537,7 +557,7 @@ export const openProviderDomainsRouter = router({
     /**
      * Search domains in your account
      */
-    search: protectedProcedure
+    search: agencyStaffProcedure
         .input(DomainSearchRequestSchema)
         .query(async ({ input }) => {
         try {
@@ -616,7 +636,11 @@ export const openProviderDomainsRouter = router({
      */
     list: protectedProcedure
         .input(DomainListRequestSchema)
-        .query(async ({ input }) => {
+        .query(async ({ ctx, input }) => {
+        // The registrar account holds every customer's domains. Staff see all of them; anyone else
+        // sees only the domains their own account or teams hold.
+        const callerIsStaff = await userIsAgencyStaff(ctx.session.user.id);
+        const callerOwned = callerIsStaff ? null : await loadOwnedRegistrarDomains(ctx.session.user.id);
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -746,11 +770,14 @@ export const openProviderDomainsRouter = router({
                 // For now, we'll use the handle as the client name
                 // This would require calling the customer search endpoint for each unique handle
             }
+            const visibleDomains = callerOwned
+                ? mappedDomains.filter((d) => ownsDomain(callerOwned, { openProviderId: Number(d.id) }))
+                : mappedDomains;
             return {
                 success: true,
-                data: mappedDomains,
+                data: visibleDomains,
                 meta: {
-                    total: response.data.total,
+                    total: callerOwned ? visibleDomains.length : response.data.total,
                     limit: input.limit,
                     offset: input.offset,
                     retrieved_at: new Date().toISOString(),
@@ -789,7 +816,12 @@ export const openProviderDomainsRouter = router({
      */
     update: protectedProcedure
         .input(DomainUpdateRequestSchema)
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+        const wantsContactChange = Boolean(input.owner_handle || input.admin_handle || input.tech_handle || input.billing_handle);
+        if (wantsContactChange) {
+            await assertAgencySuperAdmin(ctx.session.user.id);
+        }
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -877,7 +909,7 @@ export const openProviderDomainsRouter = router({
     /**
      * Renew a domain
      */
-    renew: protectedProcedure
+    renew: agencyStaffProcedure
         .input(DomainRenewalRequestSchema)
         .mutation(async ({ input }) => {
         try {
@@ -953,7 +985,8 @@ export const openProviderDomainsRouter = router({
         .input(z.object({
         domainId: z.number().min(1, 'Domain ID is required'),
     }))
-        .query(async ({ input }) => {
+        .query(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -1014,7 +1047,8 @@ export const openProviderDomainsRouter = router({
         domainId: z.number().min(1, 'Domain ID is required'),
         auth_code_type: z.enum(['external', 'internal']).optional(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -1072,7 +1106,7 @@ export const openProviderDomainsRouter = router({
     /**
      * Delete a domain
      */
-    delete: protectedProcedure
+    delete: agencyStaffProcedure
         .input(z.object({
         domainId: z.number().min(1, 'Domain ID is required'),
         domainName: z.string().min(1, 'Domain name is required'),
@@ -1140,7 +1174,7 @@ export const openProviderDomainsRouter = router({
     /**
      * Restore a domain
      */
-    restore: protectedProcedure
+    restore: agencyStaffProcedure
         .input(z.object({
         domainId: z.number().min(1, 'Domain ID is required'),
     }))
@@ -1202,7 +1236,8 @@ export const openProviderDomainsRouter = router({
      */
     getPricing: protectedProcedure
         .input(DomainPricingRequestSchema)
-        .query(async ({ input }) => {
+        .query(async ({ ctx, input }) => {
+        const callerIsStaff = await userIsAgencyStaff(ctx.session.user.id);
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -1235,9 +1270,24 @@ export const openProviderDomainsRouter = router({
                     message: response.desc,
                 });
             }
+            // Staff see the registrar's price. Everyone else gets the retail price with Nisc's margin
+            // already applied, so the registrar's price never leaves the server for a customer.
+            let pricingData = response.data;
+            if (!callerIsStaff && pricingData?.price) {
+                const map = await loadMarginMapCached();
+                const fullDomain = `${input.domain.name}.${input.domain.extension.replace(/^\./, '')}`;
+                const price = { ...pricingData.price };
+                for (const key of ['reseller', 'product']) {
+                    const block = price[key];
+                    if (block && typeof block.price === 'number' && Number.isFinite(block.price)) {
+                        price[key] = { ...block, price: retailAmount(map, fullDomain, block.price) };
+                    }
+                }
+                pricingData = { ...pricingData, price };
+            }
             return {
                 success: true,
-                data: response.data,
+                data: pricingData,
                 meta: {
                     priced_at: new Date().toISOString(),
                     domain: `${input.domain.name}${input.domain.extension}`,
@@ -1450,4 +1500,81 @@ export const openProviderDomainsRouter = router({
             });
         }
     }),
+    /**
+     * Live owner, admin, technical, and billing handles for a domain.
+     */
+    getHandles: agencyStaffProcedure
+        .input(z.object({ domainId: z.number().min(1) }))
+        .query(async ({ input }) => {
+        const client = createOpenProviderClient();
+        try {
+            await client.authenticate({
+                username: process.env.OPENPROVIDER_USERNAME,
+                password: process.env.OPENPROVIDER_PASSWORD,
+                ip: process.env.OPENPROVIDER_IP,
+            });
+        }
+        catch (authError) {
+            const errMsg = authError instanceof Error ? authError.message : String(authError);
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: `OpenProvider authentication failed: ${errMsg}`,
+                cause: authError,
+            });
+        }
+        const response = await client.getDomain(input.domainId);
+        if (response.code !== 0 || !response.data) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: response.desc || "Domain not found",
+            });
+        }
+        const data = response.data;
+        const rawDomain = data.domain;
+        let extension = "";
+        if (rawDomain && typeof rawDomain === "object") {
+            extension = String(rawDomain.extension ?? "")
+                .replace(/^\./, "")
+                .toLowerCase();
+        }
+        const support = {
+            owner: true,
+            admin: true,
+            tech: true,
+            billing: true,
+        };
+        let tradeAvailable = null;
+        if (extension) {
+            try {
+                const tldResponse = await client.getTlds({
+                    extensions: [extension],
+                    status: "ACT",
+                    with_price: false,
+                    with_restrictions: true,
+                });
+                const tld = tldResponse.data?.results?.find((item) => (item?.name ?? "").replace(/^\./, "").toLowerCase() === extension);
+                const flag = (value, fallback) => typeof value === "boolean" ? value : fallback;
+                support.owner = flag(tld?.owner_handle_supported, true);
+                support.admin = flag(tld?.admin_handle_supported, true);
+                support.tech = flag(tld?.tech_handle_supported, true);
+                support.billing = flag(tld?.billing_handle_supported, true);
+                tradeAvailable = typeof tld?.trade_available === "boolean" ? tld.trade_available : null;
+            }
+            catch {
+                tradeAvailable = null;
+            }
+        }
+        return {
+            owner: String(data.owner_handle ?? ""),
+            admin: String(data.admin_handle ?? ""),
+            tech: String(data.tech_handle ?? ""),
+            billing: String(data.billing_handle ?? ""),
+            support,
+            tradeAvailable,
+        };
+    }),
+    /**
+     * Agency: update a contact handle, or replace the owner (create handle + update/trade).
+     */
+    updateContact: updateContactProcedure,
 });

@@ -22,6 +22,8 @@ export type EmailCampaignStatus = z.infer<typeof emailCampaignStatusSchema>;
 export declare const audienceContactStatusSchema: z.ZodEnum<{
     SUBSCRIBED: "SUBSCRIBED";
     UNSUBSCRIBED: "UNSUBSCRIBED";
+    BOUNCED: "BOUNCED";
+    COMPLAINED: "COMPLAINED";
 }>;
 export type AudienceContactStatus = z.infer<typeof audienceContactStatusSchema>;
 export declare const emailEventTypeSchema: z.ZodEnum<{
@@ -362,6 +364,8 @@ export declare const audienceContactCreateInputSchema: z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>;
 }, z.core.$strip>;
 export type AudienceContactCreateInput = z.infer<typeof audienceContactCreateInputSchema>;
@@ -376,6 +380,8 @@ export declare const audienceContactUpdateInputSchema: z.ZodObject<{
     status: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>>;
 }, z.core.$strip>;
 export type AudienceContactUpdateInput = z.infer<typeof audienceContactUpdateInputSchema>;
@@ -388,6 +394,8 @@ export declare const audienceContactBulkCreateItemSchema: z.ZodObject<{
     status: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>>;
 }, z.core.$strip>;
 export type AudienceContactBulkCreateItem = z.infer<typeof audienceContactBulkCreateItemSchema>;
@@ -402,6 +410,8 @@ export declare const audienceContactBulkCreateInputSchema: z.ZodObject<{
         status: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
             SUBSCRIBED: "SUBSCRIBED";
             UNSUBSCRIBED: "UNSUBSCRIBED";
+            BOUNCED: "BOUNCED";
+            COMPLAINED: "COMPLAINED";
         }>>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
@@ -417,6 +427,8 @@ export declare const audienceContactSummarySchema: z.ZodObject<{
     status: z.ZodNullable<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>;
     createdAt: z.ZodDate;
     updatedAt: z.ZodDate;
@@ -428,6 +440,8 @@ export declare const audienceContactListFiltersSchema: z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>;
     from: z.ZodOptional<z.ZodCoercedDate<unknown>>;
     to: z.ZodOptional<z.ZodCoercedDate<unknown>>;
@@ -447,6 +461,8 @@ export declare const audienceContactListResponseSchema: z.ZodObject<{
         status: z.ZodNullable<z.ZodEnum<{
             SUBSCRIBED: "SUBSCRIBED";
             UNSUBSCRIBED: "UNSUBSCRIBED";
+            BOUNCED: "BOUNCED";
+            COMPLAINED: "COMPLAINED";
         }>>;
         createdAt: z.ZodDate;
         updatedAt: z.ZodDate;

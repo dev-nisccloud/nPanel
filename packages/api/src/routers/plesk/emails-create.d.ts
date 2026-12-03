@@ -1,7 +1,16 @@
 export declare const emailsCreateRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -18,11 +27,13 @@ export declare const emailsCreateRouter: import("@trpc/server").TRPCBuiltRouter<
                 enabled: boolean;
                 addresses?: string[] | undefined;
             } | undefined;
+            aliases?: string[] | undefined;
             autoresponder?: {
                 enabled: boolean;
                 subject?: string | undefined;
                 contentType?: string | undefined;
                 content?: string | undefined;
+                endDate?: string | undefined;
             } | undefined;
             antivir?: string | undefined;
             cpAccess?: boolean | undefined;
@@ -34,5 +45,15 @@ export declare const emailsCreateRouter: import("@trpc/server").TRPCBuiltRouter<
             parsed: any;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

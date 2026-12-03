@@ -3,6 +3,7 @@ import { userActivityLog } from "@npanel/db/schema/auth-extras";
 import { notification, notificationActivityLog, } from "@npanel/db/schema/notifications";
 import { renderWelcomeEmail } from "react-email-starter/src/email-templates";
 import { sendAuthEmail } from "./transactional-email";
+import { resolveClientIp } from "./session-policy";
 function frontendBaseUrl() {
     const raw = process.env.APP_URL ||
         process.env.CORS_ORIGIN ||
@@ -11,7 +12,7 @@ function frontendBaseUrl() {
     return raw.replace(/\/+$/, "");
 }
 function requestMeta(headers) {
-    const ipAddress = headers?.get("x-forwarded-for") || headers?.get("x-real-ip") || null;
+    const ipAddress = resolveClientIp(headers);
     return {
         ipAddress,
         ipDisplay: ipAddress ? ` from ${ipAddress}` : "",

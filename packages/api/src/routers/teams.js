@@ -1,15 +1,18 @@
 import * as crypto from "node:crypto";
 import { z } from "zod";
-import { and, count, desc, eq, inArray } from "@npanel/db";
+import { and, count, desc, eq, inArray, isNotNull } from "@npanel/db";
 import { protectedProcedure, publicProcedure, router } from "../trpc";
 import { TRPCError } from "@trpc/server";
 import { db } from "@npanel/db";
 import { user } from "@npanel/db/schema/auth";
 import { userActivityLog } from "@npanel/db/schema/auth-extras";
 import { hostingSubscription } from "@npanel/db/schema/hosting";
+import { niscClientSubscription } from "@npanel/db/schema/products";
 import { team, teamInvite, teamMember } from "@npanel/db/schema/teams";
 import { renderTeamInviteEmail } from "../lib/email-templates";
 import { getSesClient, sendSesRawEmail } from "../lib/ses-client";
+import { assertTeamPermission } from "../lib/team-permissions/assert";
+import { teamPermissionsRouter } from "./team-permissions";
 // Zeepo AI Agent signup welcome grants removed  Zeepo AI uses gated first-use credits.
 const isAgencyRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdmin = (role) => role === "AGENCY_SUPER_ADMIN";
@@ -156,6 +159,7 @@ const acceptInviteOutputSchema = z.object({
     error: z.string().optional(),
 });
 export const teamsRouter = router({
+    permissions: teamPermissionsRouter,
     /**
      * Create a new team
      * Also creates the first team member with OWNER role
@@ -174,8 +178,9 @@ export const teamsRouter = router({
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "");
-        // Check if slug already exists and make it unique
-        let slug = baseSlug;
+        // These words are staff and app addresses, so a team cannot take them.
+        const reservedSlugs = new Set(["agency", "hq", "auth", "api"]);
+        let slug = !baseSlug || reservedSlugs.has(baseSlug) ? `${baseSlug || "team"}-team` : baseSlug;
         let counter = 1;
         while (true) {
             const [existing] = await db.select({ id: team.id }).from(team).where(eq(team.slug, slug)).limit(1);
@@ -640,6 +645,7 @@ export const teamsRouter = router({
         createdAt: z.date(),
         updatedAt: z.date(),
         memberCount: z.number(),
+        subscriptionCount: z.number(),
     })))
         .query(async ({ ctx }) => {
         const session = ctx.session;
@@ -662,6 +668,20 @@ export const teamsRouter = router({
             .from(teamMember)
             .groupBy(teamMember.teamId);
         const countByTeam = new Map(countRows.map((r) => [r.teamId, Number(r.n)]));
+        const subscriptionCountRows = await db
+            .select({
+            teamId: niscClientSubscription.teamId,
+            n: count(niscClientSubscription.id),
+        })
+            .from(niscClientSubscription)
+            .where(isNotNull(niscClientSubscription.teamId))
+            .groupBy(niscClientSubscription.teamId);
+        const subscriptionCountByTeam = new Map();
+        for (const row of subscriptionCountRows) {
+            if (row.teamId) {
+                subscriptionCountByTeam.set(row.teamId, Number(row.n));
+            }
+        }
         return teamsList.map((t) => ({
             id: t.id,
             name: t.name,
@@ -673,6 +693,7 @@ export const teamsRouter = router({
             createdAt: t.createdAt,
             updatedAt: t.updatedAt,
             memberCount: countByTeam.get(t.id) ?? 0,
+            subscriptionCount: subscriptionCountByTeam.get(t.id) ?? 0,
         }));
     }),
     getTeamIdBySlug: protectedProcedure
@@ -748,6 +769,13 @@ export const teamsRouter = router({
                 message: "You do not have access to this team",
             });
         }
+        await assertTeamPermission({
+            teamId: input.teamId,
+            userId: session.user.id,
+            userRole: session.user.role,
+            key: "team_settings.members",
+            access: "read",
+        });
         const members = await db.query.teamMember.findMany({
             where: eq(teamMember.teamId, input.teamId),
             orderBy: [desc(teamMember.createdAt)],
@@ -802,6 +830,13 @@ export const teamsRouter = router({
                 message: "You do not have access to this team",
             });
         }
+        await assertTeamPermission({
+            teamId: input.teamId,
+            userId: session.user.id,
+            userRole: session.user.role,
+            key: "team_settings.invitations",
+            access: "read",
+        });
         const invites = await db
             .select()
             .from(teamInvite)
@@ -831,6 +866,8 @@ export const teamsRouter = router({
         createdById: z.string(),
         createdAt: z.date(),
         updatedAt: z.date(),
+        createdByName: z.string().nullable(),
+        createdByEmail: z.string().nullable(),
     }))
         .query(async ({ ctx, input }) => {
         const session = ctx.session;
@@ -847,14 +884,35 @@ export const teamsRouter = router({
                 message: "You do not have permission",
             });
         }
-        const [teamRow] = await db.select().from(team).where(eq(team.id, input.teamId)).limit(1);
+        const [teamRow] = await db
+            .select({
+            id: team.id,
+            name: team.name,
+            slug: team.slug,
+            baseCurrency: team.baseCurrency,
+            logoUrl: team.logoUrl,
+            isActive: team.isActive,
+            createdById: team.createdById,
+            createdAt: team.createdAt,
+            updatedAt: team.updatedAt,
+            createdByName: user.name,
+            createdByEmail: user.email,
+        })
+            .from(team)
+            .leftJoin(user, eq(team.createdById, user.id))
+            .where(eq(team.id, input.teamId))
+            .limit(1);
         if (!teamRow) {
             throw new TRPCError({
                 code: "NOT_FOUND",
                 message: "Team not found",
             });
         }
-        return teamRow;
+        return {
+            ...teamRow,
+            createdByName: teamRow.createdByName ?? null,
+            createdByEmail: teamRow.createdByEmail ?? null,
+        };
     }),
     getMembers: protectedProcedure
         .input(z.object({ teamId: z.string() }))
@@ -864,6 +922,8 @@ export const teamsRouter = router({
         role: z.enum(["OWNER", "ADMIN", "MEMBER", "VIEWER"]),
         createdAt: z.date(),
         updatedAt: z.date(),
+        userName: z.string().nullable(),
+        userEmail: z.string().nullable(),
     })))
         .query(async ({ ctx, input }) => {
         const session = ctx.session;
@@ -880,17 +940,26 @@ export const teamsRouter = router({
                 message: "You do not have permission",
             });
         }
-        const members = await db
-            .select()
-            .from(teamMember)
-            .where(eq(teamMember.teamId, input.teamId))
-            .orderBy(desc(teamMember.createdAt));
+        const members = await db.query.teamMember.findMany({
+            where: eq(teamMember.teamId, input.teamId),
+            orderBy: [desc(teamMember.createdAt)],
+            with: {
+                user: {
+                    columns: {
+                        name: true,
+                        email: true,
+                    },
+                },
+            },
+        });
         return members.map((m) => ({
             id: m.id,
             userId: m.userId,
             role: m.role,
             createdAt: m.createdAt,
             updatedAt: m.updatedAt,
+            userName: m.user?.name ?? null,
+            userEmail: m.user?.email ?? null,
         }));
     }),
     getInvites: protectedProcedure
@@ -901,6 +970,8 @@ export const teamsRouter = router({
         role: z.enum(["OWNER", "ADMIN", "MEMBER", "VIEWER"]),
         status: z.enum(["PENDING", "ACCEPTED", "DECLINED", "EXPIRED", "CANCELLED"]),
         invitedById: z.string(),
+        invitedByName: z.string().nullable(),
+        invitedByEmail: z.string().nullable(),
         expiresAt: z.date(),
         acceptedAt: z.date().nullable(),
         createdAt: z.date(),
@@ -922,8 +993,21 @@ export const teamsRouter = router({
             });
         }
         const invites = await db
-            .select()
+            .select({
+            id: teamInvite.id,
+            email: teamInvite.email,
+            role: teamInvite.role,
+            status: teamInvite.status,
+            invitedById: teamInvite.invitedById,
+            expiresAt: teamInvite.expiresAt,
+            acceptedAt: teamInvite.acceptedAt,
+            createdAt: teamInvite.createdAt,
+            updatedAt: teamInvite.updatedAt,
+            invitedByName: user.name,
+            invitedByEmail: user.email,
+        })
             .from(teamInvite)
+            .leftJoin(user, eq(teamInvite.invitedById, user.id))
             .where(eq(teamInvite.teamId, input.teamId))
             .orderBy(desc(teamInvite.createdAt));
         return invites.map((inv) => ({
@@ -932,6 +1016,8 @@ export const teamsRouter = router({
             role: inv.role,
             status: inv.status,
             invitedById: inv.invitedById,
+            invitedByName: inv.invitedByName ?? null,
+            invitedByEmail: inv.invitedByEmail ?? null,
             expiresAt: inv.expiresAt,
             acceptedAt: inv.acceptedAt,
             createdAt: inv.createdAt,
@@ -1164,7 +1250,7 @@ export const teamsRouter = router({
         if (!isAgencyRole(userRole)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can add members without an invitation",
+                message: "Only Nisc HQ staff can add members without an invitation",
             });
         }
         await assertTeamMutationAccess(input.teamId, session.user.id, userRole);
@@ -1268,17 +1354,13 @@ export const teamsRouter = router({
             await assertTeamMutationAccess(input.teamId, session.user.id, userRole);
         }
         else {
-            const [membership] = await db
-                .select({ role: teamMember.role })
-                .from(teamMember)
-                .where(and(eq(teamMember.teamId, input.teamId), eq(teamMember.userId, session.user.id)))
-                .limit(1);
-            if (!membership || (membership.role !== "OWNER" && membership.role !== "ADMIN")) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "You do not have permission to invite members to this team",
-                });
-            }
+            await assertTeamPermission({
+                teamId: input.teamId,
+                userId: session.user.id,
+                userRole,
+                key: "team_settings.invitations",
+                access: "write",
+            });
         }
         const [userByEmail] = await db.select().from(user).where(eq(user.email, input.email)).limit(1);
         if (userByEmail) {
@@ -1398,13 +1480,18 @@ export const teamsRouter = router({
             });
         }
         const userRole = session.user.role;
-        if (!isAgencyRole(userRole)) {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission",
+        if (isAgencyRole(userRole)) {
+            await assertTeamMutationAccess(input.teamId, session.user.id, userRole);
+        }
+        else {
+            await assertTeamPermission({
+                teamId: input.teamId,
+                userId: session.user.id,
+                userRole,
+                key: "team_settings.members",
+                access: "write",
             });
         }
-        await assertTeamMutationAccess(input.teamId, session.user.id, userRole);
         const member = await db.query.teamMember.findFirst({
             where: eq(teamMember.id, input.memberId),
             with: {
@@ -1468,12 +1555,6 @@ export const teamsRouter = router({
             });
         }
         const userRole = session.user.role;
-        if (!isAgencyRole(userRole)) {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have permission",
-            });
-        }
         const invite = await db.query.teamInvite.findFirst({
             where: eq(teamInvite.id, input.inviteId),
             with: {
@@ -1486,7 +1567,18 @@ export const teamsRouter = router({
                 message: "Invite not found",
             });
         }
-        await assertTeamMutationAccess(invite.teamId, session.user.id, userRole);
+        if (isAgencyRole(userRole)) {
+            await assertTeamMutationAccess(invite.teamId, session.user.id, userRole);
+        }
+        else {
+            await assertTeamPermission({
+                teamId: invite.teamId,
+                userId: session.user.id,
+                userRole,
+                key: "team_settings.invitations",
+                access: "write",
+            });
+        }
         const now = new Date();
         await db.transaction(async (tx) => {
             await tx.delete(teamInvite).where(eq(teamInvite.id, input.inviteId));

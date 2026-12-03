@@ -3,6 +3,7 @@ export type AgentSessionContext = {
     user: {
         name: string | null;
         email: string | null;
+        role?: string | null;
     };
     team: {
         id: string | null;

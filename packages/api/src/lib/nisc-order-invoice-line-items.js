@@ -1,6 +1,12 @@
-import { formatNiscDate } from "./nisc-datetime-format";
+/**
+ * Invoice line item titles and subscription periods for Nisc order auto-invoices.
+ * Format: "(identifier) Service - Action" with subscription dates from billing cycle.
+ * Domains use Transfer / Registration / Renewal; subscription services use Subscription (or Renewal).
+ */
+import { enrichInvoiceLineTaxTypeLabel } from "../agency-invoice-pdf/tis-receipt-totals";
+import { formatInvoiceDate } from "./nisc-datetime-format";
 function formatDateForInvoice(d) {
-    return formatNiscDate(d);
+    return formatInvoiceDate(d);
 }
 export function addBillingCycleToDate(start, billingCycle) {
     if (!billingCycle)
@@ -41,6 +47,8 @@ function billingCycleLabel(billingCycle) {
             return "3 years";
         case "QUADRENNIALLY":
             return "4 years";
+        case "ONE_TIME":
+            return "one-time";
         default:
             return "1 year";
     }
@@ -105,14 +113,12 @@ export function isHostingOrderItem(item) {
 }
 export function resolveEmailMarketingServiceLabel(serviceType, productName) {
     const st = normalizeServiceType(serviceType);
-    if (st === "nisc_email_marketing")
-        return "Nisc Email Marketing";
+    if (st === "nisc_email_marketing" || st === "email_marketing")
+        return "Nisc Outreach";
     const name = productName.trim();
-    if (/nisc email marketing/i.test(name))
-        return "Nisc Email Marketing";
-    if (/email marketing/i.test(name))
-        return "Email Marketing";
-    return "Email Marketing";
+    if (/nisc email marketing|nisc outreach|email marketing/i.test(name))
+        return "Nisc Outreach";
+    return "Nisc Outreach";
 }
 export function resolveHostingServiceLabel(serviceType, productName) {
     const st = normalizeServiceType(serviceType);
@@ -146,16 +152,30 @@ function resolveIdentifier(item) {
         return item.primaryDomain.trim();
     if (item.productPlan?.name?.trim())
         return item.productPlan.name.trim();
+    if (item.description?.trim())
+        return item.description.trim();
     return "";
 }
-function formatSubscriptionPeriod(subscriptionStart, billingCycle) {
+export function formatInvoiceSubscriptionPeriod(subscriptionStart, billingCycle, action = "Subscription") {
     const startStr = formatDateForInvoice(subscriptionStart);
     const expiry = addBillingCycleToDate(subscriptionStart, billingCycle);
     const cycle = billingCycleLabel(billingCycle);
     if (expiry) {
-        return `Subscription: ${startStr} – ${formatDateForInvoice(expiry)} (${cycle})`;
+        return `${action}: ${startStr} – ${formatDateForInvoice(expiry)} (${cycle})`;
     }
-    return `Subscription: ${startStr} – (${cycle})`;
+    return `${action}: ${startStr} – (${cycle})`;
+}
+function formatSubscriptionPeriod(subscriptionStart, billingCycle, action = "Subscription") {
+    return formatInvoiceSubscriptionPeriod(subscriptionStart, billingCycle, action);
+}
+/** Renewal cron line copy: `{product name} - {subscription name}` plus renewal period dates. */
+export function buildRenewalReminderInvoiceLineCopy(input) {
+    const product = input.productName.trim() || "Service";
+    const subscriptionName = input.subscriptionName?.trim();
+    return {
+        name: subscriptionName ? `${product} - ${subscriptionName}` : product,
+        description: formatInvoiceSubscriptionPeriod(input.periodStart, input.billingCycle, "Renewal"),
+    };
 }
 /**
  * Builds invoice line `name` (main line) and `description` (subscription period) for one order item.
@@ -167,7 +187,7 @@ export function buildNiscOrderInvoiceLineItemCopy(item, subscriptionStart) {
     const action = resolveInvoiceLineItemAction(item.description, item.product.serviceType, {
         subscriptionBased: !isDomain,
     });
-    const subscription = formatSubscriptionPeriod(subscriptionStart, item.billingCycle);
+    const subscription = formatSubscriptionPeriod(subscriptionStart, item.billingCycle, action);
     if (isDomain) {
         const name = bracket ? `${bracket} Domain - ${action}` : `Domain - ${action}`;
         return { name, description: subscription };
@@ -193,10 +213,14 @@ export function buildNiscOrderInvoiceLineItemCopy(item, subscriptionStart) {
         : `${item.product.name}${planSuffix}${actionSuffix}`;
     return { name, description: subscription };
 }
+/** KRA itemCd `{CC}{T}{PKG}{QTY}{seq7}` e.g. KE2BGNO0000003 — not shown on TIS PDFs. */
+function looksLikeKraItemCode(value) {
+    return /^[A-Z]{2}[1-3][A-Z]{2}[A-Z]{2}\d{7}$/i.test(value.trim());
+}
 /** PDF / preview line text: title and subscription on separate lines for wrapping. */
 export function formatInvoiceLineItemForPdf(name, description) {
-    const desc = normalizeStoredInvoicePeriodDescription(description)?.trim();
-    if (!desc)
+    const desc = enrichInvoiceLineTaxTypeLabel(normalizeStoredInvoicePeriodDescription(description)?.trim() ?? "").trim();
+    if (!desc || looksLikeKraItemCode(desc))
         return name;
     return `${name}\n${desc}`;
 }

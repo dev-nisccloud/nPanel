@@ -1,7 +1,16 @@
 export declare const stabilityAiRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -11,8 +20,8 @@ export declare const stabilityAiRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             prompt: string;
             negativePrompt?: string | undefined;
-            aspectRatio?: "1:1" | "2:3" | "3:2" | "4:5" | "5:4" | "9:16" | "16:9" | "21:9" | "9:21" | undefined;
-            stylePreset?: "cinematic" | "anime" | "3d-model" | "analog-film" | "comic-book" | "digital-art" | "enhance" | "fantasy-art" | "isometric" | "line-art" | "low-poly" | "modeling-compound" | "neon-punk" | "origami" | "photographic" | "pixel-art" | "tile-texture" | undefined;
+            aspectRatio?: "21:9" | "16:9" | "3:2" | "5:4" | "1:1" | "4:5" | "2:3" | "9:16" | "9:21" | undefined;
+            stylePreset?: "3d-model" | "analog-film" | "anime" | "cinematic" | "comic-book" | "digital-art" | "enhance" | "fantasy-art" | "isometric" | "line-art" | "low-poly" | "modeling-compound" | "neon-punk" | "origami" | "photographic" | "pixel-art" | "tile-texture" | undefined;
             seed?: number | undefined;
             outputFormat?: "webp" | "jpeg" | "png" | undefined;
             model?: "core" | "ultra" | "sd3" | undefined;
@@ -25,6 +34,16 @@ export declare const stabilityAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             finishReason: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Remove background from an image using Stability AI
@@ -41,5 +60,15 @@ export declare const stabilityAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             finishReason: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

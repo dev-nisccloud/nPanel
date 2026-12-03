@@ -1,11 +1,15 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, gte, ilike, inArray, lte, or, sql } from "@npanel/db";
+import { and, desc, eq, gte, ilike, inArray, isNull, lte, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
-import { niscClientSubscription, niscClientSubscriptionActivityLog, niscClientSubscriptionRenewal, niscCommissionEntry, niscProduct, niscProductPlan, } from "@npanel/db/schema/products";
+import { niscClientSubscription, niscClientSubscriptionActivityLog, niscClientSubscriptionNote, niscClientSubscriptionRenewal, niscClientSubscriptionUsage, niscCommissionEntry, niscProduct, niscProductPlan, } from "@npanel/db/schema/products";
+import { hostingSubscription } from "@npanel/db/schema/hosting";
+import { ensureOneTimeServicesProduct, ONE_TIME_PROGRESS_STATUSES, } from "../lib/one-time-services";
 import { team, teamMember } from "@npanel/db/schema/teams";
 import { protectedProcedure, router } from "../trpc";
+import { getPleskWebspaceId, isHigherCatalogPlan, matchCatalogPlanByServiceDetails, NON_CATALOG_UPGRADE_SERVICE_TYPES, PLESK_UPGRADE_SERVICE_TYPES, resolveCurrentCatalogPlanFromDb, toCatalogPlanIdentity, } from "../lib/subscription-upgrade";
+import { loadPleskWebspacePlan } from "../lib/plesk/switch-subscription";
 import { getTeamLiveDomainsSummary } from "../lib/team-live-domains-summary";
 import { CREATIVES_DESIGN_PRODUCT_ID } from "../lib/creatives-design-billing";
 import { NISC_SEO_REPORTS_PRODUCT_ID } from "../lib/seo-reports-billing";
@@ -13,6 +17,8 @@ import { NISC_MEDIA_BUYING_PRODUCT_ID } from "../lib/media-buying-billing";
 import { NISC_DOMAINS_PRODUCT_ID } from "../lib/planless-services-billing";
 import { resolveActiveNiscProductById, resolveActiveNiscProductId } from "../lib/planless-product-resolver";
 import { domainProductSqlFilter } from "../lib/nisc-domain-product";
+import { ZEEPO_AI_PRODUCT_ID, ZEEPO_AI_USAGE_KIND } from "../lib/zeepo-ai-billing";
+import { ZEEPO_AGENT_USAGE_KIND, ZEEPO_AI_AGENT_PRODUCT_ID } from "../lib/zeepo-agent-billing";
 // ============================================================================
 // ZOD SCHEMAS   independent from the database schema layer
 // ============================================================================
@@ -36,6 +42,7 @@ const billingCycleSchema = z.enum([
     "CUSTOM",
     "ONE_TIME",
 ]);
+const progressStatusSchema = z.enum(ONE_TIME_PROGRESS_STATUSES);
 const hostingTypeSchema = z.enum([
     "WEB_HOSTING",
     "EMAIL_HOSTING",
@@ -107,6 +114,8 @@ const createSubscriptionInputSchema = z
     hostingSubscriptionId: z.string().optional(),
     notes: z.string().optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
+    progressPercent: z.number().int().min(0).max(100).nullable().optional(),
+    progressStatus: progressStatusSchema.nullable().optional(),
 })
     .superRefine((data, ctx) => {
     if ((data.pricingModel === "FIXED" || data.pricingModel === "USAGE") && !data.billingCycle) {
@@ -160,6 +169,8 @@ const updateSubscriptionInputSchema = z.object({
     serviceRefs: serviceRefsSchema,
     notes: z.string().nullable().optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
+    progressPercent: z.number().int().min(0).max(100).nullable().optional(),
+    progressStatus: progressStatusSchema.nullable().optional(),
 });
 const cancelSubscriptionInputSchema = z.object({
     id: z.string(),
@@ -167,6 +178,47 @@ const cancelSubscriptionInputSchema = z.object({
 });
 const deleteSubscriptionInputSchema = z.object({
     id: z.string(),
+});
+const createOneTimeServiceInputSchema = z.object({
+    name: z.string().trim().min(1, "Service name is required").max(200),
+    teamId: z.string().min(1, "Organization is required"),
+    status: subscriptionStatusSchema.default("ACTIVE"),
+    subscriptionDate: z.coerce.date().nullable().optional(),
+    expiryDate: z.coerce.date().nullable().optional(),
+    nextRenewalDate: z.coerce.date().nullable().optional(),
+    agreedPrice: z.string().optional(),
+    agreedCurrency: z.string().default("KES"),
+    progressPercent: z.number().int().min(0).max(100).default(0),
+    progressStatus: progressStatusSchema.default("NOT_STARTED"),
+    initialNote: z.string().trim().max(5000).optional(),
+});
+const updateProgressInputSchema = z.object({
+    id: z.string(),
+    progressPercent: z.number().int().min(0).max(100).optional(),
+    progressStatus: progressStatusSchema.optional(),
+});
+const listNotesInputSchema = z.object({
+    subscriptionId: z.string(),
+});
+const addNoteInputSchema = z.object({
+    subscriptionId: z.string(),
+    content: z.string().trim().min(1, "Note cannot be empty").max(5000),
+});
+const updateNoteInputSchema = z.object({
+    id: z.string(),
+    content: z.string().trim().min(1, "Note cannot be empty").max(5000),
+});
+const deleteNoteInputSchema = z.object({
+    id: z.string(),
+});
+const subscriptionNoteOutputSchema = z.object({
+    id: z.string(),
+    subscriptionId: z.string(),
+    userId: z.string(),
+    userName: z.string().nullable(),
+    content: z.string(),
+    createdAt: z.date(),
+    updatedAt: z.date(),
 });
 // --- List schema -------------------------------------------------------------
 const getSubscriptionsInputSchema = z.object({
@@ -188,6 +240,92 @@ const getSubscriptionByIdInputSchema = z.object({
     teamSlug: z.string().optional(),
     includeRenewals: z.boolean().default(false),
     includeCommissions: z.boolean().default(false),
+});
+const subscriptionUpgradeAccessInputSchema = z.object({
+    subscriptionId: z.string(),
+    teamSlug: z.string().optional(),
+});
+const upgradePlanOptionSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    price: z.string().nullable(),
+    currency: z.string().nullable(),
+    billingCycle: billingCycleSchema.nullable(),
+    pricingModel: pricingModelSchema,
+    isPopular: z.boolean(),
+    isRecommended: z.boolean(),
+});
+const listUpgradePlansOutputSchema = z.object({
+    upgradeable: z.boolean(),
+    reason: z.string().nullable(),
+    currentPlan: z
+        .object({
+        id: z.string(),
+        name: z.string(),
+        price: z.string().nullable(),
+        currency: z.string().nullable(),
+        billingCycle: billingCycleSchema.nullable(),
+    })
+        .nullable(),
+    currentPrice: z.string().nullable(),
+    currentCurrency: z.string().nullable(),
+    currentPlanId: z.string().nullable(),
+    minSortOrder: z.number(),
+    productId: z.string(),
+    productName: z.string(),
+    teamId: z.string().nullable(),
+    primaryDomain: z.string().nullable(),
+    requiresPleskSwitch: z.boolean(),
+    plans: z.array(upgradePlanOptionSchema),
+});
+const listUpgradePlansByPleskOutputSchema = listUpgradePlansOutputSchema.extend({
+    subscriptionId: z.string().nullable(),
+});
+const catalogPlanFeatureRowSchema = z.object({
+    key: z.string(),
+    label: z.string(),
+    description: z.string().optional(),
+    available: z.boolean(),
+    value: z.string().nullable(),
+});
+const matchCatalogPlanOutputSchema = z.object({
+    plesk: z
+        .object({
+        planId: z.string().nullable(),
+        planGuid: z.string().nullable(),
+        planName: z.string().nullable(),
+    })
+        .nullable(),
+    matchedProductId: z.string().nullable(),
+    matchedPlanId: z.string().nullable(),
+    products: z.array(z.object({
+        id: z.string(),
+        name: z.string(),
+        serviceType: z.string(),
+        features: z.array(z.object({
+            key: z.string(),
+            label: z.string(),
+            description: z.string().optional(),
+        })),
+        plans: z.array(z.object({
+            id: z.string(),
+            name: z.string(),
+            price: z.string().nullable(),
+            currency: z.string().nullable(),
+            billingCycle: z.string().nullable(),
+            sortOrder: z.number(),
+            features: z.array(catalogPlanFeatureRowSchema),
+        })),
+    })),
+    plans: z.array(z.object({
+        id: z.string(),
+        name: z.string(),
+        price: z.string().nullable(),
+        currency: z.string().nullable(),
+        billingCycle: z.string().nullable(),
+        sortOrder: z.number(),
+    })),
 });
 // --- Renewal schema ----------------------------------------------------------
 const renewSubscriptionInputSchema = z.object({
@@ -356,6 +494,8 @@ const subscriptionOutputSchema = z.object({
     hostingSubscriptionId: z.string().nullable(),
     notes: z.string().nullable(),
     metadata: z.unknown().nullable(),
+    progressPercent: z.number().int().nullable(),
+    progressStatus: progressStatusSchema.nullable(),
     createdAt: z.date(),
     updatedAt: z.date(),
 });
@@ -424,6 +564,12 @@ function mapSubscription(sub) {
         hostingSubscriptionId: sub.hostingSubscriptionId ?? null,
         notes: sub.notes ?? null,
         metadata: sub.metadata ?? null,
+        progressPercent: typeof sub.progressPercent === "number" && Number.isFinite(sub.progressPercent)
+            ? sub.progressPercent
+            : sub.progressPercent == null
+                ? null
+                : Number.parseInt(String(sub.progressPercent), 10) || null,
+        progressStatus: coerceEnumOrNull(sub.progressStatus, progressStatusSchema.options),
         createdAt: sub.createdAt,
         updatedAt: sub.updatedAt,
     };
@@ -472,22 +618,76 @@ async function getTeamIdBySlug(slug) {
     const [row] = await db.select({ id: team.id }).from(team).where(eq(team.slug, slug)).limit(1);
     return row?.id ?? null;
 }
+const ZEEPO_TOKEN_USAGE_KIND_BY_PRODUCT = {
+    [ZEEPO_AI_PRODUCT_ID]: ZEEPO_AI_USAGE_KIND,
+    [ZEEPO_AI_AGENT_PRODUCT_ID]: ZEEPO_AGENT_USAGE_KIND,
+};
+function parseStoredTokenCredits(credits) {
+    const trimmed = credits.trim();
+    if (!trimmed || trimmed.toLowerCase() === "unlimited")
+        return null;
+    const n = Number.parseFloat(trimmed);
+    return Number.isFinite(n) ? n : null;
+}
+/** Remaining token balance for Zeepo AI and Zeepo AI Agent subscriptions. */
+async function loadRemainingTokensBySubscriptionId(subs) {
+    const zeepo = subs.filter((s) => s.productId in ZEEPO_TOKEN_USAGE_KIND_BY_PRODUCT);
+    const result = new Map();
+    for (const sub of zeepo)
+        result.set(sub.id, null);
+    if (zeepo.length === 0)
+        return result;
+    const ids = zeepo.map((s) => s.id);
+    const rows = await db
+        .select({
+        subscriptionId: niscClientSubscriptionUsage.subscriptionId,
+        usageKind: niscClientSubscriptionUsage.usageKind,
+        credits: niscClientSubscriptionUsage.credits,
+    })
+        .from(niscClientSubscriptionUsage)
+        .where(and(inArray(niscClientSubscriptionUsage.subscriptionId, ids), inArray(niscClientSubscriptionUsage.usageKind, [
+        ZEEPO_AI_USAGE_KIND,
+        ZEEPO_AGENT_USAGE_KIND,
+    ])));
+    const productById = new Map(zeepo.map((s) => [s.id, s.productId]));
+    for (const row of rows) {
+        const productId = productById.get(row.subscriptionId);
+        if (!productId)
+            continue;
+        if (row.usageKind !== ZEEPO_TOKEN_USAGE_KIND_BY_PRODUCT[productId])
+            continue;
+        const tokens = parseStoredTokenCredits(row.credits);
+        if (tokens != null)
+            result.set(row.subscriptionId, tokens);
+    }
+    return result;
+}
 async function isTeamMember(teamId, userId) {
     const [m] = await db
         .select({ id: teamMember.id })
         .from(teamMember)
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
-    return !!m;
+    if (m)
+        return true;
+    const [owned] = await db
+        .select({ id: team.id })
+        .from(team)
+        .where(and(eq(team.id, teamId), eq(team.createdById, userId)))
+        .limit(1);
+    return !!owned;
 }
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 async function getMemberTeamIds(userId) {
-    const memberships = await db
-        .select({ teamId: teamMember.teamId })
-        .from(teamMember)
-        .where(eq(teamMember.userId, userId));
-    return memberships.map((m) => m.teamId);
+    const [memberships, owned] = await Promise.all([
+        db
+            .select({ teamId: teamMember.teamId })
+            .from(teamMember)
+            .where(eq(teamMember.userId, userId)),
+        db.select({ teamId: team.id }).from(team).where(eq(team.createdById, userId)),
+    ]);
+    return [...new Set([...memberships, ...owned].map((row) => row.teamId))];
 }
 async function buildSubscriptionReadScope(userId, role) {
     if (isAgencyUserRole(role))
@@ -504,9 +704,16 @@ async function canReadSubscription(subscription, userId, role) {
         return true;
     if (subscription.userId === userId)
         return true;
-    if (subscription.teamId)
-        return isTeamMember(subscription.teamId, userId);
-    return false;
+    if (!subscription.teamId)
+        return false;
+    if (await isTeamMember(subscription.teamId, userId))
+        return true;
+    const [ownedTeam] = await db
+        .select({ id: team.id })
+        .from(team)
+        .where(and(eq(team.id, subscription.teamId), eq(team.createdById, userId)))
+        .limit(1);
+    return !!ownedTeam;
 }
 async function canAssignTeamSubscription(params) {
     if (isAgencyUserRole(params.role))
@@ -517,6 +724,234 @@ function canMutateSubscription(subscription, userId, role) {
     if (isAgencyUserRole(role))
         return true;
     return subscription.userId === userId || subscription.recordedBy === userId;
+}
+async function assertTeamSlugMatchesSubscription(subscription, teamSlug, userId, role) {
+    if (!teamSlug)
+        return;
+    const slugTeamId = await getTeamIdBySlug(teamSlug);
+    if (!slugTeamId) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Team not found" });
+    }
+    if (!isAgencyUserRole(role) && !(await isTeamMember(slugTeamId, userId))) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You do not have access to this team",
+        });
+    }
+    if (subscription.teamId !== slugTeamId) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You do not have access to this subscription",
+        });
+    }
+}
+async function loadSubscriptionForUpgrade(params) {
+    const sub = await db.query.niscClientSubscription.findFirst({
+        where: eq(niscClientSubscription.id, params.subscriptionId),
+        with: {
+            product: true,
+            productPlan: true,
+        },
+    });
+    if (!sub) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+    }
+    const canRead = await canReadSubscription(sub, params.userId, params.role);
+    if (!canRead) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You do not have access to this subscription",
+        });
+    }
+    await assertTeamSlugMatchesSubscription(sub, params.teamSlug, params.userId, params.role);
+    return sub;
+}
+async function findLinkedNiscSubscriptionIdByPlesk(params) {
+    const idStr = String(params.pleskSubscriptionId).trim();
+    const [direct] = await db
+        .select({ id: niscClientSubscription.id })
+        .from(niscClientSubscription)
+        .where(or(eq(niscClientSubscription.pleskFilterId, idStr), sql `(${niscClientSubscription.serviceRefs}->>'pleskSubscriptionId') = ${idStr}`))
+        .limit(1);
+    if (direct)
+        return direct.id;
+    const [viaHosting] = await db
+        .select({ id: niscClientSubscription.id })
+        .from(niscClientSubscription)
+        .innerJoin(hostingSubscription, eq(niscClientSubscription.hostingSubscriptionId, hostingSubscription.id))
+        .where(eq(hostingSubscription.pleskFilterId, idStr))
+        .limit(1);
+    if (viaHosting)
+        return viaHosting.id;
+    const domainNorm = params.domain
+        ?.trim()
+        .toLowerCase()
+        .replace(/^www\./, "")
+        .replace(/\.$/, "");
+    if (!domainNorm)
+        return null;
+    const [byDomain] = await db
+        .select({ id: niscClientSubscription.id })
+        .from(niscClientSubscription)
+        .where(or(sql `lower(regexp_replace(coalesce(${niscClientSubscription.primaryDomain}, ''), '^www\\.', '')) = ${domainNorm}`, sql `lower(regexp_replace(coalesce(${niscClientSubscription.name}, ''), '^www\\.', '')) = ${domainNorm}`))
+        .limit(1);
+    return byDomain?.id ?? null;
+}
+function isCatalogUpgradeableStatus(status) {
+    return status === "ACTIVE" || status === "PENDING" || status === "EXPIRED" || status === "SUSPENDED";
+}
+const HOSTING_CATALOG_SERVICE_TYPES = new Set([
+    "web_hosting",
+    "website_hosting",
+    "email_hosting",
+    "wordpress_hosting",
+]);
+function parseProductFeatureCatalog(raw) {
+    if (!Array.isArray(raw))
+        return [];
+    return raw.flatMap((item) => {
+        if (!item || typeof item !== "object")
+            return [];
+        const rec = item;
+        if (typeof rec.key !== "string" || typeof rec.label !== "string")
+            return [];
+        return [
+            {
+                key: rec.key,
+                label: rec.label,
+                ...(typeof rec.description === "string" ? { description: rec.description } : {}),
+            },
+        ];
+    });
+}
+function resolvePlanFeatureRows(productFeatures, planFeatures) {
+    const declared = new Map();
+    if (Array.isArray(planFeatures)) {
+        for (const item of planFeatures) {
+            if (!item || typeof item !== "object")
+                continue;
+            const rec = item;
+            if (typeof rec.key !== "string")
+                continue;
+            declared.set(rec.key, {
+                available: Boolean(rec.available),
+                valueOverride: typeof rec.valueOverride === "string" ? rec.valueOverride : null,
+            });
+        }
+    }
+    return productFeatures.map((feature) => {
+        const match = declared.get(feature.key);
+        return {
+            key: feature.key,
+            label: feature.label,
+            ...(feature.description ? { description: feature.description } : {}),
+            available: Boolean(match?.available),
+            value: match?.valueOverride ?? null,
+        };
+    });
+}
+async function buildListUpgradePlansResult(sub) {
+    const catalogPlans = await db
+        .select()
+        .from(niscProductPlan)
+        .where(and(eq(niscProductPlan.productId, sub.productId), eq(niscProductPlan.isActive, true)));
+    const serviceType = sub.product?.serviceType ?? "";
+    const webspaceId = getPleskWebspaceId(sub);
+    const requiresPleskSwitch = PLESK_UPGRADE_SERVICE_TYPES.has(serviceType) && webspaceId != null;
+    const currentCatalogPlan = await resolveCurrentCatalogPlanFromDb(catalogPlans, sub);
+    const resolvedCurrentPlan = currentCatalogPlan
+        ? catalogPlans.find((plan) => plan.id === currentCatalogPlan.id) ?? sub.productPlan
+        : sub.productPlan;
+    const empty = (reason) => ({
+        upgradeable: false,
+        reason,
+        currentPlan: resolvedCurrentPlan
+            ? {
+                id: resolvedCurrentPlan.id,
+                name: resolvedCurrentPlan.name,
+                price: resolvedCurrentPlan.price ?? null,
+                currency: resolvedCurrentPlan.currency ?? null,
+                billingCycle: coerceEnumOrNull(resolvedCurrentPlan.billingCycle, billingCycleSchema.options),
+            }
+            : null,
+        currentPrice: sub.agreedPrice ?? resolvedCurrentPlan?.price ?? null,
+        currentCurrency: sub.agreedCurrency ?? resolvedCurrentPlan?.currency ?? null,
+        currentPlanId: currentCatalogPlan?.id ?? sub.productPlanId ?? null,
+        minSortOrder: currentCatalogPlan?.sortOrder ?? -1,
+        productId: sub.productId,
+        productName: sub.product?.name ?? "",
+        teamId: sub.teamId ?? null,
+        primaryDomain: sub.primaryDomain ?? null,
+        requiresPleskSwitch: false,
+        plans: [],
+    });
+    if (sub.billingCycle === "ONE_TIME") {
+        return empty("One-time services cannot be upgraded");
+    }
+    if (!isCatalogUpgradeableStatus(sub.status)) {
+        return empty("This subscription status cannot be upgraded");
+    }
+    if (NON_CATALOG_UPGRADE_SERVICE_TYPES.has(serviceType)) {
+        return empty("This service uses a separate upgrade flow");
+    }
+    const plans = catalogPlans
+        .filter((plan) => !plan.hidden)
+        .filter((plan) => isHigherCatalogPlan(toCatalogPlanIdentity(plan), currentCatalogPlan))
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((plan) => ({
+        id: plan.id,
+        name: plan.name,
+        description: plan.description ?? null,
+        price: plan.price ?? null,
+        currency: plan.currency ?? null,
+        billingCycle: coerceEnumOrNull(plan.billingCycle, billingCycleSchema.options),
+        pricingModel: pricingModelSchema.safeParse(plan.pricingModel).success
+            ? plan.pricingModel
+            : "FIXED",
+        isPopular: Boolean(plan.isPopular),
+        isRecommended: Boolean(plan.isRecommended),
+    }));
+    return {
+        upgradeable: plans.length > 0,
+        reason: plans.length > 0 ? null : "Already on the highest plan",
+        currentPlan: resolvedCurrentPlan
+            ? {
+                id: resolvedCurrentPlan.id,
+                name: resolvedCurrentPlan.name,
+                price: resolvedCurrentPlan.price ?? null,
+                currency: resolvedCurrentPlan.currency ?? null,
+                billingCycle: coerceEnumOrNull(resolvedCurrentPlan.billingCycle, billingCycleSchema.options),
+            }
+            : null,
+        currentPrice: sub.agreedPrice ?? resolvedCurrentPlan?.price ?? null,
+        currentCurrency: sub.agreedCurrency ?? resolvedCurrentPlan?.currency ?? null,
+        currentPlanId: currentCatalogPlan?.id ?? sub.productPlanId ?? null,
+        minSortOrder: currentCatalogPlan?.sortOrder ?? -1,
+        productId: sub.productId,
+        productName: sub.product?.name ?? "",
+        teamId: sub.teamId ?? null,
+        primaryDomain: sub.primaryDomain ?? null,
+        requiresPleskSwitch,
+        plans,
+    };
+}
+function emptyUpgradePlansByPlesk(reason) {
+    return {
+        subscriptionId: null,
+        upgradeable: false,
+        reason,
+        currentPlan: null,
+        currentPrice: null,
+        currentCurrency: null,
+        currentPlanId: null,
+        minSortOrder: -1,
+        productId: "",
+        productName: "",
+        teamId: null,
+        primaryDomain: null,
+        requiresPleskSwitch: false,
+        plans: [],
+    };
 }
 // ============================================================================
 // ROUTER
@@ -556,6 +991,8 @@ export const clientSubscriptionsRouter = router({
         offset: z.number().int().min(0).default(0),
         search: z.string().optional(),
         productFilter: z.enum(["hosting"]).optional(),
+        teamId: z.string().uuid().optional(),
+        unassignedOnly: z.boolean().optional(),
     })
         .optional())
         .output(z.array(subscriptionOutputSchema.extend({
@@ -564,6 +1001,7 @@ export const clientSubscriptionsRouter = router({
         subscriptionName: z.string().nullable(),
         teamName: z.string().nullable(),
         userName: z.string().nullable(),
+        remainingTokens: z.number().nullable(),
     })))
         .query(async ({ ctx, input }) => {
         const session = ctx.session;
@@ -590,6 +1028,12 @@ export const clientSubscriptionsRouter = router({
             whereParts.push(inArray(niscClientSubscription.productId, productIdFilter));
         if (readScope)
             whereParts.push(readScope);
+        if (input?.unassignedOnly) {
+            whereParts.push(isNull(niscClientSubscription.teamId));
+        }
+        else if (input?.teamId) {
+            whereParts.push(eq(niscClientSubscription.teamId, input.teamId));
+        }
         const subs = await db.query.niscClientSubscription.findMany({
             where: whereParts.length ? and(...whereParts) : undefined,
             orderBy: (s, { desc: d }) => [d(s.createdAt)],
@@ -613,6 +1057,7 @@ export const clientSubscriptionsRouter = router({
                 .where(inArray(userTable.id, userIds))
             : [];
         const userMap = new Map(users.map((u) => [u.id, u.name ?? u.email ?? u.id]));
+        const remainingTokens = await loadRemainingTokensBySubscriptionId(subs);
         return subs.map((sub) => {
             const mapped = mapSubscription(sub);
             const userName = sub.userId ? userMap.get(sub.userId) ?? null : null;
@@ -624,6 +1069,7 @@ export const clientSubscriptionsRouter = router({
                 subscriptionName: sub.name ?? null,
                 teamName,
                 userName,
+                remainingTokens: remainingTokens.get(sub.id) ?? null,
             };
         });
     }),
@@ -1212,6 +1658,7 @@ export const clientSubscriptionsRouter = router({
         .input(z.object({ teamSlug: z.string().min(1) }))
         .output(z.array(z.object({
         id: z.string(),
+        productId: z.string(),
         productName: z.string(),
         productPlanName: z.string().nullable(),
         subscriptionName: z.string().nullable(),
@@ -1219,6 +1666,10 @@ export const clientSubscriptionsRouter = router({
         nextRenewalDate: z.date().nullable(),
         expiryDate: z.date().nullable(),
         status: subscriptionStatusSchema,
+        billingCycle: billingCycleSchema.nullable(),
+        progressPercent: z.number().int().nullable(),
+        progressStatus: progressStatusSchema.nullable(),
+        remainingTokens: z.number().nullable(),
     })))
         .query(async ({ ctx, input }) => {
         const session = ctx.session;
@@ -1246,19 +1697,25 @@ export const clientSubscriptionsRouter = router({
             orderBy: (s, { desc: d }) => [d(s.createdAt)],
             columns: {
                 id: true,
+                productId: true,
                 status: true,
                 subscriptionDate: true,
                 nextRenewalDate: true,
                 expiryDate: true,
                 name: true,
+                billingCycle: true,
+                progressPercent: true,
+                progressStatus: true,
             },
             with: {
                 product: { columns: { name: true } },
                 productPlan: { columns: { name: true } },
             },
         });
+        const remainingTokens = await loadRemainingTokensBySubscriptionId(subs);
         return subs.map((sub) => ({
             id: sub.id,
+            productId: sub.productId,
             productName: sub.product.name,
             productPlanName: sub.productPlan?.name ?? null,
             subscriptionName: sub.name ?? null,
@@ -1266,6 +1723,10 @@ export const clientSubscriptionsRouter = router({
             nextRenewalDate: sub.nextRenewalDate,
             expiryDate: sub.expiryDate,
             status: sub.status,
+            billingCycle: coerceEnumOrNull(sub.billingCycle, billingCycleSchema.options),
+            progressPercent: typeof sub.progressPercent === "number" ? sub.progressPercent : null,
+            progressStatus: coerceEnumOrNull(sub.progressStatus, progressStatusSchema.options),
+            remainingTokens: remainingTokens.get(sub.id) ?? null,
         }));
     }),
     /** Live domain metrics for a team (OpenProvider + KENIC), scoped to accessible domain subscriptions. */
@@ -1467,6 +1928,10 @@ export const clientSubscriptionsRouter = router({
     getDomainsProductId: protectedProcedure.query(async () => {
         return resolveActiveNiscProductId(NISC_DOMAINS_PRODUCT_ID);
     }),
+    /** Resolve (and create if missing) the catch-all one-time services product. */
+    getOneTimeServicesProductId: protectedProcedure.query(async () => {
+        return ensureOneTimeServicesProduct();
+    }),
     /** Resolve product ID for domain transfer (serviceType domain_transfer). Used for transfer checkout → createFromPayment. */
     getTransferProductId: protectedProcedure.query(async () => {
         const [product] = await db
@@ -1550,6 +2015,276 @@ export const clientSubscriptionsRouter = router({
             .limit(1);
         return { hasLinked: !!sub };
     }),
+    /** Resolve the nisc client subscription id linked to a Plesk webspace (hosting / email detail pages). */
+    getLinkedIdByPleskId: protectedProcedure
+        .input(z.object({
+        pleskSubscriptionId: z.union([z.string(), z.number()]),
+        teamSlug: z.string().optional(),
+        domain: z.string().optional(),
+    }))
+        .output(z.object({ subscriptionId: z.string().nullable() }))
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view subscriptions",
+            });
+        }
+        const subscriptionId = await findLinkedNiscSubscriptionIdByPlesk({
+            pleskSubscriptionId: input.pleskSubscriptionId,
+            domain: input.domain,
+        });
+        if (!subscriptionId)
+            return { subscriptionId: null };
+        const [row] = await db
+            .select({
+            id: niscClientSubscription.id,
+            userId: niscClientSubscription.userId,
+            teamId: niscClientSubscription.teamId,
+        })
+            .from(niscClientSubscription)
+            .where(eq(niscClientSubscription.id, subscriptionId))
+            .limit(1);
+        if (!row)
+            return { subscriptionId: null };
+        const teamId = input.teamSlug ? await getTeamIdBySlug(input.teamSlug) : null;
+        const canRead = await canReadSubscription(row, session.user.id, session.user.role);
+        if (canRead)
+            return { subscriptionId: row.id };
+        if (teamId && row.teamId === teamId && (await isTeamMember(teamId, session.user.id))) {
+            return { subscriptionId: row.id };
+        }
+        if (row.teamId) {
+            const [ownedTeam] = await db
+                .select({ id: team.id })
+                .from(team)
+                .where(and(eq(team.id, row.teamId), eq(team.createdById, session.user.id)))
+                .limit(1);
+            if (ownedTeam)
+                return { subscriptionId: row.id };
+        }
+        return { subscriptionId: null };
+    }),
+    /**
+     * Plan and linked billing subscription for a hosting detail overview.
+     * Plan falls back to the live Plesk service plan when no catalog plan is linked.
+     */
+    getHostingOverviewBilling: protectedProcedure
+        .input(z.object({
+        pleskSubscriptionId: z.union([z.string(), z.number()]),
+        teamSlug: z.string().optional(),
+        domain: z.string().optional(),
+    }))
+        .output(z.object({
+        planName: z.string().nullable(),
+        subscription: z
+            .object({
+            id: z.string(),
+            status: subscriptionStatusSchema,
+            billingCycle: billingCycleSchema.nullable(),
+            expiryDate: z.date().nullable(),
+            nextRenewalDate: z.date().nullable(),
+            autoRenew: z.boolean(),
+            productName: z.string().nullable(),
+            planName: z.string().nullable(),
+            agreedPrice: z.string().nullable(),
+            agreedCurrency: z.string().nullable(),
+        })
+            .nullable(),
+    }))
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view subscriptions",
+            });
+        }
+        const parsedId = Number.parseInt(String(input.pleskSubscriptionId).trim(), 10);
+        const pleskPlan = Number.isFinite(parsedId) && parsedId > 0
+            ? await loadPleskWebspacePlan({ id: parsedId })
+            : input.domain?.trim()
+                ? await loadPleskWebspacePlan({ name: input.domain.trim() })
+                : null;
+        const pleskPlanName = pleskPlan?.planName?.trim() || null;
+        const subscriptionId = await findLinkedNiscSubscriptionIdByPlesk({
+            pleskSubscriptionId: input.pleskSubscriptionId,
+            domain: input.domain,
+        });
+        if (!subscriptionId) {
+            return { planName: pleskPlanName, subscription: null };
+        }
+        const sub = await db.query.niscClientSubscription.findFirst({
+            where: eq(niscClientSubscription.id, subscriptionId),
+            with: {
+                product: true,
+                productPlan: true,
+            },
+        });
+        if (!sub) {
+            return { planName: pleskPlanName, subscription: null };
+        }
+        const canRead = await canReadSubscription(sub, session.user.id, session.user.role);
+        if (!canRead) {
+            return { planName: pleskPlanName, subscription: null };
+        }
+        if (input.teamSlug) {
+            const slugTeamId = await getTeamIdBySlug(input.teamSlug);
+            if (!slugTeamId || sub.teamId !== slugTeamId) {
+                return { planName: pleskPlanName, subscription: null };
+            }
+        }
+        const statusParsed = subscriptionStatusSchema.safeParse(sub.status);
+        const catalogPlanName = sub.productPlan?.name?.trim() || null;
+        const productName = sub.product?.name?.trim() || null;
+        const displayPlan = catalogPlanName && productName && productName !== catalogPlanName
+            ? `${productName} · ${catalogPlanName}`
+            : catalogPlanName ?? productName ?? pleskPlanName;
+        return {
+            planName: displayPlan,
+            subscription: {
+                id: sub.id,
+                status: statusParsed.success ? statusParsed.data : "PENDING",
+                billingCycle: coerceEnumOrNull(sub.billingCycle, billingCycleSchema.options),
+                expiryDate: sub.expiryDate ?? null,
+                nextRenewalDate: sub.nextRenewalDate ?? null,
+                autoRenew: Boolean(sub.autoRenew),
+                productName,
+                planName: catalogPlanName,
+                agreedPrice: sub.agreedPrice?.trim() || null,
+                agreedCurrency: sub.agreedCurrency?.trim() || null,
+            },
+        };
+    }),
+    /**
+     * Live Plesk plan for a webspace, matched to catalog plans.
+     * When productId is omitted, all hosting catalog products/plans/features are returned.
+     */
+    matchCatalogPlanForPleskWebspace: protectedProcedure
+        .input(z.object({
+        pleskSubscriptionId: z.union([z.string(), z.number()]).optional(),
+        domain: z.string().optional(),
+        productId: z.string().min(1).optional(),
+    }).refine((value) => String(value.pleskSubscriptionId ?? "").trim() !== "" ||
+        Boolean(value.domain?.trim()), { message: "pleskSubscriptionId or domain is required" }))
+        .output(matchCatalogPlanOutputSchema)
+        .query(async ({ input }) => {
+        const parsedId = Number.parseInt(String(input.pleskSubscriptionId ?? "").trim(), 10);
+        const domain = input.domain
+            ?.trim()
+            .toLowerCase()
+            .replace(/^www\./, "")
+            .replace(/\.$/, "");
+        const products = input.productId
+            ? await db
+                .select()
+                .from(niscProduct)
+                .where(and(eq(niscProduct.id, input.productId), eq(niscProduct.hidden, false)))
+                .limit(1)
+            : (await db
+                .select()
+                .from(niscProduct)
+                .where(and(eq(niscProduct.isActive, true), eq(niscProduct.hidden, false))))
+                .filter((product) => HOSTING_CATALOG_SERVICE_TYPES.has(product.serviceType) ||
+                /hosting/i.test(product.name));
+        if (input.productId && products.length === 0) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Product not found" });
+        }
+        const productIds = products.map((product) => product.id);
+        const catalogPlans = productIds.length
+            ? await db
+                .select()
+                .from(niscProductPlan)
+                .where(and(inArray(niscProductPlan.productId, productIds), eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false)))
+                .orderBy(niscProductPlan.sortOrder)
+            : [];
+        const plesk = await loadPleskWebspacePlan({
+            ...(Number.isFinite(parsedId) && parsedId > 0 ? { id: parsedId } : {}),
+            ...(domain ? { name: domain } : {}),
+        });
+        const matched = plesk
+            ? matchCatalogPlanByServiceDetails(catalogPlans.map((plan) => ({
+                id: plan.id,
+                name: plan.name,
+                sortOrder: plan.sortOrder,
+                billingCycle: plan.billingCycle,
+                pleskServicePlanId: plan.pleskServicePlanId,
+                pleskFilterId: plan.pleskFilterId,
+            })), {
+                pleskPlanId: plesk.planId,
+                pleskPlanGuid: plesk.planGuid,
+                pleskPlanName: plesk.planName,
+            })
+            : null;
+        const matchedPlan = matched
+            ? catalogPlans.find((plan) => plan.id === matched.id) ?? null
+            : null;
+        const productsOut = products.map((product) => {
+            const productFeatures = parseProductFeatureCatalog(product.features);
+            const plans = catalogPlans
+                .filter((plan) => plan.productId === product.id)
+                .map((plan) => ({
+                id: plan.id,
+                name: plan.name,
+                price: plan.price ?? null,
+                currency: plan.currency ?? null,
+                billingCycle: plan.billingCycle ?? null,
+                sortOrder: plan.sortOrder,
+                features: resolvePlanFeatureRows(productFeatures, plan.planFeatures),
+            }));
+            return {
+                id: product.id,
+                name: product.name,
+                serviceType: product.serviceType,
+                features: productFeatures,
+                plans,
+            };
+        });
+        const selectedProduct = productsOut.find((product) => product.id === matchedPlan?.productId) ??
+            productsOut[0] ??
+            null;
+        return {
+            plesk: plesk
+                ? {
+                    planId: plesk.planId,
+                    planGuid: plesk.planGuid,
+                    planName: plesk.planName,
+                }
+                : null,
+            matchedProductId: matchedPlan?.productId ?? null,
+            matchedPlanId: matchedPlan?.id ?? null,
+            products: productsOut,
+            plans: (selectedProduct?.plans ?? []).map((plan) => ({
+                id: plan.id,
+                name: plan.name,
+                price: plan.price,
+                currency: plan.currency,
+                billingCycle: plan.billingCycle,
+                sortOrder: plan.sortOrder,
+            })),
+        };
+    }),
+    /** Resolve the nisc client subscription id linked to a WordPress Toolkit installation. */
+    getLinkedIdByWpInstallationId: protectedProcedure
+        .input(z.object({ installationId: z.number().int().positive() }))
+        .output(z.object({ subscriptionId: z.string().nullable() }))
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view subscriptions",
+            });
+        }
+        const readScope = await buildSubscriptionReadScope(session.user.id, session.user.role);
+        const [sub] = await db
+            .select({ id: niscClientSubscription.id })
+            .from(niscClientSubscription)
+            .where(and(eq(niscClientSubscription.wpInstallationId, input.installationId), readScope ?? sql `true`))
+            .limit(1);
+        return { subscriptionId: sub?.id ?? null };
+    }),
     /** Return Plesk subscription ids that already have a linked NiscClientSubscription (for batch check on hosting list). */
     getPleskSubscriptionIdsWithLinkedSubscription: protectedProcedure
         .input(z.object({ pleskSubscriptionIds: z.array(z.union([z.string(), z.number()])) }))
@@ -1578,6 +2313,72 @@ export const clientSubscriptionsRouter = router({
             }
         }
         return idStrs.filter((id) => found.has(id));
+    }),
+    /** Linked Nisc customers for Plesk hosting ids (agency hosting list: team, user, expiry). */
+    getLinkedHostingCustomersByPleskIds: protectedProcedure
+        .input(z.object({ pleskSubscriptionIds: z.array(z.union([z.string(), z.number()])) }))
+        .output(z.array(z.object({
+        pleskSubscriptionId: z.string(),
+        teamName: z.string().nullable(),
+        userName: z.string().nullable(),
+        expiryDate: z.date().nullable(),
+        planName: z.string().nullable(),
+    })))
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view subscriptions",
+            });
+        }
+        if (input.pleskSubscriptionIds.length === 0)
+            return [];
+        const idStrs = [...new Set(input.pleskSubscriptionIds.map((id) => String(id)))];
+        const idSet = new Set(idStrs);
+        const readScope = await buildSubscriptionReadScope(session.user.id, session.user.role);
+        const subs = await db
+            .select({
+            serviceRefs: niscClientSubscription.serviceRefs,
+            expiryDate: niscClientSubscription.expiryDate,
+            userId: niscClientSubscription.userId,
+            teamName: team.name,
+            planName: niscProductPlan.name,
+            createdAt: niscClientSubscription.createdAt,
+        })
+            .from(niscClientSubscription)
+            .leftJoin(team, eq(niscClientSubscription.teamId, team.id))
+            .leftJoin(niscProductPlan, eq(niscProductPlan.id, niscClientSubscription.productPlanId))
+            .where(and(or(...idStrs.map((id) => sql `(${niscClientSubscription.serviceRefs}->>'pleskSubscriptionId') = ${id}`)), readScope ?? sql `true`))
+            .orderBy(desc(niscClientSubscription.createdAt));
+        const userIds = [...new Set(subs.map((s) => s.userId).filter(Boolean))];
+        const users = userIds.length > 0
+            ? await db
+                .select({
+                id: userTable.id,
+                name: userTable.name,
+                email: userTable.email,
+            })
+                .from(userTable)
+                .where(inArray(userTable.id, userIds))
+            : [];
+        const userMap = new Map(users.map((u) => [u.id, u.name ?? u.email ?? u.id]));
+        const byPleskId = new Map();
+        for (const sub of subs) {
+            const refs = sub.serviceRefs;
+            const rawId = refs?.pleskSubscriptionId;
+            const pleskId = rawId == null ? "" : String(rawId);
+            if (!pleskId || !idSet.has(pleskId) || byPleskId.has(pleskId))
+                continue;
+            byPleskId.set(pleskId, {
+                pleskSubscriptionId: pleskId,
+                teamName: sub.teamName ?? null,
+                userName: sub.userId ? userMap.get(sub.userId) ?? null : null,
+                expiryDate: sub.expiryDate ?? null,
+                planName: sub.planName ?? null,
+            });
+        }
+        return [...byPleskId.values()];
     }),
     /** Check if a Hivelocity device id already has a linked NiscClientSubscription (serviceRefs.hivelocityDeviceId). */
     getHasLinkedSubscriptionByHivelocityDeviceId: protectedProcedure
@@ -1645,10 +2446,10 @@ export const clientSubscriptionsRouter = router({
         .output(mediaBuyingProductOutputSchema.nullable())
         .query(async () => {
         const product = await db.query.niscProduct.findFirst({
-            where: and(eq(niscProduct.isActive, true), or(eq(niscProduct.id, NISC_MEDIA_BUYING_PRODUCT_ID), ilike(niscProduct.name, "%media buying%"))),
+            where: and(eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), or(eq(niscProduct.id, NISC_MEDIA_BUYING_PRODUCT_ID), ilike(niscProduct.name, "%media buying%"))),
             with: {
                 plans: {
-                    where: eq(niscProductPlan.isActive, true),
+                    where: and(eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false)),
                     orderBy: (plan, { asc: a }) => [a(plan.sortOrder), a(plan.createdAt)],
                 },
             },
@@ -1737,7 +2538,7 @@ export const clientSubscriptionsRouter = router({
         })
             .from(niscProductPlan)
             .innerJoin(niscProduct, eq(niscProduct.id, niscProductPlan.productId))
-            .where(and(eq(niscProductPlan.id, input.productPlanId), eq(niscProductPlan.isActive, true), eq(niscProduct.isActive, true), or(eq(niscProduct.id, NISC_MEDIA_BUYING_PRODUCT_ID), ilike(niscProduct.name, "%media buying%"))))
+            .where(and(eq(niscProductPlan.id, input.productPlanId), eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false), eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), or(eq(niscProduct.id, NISC_MEDIA_BUYING_PRODUCT_ID), ilike(niscProduct.name, "%media buying%"))))
             .limit(1);
         if (!selectedPlan) {
             throw new TRPCError({
@@ -1820,10 +2621,10 @@ export const clientSubscriptionsRouter = router({
         .output(seoProductForSubscriptionOutputSchema.nullable())
         .query(async () => {
         const product = await db.query.niscProduct.findFirst({
-            where: and(eq(niscProduct.isActive, true), or(eq(niscProduct.id, NISC_SEO_REPORTS_PRODUCT_ID), ilike(niscProduct.name, "%seo report%"), ilike(niscProduct.name, "%seo%"))),
+            where: and(eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), or(eq(niscProduct.id, NISC_SEO_REPORTS_PRODUCT_ID), ilike(niscProduct.name, "%seo report%"), ilike(niscProduct.name, "%seo%"))),
             with: {
                 plans: {
-                    where: eq(niscProductPlan.isActive, true),
+                    where: and(eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false)),
                     orderBy: (plan, { asc: a }) => [a(plan.sortOrder), a(plan.createdAt)],
                 },
             },
@@ -1916,7 +2717,7 @@ export const clientSubscriptionsRouter = router({
         })
             .from(niscProductPlan)
             .innerJoin(niscProduct, eq(niscProduct.id, niscProductPlan.productId))
-            .where(and(eq(niscProductPlan.id, input.productPlanId), eq(niscProductPlan.isActive, true), eq(niscProduct.isActive, true), ilike(niscProduct.name, "%seo%")))
+            .where(and(eq(niscProductPlan.id, input.productPlanId), eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false), eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), ilike(niscProduct.name, "%seo%")))
             .limit(1);
         if (!selectedPlan) {
             throw new TRPCError({
@@ -2141,7 +2942,7 @@ export const clientSubscriptionsRouter = router({
         const [product] = await db
             .select({ id: niscProduct.id })
             .from(niscProduct)
-            .where(eq(niscProduct.id, input.productId))
+            .where(and(eq(niscProduct.id, input.productId), eq(niscProduct.hidden, false)))
             .limit(1);
         if (!product) {
             throw new TRPCError({ code: "NOT_FOUND", message: "Product not found" });
@@ -2150,7 +2951,7 @@ export const clientSubscriptionsRouter = router({
             const [plan] = await db
                 .select({ id: niscProductPlan.id })
                 .from(niscProductPlan)
-                .where(and(eq(niscProductPlan.id, input.productPlanId), eq(niscProductPlan.productId, input.productId)))
+                .where(and(eq(niscProductPlan.id, input.productPlanId), eq(niscProductPlan.productId, input.productId), eq(niscProductPlan.hidden, false)))
                 .limit(1);
             if (!plan) {
                 throw new TRPCError({
@@ -2203,6 +3004,8 @@ export const clientSubscriptionsRouter = router({
             hostingSubscriptionId: input.hostingSubscriptionId ?? null,
             notes: input.notes ?? null,
             metadata: input.metadata ?? null,
+            progressPercent: input.progressPercent ?? null,
+            progressStatus: input.progressStatus ?? null,
         })
             .returning();
         if (!sub) {
@@ -2227,6 +3030,373 @@ export const clientSubscriptionsRouter = router({
             userAgent: null,
         });
         return mapSubscription(sub);
+    }),
+    /** Create a non-renewable custom service with a free-text name, optional dates, and progress tracking. */
+    createOneTimeService: protectedProcedure
+        .input(createOneTimeServiceInputSchema)
+        .output(subscriptionOutputSchema)
+        .mutation(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to create services",
+            });
+        }
+        if (!isAgencyUserRole(session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can create one-time services",
+            });
+        }
+        const hasTeamAccess = await canAssignTeamSubscription({
+            teamId: input.teamId,
+            userId: session.user.id,
+            role: session.user.role,
+        });
+        if (!hasTeamAccess) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "You do not have access to this team",
+            });
+        }
+        const productId = await ensureOneTimeServicesProduct();
+        const subId = crypto.randomUUID();
+        const [sub] = await db
+            .insert(niscClientSubscription)
+            .values({
+            id: subId,
+            name: input.name,
+            teamId: input.teamId,
+            productId,
+            productPlanId: null,
+            recordedBy: session.user.id,
+            subscribedBy: session.user.id,
+            status: input.status,
+            subscriptionDate: input.subscriptionDate ?? null,
+            expiryDate: input.expiryDate ?? null,
+            nextRenewalDate: input.nextRenewalDate ?? null,
+            billingCycle: "ONE_TIME",
+            autoRenew: false,
+            pricingModel: "FIXED",
+            agreedPrice: input.agreedPrice?.trim() ? input.agreedPrice.trim() : null,
+            agreedCurrency: input.agreedCurrency,
+            progressPercent: input.progressPercent,
+            progressStatus: input.progressStatus,
+        })
+            .returning();
+        if (!sub) {
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "Failed to create one-time service",
+            });
+        }
+        await db.insert(niscClientSubscriptionActivityLog).values({
+            id: crypto.randomUUID(),
+            subscriptionId: sub.id,
+            userId: session.user.id,
+            action: "CREATE",
+            description: `Created one-time service "${input.name}"`,
+            metadata: {
+                productId,
+                billingCycle: "ONE_TIME",
+                status: input.status,
+                progressStatus: input.progressStatus,
+                progressPercent: input.progressPercent,
+            },
+            ipAddress: null,
+            userAgent: null,
+        });
+        const initialNote = input.initialNote?.trim();
+        if (initialNote) {
+            await db.insert(niscClientSubscriptionNote).values({
+                id: crypto.randomUUID(),
+                subscriptionId: sub.id,
+                userId: session.user.id,
+                content: initialNote,
+            });
+        }
+        return mapSubscription(sub);
+    }),
+    /** Update delivery progress for a one-time (or progress-tracked) service. Agency only. */
+    updateProgress: protectedProcedure
+        .input(updateProgressInputSchema)
+        .output(subscriptionOutputSchema)
+        .mutation(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to update progress",
+            });
+        }
+        if (!isAgencyUserRole(session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can update service progress",
+            });
+        }
+        const [existing] = await db
+            .select()
+            .from(niscClientSubscription)
+            .where(eq(niscClientSubscription.id, input.id))
+            .limit(1);
+        if (!existing) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+        }
+        if (existing.productId === ZEEPO_AI_PRODUCT_ID ||
+            existing.productId === ZEEPO_AI_AGENT_PRODUCT_ID) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Progress tracking is not used for Zeepo subscriptions",
+            });
+        }
+        if (input.progressPercent === undefined && input.progressStatus === undefined) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Provide progressPercent and/or progressStatus",
+            });
+        }
+        const patch = {};
+        if (input.progressPercent !== undefined)
+            patch.progressPercent = input.progressPercent;
+        if (input.progressStatus !== undefined)
+            patch.progressStatus = input.progressStatus;
+        const [updated] = await db
+            .update(niscClientSubscription)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .set(patch)
+            .where(eq(niscClientSubscription.id, input.id))
+            .returning();
+        if (!updated) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+        }
+        await db.insert(niscClientSubscriptionActivityLog).values({
+            id: crypto.randomUUID(),
+            subscriptionId: input.id,
+            userId: session.user.id,
+            action: "UPDATE_PROGRESS",
+            description: "Updated service progress",
+            metadata: {
+                previousPercent: existing.progressPercent ?? null,
+                previousStatus: existing.progressStatus ?? null,
+                progressPercent: input.progressPercent ?? existing.progressPercent ?? null,
+                progressStatus: input.progressStatus ?? existing.progressStatus ?? null,
+            },
+            ipAddress: null,
+            userAgent: null,
+        });
+        return mapSubscription(updated);
+    }),
+    /** List delivery notes for a subscription (newest first). */
+    listNotes: protectedProcedure
+        .input(listNotesInputSchema)
+        .output(z.array(subscriptionNoteOutputSchema))
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view notes",
+            });
+        }
+        const [sub] = await db
+            .select({
+            id: niscClientSubscription.id,
+            userId: niscClientSubscription.userId,
+            teamId: niscClientSubscription.teamId,
+        })
+            .from(niscClientSubscription)
+            .where(eq(niscClientSubscription.id, input.subscriptionId))
+            .limit(1);
+        if (!sub) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+        }
+        if (!(await canReadSubscription(sub, session.user.id, session.user.role))) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "You do not have access to this subscription",
+            });
+        }
+        const notes = await db
+            .select({
+            id: niscClientSubscriptionNote.id,
+            subscriptionId: niscClientSubscriptionNote.subscriptionId,
+            userId: niscClientSubscriptionNote.userId,
+            content: niscClientSubscriptionNote.content,
+            createdAt: niscClientSubscriptionNote.createdAt,
+            updatedAt: niscClientSubscriptionNote.updatedAt,
+            userName: userTable.name,
+            userEmail: userTable.email,
+        })
+            .from(niscClientSubscriptionNote)
+            .leftJoin(userTable, eq(userTable.id, niscClientSubscriptionNote.userId))
+            .where(eq(niscClientSubscriptionNote.subscriptionId, input.subscriptionId))
+            .orderBy(desc(niscClientSubscriptionNote.createdAt));
+        return notes.map((note) => ({
+            id: note.id,
+            subscriptionId: note.subscriptionId,
+            userId: note.userId,
+            userName: note.userName ?? note.userEmail ?? null,
+            content: note.content,
+            createdAt: note.createdAt,
+            updatedAt: note.updatedAt,
+        }));
+    }),
+    /** Add a delivery note. Agency only. */
+    addNote: protectedProcedure
+        .input(addNoteInputSchema)
+        .output(subscriptionNoteOutputSchema)
+        .mutation(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to add notes",
+            });
+        }
+        if (!isAgencyUserRole(session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can add service notes",
+            });
+        }
+        const [sub] = await db
+            .select({ id: niscClientSubscription.id })
+            .from(niscClientSubscription)
+            .where(eq(niscClientSubscription.id, input.subscriptionId))
+            .limit(1);
+        if (!sub) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+        }
+        const noteId = crypto.randomUUID();
+        const [note] = await db
+            .insert(niscClientSubscriptionNote)
+            .values({
+            id: noteId,
+            subscriptionId: input.subscriptionId,
+            userId: session.user.id,
+            content: input.content,
+        })
+            .returning();
+        if (!note) {
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "Failed to add note",
+            });
+        }
+        await db.insert(niscClientSubscriptionActivityLog).values({
+            id: crypto.randomUUID(),
+            subscriptionId: input.subscriptionId,
+            userId: session.user.id,
+            action: "ADD_NOTE",
+            description: "Added a delivery note",
+            metadata: { noteId },
+            ipAddress: null,
+            userAgent: null,
+        });
+        return {
+            id: note.id,
+            subscriptionId: note.subscriptionId,
+            userId: note.userId,
+            userName: session.user.name ?? session.user.email ?? null,
+            content: note.content,
+            createdAt: note.createdAt,
+            updatedAt: note.updatedAt,
+        };
+    }),
+    /** Edit a delivery note. Agency only. */
+    updateNote: protectedProcedure
+        .input(updateNoteInputSchema)
+        .output(subscriptionNoteOutputSchema)
+        .mutation(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to update notes",
+            });
+        }
+        if (!isAgencyUserRole(session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can update service notes",
+            });
+        }
+        const [existing] = await db
+            .select()
+            .from(niscClientSubscriptionNote)
+            .where(eq(niscClientSubscriptionNote.id, input.id))
+            .limit(1);
+        if (!existing) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Note not found" });
+        }
+        const [note] = await db
+            .update(niscClientSubscriptionNote)
+            .set({ content: input.content })
+            .where(eq(niscClientSubscriptionNote.id, input.id))
+            .returning();
+        if (!note) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Note not found" });
+        }
+        const [author] = await db
+            .select({ name: userTable.name, email: userTable.email })
+            .from(userTable)
+            .where(eq(userTable.id, note.userId))
+            .limit(1);
+        return {
+            id: note.id,
+            subscriptionId: note.subscriptionId,
+            userId: note.userId,
+            userName: author?.name ?? author?.email ?? null,
+            content: note.content,
+            createdAt: note.createdAt,
+            updatedAt: note.updatedAt,
+        };
+    }),
+    /** Delete a delivery note. Agency only. */
+    deleteNote: protectedProcedure
+        .input(deleteNoteInputSchema)
+        .output(z.object({ id: z.string() }))
+        .mutation(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to delete notes",
+            });
+        }
+        if (!isAgencyUserRole(session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can delete service notes",
+            });
+        }
+        const [existing] = await db
+            .select({
+            id: niscClientSubscriptionNote.id,
+            subscriptionId: niscClientSubscriptionNote.subscriptionId,
+        })
+            .from(niscClientSubscriptionNote)
+            .where(eq(niscClientSubscriptionNote.id, input.id))
+            .limit(1);
+        if (!existing) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Note not found" });
+        }
+        await db
+            .delete(niscClientSubscriptionNote)
+            .where(eq(niscClientSubscriptionNote.id, input.id));
+        await db.insert(niscClientSubscriptionActivityLog).values({
+            id: crypto.randomUUID(),
+            subscriptionId: existing.subscriptionId,
+            userId: session.user.id,
+            action: "DELETE_NOTE",
+            description: "Deleted a delivery note",
+            metadata: { noteId: existing.id },
+            ipAddress: null,
+            userAgent: null,
+        });
+        return { id: existing.id };
     }),
     /** Update a subscription */
     update: protectedProcedure
@@ -2267,7 +3437,7 @@ export const clientSubscriptionsRouter = router({
                 const [plan] = await db
                     .select({ id: niscProductPlan.id })
                     .from(niscProductPlan)
-                    .where(and(eq(niscProductPlan.id, rest.productPlanId), eq(niscProductPlan.productId, existing.productId)))
+                    .where(and(eq(niscProductPlan.id, rest.productPlanId), eq(niscProductPlan.productId, existing.productId), eq(niscProductPlan.hidden, false)))
                     .limit(1);
                 if (!plan) {
                     throw new TRPCError({
@@ -2325,6 +3495,12 @@ export const clientSubscriptionsRouter = router({
             patch.notes = rest.notes ?? null;
         if (rest.metadata !== undefined)
             patch.metadata = rest.metadata ?? null;
+        if (rest.progressPercent !== undefined)
+            patch.progressPercent = rest.progressPercent ?? null;
+        if (rest.progressStatus !== undefined)
+            patch.progressStatus = rest.progressStatus ?? null;
+        if (rest.billingCycle === "ONE_TIME")
+            patch.autoRenew = false;
         const [updated] = await db
             .update(niscClientSubscription)
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -2345,6 +3521,68 @@ export const clientSubscriptionsRouter = router({
             userAgent: null,
         });
         return mapSubscription(updated);
+    }),
+    /** Higher catalog plans for the same product, ranked by sortOrder. Downgrades are never returned. */
+    listUpgradePlans: protectedProcedure
+        .input(subscriptionUpgradeAccessInputSchema)
+        .output(listUpgradePlansOutputSchema)
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view upgrade plans",
+            });
+        }
+        const sub = await loadSubscriptionForUpgrade({
+            subscriptionId: input.subscriptionId,
+            teamSlug: input.teamSlug,
+            userId: session.user.id,
+            role: session.user.role,
+        });
+        return buildListUpgradePlansResult(sub);
+    }),
+    /** Hosting details: resolve the linked subscription and its upgrade options in one DB round-trip. */
+    listUpgradePlansByPleskId: protectedProcedure
+        .input(z.object({
+        pleskSubscriptionId: z.union([z.string(), z.number()]),
+        teamSlug: z.string().optional(),
+        domain: z.string().optional(),
+    }))
+        .output(listUpgradePlansByPleskOutputSchema)
+        .query(async ({ ctx, input }) => {
+        const session = ctx.session;
+        if (!session?.user?.id) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view upgrade plans",
+            });
+        }
+        const subscriptionId = await findLinkedNiscSubscriptionIdByPlesk({
+            pleskSubscriptionId: input.pleskSubscriptionId,
+            domain: input.domain,
+        });
+        if (!subscriptionId) {
+            return emptyUpgradePlansByPlesk("No linked subscription found");
+        }
+        try {
+            const sub = await loadSubscriptionForUpgrade({
+                subscriptionId,
+                teamSlug: input.teamSlug,
+                userId: session.user.id,
+                role: session.user.role,
+            });
+            return {
+                subscriptionId: sub.id,
+                ...(await buildListUpgradePlansResult(sub)),
+            };
+        }
+        catch (error) {
+            if (error instanceof TRPCError && (error.code === "FORBIDDEN" || error.code === "NOT_FOUND")) {
+                return emptyUpgradePlansByPlesk("No linked subscription found");
+            }
+            throw error;
+        }
     }),
     /** Cancel a subscription */
     cancel: protectedProcedure
@@ -2415,7 +3653,7 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencySuperAdminRole(session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can delete subscriptions",
+                message: "Only Nisc HQ super admins can delete subscriptions",
             });
         }
         const [existing] = await db
@@ -2874,10 +4112,16 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencyUserRole(session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can run the renewal reminder cron",
+                message: "Only Nisc HQ staff can run the renewal reminder cron",
             });
         }
-        const { attachQstashMessageId, createRenewalReminderRun, findActiveRenewalReminderRun, processSubscriptionRenewalReminders, } = await import("../lib/subscription-renewal-reminders");
+        const { attachQstashMessageId, createRenewalReminderRun, findActiveRenewalReminderRun, isRenewalReminderCronEnabled, processSubscriptionRenewalReminders, RENEWAL_REMINDER_CRON_DISABLED_MESSAGE, } = await import("../lib/subscription-renewal-reminders");
+        if (!(await isRenewalReminderCronEnabled())) {
+            throw new TRPCError({
+                code: "PRECONDITION_FAILED",
+                message: RENEWAL_REMINDER_CRON_DISABLED_MESSAGE,
+            });
+        }
         const active = await findActiveRenewalReminderRun();
         if (active && !active.isStale && !input?.force) {
             throw new TRPCError({
@@ -2970,6 +4214,7 @@ export const clientSubscriptionsRouter = router({
     /** Agency-only: live status of the renewal reminder cron + latest run. */
     getRenewalReminderCronStatus: protectedProcedure
         .output(z.object({
+        enabled: z.boolean(),
         isRunning: z.boolean(),
         isStale: z.boolean(),
         activeRunId: z.string().nullable(),
@@ -3008,13 +4253,13 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencyUserRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can view renewal reminder cron status",
+                message: "Only Nisc HQ staff can view renewal reminder cron status",
             });
         }
-        const { findActiveRenewalReminderRun, SUBSCRIPTION_RENEWAL_REMINDERS_JOB_KEY, } = await import("../lib/subscription-renewal-reminders");
+        const { findActiveRenewalReminderRun, getRenewalReminderCronSetting, SUBSCRIPTION_RENEWAL_REMINDERS_JOB_KEY, } = await import("../lib/subscription-renewal-reminders");
         const { getSubscriptionRenewalRemindersScheduleStatus } = await import("../lib/qstash/subscription-renewal-reminders");
         const { agencyCronJobRun } = await import("@npanel/db/schema/agency-cron-jobs");
-        const [active, schedule, latest] = await Promise.all([
+        const [active, schedule, latest, setting] = await Promise.all([
             findActiveRenewalReminderRun(),
             getSubscriptionRenewalRemindersScheduleStatus(),
             db.query.agencyCronJobRun.findFirst({
@@ -3037,9 +4282,11 @@ export const clientSubscriptionsRouter = router({
                     triggeredByUserId: true,
                 },
             }),
+            getRenewalReminderCronSetting(),
         ]);
         const isRunning = Boolean(active && !active.isStale);
         return {
+            enabled: setting.enabled,
             isRunning,
             isStale: Boolean(active?.isStale),
             activeRunId: active?.id ?? null,
@@ -3072,7 +4319,7 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencyUserRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can list renewal reminder cron runs",
+                message: "Only Nisc HQ staff can list renewal reminder cron runs",
             });
         }
         const { SUBSCRIPTION_RENEWAL_REMINDERS_JOB_KEY } = await import("../lib/subscription-renewal-reminders");
@@ -3126,7 +4373,7 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencyUserRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can view renewal reminder cron runs",
+                message: "Only Nisc HQ staff can view renewal reminder cron runs",
             });
         }
         const { SUBSCRIPTION_RENEWAL_REMINDERS_JOB_KEY } = await import("../lib/subscription-renewal-reminders");
@@ -3145,6 +4392,42 @@ export const clientSubscriptionsRouter = router({
             .limit(500);
         return { run, items };
     }),
+    setRenewalReminderCronEnabled: protectedProcedure
+        .input(z.object({ enabled: z.boolean() }))
+        .mutation(async ({ ctx, input }) => {
+        if (!ctx.session?.user?.id) {
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+        }
+        if (!isAgencyUserRole(ctx.session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can change the renewal reminder cron",
+            });
+        }
+        const { setRenewalReminderCronEnabled } = await import("../lib/subscription-renewal-reminders");
+        return setRenewalReminderCronEnabled(input.enabled, ctx.session.user.id);
+    }),
+    listRenewalReminderCronActivity: protectedProcedure
+        .input(z
+        .object({
+        limit: z.number().int().min(1).max(100).optional().default(40),
+    })
+        .optional())
+        .query(async ({ ctx, input }) => {
+        if (!ctx.session?.user?.id) {
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+        }
+        if (!isAgencyUserRole(ctx.session.user.role)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can view renewal reminder cron activity",
+            });
+        }
+        const { listRenewalReminderCronActivity } = await import("../lib/subscription-renewal-reminders");
+        const items = await listRenewalReminderCronActivity(input?.limit ?? 40);
+        return { items };
+    }),
+    /** Agency super admin: current Zeepo AI token balance for a subscription. */
     getZeepoAiWallet: protectedProcedure
         .input(z.object({ subscriptionId: z.string().min(1) }))
         .query(async ({ ctx, input }) => {
@@ -3154,7 +4437,7 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencySuperAdminRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can view Zeepo AI token wallets",
+                message: "Only Nisc HQ super admins can view Zeepo AI token wallets",
             });
         }
         const { getZeepoAiWalletForSubscription, formatZeepoAiTokenBalance, } = await import("../lib/zeepo-ai-tokens");
@@ -3164,6 +4447,7 @@ export const clientSubscriptionsRouter = router({
             tokensLabel: formatZeepoAiTokenBalance(wallet.tokens),
         };
     }),
+    /** Agency super admin: add or remove tokens on a Zeepo AI subscription. */
     adjustZeepoAiWallet: protectedProcedure
         .input(z.object({
         subscriptionId: z.string().min(1),
@@ -3178,7 +4462,7 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencySuperAdminRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can adjust Zeepo AI tokens",
+                message: "Only Nisc HQ super admins can adjust Zeepo AI tokens",
             });
         }
         const { adjustZeepoAiTokensForSubscription } = await import("../lib/zeepo-ai-tokens");
@@ -3190,6 +4474,7 @@ export const clientSubscriptionsRouter = router({
             reason: input.reason,
         });
     }),
+    /** Agency super admin: token add/remove history for a Zeepo AI subscription. */
     listZeepoAiWalletLogs: protectedProcedure
         .input(z.object({
         subscriptionId: z.string().min(1),
@@ -3202,7 +4487,7 @@ export const clientSubscriptionsRouter = router({
         if (!isAgencySuperAdminRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can view Zeepo AI token logs",
+                message: "Only Nisc HQ super admins can view Zeepo AI token logs",
             });
         }
         const { listZeepoAiWalletLogsForSubscription } = await import("../lib/zeepo-ai-tokens");

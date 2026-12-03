@@ -1,7 +1,16 @@
 export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -15,18 +24,28 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             history: {
                 id: string;
                 createdAt: Date;
-                userId: string;
                 metadata: unknown;
+                userId: string;
                 sessionId: string;
                 prompt: string | null;
+                operationType: string;
+                imageUrl: string;
                 generationId: string;
                 parentId: string | null;
-                imageUrl: string;
-                operationType: string;
                 label: string | null;
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Manually persist any image URL as a history entry.
@@ -39,7 +58,7 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             generationId: string;
             imageUrl: string;
             parentId?: string | undefined;
-            operationType?: "instruction" | "style" | "original" | "erase" | "background_swap" | "upscale" | "text_edit" | "variation" | undefined;
+            operationType?: "style" | "instruction" | "original" | "erase" | "background_swap" | "upscale" | "text_edit" | "variation" | undefined;
             label?: string | undefined;
             prompt?: string | undefined;
             metadata?: Record<PropertyKey, unknown> | undefined;
@@ -60,6 +79,16 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             imageUrl: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Apply a style preset or custom style to an image using flux-2-pro
@@ -70,7 +99,7 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             sessionId: string;
             generationId: string;
             imageUrl: string;
-            style: "watercolor" | "oil_painting" | "cinematic" | "anime" | "pixel_art" | "neon" | "pencil_sketch" | "vintage";
+            style: "anime" | "cinematic" | "watercolor" | "oil_painting" | "pixel_art" | "neon" | "pencil_sketch" | "vintage";
             parentId?: string | undefined;
             customPrompt?: string | undefined;
             outputFormat?: "webp" | "png" | undefined;
@@ -92,6 +121,16 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Erase an object from the image. The user paints a mask in the panel;
@@ -122,6 +161,16 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Swap the background of an image to a new scene described by bgPrompt.
@@ -152,6 +201,16 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Upscale and sharpen an image using recraft-ai/recraft-crisp-upscale.
@@ -180,6 +239,16 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Edit text visible in an image using qwen/qwen-image-edit-2511.
@@ -209,6 +278,16 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Generate 3 variations of the current image using flux-2-pro with
@@ -241,5 +320,15 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             } | null)[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

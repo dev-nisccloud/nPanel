@@ -1,12 +1,20 @@
 export declare const publicPricingRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
-     * Public: get default TLD margin configuration (no prices).
-     * Returns whether margin is percentage or fixed and the corresponding values.
+     * Public: kept so older pages keep working. Always a zero margin; see the note above.
      */
     getDefaultMarginConfig: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -24,9 +32,19 @@ export declare const publicPricingRouter: import("@trpc/server").TRPCBuiltRouter
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
-     * Public: default margin + per-extension overrides for retail pricing.
+     * Public: kept so older pages keep working. Always a zero margin; see the note above.
      */
     getMarginMap: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -55,6 +73,16 @@ export declare const publicPricingRouter: import("@trpc/server").TRPCBuiltRouter
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public: get exchange rates only (no conversion).
@@ -73,6 +101,16 @@ export declare const publicPricingRouter: import("@trpc/server").TRPCBuiltRouter
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Legacy: batch currency conversion. Requires POST/mutation.
@@ -97,5 +135,15 @@ export declare const publicPricingRouter: import("@trpc/server").TRPCBuiltRouter
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

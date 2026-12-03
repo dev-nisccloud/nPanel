@@ -9,7 +9,7 @@ import { db } from "@npanel/db";
 import { user } from "@npanel/db/schema/auth";
 import { customerIntegration, userProfile } from "@npanel/db/schema/auth-extras";
 import { createConnection, readFrame, sendFrame } from "./epp/epp-client";
-import { buildLoginXml, buildLogoutXml, buildContactCreateXml, buildDomainCreateXml, buildDomainInfoXml, buildDomainUpdateXml, } from "./epp/epp-xml";
+import { buildLoginXml, buildLogoutXml, buildContactCreateXml, buildDomainCreateXml, buildDomainInfoXml, buildDomainUpdateXml, buildDomainRenewXml, } from "./epp/epp-xml";
 import { getKenicEppConfig } from "./epp/kenic-config";
 import { isKenicDomain } from "./epp/kenic-tlds";
 import { niscLog } from "./nisc-order-logger";
@@ -430,6 +430,90 @@ export async function setKenicTransferLock(domainName, locked = true) {
         if (updateResult.code !== EPP_CODE_SUCCESS && updateResult.code !== "1001") {
             throw new Error(`KENIC transfer lock update failed: ${updateResult.msg}`);
         }
+    }
+    finally {
+        socket?.destroy();
+    }
+}
+function eppDateOnly(value) {
+    return value.trim().slice(0, 10);
+}
+/**
+ * Renew a .ke domain at KENIC via EPP domain:renew (RFC 5731 §3.2.3).
+ * Reads current expiry with domain:info, then renews with that curExpDate.
+ */
+export async function renewKenicDomain(params) {
+    let socket;
+    try {
+        const config = getKenicEppConfig(true);
+        socket = await createConnection(config);
+        await readFrame(socket);
+        sendFrame(socket, buildLoginXml(config.username, config.password));
+        const loginBuf = await readFrame(socket);
+        const loginParsed = parser.parse(loginBuf.toString("utf8"));
+        const loginResult = getEppResult(loginParsed);
+        if (loginResult.code !== EPP_CODE_SUCCESS) {
+            sendFrame(socket, buildLogoutXml());
+            await readFrame(socket);
+            throw new Error(`KENIC EPP login failed: ${loginResult.msg}`);
+        }
+        sendFrame(socket, buildDomainInfoXml(params.domainName));
+        const infoBuf = await readFrame(socket);
+        const infoXmlStr = infoBuf.toString("utf8");
+        const infoParsed = parser.parse(infoXmlStr);
+        const infoResult = getEppResult(infoParsed);
+        if (infoResult.code !== EPP_CODE_SUCCESS) {
+            sendFrame(socket, buildLogoutXml());
+            await readFrame(socket);
+            throw new Error(`KENIC domain info failed: ${infoResult.msg}`);
+        }
+        const infData = getResData(infoParsed)?.["domain:infData"];
+        const rawEx = infData?.["domain:exDate"];
+        const curExpDate = typeof rawEx === "string" && rawEx.trim() ? eppDateOnly(rawEx) : null;
+        if (!curExpDate) {
+            sendFrame(socket, buildLogoutXml());
+            await readFrame(socket);
+            throw new Error("KENIC domain info did not return an expiry date (required for renew).");
+        }
+        const renewXml = buildDomainRenewXml({
+            domain: params.domainName,
+            curExpDate,
+            periodYears: params.periodYears,
+        });
+        sendFrame(socket, renewXml);
+        const renewBuf = await readFrame(socket);
+        const renewXmlStr = renewBuf.toString("utf8");
+        const renewParsed = parser.parse(renewXmlStr);
+        const renewResult = getEppResult(renewParsed);
+        if (params.orderId && params.orderItemId) {
+            void niscLog("processor_api_raw_response", {
+                niscOrderId: params.orderId,
+                orderItemId: params.orderItemId,
+                provider: "kenic",
+                call: "domainRenew",
+                rawResponse: {
+                    info: { code: infoResult.code, msg: infoResult.msg, raw: infoXmlStr },
+                    renew: { code: renewResult.code, msg: renewResult.msg, raw: renewXmlStr },
+                },
+            });
+        }
+        if (renewResult.code !== EPP_CODE_SUCCESS && renewResult.code !== "1001") {
+            sendFrame(socket, buildLogoutXml());
+            await readFrame(socket);
+            throw new Error(`KENIC domain renew failed: ${renewResult.msg}`);
+        }
+        const renData = getResData(renewParsed)?.["domain:renData"];
+        const name = renData?.["domain:name"] ?? params.domainName;
+        const exDateRaw = renData?.["domain:exDate"];
+        const exDate = typeof exDateRaw === "string" && exDateRaw.trim() ? exDateRaw.trim() : null;
+        sendFrame(socket, buildLogoutXml());
+        await readFrame(socket);
+        return {
+            success: true,
+            domain: name,
+            exDate,
+            rawResponse: { code: renewResult.code, msg: renewResult.msg, raw: renewXmlStr },
+        };
     }
     finally {
         socket?.destroy();

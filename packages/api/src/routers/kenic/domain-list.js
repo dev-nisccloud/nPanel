@@ -3,7 +3,8 @@ import { XMLParser } from "fast-xml-parser";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, isNotNull, isNull, like } from "@npanel/db";
 import { db } from "@npanel/db";
-import { protectedProcedure, router } from "../../trpc";
+import { protectedProcedure, agencyStaffProcedure, router } from "../../trpc";
+import { assertCanManageRegistrarDomain } from "../../lib/registrar-access";
 import { niscClientSubscription, niscProduct } from "@npanel/db/schema/products";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { team as teamTable } from "@npanel/db/schema/teams";
@@ -33,7 +34,7 @@ export const kenicDomainListRouter = router({
      * List all KENIC domains registered through this agency.
      * One row per unique primaryDomain (latest non-superseded subscription).
      */
-    list: protectedProcedure
+    list: agencyStaffProcedure
         .input(z.object({}).optional().default({}))
         .query(async () => {
         try {
@@ -113,7 +114,8 @@ export const kenicDomainListRouter = router({
      */
     info: protectedProcedure
         .input(z.object({ domain: z.string().min(1) }))
-        .query(async ({ input }) => {
+        .query(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
         let socket;
         try {
             const config = getKenicEppConfig(true);
@@ -137,40 +139,62 @@ export const kenicDomainListRouter = router({
             }
             const infoData = parsed?.epp?.response?.resData?.["domain:infData"];
             const registrantHandle = infoData?.["domain:registrant"];
-            // 2. Fetch Registrant Info (Live contact data)
-            let registrantInfo = null;
-            if (registrantHandle) {
-                sendFrame(socket, buildContactInfoXml(registrantHandle));
+            const contactNodeEarly = infoData?.["domain:contact"];
+            const contactLinks = Array.isArray(contactNodeEarly)
+                ? contactNodeEarly.map((c) => ({ type: String(c["@_type"] ?? ""), handle: String(c["#text"] ?? "") }))
+                : contactNodeEarly
+                    ? [{ type: String(contactNodeEarly["@_type"] ?? ""), handle: String(contactNodeEarly["#text"] ?? "") }]
+                    : [];
+            const mapContactInf = (cData) => {
+                const postal = cData?.["contact:postalInfo"];
+                const postalInfo = Array.isArray(postal) ? postal[0] : postal;
+                return {
+                    handle: cData?.["contact:id"],
+                    roid: cData?.["contact:roid"],
+                    name: postalInfo?.["contact:name"],
+                    organization: postalInfo?.["contact:org"],
+                    address: {
+                        street: postalInfo?.["contact:addr"]?.["contact:street"],
+                        city: postalInfo?.["contact:addr"]?.["contact:city"],
+                        state: postalInfo?.["contact:addr"]?.["contact:sp"],
+                        postcode: postalInfo?.["contact:addr"]?.["contact:pc"],
+                        country: postalInfo?.["contact:addr"]?.["contact:cc"],
+                    },
+                    voice: cData?.["contact:voice"],
+                    fax: cData?.["contact:fax"],
+                    email: cData?.["contact:email"],
+                    clID: cData?.["contact:clID"],
+                    crID: cData?.["contact:crID"],
+                    crDate: cData?.["contact:crDate"],
+                    upDate: cData?.["contact:upDate"],
+                    status: cData?.["contact:status"],
+                };
+            };
+            const contactCache = new Map();
+            const loadContact = async (handle) => {
+                const id = String(handle ?? "").trim();
+                if (!id)
+                    return null;
+                if (contactCache.has(id))
+                    return contactCache.get(id) ?? null;
+                sendFrame(socket, buildContactInfoXml(id));
                 const contactResXml = (await readFrame(socket)).toString("utf8");
                 const contactParsed = parser.parse(contactResXml);
                 const contactResult = getEppResult(contactParsed);
-                if (contactResult.code === "1000") {
-                    const cData = contactParsed?.epp?.response?.resData?.["contact:infData"];
-                    const postal = cData?.["contact:postalInfo"];
-                    const postalInfo = Array.isArray(postal) ? postal[0] : postal;
-                    registrantInfo = {
-                        handle: cData?.["contact:id"],
-                        roid: cData?.["contact:roid"],
-                        name: postalInfo?.["contact:name"],
-                        organization: postalInfo?.["contact:org"],
-                        address: {
-                            street: postalInfo?.["contact:addr"]?.["contact:street"],
-                            city: postalInfo?.["contact:addr"]?.["contact:city"],
-                            state: postalInfo?.["contact:addr"]?.["contact:sp"],
-                            postcode: postalInfo?.["contact:addr"]?.["contact:pc"],
-                            country: postalInfo?.["contact:addr"]?.["contact:cc"],
-                        },
-                        voice: cData?.["contact:voice"],
-                        fax: cData?.["contact:fax"],
-                        email: cData?.["contact:email"],
-                        clID: cData?.["contact:clID"],
-                        crID: cData?.["contact:crID"],
-                        crDate: cData?.["contact:crDate"],
-                        upDate: cData?.["contact:upDate"],
-                        status: cData?.["contact:status"],
-                    };
-                }
-            }
+                const info = contactResult.code === "1000"
+                    ? mapContactInf(contactParsed?.epp?.response?.resData?.["contact:infData"])
+                    : null;
+                contactCache.set(id, info);
+                return info;
+            };
+            const handleFor = (type) => contactLinks.find((c) => c.type === type && c.handle)?.handle ?? "";
+            const handlers = {
+                owner: await loadContact(String(registrantHandle ?? "")),
+                admin: await loadContact(handleFor("admin")),
+                tech: await loadContact(handleFor("tech")),
+                billing: await loadContact(handleFor("billing")),
+            };
+            const registrantInfo = handlers.owner;
             sendFrame(socket, buildLogoutXml());
             await readFrame(socket);
             // 3. Extract other details
@@ -200,6 +224,7 @@ export const kenicDomainListRouter = router({
                     allStatuses: statuses,
                     registrant: registrantHandle,
                     registrantInfo, // Full live contact details
+                    handlers,
                     contacts,
                     nameservers,
                     clID: infoData?.["domain:clID"],
@@ -248,7 +273,8 @@ export const kenicDomainListRouter = router({
         domain: z.string().min(1),
         nameservers: z.array(z.string().min(1)).min(1),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
         let socket;
         try {
             const config = getKenicEppConfig(true);
@@ -331,7 +357,8 @@ export const kenicDomainListRouter = router({
         domain: z.string().min(1),
         locked: z.boolean(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
         let socket;
         try {
             const config = getKenicEppConfig(true);
@@ -383,7 +410,8 @@ export const kenicDomainListRouter = router({
      */
     getAuthCode: protectedProcedure
         .input(z.object({ domain: z.string().min(1) }))
-        .query(async ({ input }) => {
+        .query(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
         const domain = input.domain.trim();
         const rows = await db
             .select({
@@ -426,7 +454,8 @@ export const kenicDomainListRouter = router({
      */
     regenerateAuthCode: protectedProcedure
         .input(z.object({ domain: z.string().min(1) }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
         try {
             const domain = input.domain.trim();
             const authCode = await setKenicDomainAuthCode(domain);
@@ -460,7 +489,8 @@ export const kenicDomainListRouter = router({
         domain: z.string().min(1),
         authCode: z.string().min(1).max(128),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
         try {
             const domain = input.domain.trim();
             const trimmed = input.authCode.trim();

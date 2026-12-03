@@ -18,7 +18,16 @@ export interface InstagramProfile {
 export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -44,6 +53,16 @@ export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Exchange OAuth `code` for a long-lived Instagram User access token and
@@ -72,6 +91,16 @@ export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Refresh the stored long-lived Instagram access token. Mirrors LinkedIn's
@@ -90,6 +119,16 @@ export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get the stored Instagram credentials/integration status. Returns
@@ -124,6 +163,16 @@ export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Fetch the connected Instagram professional account profile (id,
@@ -151,6 +200,16 @@ export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Disconnect the Instagram integration. We mark it as REVOKED but keep
@@ -165,5 +224,15 @@ export declare const instagramAuthRouter: import("@trpc/server").TRPCBuiltRouter
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

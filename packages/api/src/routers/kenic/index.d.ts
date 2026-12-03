@@ -6,13 +6,31 @@
 export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     greeting: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getGreeting: import("@trpc/server").TRPCQueryProcedure<{
@@ -39,12 +57,31 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 parseError?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     login: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         login: import("@trpc/server").TRPCMutationProcedure<{
@@ -65,12 +102,31 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 parseError?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     domainCheck: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         check: import("@trpc/server").TRPCMutationProcedure<{
@@ -84,49 +140,46 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 includeRestoreFee?: boolean | undefined;
             };
             output: {
+                loginSuccess: boolean;
+                loginResultCode?: string;
+                loginResultMsg?: string;
+                loginResultExtValue?: import("./domain-check").EppResultExtValue;
                 raw: string;
-                parsed: null;
-                checkResultCode: null;
-                checkResultMsg: null;
-                loginResultExtValue?: import("./domain-check").EppResultExtValue | undefined;
-                loginSuccess: boolean;
-                loginResultCode: string;
-                loginResultMsg: string;
-                parseError?: undefined;
-            } | {
-                loginSuccess: boolean;
-                raw: string;
-                parsed: null;
-                parseError: string;
-                checkResultCode: null;
-                checkResultMsg: null;
-            } | {
-                checkResultExtValue?: import("./domain-check").EppResultExtValue | undefined;
-                loginSuccess: boolean;
-                raw: string;
-                parsed: Record<string, unknown>;
-                normalized: null;
-                checkResultCode: string;
-                checkResultMsg: string;
-                parseError?: undefined;
-            } | {
-                batched?: boolean | undefined;
-                batchCount?: number | undefined;
-                loginSuccess: boolean;
-                raw: string | undefined;
-                parsed: Record<string, unknown> | undefined;
-                normalized: import("../../lib/epp/domain-check-types").DomainCheckNormalized | null;
-                checkResultCode: string;
-                checkResultMsg: string;
-                parseError?: undefined;
+                parsed: Record<string, unknown> | null;
+                normalized?: import("../../lib/epp/domain-check-types").DomainCheckNormalized | null;
+                parseError?: string;
+                checkResultCode: string | null;
+                checkResultMsg: string | null;
+                checkResultExtValue?: import("./domain-check").EppResultExtValue;
+                batched?: boolean;
+                batchCount?: number;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     tlds: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
@@ -135,12 +188,31 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 tlds: string[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     contactCreate: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         create: import("@trpc/server").TRPCMutationProcedure<{
@@ -177,7 +249,7 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 authInfo?: string | undefined;
                 disclose?: {
                     flag: 0 | 1;
-                    elements?: ("name" | "email" | "fax" | "org" | "voice" | "addr")[] | undefined;
+                    elements?: ("name" | "email" | "voice" | "fax" | "org" | "addr")[] | undefined;
                 } | undefined;
             };
             output: {
@@ -187,12 +259,31 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 raw: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     domainCreate: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         create: import("@trpc/server").TRPCMutationProcedure<{
@@ -222,12 +313,31 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 raw: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     domainTransfer: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         request: import("@trpc/server").TRPCMutationProcedure<{
@@ -239,12 +349,31 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/kenic-transfer-request").ExecuteKenicTransferResult;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     configStatus: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         get: import("@trpc/server").TRPCQueryProcedure<{
@@ -260,6 +389,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 hasCredentialsConfigured: boolean;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         inspectTls: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -267,13 +406,32 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
             output: import("../../lib/epp/epp-client").EppTlsPeerInspectResult;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /** Agency domains portfolio: list all .ke domains registered through this agency. */
     domainList: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
@@ -298,6 +456,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         info: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -337,6 +505,92 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                         upDate: any;
                         status: any;
                     } | null;
+                    handlers: {
+                        owner: {
+                            handle: any;
+                            roid: any;
+                            name: any;
+                            organization: any;
+                            address: {
+                                street: any;
+                                city: any;
+                                state: any;
+                                postcode: any;
+                                country: any;
+                            };
+                            voice: any;
+                            fax: any;
+                            email: any;
+                            clID: any;
+                            crID: any;
+                            crDate: any;
+                            upDate: any;
+                            status: any;
+                        } | null;
+                        admin: {
+                            handle: any;
+                            roid: any;
+                            name: any;
+                            organization: any;
+                            address: {
+                                street: any;
+                                city: any;
+                                state: any;
+                                postcode: any;
+                                country: any;
+                            };
+                            voice: any;
+                            fax: any;
+                            email: any;
+                            clID: any;
+                            crID: any;
+                            crDate: any;
+                            upDate: any;
+                            status: any;
+                        } | null;
+                        tech: {
+                            handle: any;
+                            roid: any;
+                            name: any;
+                            organization: any;
+                            address: {
+                                street: any;
+                                city: any;
+                                state: any;
+                                postcode: any;
+                                country: any;
+                            };
+                            voice: any;
+                            fax: any;
+                            email: any;
+                            clID: any;
+                            crID: any;
+                            crDate: any;
+                            upDate: any;
+                            status: any;
+                        } | null;
+                        billing: {
+                            handle: any;
+                            roid: any;
+                            name: any;
+                            organization: any;
+                            address: {
+                                street: any;
+                                city: any;
+                                state: any;
+                                postcode: any;
+                                country: any;
+                            };
+                            voice: any;
+                            fax: any;
+                            email: any;
+                            clID: any;
+                            crID: any;
+                            crDate: any;
+                            upDate: any;
+                            status: any;
+                        } | null;
+                    };
                     contacts: {
                         type: any;
                         handle: any;
@@ -356,6 +610,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateNameservers: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -367,6 +631,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         setTransferLock: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -378,6 +652,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getAuthCode: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -399,6 +683,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         regenerateAuthCode: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -412,6 +706,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateAuthCode: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -426,13 +730,92 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+    }>>;
+    /** Agency: update or replace KENIC registrant contact. */
+    contactUpdate: import("@trpc/server").TRPCBuiltRouter<{
+        ctx: import("../..").Context;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+        transformer: false;
+    }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+        update: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                domain: string;
+                intent: "replace" | "update";
+                contact: {
+                    name: string;
+                    street: string;
+                    city: string;
+                    pc: string;
+                    country: string;
+                    voice: string;
+                    email: string;
+                    org?: string | undefined;
+                    sp?: string | undefined;
+                    fax?: string | undefined;
+                };
+                applyToAll?: boolean | undefined;
+                role?: "owner" | "admin" | "tech" | "billing" | undefined;
+                teamSlug?: string | undefined;
+            };
+            output: {
+                success: boolean;
+                method: "replace";
+                contactId: string;
+                split: boolean;
+            } | {
+                success: boolean;
+                method: "update";
+                contactId: string;
+                split: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /** Registrar account credit balance (CoCCA finance:info). */
     balance: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getBalance: import("@trpc/server").TRPCQueryProcedure<{
@@ -448,6 +831,16 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

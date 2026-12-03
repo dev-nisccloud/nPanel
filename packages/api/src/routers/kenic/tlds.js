@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../../trpc";
+// Every procedure in this file is Nisc HQ staff only (see agencyStaffProcedure in trpc.ts).
+import { agencyStaffProcedure as protectedProcedure, router } from "../../trpc";
 import { getKenicTlds } from "../../lib/epp/kenic-tlds";
 /**
  * KENIC supported TLDs.

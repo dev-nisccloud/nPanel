@@ -116,10 +116,20 @@ export declare function buildDomainTransferXml(params: DomainTransferParams): st
  * Build EPP domain:info command (RFC 5731).
  */
 export declare function buildDomainInfoXml(domain: string, authInfo?: string): string;
+/**
+ * Build EPP domain:renew command (RFC 5731 §3.2.3).
+ * curExpDate is required so repeated renews cannot stack accidentally.
+ */
+export declare function buildDomainRenewXml(params: {
+    domain: string;
+    curExpDate: string;
+    periodYears?: number;
+}): string;
 export interface ContactUpdateParams {
     id: string;
     postalInfo?: ContactCreatePostalInfo;
     voice?: string;
+    /** Empty string or null removes fax. Omit to leave unchanged. */
     fax?: string | null;
     email?: string;
 }

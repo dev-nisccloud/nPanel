@@ -22,7 +22,7 @@ export const jengaOrderReferenceSchema = z
     .max(32)
     .regex(/^[a-zA-Z0-9]+$/, "Order reference must be alphanumeric");
 export const jengaOrderIntentSchema = z.object({
-    source: z.enum(["buy_now", "global_buy_now", "storefront"]),
+    source: z.enum(["buy_now", "global_buy_now", "storefront", "invoice"]),
     /** Where to send the browser after Jenga (path on returnOrigin). */
     returnPath: z.string().optional(),
     /** Origin of the app that started checkout (window.location.origin). */
@@ -38,6 +38,8 @@ export const jengaOrderIntentSchema = z.object({
     productId: z.string().optional(),
     billingCycle: z.string().optional(),
     primaryDomain: z.string().optional(),
+    invoiceId: z.string().optional(),
+    invoiceReturnPath: z.string().optional(),
 });
 export const initiateCardPaymentInputSchema = jengaCustomerFieldsSchema.extend({
     amount: z.number().positive(),

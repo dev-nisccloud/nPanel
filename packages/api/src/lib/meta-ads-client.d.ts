@@ -309,6 +309,22 @@ export declare class MetaAdsClient {
         success: boolean;
     }>;
     /**
+     * Run many Graph reads in one HTTP call.
+     * A failed subrequest is returned on its own; it does not fail the rest of the batch.
+     */
+    batchGet(items: Array<{
+        name: string;
+        path: string;
+        query?: Record<string, string | number | undefined | null>;
+    }>): Promise<Map<string, {
+        ok: true;
+        data: any;
+    } | {
+        ok: false;
+        error: string;
+        code?: number;
+    }>>;
+    /**
      * Get Instagram accounts connected/authorized for use with an ad account
      * GET /{ad-account-id}/connected_instagram_accounts
      * Requires: ads_read scope

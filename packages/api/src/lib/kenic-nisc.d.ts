@@ -56,3 +56,18 @@ export declare function setKenicDomainAuthCode(domainName: string, authCode?: st
  * Best-effort after successful registration/transfer  callers should not fail provision on lock errors.
  */
 export declare function setKenicTransferLock(domainName: string, locked?: boolean): Promise<void>;
+/**
+ * Renew a .ke domain at KENIC via EPP domain:renew (RFC 5731 §3.2.3).
+ * Reads current expiry with domain:info, then renews with that curExpDate.
+ */
+export declare function renewKenicDomain(params: {
+    domainName: string;
+    periodYears: number;
+    orderId?: string;
+    orderItemId?: string;
+}): Promise<{
+    success: true;
+    domain: string;
+    exDate: string | null;
+    rawResponse: unknown;
+}>;

@@ -7,14 +7,29 @@ import { niscEmCampaign, niscEmDomain, niscEmEmail } from "@npanel/db/schema";
 import { protectedProcedure, router } from "../../trpc";
 import { z } from "zod";
 import { campaignCancelInputSchema, campaignCreateInputSchema, campaignDetailSchema, campaignListFiltersSchema, campaignListResponseSchema, campaignRecipientSummarySchema, campaignSendInputSchema, campaignSummarySchema, } from "../email-marketing/schemas";
-import { enqueueNiscEmDispatch } from "../../lib/qstash/nisc-em-dispatch";
-async function assertTeamMember(teamId, userId) {
+import { startNiscCampaignDispatch } from "../../lib/nisc-em-start-dispatch";
+import { SendBlockedError } from "../../lib/outreach-send-guard";
+import { syncOutreachActionsForCampaign } from "../../lib/ai-action-service";
+import { assertTeamModulePermission, assertTeamPermission } from "../../lib/team-permissions/assert";
+import { assertCanLinkNiscEmResource, assertTeamHasNiscEmailMarketingSubscription, } from "../../lib/nisc-email-marketing-billing";
+async function assertTeamMember(teamId, userId, role) {
+    if (isAgencyUserRole(role))
+        return { id: "agency" };
     const [member] = await db
         .select({ id: teamMember.id })
         .from(teamMember)
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
-    return member ?? null;
+    if (!member)
+        return null;
+    await assertTeamModulePermission({
+        teamId,
+        userId,
+        userRole: role,
+        module: "email_marketing",
+        access: "read",
+    });
+    return member;
 }
 function isAgencyUserRole(role) {
     if (!role)
@@ -24,7 +39,11 @@ function isAgencyUserRole(role) {
 function isAgencySuperAdminRole(role) {
     return role === "AGENCY_SUPER_ADMIN";
 }
-async function assertCampaignAccess(campaignId, userId) {
+// Postgres rejects one statement with more than 65,535 bind parameters.
+// Each recipient row binds about 24 values, so a few thousand recipients must be inserted in batches.
+// Message HTML stays on the campaign row. The dispatcher reads it from there.
+const RECIPIENT_INSERT_BATCH = 500;
+async function assertCampaignAccess(campaignId, userId, role) {
     const [campaign] = await db
         .select({
         id: niscEmCampaign.id,
@@ -52,7 +71,7 @@ async function assertCampaignAccess(campaignId, userId) {
     if (campaign.userId === userId)
         return campaign;
     if (campaign.teamId) {
-        const member = await assertTeamMember(campaign.teamId, userId);
+        const member = await assertTeamMember(campaign.teamId, userId, role);
         if (!member)
             throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
         return campaign;
@@ -175,7 +194,7 @@ export const niscEmailMarketingCampaignsRouter = router({
             // Agency-side view: list all campaigns globally.
         }
         else if (input.teamId) {
-            const member = await assertTeamMember(input.teamId, userId);
+            const member = await assertTeamMember(input.teamId, userId, userRole);
             if (!member)
                 throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
             conditions.push(eq(niscEmCampaign.teamId, input.teamId));
@@ -273,9 +292,19 @@ export const niscEmailMarketingCampaignsRouter = router({
                     message: "teamId is required for customer campaign creation",
                 });
             }
-            const member = await assertTeamMember(input.teamId, userId);
+            const member = await assertTeamMember(input.teamId, userId, userRole);
             if (!member)
                 throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
+            await assertTeamPermission({
+                teamId: input.teamId,
+                userId,
+                userRole,
+                key: "email_marketing.campaigns",
+                access: "write",
+            });
+        }
+        if (input.teamId) {
+            await assertTeamHasNiscEmailMarketingSubscription(input.teamId);
         }
         if (input.emailDomainId) {
             const [domain] = await db
@@ -316,7 +345,7 @@ export const niscEmailMarketingCampaignsRouter = router({
                 createdAt: now,
                 updatedAt: now,
             });
-            await tx.insert(niscEmEmail).values(input.recipientEmails.map((toEmail) => ({
+            const recipientRows = input.recipientEmails.map((toEmail) => ({
                 id: randomUUID(),
                 campaignId,
                 contactId: null,
@@ -325,8 +354,6 @@ export const niscEmailMarketingCampaignsRouter = router({
                 fromName: input.fromName ?? null,
                 replyTo: null,
                 subject: input.subject,
-                htmlContent: input.htmlContent ?? null,
-                textContent: input.textContent ?? null,
                 sesMessageId: null,
                 status: "QUEUED",
                 opens: 0,
@@ -343,9 +370,37 @@ export const niscEmailMarketingCampaignsRouter = router({
                 errorMessage: null,
                 createdAt: now,
                 updatedAt: now,
-            })));
+            }));
+            for (let offset = 0; offset < recipientRows.length; offset += RECIPIENT_INSERT_BATCH) {
+                await tx.insert(niscEmEmail).values(recipientRows.slice(offset, offset + RECIPIENT_INSERT_BATCH));
+            }
         });
         return { id: campaignId };
+    }),
+    linkOrganization: protectedProcedure
+        .input(z.object({ id: z.string().min(1), teamId: z.string().min(1) }))
+        .mutation(async ({ ctx, input }) => {
+        const userId = ctx.session?.user?.id;
+        const userRole = ctx.session?.user?.role;
+        if (!userId)
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "User session not found" });
+        const [campaign] = await db
+            .select({ id: niscEmCampaign.id, teamId: niscEmCampaign.teamId })
+            .from(niscEmCampaign)
+            .where(eq(niscEmCampaign.id, input.id))
+            .limit(1);
+        if (!campaign)
+            throw new TRPCError({ code: "NOT_FOUND", message: "Campaign not found" });
+        await assertCanLinkNiscEmResource({
+            role: userRole,
+            currentTeamId: campaign.teamId,
+            nextTeamId: input.teamId,
+        });
+        await db
+            .update(niscEmCampaign)
+            .set({ teamId: input.teamId, updatedAt: new Date() })
+            .where(eq(niscEmCampaign.id, campaign.id));
+        return { ok: true };
     }),
     send: protectedProcedure.input(campaignSendInputSchema).mutation(async ({ ctx, input }) => {
         const userId = ctx.session?.user?.id;
@@ -353,44 +408,26 @@ export const niscEmailMarketingCampaignsRouter = router({
         if (!userId)
             throw new TRPCError({ code: "UNAUTHORIZED", message: "User session not found" });
         const campaign = await assertCampaignOwnerAccess(input.id, userId, userRole);
-        const now = new Date();
-        if (["SENDING", "SENT", "CANCELLED"].includes(campaign.status)) {
-            return { ok: true, status: campaign.status };
+        if (campaign.teamId) {
+            await assertTeamPermission({
+                teamId: campaign.teamId,
+                userId,
+                userRole,
+                key: "email_marketing.campaigns",
+                access: "write",
+            });
         }
-        const scheduledAt = campaign.scheduledAt;
-        const shouldSchedule = Boolean(!input.immediate && scheduledAt && scheduledAt > now);
-        const previousStatus = campaign.status;
-        const nextStatus = shouldSchedule ? "SCHEDULED" : "SENDING";
-        // -------------------------------------------------------------------------
-        // Two-phase send:
-        //   1. Flip the campaign to SENDING/SCHEDULED so the dispatcher is allowed
-        //      to claim its queued rows. We must do this BEFORE publishing to QStash
-        //        otherwise QStash can fire the worker before the row-level status is
-        //      committed and the dispatcher's claim query will select nothing.
-        //   2. Publish the QStash job. If this fails, roll the campaign back to its
-        //      previous status so the user can retry without getting stuck in
-        //      SENDING/SCHEDULED with no dispatcher ever touching it.
-        // -------------------------------------------------------------------------
-        await db
-            .update(niscEmCampaign)
-            .set({
-            status: nextStatus,
-            updatedAt: now,
-            sentAt: shouldSchedule ? null : campaign.sentAt ?? null,
-        })
-            .where(eq(niscEmCampaign.id, campaign.id));
-        let dispatchResult;
         try {
-            dispatchResult = await enqueueNiscEmDispatch(campaign.id, shouldSchedule ? scheduledAt : null);
+            return await startNiscCampaignDispatch({
+                campaignId: input.id,
+                immediate: Boolean(input.immediate),
+                channel: "manual",
+            });
         }
         catch (err) {
-            // Rollback: only if nobody else has moved the campaign since   we don't
-            // want to clobber a concurrent cancel or a dispatcher that already
-            // transitioned us to SENT.
-            await db
-                .update(niscEmCampaign)
-                .set({ status: previousStatus, updatedAt: new Date() })
-                .where(and(eq(niscEmCampaign.id, campaign.id), eq(niscEmCampaign.status, nextStatus)));
+            if (err instanceof SendBlockedError) {
+                throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message, cause: err });
+            }
             const message = err instanceof Error ? err.message : "Failed to enqueue dispatch";
             throw new TRPCError({
                 code: "INTERNAL_SERVER_ERROR",
@@ -398,7 +435,6 @@ export const niscEmailMarketingCampaignsRouter = router({
                 cause: err instanceof Error ? err : undefined,
             });
         }
-        return { ok: true, qstashMessageId: dispatchResult.messageId };
     }),
     cancel: protectedProcedure.input(campaignCancelInputSchema).mutation(async ({ ctx, input }) => {
         const userId = ctx.session?.user?.id;
@@ -410,10 +446,15 @@ export const niscEmailMarketingCampaignsRouter = router({
             throw new TRPCError({ code: "BAD_REQUEST", message: "Campaign is not scheduled" });
         }
         const now = new Date();
-        await db
+        const cancelled = await db
             .update(niscEmCampaign)
             .set({ status: "CANCELLED", scheduledAt: null, updatedAt: now })
-            .where(eq(niscEmCampaign.id, campaign.id));
+            .where(and(eq(niscEmCampaign.id, campaign.id), eq(niscEmCampaign.status, "SCHEDULED")))
+            .returning({ id: niscEmCampaign.id });
+        if (cancelled.length === 0) {
+            throw new TRPCError({ code: "CONFLICT", message: "Campaign started sending before it could be cancelled" });
+        }
+        await syncOutreachActionsForCampaign(campaign.id, null);
         return { cancelledAt: now.toISOString() };
     }),
     delete: protectedProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ ctx, input }) => {

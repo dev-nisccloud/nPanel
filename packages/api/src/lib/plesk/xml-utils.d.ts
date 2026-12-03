@@ -1,5 +1,9 @@
 export declare function escapeXml(str: string): string;
 export declare function asArray<T>(value: T | T[] | undefined | null): T[];
+/**
+ * fast-xml-parser turns an empty `<packet></packet>` into a string (""),
+ * and namespaced XML may use a `*:packet` key. Zod expects an object.
+ */
 export declare function normalizePleskPacket(value: unknown): Record<string, unknown>;
 export declare function pleskXmlScalar(value: unknown): string | undefined;
 export declare function pleskXmlInt(value: unknown): number | undefined;

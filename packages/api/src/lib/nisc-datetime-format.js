@@ -1,6 +1,7 @@
 /**
  * Nisc customer-facing dates: day-month-year and 24-hour time (not US month-first / 12h).
  */
+/** Invoice documents, lists, and invoice emails: dd-mm-yyyy. */
 export const INVOICE_DATE_FORMAT = "dd-MM-yyyy";
 function pad2(n) {
     return String(n).padStart(2, "0");

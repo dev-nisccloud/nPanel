@@ -8,12 +8,12 @@ export declare const presentationSlideSchema: z.ZodObject<{
     layout: z.ZodDefault<z.ZodEnum<{
         title: "title";
         content: "content";
+        quote: "quote";
+        stats: "stats";
         bullets: "bullets";
         "image-full": "image-full";
         "two-column": "two-column";
-        quote: "quote";
         "section-break": "section-break";
-        stats: "stats";
         chart: "chart";
         timeline: "timeline";
         "big-number": "big-number";
@@ -37,8 +37,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
 export declare const createPresentationArgsSchema: z.ZodObject<{
     title: z.ZodString;
     theme: z.ZodDefault<z.ZodEnum<{
-        dark: "dark";
         light: "light";
+        dark: "dark";
         branded: "branded";
         minimal: "minimal";
     }>>;
@@ -46,12 +46,12 @@ export declare const createPresentationArgsSchema: z.ZodObject<{
         layout: z.ZodDefault<z.ZodEnum<{
             title: "title";
             content: "content";
+            quote: "quote";
+            stats: "stats";
             bullets: "bullets";
             "image-full": "image-full";
             "two-column": "two-column";
-            quote: "quote";
             "section-break": "section-break";
-            stats: "stats";
             chart: "chart";
             timeline: "timeline";
             "big-number": "big-number";

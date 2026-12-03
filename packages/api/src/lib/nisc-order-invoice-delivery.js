@@ -13,7 +13,7 @@ import { sanitizeInvoicePdfFilename } from "./invoice-pdf-data";
 import { renderInvoiceSuccessEmail } from "./email-templates";
 import { sendEmailWithPdf } from "./email";
 import { niscLog } from "./nisc-order-logger";
-import { formatNiscDateTime } from "./nisc-datetime-format";
+import { formatInvoiceDate } from "./nisc-datetime-format";
 import { getNormalizedPublicAppUrl, joinPublicAppPath } from "./public-app-url";
 import { resolveNiscOrderInvoiceBilling, NISC_INVOICE_SKIP_REASON_CODES, NISC_INVOICE_SKIP_REASON_MESSAGES, } from "./nisc-order-invoice-billing";
 import { persistNiscOrderInvoiceMetadata } from "./nisc-order-invoice-metadata";
@@ -21,7 +21,7 @@ import { ensureInvoiceKraSyncedForDelivery } from "./invoice-kra-sync";
 function formatInvoiceEmailDate(value) {
     if (!value)
         return "N/A";
-    return formatNiscDateTime(value);
+    return formatInvoiceDate(value) || "N/A";
 }
 /**
  * Creates invoice for a paid Nisc order, syncs to KRA eTIMS, then emails PDF when synced.
@@ -201,15 +201,18 @@ export async function createAndEmailNiscOrderInvoice(input) {
             }
         }
     }
-    const initiator = await db.query.user.findFirst({
-        where: eq(userTable.id, createdBy),
-        columns: { email: true },
-    });
-    if (initiator?.email?.trim()) {
-        const initiatorEmail = initiator.email.trim();
-        if (initiatorEmail.toLowerCase() !== primaryLower &&
-            !ccList.some((e) => e.toLowerCase() === initiatorEmail.toLowerCase())) {
-            ccList.push(initiatorEmail);
+    // Agency staff who initiated the order are not billed identities  do not CC them.
+    if (createdBy && userId && createdBy === userId) {
+        const initiator = await db.query.user.findFirst({
+            where: eq(userTable.id, createdBy),
+            columns: { email: true },
+        });
+        if (initiator?.email?.trim()) {
+            const initiatorEmail = initiator.email.trim();
+            if (initiatorEmail.toLowerCase() !== primaryLower &&
+                !ccList.some((e) => e.toLowerCase() === initiatorEmail.toLowerCase())) {
+                ccList.push(initiatorEmail);
+            }
         }
     }
     try {

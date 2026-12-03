@@ -2,31 +2,21 @@
  * Shared TLD margin helpers: normalize extension names, extract from domains,
  * apply PERCENTAGE/FIXED + roundOff, and load default + per-extension overrides.
  */
-export type MarginConfig = {
-    id?: string;
-    name?: string;
-    marginType: "PERCENTAGE" | "FIXED" | string | null;
-    percentageMargin: string | null;
-    fixedMargin: string | null;
-    roundOff: string | null;
-    isDefault?: boolean;
-};
-export type MarginMap = {
-    default: MarginConfig | null;
-    overrides: Record<string, MarginConfig>;
-};
-/** Lowercase, strip leading dots: `.COM` / `com` → `com`. */
-export declare function normalizeTldExtension(input: string): string;
+import { applyMargin, extractExtensionFromDomain, normalizeTldExtension, resolveMarginForExtension, NEUTRAL_MARGIN_CONFIG, NEUTRAL_MARGIN_MAP, type MarginConfig, type MarginMap } from "./tld-margin-math";
+export { applyMargin, extractExtensionFromDomain, normalizeTldExtension, resolveMarginForExtension, NEUTRAL_MARGIN_CONFIG, NEUTRAL_MARGIN_MAP, };
+export type { MarginConfig, MarginMap };
+/** Roles that may own the platform's margin and default-nameserver rows. */
+export declare const TLD_SETTING_STAFF_ROLES: readonly ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"];
 /**
- * Extension from a domain: everything after the first label.
- * `example.co.ke` → `co.ke`, `foo.com` → `com`.
+ * Rows that count for pricing and for default nameservers.
+ *
+ * Customers can own TLD setting rows of their own (for example a nameserver preference), but a
+ * customer's row must never change prices or the nameservers given to other people's domains.
+ * A row counts unless its owner exists and is not staff, so rows whose owner was deleted keep
+ * working and no price changes silently.
  */
-export declare function extractExtensionFromDomain(domain: string): string;
-/** Same formula as use-domain-pricing / agent pricing. */
-export declare function applyMargin(price: number, margin: MarginConfig | null): number;
+export declare function staffOwnedTldSetting(): import("drizzle-orm").SQL<unknown>;
 /** Load platform default + all non-default rows keyed by normalized name. */
 export declare function loadMarginMap(): Promise<MarginMap>;
-/** Resolve override for extension/domain, else platform default. */
-export declare function resolveMarginForExtension(map: MarginMap, extensionOrDomain: string | undefined | null): MarginConfig | null;
 export declare function findOverrideByExtension(extension: string): Promise<MarginConfig | null>;
 export declare function findDefaultMargin(): Promise<MarginConfig | null>;

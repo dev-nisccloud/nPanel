@@ -149,6 +149,14 @@ const ensureTeamMutationAccess = async (teamId, userId, role) => {
     }
     if (!isAgencyUser(role)) {
         await ensureTeamReadAccess(teamId, userId, role);
+        const { assertTeamPermission } = await import("../lib/team-permissions/assert");
+        await assertTeamPermission({
+            teamId,
+            userId,
+            userRole: role,
+            key: "billing.team_billing",
+            access: "write",
+        });
     }
 };
 /** Drizzle relation is `many`; DB enforces one row per team via unique teamId. */

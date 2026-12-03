@@ -2,16 +2,39 @@ import { NiscBackupListResponse, QueueGroup, QueueItem, QueuePriority } from "..
 export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
-    /** Queue a full backup snapshot for restore (NiscBackup Queues API shape). */
+    /** Queue a backup snapshot for restore. Omit `items` for a full-account restore. */
     queueSnapshot: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             snapshot_id: string;
+            items?: string[] | undefined;
+            merge?: boolean | undefined;
+            terminate?: boolean | undefined;
+            suspend?: boolean | undefined;
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     addItems: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -24,6 +47,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     addMultiAccountItems: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -36,6 +69,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listGroups: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -52,6 +95,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
             warning: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getGroup: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -59,6 +112,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: QueueGroup;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listItems: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -70,6 +133,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: NiscBackupListResponse<QueueItem>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getItem: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -77,6 +150,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: QueueItem;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     stopGroup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -84,11 +167,31 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     stopAll: import("@trpc/server").TRPCMutationProcedure<{
         input: void;
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     clear: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -96,6 +199,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     rerunFailed: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -103,6 +216,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listPriorities: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -114,6 +237,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: NiscBackupListResponse<QueuePriority>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getPriority: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -121,6 +254,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: QueuePriority;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     managePriority: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -132,6 +275,16 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deletePriority: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -139,5 +292,15 @@ export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

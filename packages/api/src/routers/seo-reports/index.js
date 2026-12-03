@@ -13,6 +13,12 @@ import { GoogleSearchConsoleClient, gscPropertySummaryFromDailyRows, gscProperty
 import { GoogleAnalyticsClient, ga4OrganicSummaryFromRunReportResponse, } from "../../lib/google-analytics-client";
 import { countries } from "@npanel/location";
 import { seoReportCreateInputSchema, seoReportDetailSchema, seoReportListFiltersSchema, seoReportListResponseSchema, seoReportSummarySchema, seoAutomatedReportInputSchema, seoAutomatedReportResponseSchema, seoGa4ReportInputSchema, seoGa4PropertySchema, seoManageableSiteSchema, seoTeamScopeInputSchema, } from "./schemas";
+import { TtlCache } from "../../lib/ttl-cache";
+/** Google SEO data is reused for 10 minutes. Search Console and Analytics lag by hours, so this does not hide fresh data. */
+const SEO_GOOGLE_CACHE_TTL_MS = 10 * 60 * 1000;
+const googleSiteDirectoryCache = new TtlCache(SEO_GOOGLE_CACHE_TTL_MS);
+const googleGa4DirectoryCache = new TtlCache(SEO_GOOGLE_CACHE_TTL_MS);
+const automatedReportCache = new TtlCache(SEO_GOOGLE_CACHE_TTL_MS);
 async function getAuthenticatedUser(ctx) {
     const user = ctx.session?.user;
     if (!user?.id) {
@@ -104,13 +110,28 @@ async function userMayAccessTeamForSeoReports(userId, role, teamId) {
         .from(teamMember)
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
-    if (m)
+    if (!m) {
+        const owned = await db.query.team.findFirst({
+            where: and(eq(team.id, teamId), eq(team.createdById, userId)),
+            columns: { id: true },
+        });
+        if (!owned)
+            return false;
+    }
+    try {
+        const { assertTeamPermission } = await import("../../lib/team-permissions/assert");
+        await assertTeamPermission({
+            teamId,
+            userId,
+            userRole: role,
+            key: "seo.reports",
+            access: "read",
+        });
         return true;
-    const owned = await db.query.team.findFirst({
-        where: and(eq(team.id, teamId), eq(team.createdById, userId)),
-        columns: { id: true },
-    });
-    return !!owned;
+    }
+    catch {
+        return false;
+    }
 }
 async function loadActiveTeamSeoSubscriptionResources(teamId) {
     const rows = await db
@@ -203,6 +224,10 @@ export const seoReportsRouter = router({
         if (input.ga4PropertyId?.trim()) {
             assertTeamHasGa4Subscription(scope, input.ga4PropertyId);
         }
+        const reportCacheKey = [input.siteId, input.from, input.to, input.ga4PropertyId ?? ""].join("|");
+        const cachedReport = automatedReportCache.get(reportCacheKey);
+        if (cachedReport)
+            return cachedReport;
         try {
             const gsc = new GoogleSearchConsoleClient();
             const ga4 = new GoogleAnalyticsClient();
@@ -459,7 +484,7 @@ export const seoReportsRouter = router({
             const trendingDown = [...pagesWithChange]
                 .filter(p => p.clicksChange < 0)
                 .sort((a, b) => a.clicksChange - b.clicksChange);
-            return {
+            const report = {
                 summary: {
                     totalImpressions: currentGscSummary.impressions,
                     totalImpressionsPrev: prevGscSummary.impressions,
@@ -496,6 +521,8 @@ export const seoReportsRouter = router({
                 opportunities,
                 sitemaps: mappedSitemaps,
             };
+            automatedReportCache.set(reportCacheKey, report);
+            return report;
         }
         catch (error) {
             if (error instanceof TRPCError)
@@ -518,6 +545,9 @@ export const seoReportsRouter = router({
         const user = await getAuthenticatedUser(ctx);
         const scope = await resolveSeoTeamScopeAccess({ user, teamSlug: input?.teamSlug });
         const applyTeamFilter = (mapped) => (scope.mode === "open" ? mapped : filterManageableSitesForTeam(mapped, scope.resources));
+        const cachedDirectory = googleSiteDirectoryCache.get("directory");
+        if (cachedDirectory)
+            return applyTeamFilter(cachedDirectory);
         try {
             const gsc = new GoogleSearchConsoleClient();
             const ga4 = new GoogleAnalyticsClient();
@@ -542,6 +572,7 @@ export const seoReportsRouter = router({
                     ga4DisplayName: matchedGa4?.displayName || null
                 };
             });
+            googleSiteDirectoryCache.set("directory", mapped);
             return applyTeamFilter(mapped);
         }
         catch (error) {
@@ -581,6 +612,13 @@ export const seoReportsRouter = router({
         const user = await getAuthenticatedUser(ctx);
         const scope = await resolveSeoTeamScopeAccess({ user, teamSlug: input?.teamSlug });
         try {
+            const cachedProperties = googleGa4DirectoryCache.get("directory");
+            if (cachedProperties) {
+                if (scope.mode === "open")
+                    return cachedProperties;
+                const allowed = scope.resources.ga4PropertyIds;
+                return cachedProperties.filter((p) => allowed.has(p.propertyId.trim()));
+            }
             const ga4 = new GoogleAnalyticsClient();
             const properties = await ga4.listAccessibleProperties();
             const mapped = properties.map((p) => ({
@@ -588,6 +626,7 @@ export const seoReportsRouter = router({
                 displayName: p.displayName,
                 defaultUrl: p.defaultUrl ?? null,
             }));
+            googleGa4DirectoryCache.set("directory", mapped);
             if (scope.mode === "open") {
                 return mapped;
             }

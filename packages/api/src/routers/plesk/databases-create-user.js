@@ -26,6 +26,8 @@ export const databasesCreateUserRouter = router({
             siteId: input.siteId,
             userId: ctx.session.user.id,
             role: ctx.session.user.role,
+            key: "hosting.databases",
+            access: "write",
         });
         try {
             const database = await fetchPleskDatabaseById(input.siteId, input.databaseId);

@@ -1,12 +1,15 @@
 import { protectedProcedure, router } from "../../trpc";
 import { Alert, NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
-import { idSchema, niscBackupCall, listSchema } from "./_helpers";
+import { extractList, idSchema, jetBackupNewestFirst, niscBackupCall, listSchema, sortByDateDesc, } from "./_helpers";
 export const niscBackupAlertsRouter = router({
     list: protectedProcedure
         .input(listSchema)
         .query(async ({ input }) => {
-        return niscBackupCall("listAlerts", input);
+        const data = await niscBackupCall("listAlerts", jetBackupNewestFirst(input, "created"));
+        const alerts = sortByDateDesc(extractList(data, ["alerts", "items"]), (alert) => alert.created
+            ?? alert.date);
+        return { alerts, total: alerts.length };
     }),
     get: protectedProcedure
         .input(idSchema)

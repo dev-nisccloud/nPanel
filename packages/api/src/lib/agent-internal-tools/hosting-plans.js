@@ -13,14 +13,14 @@ async function fetchHostingPlans(toolName, nameFilters, serviceType) {
         ? ilike(niscProduct.name, nameFilters[0])
         : or(...nameFilters.map((f) => ilike(niscProduct.name, f)));
     const whereCondition = serviceType
-        ? and(eq(niscProduct.isActive, true), or(nameOr, eq(niscProduct.serviceType, serviceType)))
-        : and(eq(niscProduct.isActive, true), nameOr);
+        ? and(eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), or(nameOr, eq(niscProduct.serviceType, serviceType)))
+        : and(eq(niscProduct.isActive, true), eq(niscProduct.hidden, false), nameOr);
     const products = await db.query.niscProduct.findMany({
         where: whereCondition,
         orderBy: (p, { asc: a, desc: d }) => [a(p.sortOrder), d(p.createdAt)],
         with: {
             plans: {
-                where: and(eq(niscProductPlan.isActive, true), eq(niscProductPlan.pricingModel, "FIXED")),
+                where: and(eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false), eq(niscProductPlan.pricingModel, "FIXED")),
                 orderBy: (plan, { asc: a }) => [a(plan.sortOrder), a(plan.createdAt)],
             },
         },

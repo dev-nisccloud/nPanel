@@ -15,13 +15,31 @@
 export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     mpesa: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         initiateStkPush: import("@trpc/server").TRPCMutationProcedure<{
@@ -33,6 +51,23 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 callbackUrl?: string | undefined;
                 teamId?: string | undefined;
                 checkoutTotalIncVat?: number | undefined;
+                billedForUserId?: string | undefined;
+                invoiceId?: string | undefined;
+                orderIntent?: {
+                    items: {
+                        productId: string;
+                        itemPrice: string;
+                        itemSubtotal: string;
+                        productPlanId?: string | null | undefined;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY" | "ONE_TIME" | undefined;
+                        primaryDomain?: string | undefined;
+                        description?: string | undefined;
+                        domainSubscriptionId?: string | undefined;
+                        metadata?: Record<string, unknown> | null | undefined;
+                    }[];
+                    currency?: string | undefined;
+                    skipInvoice?: boolean | undefined;
+                } | undefined;
             };
             output: {
                 success: boolean;
@@ -46,6 +81,16 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getPaymentStatusByCheckoutId: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -61,6 +106,16 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 resultDesc: string | null;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         queryStkPush: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -78,12 +133,31 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     jenga: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         initiateCardPayment: import("@trpc/server").TRPCMutationProcedure<{
@@ -97,12 +171,12 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 countryCode: string;
                 amount: number;
                 productDescription: string;
-                currency?: "KES" | "USD" | "EUR" | "GBP" | "TZS" | "UGX" | undefined;
-                productType?: "Product" | "Service" | undefined;
+                currency?: "USD" | "EUR" | "GBP" | "KES" | "TZS" | "UGX" | undefined;
+                productType?: "Service" | "Product" | undefined;
                 paymentTimeLimit?: string | undefined;
                 teamId?: string | undefined;
                 orderIntent?: {
-                    source: "buy_now" | "global_buy_now" | "storefront";
+                    source: "invoice" | "buy_now" | "global_buy_now" | "storefront";
                     returnOrigin: string;
                     returnPath?: string | undefined;
                     items?: unknown[] | undefined;
@@ -115,6 +189,8 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                     productId?: string | undefined;
                     billingCycle?: string | undefined;
                     primaryDomain?: string | undefined;
+                    invoiceId?: string | undefined;
+                    invoiceReturnPath?: string | undefined;
                 } | undefined;
             };
             output: {
@@ -127,6 +203,16 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getPaymentStatus: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -144,7 +230,9 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                     gatewayTransactionId: string | null;
                     receiptNumber: string | null;
                     gatewayMessage: string | null;
-                    source: "buy_now" | "global_buy_now" | "storefront" | undefined;
+                    source: "invoice" | "buy_now" | "global_buy_now" | "storefront" | undefined;
+                    invoiceId: string | null;
+                    invoiceReturnPath: string | null;
                     orderIntent: {
                         items: unknown[] | undefined;
                         currency: string | undefined;
@@ -160,6 +248,16 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

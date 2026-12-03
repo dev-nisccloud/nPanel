@@ -7,11 +7,13 @@ import { z } from "zod";
 export const invoiceStatusSchema = z.enum([
     "DRAFT",
     "SENT",
+    "UNPAID",
     "PARTIALLY_PAID",
     "PAID",
     "OVERDUE",
     "CANCELLED",
     "WRITTEN_OFF",
+    "REFUNDED",
 ]);
 const nullableString = z.string().optional().nullable();
 /** Single invoice line item as used when creating (e.g. auto-invoice from Nisc order). */
@@ -24,5 +26,6 @@ export const invoiceLineItemCreateSchema = z.object({
     quantity: z.number().int().min(0),
     price: z.string(),
     total: z.string(),
+    billingCycle: nullableString,
     metadata: z.record(z.unknown()).optional().nullable(),
 });
