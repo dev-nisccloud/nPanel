@@ -10,8 +10,6 @@ const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const MAX_REDIRECTS = 4;
 
 const HEX_COLOR_RE = /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/g;
-const RGB_COLOR_RE =
-	/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+\s*)?\)/gi;
 
 const CSS_VAR_DECL_RE = /--([\w-]+)\s*:\s*([^;}\n]+)/gi;
 const MAX_STYLESHEETS = 6;
@@ -131,7 +129,7 @@ function isPrivateOrReservedIp(ip: string): boolean {
 	const v = ip.toLowerCase();
 	if (v === "::1" || v === "0:0:0:0:0:0:0:1") return true;
 	if (isIP(v) === 4) {
-		const [a, b] = v.split(".").map(Number);
+		const [a = Number.NaN, b = Number.NaN] = v.split(".").map(Number);
 		if (a === 127 || a === 0 || a === 10) return true;
 		if (a === 169 && b === 254) return true;
 		if (a === 172 && b >= 16 && b <= 31) return true;
@@ -380,7 +378,7 @@ function varNameMatchesRole(shortName: string, role: BrandColorRole): boolean {
 }
 
 function resolveVarToHex(
-	varName: string,
+	_varName: string,
 	rawValue: string,
 	varMap: Map<string, string>,
 ): string | null {
@@ -658,7 +656,7 @@ function collectJsonLdLogo(
 			const url =
 				(typeof logoObj.url === "string" && logoObj.url) ||
 				(typeof logoObj.contentUrl === "string" && logoObj.contentUrl);
-			const resolved = resolveUrl(baseUrl, url);
+			const resolved = resolveUrl(baseUrl, url || null);
 			if (resolved) add(resolved, "json-ld Organization.logo (ImageObject)", 100);
 		}
 	}

@@ -11,6 +11,12 @@ import { and, eq } from "@npanel/db";
 import { zeepoAiSession } from "@npanel/db/schema/zeepo-ai";
 import { isZeepoAiSupportFabSession } from "@npanel/api/lib/zeepo-ai-support";
 
+function readSessionRole(user: object): string | null {
+	if (!("role" in user)) return null;
+	const role = (user as { role?: unknown }).role;
+	return typeof role === "string" ? role : null;
+}
+
 function sseEncode(event: ZeepoAiStreamEvent): string {
 	return `data: ${JSON.stringify(event)}\n\n`;
 }
@@ -90,7 +96,7 @@ export async function handleZeepoAiChatStream(c: Context) {
 					sessionId: parsed.data.sessionId,
 					content: parsed.data.content,
 					userId: session.user.id,
-					userRole: session.user.role,
+					userRole: readSessionRole(session.user),
 					teamId: parsed.data.teamId,
 					skillId: isSupportFab ? undefined : parsed.data.skillId,
 					searchEnabled: isSupportFab ? false : parsed.data.searchEnabled,

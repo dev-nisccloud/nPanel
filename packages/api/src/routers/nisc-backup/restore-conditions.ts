@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { RestoreCondition } from "../../types/nisc-backup";
+import { type RestoreCondition } from "../../types/nisc-backup";
 import { z } from "zod";
 import { extractList, idSchema, niscBackupCall, listSchema } from "./_helpers";
 

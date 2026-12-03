@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, count, desc, eq, gte, inArray, isNull, lte, sum } from "@npanel/db";
+import { and, desc, gte, inArray, isNull, lte } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscClientSubscription, niscCommissionEntry } from "@npanel/db/schema/products";
 import { protectedProcedure, router } from "../../trpc";

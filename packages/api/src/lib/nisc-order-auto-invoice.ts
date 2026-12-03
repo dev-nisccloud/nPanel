@@ -78,8 +78,8 @@ const TAX_PERCENTAGE = NISC_ORDER_VAT_PERCENTAGE;
 export { isTeamBillingComplete };
 
 function resolveOrderItemProductId(item: {
-	productId?: string;
-	product: { id?: string };
+	productId?: string | null;
+	product: { id?: string | null };
 }): string | null {
 	return item.productId?.trim() || item.product.id?.trim() || null;
 }

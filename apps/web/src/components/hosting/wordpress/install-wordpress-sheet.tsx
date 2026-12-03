@@ -115,7 +115,7 @@ export function InstallWordPressSheet({
 
   const domainName = hostingData.gen_info?.name || "";
 
-  const { data: subdomainsData, isLoading: isLoadingSubdomains } = useSubdomainsByDomain(domainName);
+  const { data: subdomainsData, isLoading: isLoadingSubdomains } = useSubdomainsByDomain(domainName, hostingData.id);
 
   const domainOptions = React.useMemo(() => {
     const options: Array<{ value: string; label: string; type: "domain" | "subdomain" }> = [

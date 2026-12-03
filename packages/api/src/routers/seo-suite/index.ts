@@ -17,6 +17,8 @@ import {
   seoSuiteAuditRun,
   seoSuiteBacklinkSnapshot,
   seoSuiteDomainSnapshot,
+  seoSuiteHistoricalBacklink,
+  seoSuiteHistoricalTraffic,
   seoSuiteKeywordList,
   seoSuiteProject,
   seoSuitePromptRun,
@@ -309,8 +311,7 @@ async function teamIdBySlugOrThrow(teamSlug: string): Promise<string> {
 }
 
 export const seoSuiteRouter = router({
-  credentialsStatus: seoSuiteProcedure.query(async ({ ctx }) => {
-    const user = getSeoSuiteActor(ctx);
+  credentialsStatus: seoSuiteProcedure.query(async () => {
     return { configured: isDataForSeoConfigured() };
   }),
 
@@ -649,7 +650,17 @@ export const seoSuiteRouter = router({
 
       return {
         ...snapshot,
-        metrics: snapshot.metrics,
+        metrics: {
+          domain: snapshot.target,
+          organicTraffic: snapshot.organicTraffic,
+          organicKeywords: snapshot.organicKeywords,
+          pos1Keywords: snapshot.pos1Count,
+          pos2_3Keywords: snapshot.pos2_3Count,
+          pos4_10Keywords: snapshot.pos4_10Count,
+          pos11_20Keywords: snapshot.pos11_20Count,
+          hasData: snapshot.hasData === 1,
+          fetchedAt: snapshot.capturedAt.toISOString(),
+        },
         rankedKeywords: snapshot.rankedKeywords,
         pages: snapshot.pages,
       };
@@ -1336,6 +1347,7 @@ export const seoSuiteRouter = router({
       for (const model of input.models) {
         try {
           const path = modelPath[model];
+          if (!path) continue;
           const result = await dataForSeoLiveResult(
             path,
             [{ user_prompt: input.prompt, max_output_tokens: 1024 }],
@@ -2205,7 +2217,11 @@ export const seoSuiteRouter = router({
       const endpoint = input.platform === "ios"
         ? "/v3/app_data/apple/app_info/task_post"
         : "/v3/app_data/google/app_info/task_post";
-      return dataForSeoRequest(endpoint, [{ app_id: input.appId }], usage);
+      return dataForSeoRequest(endpoint, {
+        method: "POST",
+        body: [{ app_id: input.appId }],
+        usage,
+      });
     }),
 
   mobileVsDesktopRanks: seoSuiteProcedure

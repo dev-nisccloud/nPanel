@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { BackupItem, BackupSnapshot, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type BackupItem, type BackupSnapshot, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   extractList,

@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Facebook Pages imported for Social Media Ads.
  * Separate from ad accounts stored on customer_platform_asset.
@@ -272,7 +273,7 @@ export const customerOAuthFacebookPagesRouter = router({
         pageId: page.id,
         pageName: page.name,
         teamId: page.teamId,
-        teamName: page.team?.name ?? null,
+        teamName: oneRelation(page.team)?.name ?? null,
       };
     }),
 

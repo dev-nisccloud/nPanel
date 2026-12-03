@@ -1,174 +1,238 @@
 import { Context } from "hono";
 import { Client } from "ssh2";
-import { auth } from "@npanel/auth";
+import { TRPCError } from "@trpc/server";
 import { hivelocityRequest } from "@npanel/api/lib/hivelocity-client";
 import { getRedisClient } from "@npanel/api/lib/redis";
+import {
+	assertVpsSshAccess,
+	parseVpsSshTicket,
+	resolveVpsSshHost,
+	vpsSshPowerBlockReason,
+	type VpsSshTicketClaims,
+} from "@npanel/api/lib/vps-ssh-session";
 import type { WSEvents } from "hono/ws";
 
-// A map to store SSH clients associated with a WebSocket connection
-// We use a WeakMap or store it on the WS object if possible, but hono/ws doesn't expose the underlying socket easily in onMessage.
-// Actually, we can just use closure variables inside the upgradeWebSocket handler because it returns an object of event handlers.
+const MAX_SHELLS_PER_USER = 3;
+const IDLE_MS = 30 * 60 * 1000;
+const shellsByUser = new Map<string, number>();
 
-export function handleVpsSshUpgrade(c: Context): WSEvents {
-  let sshClient: Client | null = null;
-  let sshStream: any = null;
-  let deviceIdStr: string | null = null;
-  
-  // Helper to ensure the WS message is sent before the connection is forcefully closed by Bun
-  const closeWithError = (ws: any, code: string, message: string) => {
-    ws.send(JSON.stringify({ type: "error", code, message }));
-    setTimeout(() => {
-      try { ws.close(); } catch (e) {}
-    }, 200);
-  };
-  
-  return {
-    onMessage: async (event, ws) => {
-      try {
-        const data = typeof event.data === "string" ? event.data : new TextDecoder().decode(event.data as ArrayBuffer);
-        const payload = JSON.parse(data);
+function reserveShell(userId: string): boolean {
+	const open = shellsByUser.get(userId) ?? 0;
+	if (open >= MAX_SHELLS_PER_USER) return false;
+	shellsByUser.set(userId, open + 1);
+	return true;
+}
 
-        if (payload.type === "init") {
-          // 1. Authenticate user using the ticket
-          let userId: string | null = null;
-          if (payload.ticket) {
-            const redis = getRedisClient();
-            if (redis) {
-              // Retry loop for potential Redis replication delay across regions
-              for (let i = 0; i < 6; i++) {
-                userId = await redis.get(`ws-ticket:${payload.ticket}`);
-                if (userId) break;
-                // Wait 150ms before retrying (max ~900ms)
-                await new Promise(r => setTimeout(r, 150));
-              }
+function releaseShell(userId: string) {
+	const open = shellsByUser.get(userId) ?? 0;
+	if (open <= 1) shellsByUser.delete(userId);
+	else shellsByUser.set(userId, open - 1);
+}
 
-              if (userId) {
-                // Invalidate the ticket immediately after use
-                await redis.del(`ws-ticket:${payload.ticket}`);
-              }
-            }
-          }
+async function readTicket(ticket: unknown): Promise<VpsSshTicketClaims | null> {
+	if (typeof ticket !== "string" || ticket.length === 0) return null;
+	const redis = getRedisClient();
+	if (!redis) return null;
+	let raw: unknown = null;
+	for (let attempt = 0; attempt < 6; attempt++) {
+		raw = await redis.get(`ws-ticket:${ticket}`);
+		if (raw) break;
+		await new Promise((resolve) => setTimeout(resolve, 150));
+	}
+	if (!raw) return null;
+	await redis.del(`ws-ticket:${ticket}`);
+	return parseVpsSshTicket(raw);
+}
 
-          if (!userId) {
-            closeWithError(ws, "UNAUTHORIZED", "Unauthorized");
-            return;
-          }
+export function handleVpsSshUpgrade(_c: Context): WSEvents {
+	let initStarted = false;
+	let sshClient: Client | null = null;
+	let sshStream: { write: (data: string) => void; setWindow: (rows: number, cols: number, height: number, width: number) => void; end: () => void } | null = null;
+	let shellUserId: string | null = null;
+	let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
-          deviceIdStr = payload.deviceId;
-          if (!deviceIdStr) {
-            closeWithError(ws, "INVALID_INPUT", "Missing deviceId");
-            return;
-          }
+	const closeWithError = (ws: { send: (data: string) => void; close: () => void }, code: string, message: string) => {
+		ws.send(JSON.stringify({ type: "error", code, message }));
+		setTimeout(() => {
+			try { ws.close(); } catch { /* already closed */ }
+		}, 200);
+	};
 
-          // 2. Determine SSH Credentials
-          const deviceId = parseInt(deviceIdStr, 10);
-          let sshPassword = payload.password;
-          let hostIp = payload.hostIp;
+	const armIdle = (ws: { close: () => void }) => {
+		if (idleTimer) clearTimeout(idleTimer);
+		idleTimer = setTimeout(() => {
+			try { ws.close(); } catch { /* already closed */ }
+		}, IDLE_MS);
+	};
 
-          // If no password provided, try to fetch the initial password from Hivelocity
-          if (!sshPassword) {
-            try {
-              const credsRes = await hivelocityRequest<any>(`/device/${deviceId}/initial-password`, { requireApiKey: true });
-              if (credsRes && credsRes.password) {
-                sshPassword = credsRes.password;
-              } else {
-                closeWithError(ws, "NO_INITIAL_CREDENTIALS", "No initial password found. Please provide it manually.");
-                return;
-              }
-            } catch (err) {
-              console.error("Failed to fetch initial password:", err);
-              closeWithError(ws, "AUTH_FAILED", "Failed to fetch initial password");
-              return;
-            }
-          }
+	const release = () => {
+		if (idleTimer) {
+			clearTimeout(idleTimer);
+			idleTimer = null;
+		}
+		if (shellUserId) {
+			releaseShell(shellUserId);
+			shellUserId = null;
+		}
+		if (sshStream) {
+			try { sshStream.end(); } catch { /* already closed */ }
+			sshStream = null;
+		}
+		if (sshClient) {
+			sshClient.end();
+			sshClient = null;
+		}
+	};
 
-          // If hostIp isn't provided, fetch device details to get it
-          if (!hostIp) {
-            try {
-              // Try VPS first
-              let deviceDetails = await hivelocityRequest<any>(`/vps/${deviceId}`, { requireApiKey: true }).catch(() => null);
-              if (!deviceDetails) {
-                 deviceDetails = await hivelocityRequest<any>(`/device/${deviceId}`, { requireApiKey: true });
-              }
-              hostIp = deviceDetails?.primaryIp;
-              
-              if (!hostIp) {
-                closeWithError(ws, "INVALID_INPUT", "Could not determine host IP");
-                return;
-              }
-            } catch (err) {
-               console.error("Failed to fetch device details:", err);
-               closeWithError(ws, "INVALID_INPUT", "Failed to fetch device details");
-               return;
-            }
-          }
+	return {
+		onMessage: async (event, ws) => {
+			try {
+				const data = typeof event.data === "string" ? event.data : new TextDecoder().decode(event.data as ArrayBuffer);
+				const payload = JSON.parse(data) as {
+					type?: string;
+					ticket?: unknown;
+					deviceId?: unknown;
+					password?: unknown;
+					data?: unknown;
+					rows?: unknown;
+					cols?: unknown;
+				};
 
-          // 3. Connect via SSH
-          sshClient = new Client();
+				if (payload.type === "init") {
+					if (initStarted || sshClient) return;
+					initStarted = true;
 
-          sshClient.on("ready", () => {
-            sshClient!.shell({ term: 'xterm-256color' }, (err, stream) => {
-              if (err) {
-                console.error("SSH Shell error:", err);
-                closeWithError(ws, "SHELL_ERROR", "Failed to start SSH shell");
-                return;
-              }
-              
-              sshStream = stream;
-              ws.send(JSON.stringify({ type: "connected" }));
+					const claims = await readTicket(payload.ticket);
+					if (!claims) {
+						closeWithError(ws, "UNAUTHORIZED", "Unauthorized");
+						return;
+					}
+					if (payload.deviceId != null && Number(payload.deviceId) !== claims.deviceId) {
+						closeWithError(ws, "FORBIDDEN", "You do not have access to this server");
+						return;
+					}
 
-              stream.on("data", (d: any) => {
-                ws.send(JSON.stringify({ type: "data", data: d.toString("utf-8") }));
-              }).on("close", () => {
-                ws.close();
-              });
-            });
-          });
+					try {
+						await assertVpsSshAccess(claims);
+					} catch (error) {
+						const message = error instanceof TRPCError ? error.message : "You do not have access to this server";
+						closeWithError(ws, "FORBIDDEN", message);
+						return;
+					}
 
-          sshClient.on("error", (err: any) => {
-            console.error("SSH Connection Error:", err);
-            // Detect auth failure
-            if (err.level === "client-authentication") {
-              closeWithError(ws, "AUTH_FAILED", "Authentication failed. Password might have been changed.");
-            } else {
-              closeWithError(ws, "CONNECTION_ERROR", err.message || "Failed to connect to SSH");
-            }
-          });
+					if (!reserveShell(claims.userId)) {
+						closeWithError(ws, "TOO_MANY_SESSIONS", "Too many SSH sessions. Close one and try again.");
+						return;
+					}
+					shellUserId = claims.userId;
+					const failShell = (code: string, message: string) => {
+						release();
+						closeWithError(ws, code, message);
+					};
 
-          // Connect
-          try {
-            sshClient.connect({
-              host: hostIp,
-              port: 22,
-              username: "root", // Hivelocity initial user is usually root
-              password: sshPassword,
-              readyTimeout: 15000,
-            });
-          } catch (e: any) {
-            console.error("SSH Connect exception:", e);
-            closeWithError(ws, "CONNECTION_ERROR", e.message || "Failed to connect");
-          }
+					let hostIp: string | null = null;
+					try {
+						const powerBlock = await vpsSshPowerBlockReason(claims.deviceId);
+						if (powerBlock) {
+							failShell("POWERED_OFF", powerBlock);
+							return;
+						}
+						hostIp = await resolveVpsSshHost(claims.deviceId);
+					} catch (error) {
+						console.error("Failed to resolve VPS SSH target:", error);
+						failShell("CONNECTION_ERROR", "Failed to reach this server");
+						return;
+					}
+					if (!hostIp) {
+						failShell("INVALID_INPUT", "Could not determine host IP");
+						return;
+					}
 
-        } else if (payload.type === "data" && sshStream) {
-          sshStream.write(payload.data);
-        } else if (payload.type === "resize" && sshStream) {
-          sshStream.setWindow(payload.rows, payload.cols, 0, 0);
-        }
-      } catch (err) {
-        console.error("WS message error:", err);
-      }
-    },
-    onClose: () => {
-      if (sshStream) {
-        sshStream.end();
-      }
-      if (sshClient) {
-        sshClient.end();
-      }
-    },
-    onError: (err) => {
-      console.error("WS error:", err);
-      if (sshClient) sshClient.end();
-    }
-  };
+					let sshPassword = typeof payload.password === "string" && payload.password.length > 0
+						? payload.password
+						: "";
+					if (!sshPassword) {
+						try {
+							const credsRes = await hivelocityRequest<{ password?: string }>(
+								`/device/${claims.deviceId}/initial-password`,
+								{ requireApiKey: true },
+							);
+							if (!credsRes?.password) {
+								failShell("NO_INITIAL_CREDENTIALS", "No initial password found. Please provide it manually.");
+								return;
+							}
+							sshPassword = credsRes.password;
+						} catch (error) {
+							console.error("Failed to fetch initial password:", error);
+							failShell("AUTH_FAILED", "Failed to fetch initial password");
+							return;
+						}
+					}
+
+					sshClient = new Client();
+					sshClient.on("ready", () => {
+						sshClient?.shell({ term: "xterm-256color" }, (err, stream) => {
+							if (err || !stream) {
+								console.error("SSH Shell error:", err);
+								closeWithError(ws, "SHELL_ERROR", "Failed to start SSH shell");
+								return;
+							}
+							sshStream = stream;
+							armIdle(ws);
+							ws.send(JSON.stringify({ type: "connected" }));
+							stream.on("data", (chunk: Buffer | string) => {
+								const text = typeof chunk === "string" ? chunk : chunk.toString("utf-8");
+								ws.send(JSON.stringify({ type: "data", data: text }));
+							}).on("close", () => {
+								ws.close();
+							});
+						});
+					});
+					sshClient.on("error", (err: Error & { level?: string }) => {
+						console.error("SSH Connection Error:", err);
+						if (err.level === "client-authentication") {
+							closeWithError(ws, "AUTH_FAILED", "Authentication failed. Password might have been changed.");
+						} else {
+							closeWithError(ws, "CONNECTION_ERROR", "Failed to connect to SSH");
+						}
+					});
+					try {
+						sshClient.connect({
+							host: hostIp,
+							port: 22,
+							username: "root",
+							password: sshPassword,
+							readyTimeout: 15000,
+						});
+					} catch (error) {
+						console.error("SSH Connect exception:", error);
+						failShell("CONNECTION_ERROR", "Failed to connect");
+					}
+					return;
+				}
+
+				if (payload.type === "data" && sshStream && typeof payload.data === "string") {
+					armIdle(ws);
+					sshStream.write(payload.data);
+				} else if (
+					payload.type === "resize" &&
+					sshStream &&
+					typeof payload.rows === "number" &&
+					typeof payload.cols === "number"
+				) {
+					armIdle(ws);
+					sshStream.setWindow(payload.rows, payload.cols, 0, 0);
+				}
+			} catch (error) {
+				console.error("WS message error:", error);
+			}
+		},
+		onClose: () => {
+			release();
+		},
+		onError: (err) => {
+			console.error("WS error:", err);
+			release();
+		},
+	};
 }

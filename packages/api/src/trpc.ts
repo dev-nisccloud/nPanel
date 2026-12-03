@@ -96,7 +96,8 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, path }) => {
 /**
  * Global logging middleware that captures request details and pushes them to a background buffer.
  */
-const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+  const rawInput = await getRawInput();
   const start = performance.now();
   
   try {
@@ -221,7 +222,8 @@ const authenticatedProcedure = publicProcedure.use(async ({ ctx, next }) => {
  * AGENCY_SUPER_ADMIN is root access and is not checked.
  * Customer users are unchanged.
  */
-const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+  const rawInput = await getRawInput();
   const user = ctx.session?.user;
   if (user?.id && user.role !== "AGENCY_SUPER_ADMIN") {
     await assertAgencyProcedureAccess({

@@ -149,7 +149,9 @@ function patchPurchaseFromError(purchase: Record<string, unknown>, message: stri
         : [];
     const item = message.match(/Invalid (\w+) on item:\s*(\d+)\.\s*Expected:\s*([\d.]+),\s*But Found:\s*([\d.]+)/i);
     if (item) {
-        const field = item[1].replace(/splyAmnt/i, "splyAmt");
+        const rawField = item[1];
+        if (!rawField) return false;
+        const field = rawField.replace(/splyAmnt/i, "splyAmt");
         const idx = Number(item[2]) - 1;
         const expected = Number(item[3]);
         const row = items[idx];
@@ -163,8 +165,10 @@ function patchPurchaseFromError(purchase: Record<string, unknown>, message: stri
     if (header && !/invcNo|sequence|rsdQty|sarNo/i.test(message)) {
         const expected = Number(header[2]);
         if (!Number.isFinite(expected)) return false;
-        purchase[header[1]] = expected;
-        console.log(`  purchase patch header ${header[1]}=${expected}`);
+        const headerField = header[1];
+        if (!headerField) return false;
+        purchase[headerField] = expected;
+        console.log(`  purchase patch header ${headerField}=${expected}`);
         return true;
     }
     return false;

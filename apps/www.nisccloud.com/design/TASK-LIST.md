@@ -1,7 +1,9 @@
 # Nisc Cloud — master task list
 
-Last updated: 10 November 2026
-Branch: `npanel-ai-updates` (not pushed: GitHub rejects this machine's SSH key)
+Last updated: 3 December 2026
+Branch: `npanel-ai-updates` (7 commits ahead of origin; the security, pricing and Paystack card changes are still uncommitted)
+
+Rows marked “re-checked 2 Dec 2026” were read in the current source. Every other row is still the 10 November note until it is checked again.
 
 This is the one place for everything still to do on the Nisc Cloud website, nPanel and checkout: urgent items, things waiting on the owner, developer backlog, recommendations, and what is already built. Other design documents hold the detail; this list says what to do next and who does it.
 
@@ -17,17 +19,17 @@ This is the one place for everything still to do on the Nisc Cloud website, nPan
 
 ## 1. Urgent — do these first
 
-In this order. Nothing here has been done yet.
+In this order. This November list was not re-checked item by item on 2 Dec 2026. Section 3.3 has the security rows that were.
 
 | # | ID | Task | Who | Why it's urgent |
 | --- | --- | --- | --- | --- |
 | 1 | OPS-01 | Push branch `npanel-ai-updates` to GitHub using credentials that can write to `githubnisccloud/nPanel` | Owner/Dev | Recent commits exist only on this computer (`git status -sb` shows how many) |
-| 2 | PAY-01 | Price domain transfers on the server; ignore the price the browser sends | Backend | **Critical:** a transfer can be quoted at KES 1 + VAT (`storefront-cart-pricing.ts`, `resolveMainLineQuote`, `domain_transfer` branch) |
+| 2 | PAY-01 | Price domain transfers on the server; ignore the price the browser sends | Backend | Done in code 2 Dec 2026, not sandbox-tested. `resolveMainLineQuote` prices `domain_transfer` with `resolveDomainTransferUpsellPriceKes` (registry or reseller fee, then margin, in KES) and ignores `customerPriceAmount` |
 | 3 | PAY-02 | Set VDS and Dedicated server margins in nPanel admin | Owner | Both currently sell at cost |
 | 4 | OPS-02 | Run migrations `0072`, `0073`, `0074` on the production database | Backend | Must happen before the server deploy, or user/order queries can fail |
 | 5 | OPS-03 | Deploy the server, then confirm `storefront.location.detect` and `storefront.location.displayFx` return 200 | Backend | Live API returns 404 for both today, so every visitor sees KES |
 | 6 | SEC-B1…B4 | Start the backend security P0s in section 3.3 | Backend | Cross-tenant access and payment-callback risks found in the nPanel review |
-| 7 | PAY-05 | One sandbox payment per method (M-Pesa, Jenga card, Paystack), plus failed, cancelled, duplicate and closed-tab cases | Backend | Payment and order creation have never been tested end to end |
+| 7 | PAY-05 | One sandbox payment per method (M-Pesa, Paystack in KES, Paystack in USD), plus failed, cancelled, duplicate and closed-tab cases | Backend | Payment and order creation have never been tested end to end. Jenga is not a new card payment |
 | 8 | CLM-01 | Fix the remaining public claims in section 3.6 | Dev | "24/7" support, "SLA", "within 24 hours" and unproven figures are still live |
 
 ---
@@ -39,11 +41,11 @@ In this order. Nothing here has been done yet.
 | ID | Task | Who | Status | Notes |
 | --- | --- | --- | --- | --- |
 | BIZ-01 | Create the Nisc Cloud Paystack business account and finish KYB (directors, bank, tax) | Owner | Not started | Use the company's legal details |
-| BIZ-02 | Ask Paystack to confirm USD collection and USD settlement for a Kenyan merchant | Owner | Not started | Decides whether card payments can be in USD |
+| BIZ-02 | Ask Paystack to confirm USD collection and USD settlement for a Kenyan merchant | Owner | Not started | Decides whether the dollar card can be offered. The shilling card is also Paystack and stays hidden until `PAYSTACK_KES_ENABLED=true` |
 | BIZ-03 | Get Paystack sandbox keys and give them to the backend developer securely | Owner | Blocked by BIZ-01 | Never paste keys into chat or source code |
 | BIZ-04 | Accountant approval for foreign zero-rating and foreign-currency eTIMS | Accountant | Not started | Both are disabled; every sale uses 16% VAT for now |
 | BIZ-05 | Arrange an independent review of the payment changes | Owner | Not started | Before taking real foreign payments |
-| BIZ-06 | Provide test access: M-Pesa Daraja and Jenga sandboxes, KeNIC OT&E credentials, registrar sandbox, a resettable test customer | Owner/Backend | Not started | Needed for PAY-05 |
+| BIZ-06 | Provide test access: M-Pesa Daraja and Paystack sandboxes, KeNIC OT&E credentials, registrar sandbox, a resettable test customer | Owner/Backend | Not started | Needed for PAY-05. A new card payment does not use Jenga |
 | BIZ-07 | Edit the Web Hosting and WordPress product descriptions in nPanel admin | Owner | Partial | The Web Hosting and WordPress pages now show approved intros instead, but `/pricing` may still show the nPanel text ("24/7 local support", "Lightning-fast", "enterprise security", "in minutes") |
 | BIZ-10 | Add "Daily backups" and "DDoS protection" to the WordPress **Launch** plan in the nPanel catalogue | Owner | Not started | Owner confirmed (11 Nov 2026) every WordPress plan has them; the catalogue lists them on Business and Performance only, so Launch's plan card omits them |
 | BIZ-13 | Replace the `/security` hero image: "website security.png" shows an "A+ Security Score" that no plan measures | Owner | Not started | Code-side fake stats on the security dashboard were removed 11 Nov 2026; the score is baked into the image |
@@ -115,10 +117,10 @@ The website currently uses cautious wording for each of these. Confirm, correct,
 
 | ID | Task | Pri | Who | Status |
 | --- | --- | --- | --- | --- |
-| PAY-01 | Server-side domain-transfer pricing (registry fee + margin); ignore `customerPriceAmount` | P0 | Backend | **Not started** |
+| PAY-01 | Server-side domain-transfer pricing (registry fee + margin); ignore `customerPriceAmount` | P0 | Backend | Done in code — **not sandbox-tested**, not committed. Re-checked 2 Dec 2026 after the edit: `resolveMainLineQuote` calls `resolveDomainTransferUpsellPriceKes` and returns KES. A handoff that still sends `customerPriceAmount` does not set the quote. The nPanel order floor already used the same function. The floor now refuses, before payment, a domain line whose price cannot be found, and refuses any domain line marked as a renewal that has no `existingSubscriptionId` (before, both were let through at the browser price). After payment a missing price is still only logged. The transfer request now records the registrar from the domain itself (a `.ke` name is KeNIC, anything else is the international registrar) and does not store the registrar cost sent by the browser. The charged amount is still the server quote. The cart no longer shows a 15-minute price countdown. The signed total lasts until the exchange-rate snapshot expires (at most 6 hours). If that passes while the cart is open, the page loads a new total on its own and only the new total can be paid. Hostinger tells a registering visitor that the email already has an account and offers log in, reset password, or a different email. Signup here still says the account exists. Hostinger credits its own balance when a paid order cannot be delivered or the paid amount does not match. Nisc Cloud has no balance wallet, so a paid checkout still becomes an order from the signed total, and a missing live price after payment is still only logged. Covered by `customer-order-price-floor.integration.test.ts` |
 | PAY-02 | VDS and Dedicated margins configured | P0 | Owner | Not started |
-| PAY-03 | Order created from the verified payment (M-Pesa query, Jenga update, Paystack reconcile) using the stored quote, not the browser's cart | P0 | Backend | Done in code — **untested in sandbox** (`storefront-order-completion.ts`) |
-| PAY-04 | Paystack: backend initialisation, InlineJS, signed webhook, verification, replay protection | P0 | Backend | Done in code — **switched off** until BIZ-01…03 |
+| PAY-03 | Order created from the verified payment (M-Pesa query or Paystack reconcile) using the stored quote, not the browser's cart | P0 | Backend | Done in code — **untested in sandbox** (`storefront-order-completion.ts`). Re-checked 3 Dec 2026. A new card payment settles only after Paystack reconcile. A Jenga payment that was already started can still be confirmed. `initiateJengaCheckout` refuses before it charges |
+| PAY-04 | Paystack: backend initialisation, InlineJS, signed webhook, verification, replay protection, for both KES and USD | P0 | Backend | Done in code on the public cart — **switched off** until `PAYSTACK_SECRET_KEY`, `PAYSTACK_ENABLED`, the currency flag (`PAYSTACK_KES_ENABLED` or `PAYSTACK_USD_ENABLED`) and the Paystack webhook are set (BIZ-01…03). Re-checked 3 Dec 2026. The nPanel buy, invoice and renewal screens do not offer Paystack; their card buttons stay commented out |
 | PAY-05 | Sandbox test plan: forged callback, duplicate callback, underpayment, cart swap, another customer's reference, direct return URL, cancel/timeout/reversal, closed tab, audit trail | P0 | Backend | Not started (needs BIZ-06) |
 | PAY-06 | Store terms acceptance on the server (terms version, timestamp, order reference) and reject orders without it | P1 | Backend | Not started — the checkbox is enforced in the browser only |
 | PAY-07 | Recheck domain availability before payment; define refund or credit when registration fails after payment | P1 | Backend | Not started |
@@ -127,19 +129,19 @@ The website currently uses cautious wording for each of these. Confirm, correct,
 
 ### 3.3 Security and vulnerabilities
 
-From the read-only nPanel backend review (chat, 10 Nov) and `security-audit-report.md`. None of the backend items below have been fixed.
+From the 10 November review and `security-audit-report.md`. Statuses below were re-read in source on 2 Dec 2026, or on 3 Dec 2026 where the text says so.
 
 | ID | Task | Pri | Who | Status |
 | --- | --- | --- | --- | --- |
-| SEC-B1 | Role, tenant, ownership and entitlement checks on every Plesk, KeNIC, Zepo Canvas and certification endpoint; cross-tenant tests | P0 | Backend | Not started |
-| SEC-B2 | Cryptographic verification and replay protection for Jenga and M-Pesa callbacks before any payment or invoice change | P0 | Backend | Partial — settlement now uses server status checks and exact amount matching; callback authentication and replay controls still to confirm |
-| SEC-B3 | Close the MFA settings bypass; rate-limit sign-in and re-authentication; stop account enumeration (`storefront.auth.checkEmail`); revoke sessions on suspension | P0 | Backend | Not started |
-| SEC-B4 | Remove or isolate legacy FTP filesystem operations and SSRF paths; bind VPS SSH tickets to an authorised team, device and host | P0 | Backend | Not started |
+| SEC-B1 | Role, tenant, ownership and entitlement checks on every Plesk, KeNIC, Zepo Canvas and certification endpoint; cross-tenant tests | P0 | Backend | Partial — re-checked 3 Dec 2026. Creating, updating, deleting, suspending or unsuspending a whole Plesk webspace, and listing or creating Plesk customers and domains, now require an HQ staff role in the database. Mail and DNS use the same site check as databases. DNS delete now also requires the site id, and both delete and update refuse a record that is not in that site's zone. Subdomain list, create and delete require the site id, and the parent domain must be a domain on that site; delete also requires the subdomain to be in that parent's list. WordPress list and get-by-id return only installations whose domain is a primary domain on a team the customer can read and that granted WordPress access. Plugin, theme, credential, update and install calls check the same thing. HQ staff are unchanged. A WordPress site on an add-on domain that is not stored as a primary domain is hidden from the customer. Starting a Zeepo Canvas generation, or reading one, now requires the same project access as opening the canvas. The job is filed on the project's team, not a team id from the browser. `zeepo-canvas-access.integration.test.ts` on the local database passes: the owner and a teammate can open the team project, a personal project stays with its owner, and a second customer gets not found for the project and its generation. WordPress background-task URLs and certification were not changed. KeNIC domain calls already refuse a domain the caller does not hold. Unlocking a domain, and reading or resetting its transfer code, now require the account owner or HQ staff on both KeNIC and OpenProvider. A teammate who can open the domain is refused, and the OpenProvider portfolio hides the transfer code from that teammate. Changing the OpenProvider lock uses the same check. Nameserver changes and domain info stay available to someone who holds the domain. Hostinger also blocks a shared user from editing domain contact details; that was not copied, because a team member who holds the domain can still update those details. `registrar-access.integration.test.ts` on the local database passes: the owner and HQ staff can unlock, a teammate who can open the domain cannot, and another customer is refused. The registrar is not called. The domain-matching helpers have a unit test. `hosting-access.integration.test.ts` on the local database, with Plesk stubbed, passes: the owner can open the site and a host under its domain, a second customer is refused before Plesk is called, a member with DNS read cannot open WordPress, HQ staff still can, a DNS record outside the zone is refused, and a subdomain parent or id that is not on the site is refused |
+| SEC-B2 | Cryptographic verification and replay protection for Jenga and M-Pesa callbacks before any payment or invoice change | P0 | Backend | Partial — re-checked 3 Dec 2026. The public card button is Paystack for both KES and USD. `initiateJengaCheckout` now refuses before it charges. The M-Pesa callback does not settle from its body; it queries Daraja, then completes the order only if that query stored SUCCESS, and records an idempotency key. A Jenga return that was already started can still be confirmed. The Jenga IPN requires Basic Auth and refuses to run when the username or password is missing, matches amount, currency and reference, and uses an idempotency key. It does not make a second status call to Jenga. Not sandbox-tested |
+| SEC-B3 | Close the MFA settings bypass; rate-limit sign-in and re-authentication; stop account enumeration (`storefront.auth.checkEmail`); revoke sessions on suspension | P0 | Backend | Partial — re-checked 2 Dec 2026. `POST /api/auth/mfa/settings/email-otp` now returns 403 and does not write settings. Enable and disable go through `POST /api/auth/mfa/verify` after the emailed code. That route now takes each guess with one atomic update, so parallel guesses cannot get past 5 per code, and a code can be consumed only once. A code is now tied to why it was sent: the stored hash is an HMAC of the server secret, the intent (sign-in, setup or disable) and the code, so a sign-in code cannot turn MFA off. Codes already emailed before this change stop working and a new one has to be requested. They still expire after 10 minutes. `storefront.auth.checkEmail` is not in the router. Signup still answers “An account with this email already exists.” Hostinger does the same and then offers log in, a password reset, or a different email, so that message was left. Sign-in rate limits were re-checked: in production, email sign-in is 5 attempts a minute and signup is 5 an hour. Password re-authentication now stops after 5 wrong passwords in 15 minutes. Suspending, banning or deactivating an account now deletes its sessions, and the next session read refuses an account that is not active. Not committed |
+| SEC-B4 | Remove or isolate legacy FTP filesystem operations and SSRF paths; bind VPS SSH tickets to an authorised team, device and host | P0 | Backend | Partial — re-checked 3 Dec 2026. The SSH ticket is bound to the user and one device. A customer ticket must name a team that owns it; an agency-console ticket requires an agency role. The shell uses Hivelocity’s primary IP, not the address in the browser message. The host key is not pinned. The file manager can open only the shared hosting hostname (orion.nisccloud.com, or a host named in the server environment) on port 21, 990, or a configured FTP port. A browser-supplied address, an IP, or another port is refused. The calls that read or wrote a path on the API server's own disk are refused. The FTP username and password on the request are ignored. The server loads them from the Plesk hosting subscription, and a customer can open it only when that subscription is linked to a team they can read. Agency staff can still open a webspace by id, which is the agency console. `ftp-account.integration.test.ts` covers that on the local database with Plesk stubbed: the owner gets the hosting login, another signed-in user is refused, and an agency operator can open it by id. The host key is still not pinned. Not committed |
 | SEC-B5 | Authenticate every state-changing webhook; fail closed when secrets are missing; idempotency and replay controls | P1 | Backend | Not started |
 | SEC-B6 | Encrypt domain transfer codes, FTP passwords, legacy OAuth/session tokens and backups; test off-host backup restores | P1 | Backend | Not started |
 | SEC-B7 | Malware/phishing scanning before publishing customer sites, upload type controls, abuse reporting, takedown and quarantine (lesson from Hostinger's phishing problems) | P1 | Backend | Not started |
 | SEC-B8 | Server-side rate limits and bot protection (e.g. Cloudflare Turnstile) on `storefront.leads.submit`, `auth.*` and payment initiation | P1 | Backend | Partial — quote endpoint is rate-limited; forms have a browser-only honeypot |
-| SEC-B9 | Stop sending raw KeNIC EPP XML to the browser | P2 | Backend | Not started |
+| SEC-B9 | Stop sending raw KeNIC EPP XML to the browser | P2 | Backend | Not started — re-checked 2 Dec 2026. The domain-check result still includes the `raw` XML |
 | SEC-B10 | Alias tRPC procedure names that expose providers (`hivelocity.*`, `openProvider.*`) | P2 | Backend | Not started |
 | SEC-W1 | Limit AI chat images to `storage.nisccloud.com` | P2 | Dev | Not started |
 | SEC-V1 | After fixes: authorisation and payment integration tests, dependency and secret scans, infrastructure review, independent penetration test | P0 before launch | Backend | Not started |
@@ -151,7 +153,7 @@ From the read-only nPanel backend review (chat, 10 Nov) and `security-audit-repo
 | CUR-01 | Deploy location and FX endpoints (see OPS-02, OPS-03) | P0 | Backend | Not started |
 | CUR-02 | Decide the nPanel account setting (DEC-01), then keep or remove `display-currency-preference.tsx` and the preference API | P2 | Owner → Dev | Waiting on decision |
 | CUR-03 | Show the currency source on the cart (e.g. "Prices in USD based on your location") now the navbar selector is gone | P2 | Dev | Not started — recommendation |
-| CUR-04 | Only show USD when USD can be paid. USD checkout is Paystack-only, so the website keeps foreign visitors on KES until the server has `PAYSTACK_ENABLED=true` and `PAYSTACK_USD_ENABLED=true` (checked via `storefront.payment.getPaystackAvailability`) | P0 | Dev | Done — not deployed. Turning those two flags on after BIZ-01…03 switches foreign visitors to USD automatically |
+| CUR-04 | Only show USD when USD can be paid. Card checkout is Paystack for KES and USD. The website keeps foreign visitors on KES until the server has `PAYSTACK_ENABLED=true` and `PAYSTACK_USD_ENABLED=true`. The KES card option appears only when `PAYSTACK_KES_ENABLED=true` as well (checked via `storefront.payment.getPaystackAvailability`) | P0 | Dev | Done — not deployed. Turning the flags on, with `PAYSTACK_SECRET_KEY` and the Paystack webhook, switches the card button on |
 
 ### 3.5 Domains
 
@@ -249,14 +251,14 @@ Nothing below is deployed. "Done" means the code is committed and passed type ch
 
 - Currency follows location (Kenya and unknown → KES, elsewhere → USD); navbar selector removed; USD falls back to genuine KES prices if the rate fails **or USD card payment (Paystack) is switched off**. Tested locally as a US visitor with USD payment off (KES), on (USD), and with a forced rate failure (KES).
 - Exchange-rate service with Redis cache (`fx-rates.ts`).
-- Signed 15-minute server quotes; the payment dialog uses a snapshot taken when it opens.
+- Signed server quotes last as long as the exchange-rate snapshot (at most 6 hours). The cart does not show a countdown. If the signature lapses, the cart loads a new total by itself. The payment dialog uses a snapshot taken when it opens.
 - Multi-currency fields on orders, payments and invoices (migrations 0072–0073); reports avoid mixed-currency totals.
 - Currency, tax, quote and Paystack HMAC unit tests (`currency-checkout.test.ts`).
 - Build/Run/Grow positioning across the site, with automation across all three; services hub updated.
 - Separate page structures for cloud products and managed services; Platform page restructured around nPanel.
 - Product and service page content rewritten so each section has a distinct purpose.
 - Brand identity page expanded with strategy content.
-- Pricing loading, slow, retry, unavailable and quote-expiry states.
+- Pricing loading, slow, retry and unavailable states. A dead checkout link still says it has expired. The old 15-minute price countdown is gone.
 - Decorative entrance and hover motion removed from shared sections; illustrations back on the light/neutral style; sample-data captions removed.
 - First batch of claims qualified (support, partnership, delivery, ownership, cancellation, hosting inclusions) and recorded in `trust-claims-inventory.md`.
 - Website security headers and CSP, client forwarding headers stripped, dependency upgrades, malformed URL handling (SEC-06 to SEC-09).
@@ -269,8 +271,8 @@ Nothing below is deployed. "Done" means the code is committed and passed type ch
 
 | Feature | Done | Still missing |
 | --- | --- | --- |
-| Paystack | Backend, InlineJS, signed webhook, verification, replay protection | Account, keys, sandbox tests; switched off (PAY-04) |
-| M-Pesa / Jenga settlement | Server status checks, exact amount matching, order from verified payment | Callback authentication review, sandbox tests (SEC-B2, PAY-05) |
+| Paystack | Public cart, KES and USD: backend, InlineJS, signed webhook, verification, replay protection | Secret key, currency flags, webhook, sandbox tests. Hidden until those are set. nPanel buy, invoice and renewal have no Paystack button (PAY-04) |
+| M-Pesa settlement | Daraja query, exact amount, order from the verified payment | Sandbox tests (SEC-B2, PAY-05). Jenga is not offered for a new card payment; an already-started Jenga payment can still be confirmed |
 | Tax | 16% VAT, KES fiscal equivalents, tax evidence stored | Zero-rating and foreign-currency eTIMS (BIZ-04) |
 | Saved currency preference | Database column, API, nPanel setting | Website no longer uses it; decision pending (DEC-01) |
 | Guided domain transfer | Eligibility, EPP help, DNS preparation, retries, nPanel polling | Provider-side status and EPP validation (DOM-03) |
@@ -283,7 +285,7 @@ Nothing below is deployed. "Done" means the code is committed and passed type ch
 
 ### Not started
 
-Hybrid email calculator (FEA-01) · server-side transfer pricing (PAY-01) · backend security P0/P1 fixes (SEC-B1…B8) · abuse and malware scanning · penetration test · status page · renewal prices for all domains · catalogue clean-up · remaining content-standard pages (CNT-01) · bundle splitting.
+Hybrid email calculator (FEA-01) · backend security P0/P1 fixes (SEC-B1…B8) · abuse and malware scanning · penetration test · status page · renewal prices for all domains · catalogue clean-up · remaining content-standard pages (CNT-01) · bundle splitting. Server-side transfer pricing (PAY-01) is done in code and still needs a sandbox quote.
 
 ---
 
@@ -311,7 +313,7 @@ cd apps/server
 bun run dev
 
 # Terminal 2 — website; only storefront.location.* and payment.getPaystackAvailability go to the local API
-# (start Terminal 1 with $env:PAYSTACK_ENABLED='true'; $env:PAYSTACK_USD_ENABLED='true' to see USD prices)
+# (start Terminal 1 with PAYSTACK_ENABLED, PAYSTACK_SECRET_KEY, and PAYSTACK_USD_ENABLED or PAYSTACK_KES_ENABLED to show that card option)
 cd apps/www.nisccloud.com
 $env:DEV_LOCATION_API_URL='http://127.0.0.1:8050'
 $env:DEV_SIMULATE_COUNTRY='US'   # leave out to behave as a Kenyan or unknown visitor

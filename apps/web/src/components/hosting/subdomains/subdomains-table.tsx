@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface SubdomainsTableProps {
+  siteId: number;
   domainName: string;
   openCreateSheet?: boolean;
   onCreateSheetOpened?: () => void;
@@ -101,12 +102,13 @@ function SubdomainsTableError({ error, onRetry }: { error: Error; onRetry: () =>
 }
 
 export function SubdomainsTable({
+  siteId,
   domainName,
   openCreateSheet,
   onCreateSheetOpened,
   onOpenFileManager,
 }: SubdomainsTableProps) {
-  const { data: subdomainsData, isLoading, isError, error, refetch } = useSubdomainsByDomain(domainName);
+  const { data: subdomainsData, isLoading, isError, error, refetch } = useSubdomainsByDomain(domainName, siteId);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [isAddSubdomainOpen, setIsAddSubdomainOpen] = React.useState(false);
@@ -204,6 +206,8 @@ export function SubdomainsTable({
 
     try {
       await deleteSubdomain.mutateAsync({
+        siteId,
+        parent: domainName,
         id: subdomainToDelete.id,
         name: subdomainToDelete.name,
       });
@@ -344,6 +348,7 @@ export function SubdomainsTable({
       <AddSubdomainSheet
         open={isAddSubdomainOpen}
         onOpenChange={setIsAddSubdomainOpen}
+        siteId={siteId}
         domainName={domainName}
         onSuccess={refetch}
       />

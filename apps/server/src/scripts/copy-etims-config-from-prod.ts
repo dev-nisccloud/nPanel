@@ -6,8 +6,23 @@
  *   bun run src/scripts/copy-etims-config-from-prod.ts
  */
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import pg from "pg";
+
+const require = createRequire(import.meta.url);
+const pg = require("pg") as {
+    Client: new (config: {
+        connectionString?: string;
+        ssl?: boolean | { rejectUnauthorized: boolean };
+    }) => {
+        connect(): Promise<void>;
+        query(
+            sql: string,
+            params?: unknown[],
+        ): Promise<{ rows: Array<Record<string, unknown>>; rowCount: number | null }>;
+        end(): Promise<void>;
+    };
+};
 
 function parseEnvFile(filePath: string): Record<string, string> {
     const out: Record<string, string> = {};
@@ -123,7 +138,7 @@ async function main() {
                 );
             }
 
-            if (prodItems.rowCount > 0) {
+            if ((prodItems.rowCount ?? 0) > 0) {
                 for (const row of prodItems.rows) {
                     await local.query(
                         `INSERT INTO etims_item (

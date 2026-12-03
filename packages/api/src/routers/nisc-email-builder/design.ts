@@ -12,7 +12,6 @@ import { teamMember } from "@npanel/db/schema/teams";
 import { protectedProcedure, router } from "../../trpc";
 import {
 	assertDesignAccess,
-	assertDesignReadAccess,
 	assertDesignMutateAccess,
 	buildNebDesignListWhere,
 	isAgencySuperAdminRole,

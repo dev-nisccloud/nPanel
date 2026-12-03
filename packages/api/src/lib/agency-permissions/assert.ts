@@ -19,6 +19,7 @@ import {
 	type AgencyRequirement,
 } from "./procedure-rules";
 
+import { oneRelation } from "@npanel/db/one-relation";
 export type AgencyPermissionMap = Partial<Record<AgencyPermissionKey, AgencyPermissionGrantedAccess>>;
 
 export type AgencyAccessContext = {
@@ -115,7 +116,7 @@ export async function loadAgencyAccess(userId: string): Promise<AgencyAccessCont
 	const permissions = unrestricted
 		? permissionsWithoutHumanResources(allAgencyWritePermissions())
 		: grantsFromStoredRole(
-				userRes.agencyRole?.permissions.map((row) => ({
+				oneRelation(userRes.agencyRole)?.permissions.map((row) => ({
 					key: row.permission.key,
 					access: row.access,
 				})) ?? [],
@@ -125,8 +126,8 @@ export async function loadAgencyAccess(userId: string): Promise<AgencyAccessCont
 		userId: userRes.id,
 		userEmail: userRes.email ?? null,
 		userRole: userRes.role,
-		agencyRoleId: userRes.agencyRole?.id ?? null,
-		agencyRoleName: userRes.agencyRole?.name ?? null,
+		agencyRoleId: oneRelation(userRes.agencyRole)?.id ?? null,
+		agencyRoleName: oneRelation(userRes.agencyRole)?.name ?? null,
 		unrestricted,
 		permissions,
 	};

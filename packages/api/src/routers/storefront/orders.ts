@@ -35,6 +35,7 @@ import {
 import { buildStorefrontCartOrderLines } from "../../lib/storefront-cart-order-lines";
 import { storefrontBillingCycleSchema } from "../../lib/storefront-cart-pricing";
 import { verifyStorefrontPriceQuote } from "../../lib/storefront-price-quote";
+import { isKenicDomain } from "../../lib/epp/kenic-tlds";
 
 // ---------------------------------------------------------------------------
 // Helpers (mirrors nisc-service-orders.ts)
@@ -221,17 +222,8 @@ export const storefrontOrdersRouter = router({
         }
 
         const domainName = line.primaryDomain.trim().toLowerCase();
-        const transferProvider =
-          (line.metadata?.transferProvider as "kenic" | "openprovider" | null) ??
-          (resolvedCart.main.transferProvider ?? null);
-        const provider =
-          transferProvider === "kenic"
-            ? "KENIC"
-            : transferProvider === "openprovider"
-              ? "OPENPROVIDER"
-              : domainName.endsWith(".ke") || domainName.includes(".co.ke")
-                ? "KENIC"
-                : "OPENPROVIDER";
+        // The registrar follows the domain. The checkout link cannot choose it.
+        const provider = isKenicDomain(domainName) ? "KENIC" : "OPENPROVIDER";
 
         const requestId = crypto.randomUUID();
         await db.insert(domainTransferRequest).values({
@@ -240,11 +232,8 @@ export const storefrontOrdersRouter = router({
           authCode,
           provider,
           status: "PENDING",
-          providerPriceAmount:
-            resolvedCart.main.providerPriceAmount != null
-              ? String(resolvedCart.main.providerPriceAmount)
-              : null,
-          providerPriceCurrency: resolvedCart.main.providerPriceCurrency ?? null,
+          providerPriceAmount: null,
+          providerPriceCurrency: null,
           customerPriceAmount: String(line.itemPrice),
           customerPriceCurrency: currency,
           teamId,
@@ -296,9 +285,7 @@ export const storefrontOrdersRouter = router({
             total: String(quote.total),
             currency,
             sourceSubtotal: String(quote.sourceSubtotal),
-            sourceTotal: String(
-              "sourceTotal" in quote ? quote.sourceTotal : quote.total,
-            ),
+            sourceTotal: String(quote.sourceTotal ?? quote.total),
             sourceCurrency: quote.sourceCurrency,
             fxRate: String(quote.fxRate),
             fxProvider: quote.fxProvider,

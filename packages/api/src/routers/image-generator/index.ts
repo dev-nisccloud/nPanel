@@ -29,6 +29,7 @@ import {
 import { enqueueImageGeneration } from "../../lib/qstash/image-generator";
 import { getAiImageGeneratorCreditsForTeam } from "../../lib/image-generator-credits";
 
+import { oneRelation } from "@npanel/db/one-relation";
 const isAgencyUserRole = (role: string | null | undefined) =>
   ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 
@@ -600,7 +601,7 @@ export const imageGeneratorRouter = router({
       }
       if (
         !isAgencySuperAdminRole(userRole) &&
-        variation.imageGeneratorGeneration.userId !== userId
+        oneRelation(variation.imageGeneratorGeneration).userId !== userId
       ) {
         throw new TRPCError({ code: "FORBIDDEN", message: "Only the generation owner can modify it" });
       }

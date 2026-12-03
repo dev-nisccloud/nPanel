@@ -4,10 +4,11 @@ import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, isNotNull, isNull, like } from "@npanel/db";
 import { db } from "@npanel/db";
 import { protectedProcedure, agencyStaffProcedure, router } from "../../trpc";
-import { assertCanManageRegistrarDomain } from "../../lib/registrar-access";
+import { assertCanManageRegistrarDomain, assertCanTransferRegistrarDomain } from "../../lib/registrar-access";
 import { niscClientSubscription, niscProduct } from "@npanel/db/schema/products";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { team as teamTable } from "@npanel/db/schema/teams";
+import type { TLSSocket } from "node:tls";
 import { createConnection, readFrame, sendFrame } from "../../lib/epp/epp-client";
 import { buildLoginXml, buildLogoutXml, buildDomainInfoXml, buildContactInfoXml, buildDomainUpdateXml, buildHostCheckXml, buildHostCreateXml } from "../../lib/epp/epp-xml";
 import { getKenicEppConfig } from "../../lib/epp/kenic-config";
@@ -141,11 +142,12 @@ export const kenicDomainListRouter = router({
 		.input(z.object({ domain: z.string().min(1) }))
 		.query(async ({ ctx, input }) => {
 			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
-			let socket;
+			let socket: TLSSocket | undefined;
 			try {
 				const config = getKenicEppConfig(true);
 				socket = await createConnection(config);
-				await readFrame(socket); // Greeting
+				const epp = socket;
+				await readFrame(epp); // Greeting
 
 				sendFrame(socket, buildLoginXml(config.username, config.password));
 				const loginResXml = (await readFrame(socket)).toString("utf8");
@@ -206,8 +208,8 @@ export const kenicDomainListRouter = router({
 					const id = String(handle ?? "").trim();
 					if (!id) return null;
 					if (contactCache.has(id)) return contactCache.get(id) ?? null;
-					sendFrame(socket, buildContactInfoXml(id));
-					const contactResXml = (await readFrame(socket)).toString("utf8");
+					sendFrame(epp, buildContactInfoXml(id));
+					const contactResXml = (await readFrame(epp)).toString("utf8");
 					const contactParsed = parser.parse(contactResXml);
 					const contactResult = getEppResult(contactParsed);
 					const info =
@@ -404,7 +406,7 @@ export const kenicDomainListRouter = router({
 			locked: z.boolean(),
 		}))
 		.mutation(async ({ ctx, input }) => {
-			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -459,7 +461,7 @@ export const kenicDomainListRouter = router({
 	getAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
 		.query(async ({ ctx, input }) => {
-			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			const domain = input.domain.trim();
 			const rows = await db
 				.select({
@@ -514,7 +516,7 @@ export const kenicDomainListRouter = router({
 	regenerateAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
 		.mutation(async ({ ctx, input }) => {
-			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			try {
 				const domain = input.domain.trim();
 				const authCode = await setKenicDomainAuthCode(domain);
@@ -557,7 +559,7 @@ export const kenicDomainListRouter = router({
 			authCode: z.string().min(1).max(128),
 		}))
 		.mutation(async ({ ctx, input }) => {
-			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			try {
 				const domain = input.domain.trim();
 				const trimmed = input.authCode.trim();

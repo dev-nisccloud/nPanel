@@ -1,6 +1,6 @@
 import { Context } from "hono";
 import { db, eq } from "@npanel/db";
-import { niscOrder, user as userTable, backgroundRemoverGenerationActivityLog, backgroundRemoverGeneration } from "@npanel/db/schema";
+import { niscOrder, user as userTable } from "@npanel/db/schema";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import { processNiscOrder } from "@npanel/api/lib/nisc-order-processor";
 import { niscLog } from "@npanel/api/lib/nisc-order-logger";
@@ -17,6 +17,7 @@ import {
 import { formatNiscDateTime } from "@npanel/api/lib/nisc-datetime-format";
 import { buildNiscOrderReceivedEmailItems } from "@npanel/api/lib/nisc-order-received-email";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 import { getNormalizedPublicAppUrl, joinPublicAppPath } from "@npanel/api/lib/public-app-url";
 import { resolveNiscCustomerNotificationRecipient } from "@npanel/api/lib/nisc-order-invoice-billing";
 
@@ -42,7 +43,7 @@ export async function handleProcessNiscOrder(c: Context) {
 
 	let body: NiscOrderPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		await niscLog("worker_invalid_body", { step: "json_parse_failed" });
 		return c.json({ error: "Invalid JSON body" }, 400);
@@ -111,7 +112,7 @@ export async function handleProcessNiscOrder(c: Context) {
 			},
 		});
 
-		const baseUrl = getNormalizedPublicAppUrl();
+		getNormalizedPublicAppUrl();
 		const orderLink = joinPublicAppPath(
 			`/hq/nisc-service-orders?order=${encodeURIComponent(niscOrderId)}`,
 		);

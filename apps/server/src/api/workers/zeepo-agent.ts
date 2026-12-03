@@ -7,6 +7,7 @@ import { buildReplicateInput } from "@npanel/api/lib/replicate-model-input";
 import { resolveZeepoAgentStoredErrorMessage } from "@npanel/api/lib/zeepo-agent-errors";
 import Replicate from "replicate";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 
 interface ZeepoAgentPayload {
 	generationId: string;
@@ -27,7 +28,7 @@ export async function handleZeepoAgent(c: Context) {
 
 	let body: ZeepoAgentPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		return c.json({ error: "Invalid JSON body" }, 400);
 	}
@@ -82,18 +83,26 @@ export async function handleZeepoAgent(c: Context) {
 		});
 
 		const modelParts = (generation.modelId as string).split(":");
-		const isVersioned = modelParts.length > 1;
+		const version = modelParts[1];
+		const isVersioned = modelParts.length > 1 && Boolean(version);
+		const webhook = webhookUrl
+			? {
+					webhook: `${webhookUrl}?generationId=${generationId}`,
+					webhook_events_filter: ["completed" as const],
+				}
+			: {};
 
-		const prediction = await replicateClient.predictions.create({
-			...(isVersioned ? { version: modelParts[1] } : { model: generation.modelId as any }),
-			input: baseInput,
-			...(webhookUrl
-				? {
-						webhook: `${webhookUrl}?generationId=${generationId}`,
-						webhook_events_filter: ["completed"],
-					}
-				: {}),
-		});
+		const prediction = isVersioned
+			? await replicateClient.predictions.create({
+					version: version ?? "",
+					input: baseInput,
+					...webhook,
+				})
+			: await replicateClient.predictions.create({
+					model: generation.modelId as string,
+					input: baseInput,
+					...webhook,
+				});
 
 		await db
 			.update(zeepoAgentGeneration)

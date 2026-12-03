@@ -270,8 +270,9 @@ export interface OpenProviderDomainTransferRequest {
   };
   auth_code: string;
   owner_handle: string;
-  admin_handle: string;
-  tech_handle: string;
+  /** Omitted when the TLD does not support an admin/tech handle. */
+  admin_handle?: string;
+  tech_handle?: string;
   billing_handle?: string;
   autorenew?: 'on' | 'off' | 'default';
   /** Period in years to add on transfer (optional). */

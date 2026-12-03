@@ -105,6 +105,14 @@ export function getGatewayMpesaCallbackUrl(merchantId: string): string {
  * @param request - Payment request details
  * @returns M-Pesa response
  */
+export type GatewayMpesaStkResponse = {
+  ResponseCode?: string;
+  ResponseDescription?: string;
+  MerchantRequestID?: string;
+  CheckoutRequestID?: string;
+  CustomerMessage?: string;
+};
+
 export async function initiateGatewayMpesaStkPush(
   credentials: MpesaCredentials,
   environment: "SANDBOX" | "PRODUCTION",
@@ -159,6 +167,10 @@ export async function initiateGatewayMpesaStkPush(
   if (!stkResponse.ok) {
     throw new Error(`M-Pesa STK push failed: ${stkResponse.statusText}`);
   }
-  
-  return stkResponse.json();
+
+  const payload: unknown = await stkResponse.json();
+  if (!payload || typeof payload !== "object") {
+    throw new Error("M-Pesa STK push returned an empty response");
+  }
+  return payload as GatewayMpesaStkResponse;
 }

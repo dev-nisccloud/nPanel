@@ -335,7 +335,9 @@ function transformBrief(brief: DbCreativeBrief) {
  * Get authenticated user - optimized to use session data
  * Only queries database to verify user exists if needed
  */
-async function getAuthenticatedActor(ctx: { session: { user?: { id: string; role?: string } } | null }) {
+async function getAuthenticatedActor(ctx: {
+  session: { user?: { id: string; role?: string | null } } | null;
+}) {
   const sessionUser = ctx.session?.user;
   if (!sessionUser?.id) {
     throw new TRPCError({

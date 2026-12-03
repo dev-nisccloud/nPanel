@@ -604,7 +604,7 @@ export async function extractStorageZip(
 		const planned: Array<{ entry: Entry; relative: string }> = [];
 		let uncompressed = 0n;
 		for await (const entry of zipfile.eachEntry()) {
-			if (entry.isEncrypted) throw new StorageOperationError("Password-protected zips cannot be unpacked.", "LIMIT");
+			if (entry.isEncrypted()) throw new StorageOperationError("Password-protected zips cannot be unpacked.", "LIMIT");
 			if (entry.fileName.endsWith("/")) continue;
 			const relative = safeZipRelative(entry.fileName);
 			if (!relative) continue;

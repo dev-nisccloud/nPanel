@@ -1,4 +1,3 @@
-import React from "react";
 import { Document, renderToBuffer } from "@react-pdf/renderer";
 import type { CreditNoteDetail } from "../routers/invoicing/schemas";
 import { AgencyInvoicePdfPage } from "./agency-invoice-pdf-page";

@@ -103,13 +103,15 @@ export function loadEtimsCertEnv(): EtimsCertEnv {
             message: `Missing in .env.etims-certification: ${missing.join(", ")}`,
         });
     }
+    // REQUIRED keys were validated above, so these are always non-empty strings.
+    const requiredValue = (key: string): string => (file[key] ?? "").trim();
     return {
         envPath,
-        tin: file.ETIMS_CERT_APP_TEST_PIN.trim(),
-        integratorPin: file.ETIMS_CERT_TIN.trim(),
-        bhfId: file.ETIMS_CERT_BHF_ID.trim(),
-        dvcSrlNo: file.ETIMS_CERT_DEVICE_SERIAL.trim(),
-        tisName: file.ETIMS_CERT_TIS_NAME.trim(),
+        tin: requiredValue("ETIMS_CERT_APP_TEST_PIN"),
+        integratorPin: requiredValue("ETIMS_CERT_TIN"),
+        bhfId: requiredValue("ETIMS_CERT_BHF_ID"),
+        dvcSrlNo: requiredValue("ETIMS_CERT_DEVICE_SERIAL"),
+        tisName: requiredValue("ETIMS_CERT_TIS_NAME"),
         tisVersion: file.ETIMS_CERT_TIS_VERSION?.trim() || "1.0.0",
         storedCmcKey: file.ETIMS_CERT_CMC_KEY?.trim() || null,
         clientConfig: {
@@ -121,9 +123,9 @@ export function loadEtimsCertEnv(): EtimsCertEnv {
                 file.ETIMS_SANDBOX_TOKEN_URL ?? file.ETIMS_TOKEN_URL,
                 "https://sbx.kra.go.ke/v1/token/generate",
             ),
-            consumerKey: file.ETIMS_CONSUMER_KEY.trim(),
-            consumerSecret: file.ETIMS_CONSUMER_SECRET.trim(),
-            apigeeAppId: file.ETIMS_APIGEE_APP_ID.trim(),
+            consumerKey: requiredValue("ETIMS_CONSUMER_KEY"),
+            consumerSecret: requiredValue("ETIMS_CONSUMER_SECRET"),
+            apigeeAppId: requiredValue("ETIMS_APIGEE_APP_ID"),
             memoryTokenOnly: true,
         },
     };

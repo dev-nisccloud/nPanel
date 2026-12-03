@@ -32,15 +32,7 @@ import {
 	isProcessingResultCode,
 	isTerminalResultCode,
 } from "../payment-gateway/mpesa/error-codes";
-import {
-	createJengaClientFromEnv,
-	formatJengaPhone,
-	generateJengaOrderReference,
-	JengaApiError,
-} from "../payment-gateway/jenga/client";
-import { getJengaUserFriendlyError } from "../payment-gateway/jenga/error-codes";
 import { jengaCustomerFieldsSchema } from "../payment-gateway/jenga/types";
-import type { JengaPaymentMetadata } from "../payment-gateway/jenga/types";
 import { parseJengaMetadata } from "../payment-gateway/jenga/apply-payment-update";
 import { and, eq } from "@npanel/db";
 import {
@@ -550,7 +542,13 @@ export const storefrontPaymentRouter = router({
    */
   initiateJengaCheckout: publicProcedure
     .input(initiateJengaCheckoutInputSchema)
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
+      // Jenga card checkout is not in use. Paystack handles KES and USD cards.
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: "Card payment is handled by Paystack.",
+      });
+      /* Jenga checkout kept for reference. It does not run.
       const { userId, teamId, teamSlug } = verifyStorefrontTokenOrThrow(input.storefrontToken);
 
       const resolved = resolveStorefrontCartQuoteInput(input.cart);
@@ -757,6 +755,7 @@ export const storefrontPaymentRouter = router({
           message: "Failed to initiate card payment. Please try again.",
         });
       }
+      */
     }),
 
   /**

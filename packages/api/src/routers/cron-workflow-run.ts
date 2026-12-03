@@ -36,15 +36,6 @@ function defaultRunName(jobKey: string): string {
   return `Untitled workflow run (${label} – ${dd}-${mm}-${yyyy} ${hh}:${min})`;
 }
 
-async function getRunForUser(runId: string, userId: string) {
-  const rows = await db
-    .select()
-    .from(cronWorkflowRun)
-    .where(and(eq(cronWorkflowRun.id, runId), eq(cronWorkflowRun.createdById, userId)))
-    .limit(1);
-  return rows[0] ?? null;
-}
-
 const isAgencyUserRole = (role: string | null | undefined) =>
   ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 
@@ -113,7 +104,7 @@ export const cronWorkflowRunRouter = router({
           limit: z.number().min(1).max(100).optional().default(50),
         })
         .optional()
-        .default({}),
+        .default({ limit: 50 }),
     )
     .query(async ({ ctx, input }) => {
       const userId = ctx.session!.user!.id;

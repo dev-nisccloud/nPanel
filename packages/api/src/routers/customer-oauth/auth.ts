@@ -5,7 +5,7 @@
 
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { eq, and, lt, desc, inArray } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import { router, protectedProcedure } from "../../trpc";
 import {
   customerOAuthConnection,
@@ -26,9 +26,8 @@ import {
   generateStateToken,
 } from "../../lib/oauth-encryption";
 import {
-  createOAuthError,
-  logOAuthError,
-  isSuperAdmin,
+	createOAuthError,
+	isSuperAdmin,
 } from "../../lib/oauth-error-handler";
 import {
   exchangeGoogleCode,
@@ -665,7 +664,7 @@ export const customerOAuthAuthRouter = router({
           .where(eq(customerOAuthConnection.id, input.connectionId));
 
         return {
-          assets: availableAssets.map(publicAsset),
+          assets: availableAssets.map((asset) => publicAsset(asset as { accountAccessToken?: string })),
           expiresAt: connection.selectionExpiresAt,
         };
       } catch (error) {

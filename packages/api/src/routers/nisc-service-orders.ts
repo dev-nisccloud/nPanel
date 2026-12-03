@@ -22,7 +22,8 @@ import {
 	NISC_RESEND_KINDS,
 	resendNiscOrderNotifications,
 } from "../lib/nisc-order-resend-notifications";
-import { team, teamMember, teamBillingSettings } from "@npanel/db/schema/teams";
+import { team, teamMember } from "@npanel/db/schema/teams";
+import { oneRelation } from "@npanel/db/one-relation";
 import { protectedProcedure, router } from "../trpc";
 import {
 	computeCeilVatTotals,
@@ -1821,7 +1822,8 @@ export const niscServiceOrdersRouter = router({
 				}
 				for (const [orderItemId] of authCodeByItemId) {
 					const item = retryItems.find((row) => row.id === orderItemId);
-					if (!item || !isDomainTransferOrderItem(item)) {
+					const product = item ? oneRelation(item.product) : undefined;
+					if (!item || !isDomainTransferOrderItem({ ...item, product })) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
 							message: "Authorization code can only be updated on a domain transfer item.",
@@ -1829,7 +1831,13 @@ export const niscServiceOrdersRouter = router({
 					}
 				}
 				for (const item of retryItems) {
-					if (!transferItemNeedsNewAuthCode(item, order.failureReason)) continue;
+					if (
+						!transferItemNeedsNewAuthCode(
+							{ ...item, product: oneRelation(item.product) },
+							order.failureReason,
+						)
+					)
+						continue;
 					if (!authCodeByItemId.get(item.id)) {
 						const domain = item.primaryDomain?.trim() || "this domain";
 						throw new TRPCError({

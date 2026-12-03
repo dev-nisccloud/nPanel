@@ -100,7 +100,9 @@ export async function handleCareerCvDownload(c: Context) {
 		const message = error instanceof TRPCError ? error.message : "You do not have access to human resources.";
 		return c.json({ error: message }, 403);
 	}
-	const file = await readCareerApplicationFile(c.req.param("id"));
+	const applicationId = c.req.param("id");
+	if (!applicationId) return c.json({ error: "Application not found." }, 404);
+	const file = await readCareerApplicationFile(applicationId);
 	if (!file) return c.json({ error: "Application not found." }, 404);
 	const downloadName = file.fileName.replace(/["\r\n]/g, "");
 	return new Response(new Uint8Array(file.bytes), {

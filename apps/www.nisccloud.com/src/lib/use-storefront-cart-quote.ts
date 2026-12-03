@@ -21,8 +21,8 @@ export function useStorefrontCartQuote(input: StorefrontCartQuoteRequest | null)
   const [quoteInitialLoading, setQuoteInitialLoading] = React.useState(Boolean(quoteKey));
   const [quoteRefreshing, setQuoteRefreshing] = React.useState(false);
   const [requestKey, setRequestKey] = React.useState(0);
-  const [now, setNow] = React.useState(() => Date.now());
   const hasQuoteRef = React.useRef(false);
+  const refreshedExpiryRef = React.useRef<number | null>(null);
   const inputRef = React.useRef(input);
   inputRef.current = input;
 
@@ -67,16 +67,16 @@ export function useStorefrontCartQuote(input: StorefrontCartQuoteRequest | null)
 
   React.useEffect(() => {
     if (!quote?.quoteExpiresAt) return;
-    const interval = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(interval);
+    const expiresAt = quote.quoteExpiresAt;
+    const delay = expiresAt - Date.now();
+    if (delay <= 0 && refreshedExpiryRef.current === expiresAt) return;
+    if (delay <= 0) refreshedExpiryRef.current = expiresAt;
+    const timer = window.setTimeout(() => setRequestKey((key) => key + 1), Math.max(delay, 0));
+    return () => window.clearTimeout(timer);
   }, [quote?.quoteExpiresAt]);
 
-  const quoteExpiresIn = quote?.quoteExpiresAt
-    ? Math.max(0, quote.quoteExpiresAt - now)
-    : null;
-  const quoteExpired = quoteExpiresIn === 0;
+  const quoteExpired = quote?.quoteExpiresAt != null && quote.quoteExpiresAt <= Date.now();
   const retryQuote = React.useCallback(() => {
-    setNow(Date.now());
     setRequestKey((key) => key + 1);
   }, []);
 
@@ -85,7 +85,6 @@ export function useStorefrontCartQuote(input: StorefrontCartQuoteRequest | null)
     quoteError,
     quoteInitialLoading,
     quoteRefreshing,
-    quoteExpiresIn,
     quoteExpired,
     retryQuote,
   };

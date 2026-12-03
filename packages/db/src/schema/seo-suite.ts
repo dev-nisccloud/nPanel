@@ -403,7 +403,7 @@ export const seoSuiteDomainSnapshot = pgTable(
     pos2_3Count: integer("pos2_3_count"),
     pos4_10Count: integer("pos4_10_count"),
     pos11_20Count: integer("pos11_20_count"),
-    hasData: integer("has_data", { mode: "boolean" }).notNull().default(0),
+    hasData: integer("has_data").notNull().default(0),
     // Ranked keywords and pages stored as arrays
     rankedKeywords: jsonb("ranked_keywords").$type<Array<{
       keyword: string;
@@ -713,7 +713,7 @@ export const seoSuiteToxicLink = pgTable(
     toxicScore: integer("toxic_score"), // 0-100
     reason: text("reason"),
     anchorText: text("anchor_text"),
-    disavowed: integer("disavowed", { mode: "boolean" }).default(0).notNull(),
+    disavowed: integer("disavowed").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -803,8 +803,8 @@ export const seoSuiteRecommendation = pgTable(
     priority: integer("priority"), // calculated score
     actionUrl: text("action_url"),
     metadata: jsonb("metadata"),
-    dismissed: integer("dismissed", { mode: "boolean" }).default(0).notNull(),
-    completed: integer("completed", { mode: "boolean" }).default(0).notNull(),
+    dismissed: integer("dismissed").default(0).notNull(),
+    completed: integer("completed").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -828,7 +828,7 @@ export const seoSuiteAnomaly = pgTable(
     previousValue: integer("previous_value"),
     currentValue: integer("current_value"),
     severity: text("severity"), // critical, warning, info
-    acknowledged: integer("acknowledged", { mode: "boolean" }).default(0).notNull(),
+    acknowledged: integer("acknowledged").default(0).notNull(),
     detectedAt: timestamp("detected_at").defaultNow().notNull(),
   },
   (table) => [
@@ -925,8 +925,8 @@ export const seoSuiteBudgetAlert = pgTable(
     monthlyBudget: doublePrecision("monthly_budget").notNull(),
     currentSpend: doublePrecision("current_spend").default(0).notNull(),
     alertThreshold: doublePrecision("alert_threshold").default(0.8).notNull(), // 80%
-    alertSent: integer("alert_sent", { mode: "boolean" }).default(0).notNull(),
-    enabled: integer("enabled", { mode: "boolean" }).default(1).notNull(),
+    alertSent: integer("alert_sent").default(0).notNull(),
+    enabled: integer("enabled").default(1).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

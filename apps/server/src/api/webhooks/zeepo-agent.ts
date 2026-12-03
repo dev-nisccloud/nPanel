@@ -5,10 +5,7 @@ import { zeepoAgentGeneration } from "@npanel/db/schema";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { billZeepoAgentPredictionById } from "@npanel/api/lib/zeepo-agent-bill-prediction";
 import { buildReplicateInput } from "@npanel/api/lib/replicate-model-input";
-import {
-	persistReplicateOutputToUploadThing,
-	ReplicatePersistError,
-} from "../lib/replicate-uploadthing-persist";
+import { persistReplicateOutputToUploadThing } from "../lib/replicate-uploadthing-persist";
 import { resolveZeepoAgentStoredErrorMessage } from "@npanel/api/lib/zeepo-agent-errors";
 
 export async function handleZeepoAgentWebhook(c: Context) {

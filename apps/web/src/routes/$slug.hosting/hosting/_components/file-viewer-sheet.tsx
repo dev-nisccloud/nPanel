@@ -47,9 +47,10 @@ export function FileViewerSheet({
           port: Number.parseInt(import.meta.env.VITE_PUBLIC_FTP_PORT || "21", 10),
       user: String(ftpLogin),
       password: String(ftpPassword),
-      secure: true,
-      timeout: 30000,
-    };
+          secure: true,
+          timeout: 30000,
+          pleskSubscriptionId: String(hostingData.id),
+        };
       }}
     />
   );

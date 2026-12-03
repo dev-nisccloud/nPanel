@@ -48,6 +48,7 @@ type FormData = z.infer<typeof FormSchema>;
 interface AddSubdomainSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  siteId: number;
   domainName?: string;
   onSuccess?: () => void;
 }
@@ -74,7 +75,7 @@ function localSubdomainName(value: string, parentDomain?: string): string {
   return next.replace(/^\.+|\.+$/g, "");
 }
 
-export function AddSubdomainSheet({ open, onOpenChange, domainName, onSuccess }: AddSubdomainSheetProps) {
+export function AddSubdomainSheet({ open, onOpenChange, siteId, domainName, onSuccess }: AddSubdomainSheetProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const documentRootEdited = React.useRef(false);
 
@@ -152,6 +153,7 @@ export function AddSubdomainSheet({ open, onOpenChange, domainName, onSuccess }:
       const name = localSubdomainName(data.subdomainName, data.parentDomain);
       const documentRoot = data.documentRoot.trim() || defaultDocumentRoot(name, data.parentDomain);
       await createSubdomain.mutateAsync({
+        siteId,
         parent: data.parentDomain,
         name,
         wwwRoot: documentRoot.startsWith("/") ? documentRoot : `/${documentRoot}`,

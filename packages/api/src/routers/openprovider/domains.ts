@@ -21,7 +21,9 @@ import { domainProviderAudienceFromContext } from "../../lib/domain-provider-cop
 import { loadMarginMapCached, retailAmount, withRetailPrices } from "../../lib/domain-retail-pricing";
 import {
   assertCanManageRegistrarDomain,
+  assertCanTransferRegistrarDomain,
   loadOwnedRegistrarDomains,
+  loadTransferableRegistrarDomains,
   ownsDomain,
 } from "../../lib/registrar-access";
 import { userIsAgencyStaff } from "../../lib/domain-transfer-access";
@@ -457,8 +459,10 @@ export const openProviderDomainsRouter = router({
         }
 
         const registrationRequest: OpenProviderDomainRegistrationRequest = {
-          name: input.name,
-          extension: input.extension,
+          domain: {
+            name: input.name,
+            extension: input.extension,
+          },
           period: input.period,
           owner_handle: input.owner_handle,
           admin_handle: input.admin_handle,
@@ -705,6 +709,7 @@ export const openProviderDomainsRouter = router({
       // sees only the domains their own account or teams hold.
       const callerIsStaff = await userIsAgencyStaff(ctx.session.user.id);
       const callerOwned = callerIsStaff ? null : await loadOwnedRegistrarDomains(ctx.session.user.id);
+      const callerCanTransfer = callerIsStaff ? null : await loadTransferableRegistrarDomains(ctx.session.user.id);
       try {
         const client = createOpenProviderClient();
         
@@ -805,7 +810,11 @@ export const openProviderDomainsRouter = router({
             isLocked: domain.is_locked,
             isPrivateWhois: domain.is_private_whois_enabled,
             isDnssecEnabled: domain.is_dnssec_enabled,
-            authCode: domain.auth_code,
+            authCode:
+              callerCanTransfer === null ||
+              ownsDomain(callerCanTransfer, { openProviderId: domain.id, domainName: domainString })
+                ? domain.auth_code
+                : undefined,
             renewalDate: domain.renewal_date,
             // Extended fields from OpenProvider
             resellerId: (domain as any).reseller_id,
@@ -896,6 +905,9 @@ export const openProviderDomainsRouter = router({
     .input(DomainUpdateRequestSchema)
     .mutation(async ({ ctx, input }) => {
       await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+      if (input.is_locked !== undefined) {
+        await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+      }
       const wantsContactChange = Boolean(
         input.owner_handle || input.admin_handle || input.tech_handle || input.billing_handle,
       );
@@ -1084,7 +1096,7 @@ export const openProviderDomainsRouter = router({
       domainId: z.number().min(1, 'Domain ID is required'),
     }))
     .query(async ({ ctx, input }) => {
-      await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+      await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
       try {
         const client = createOpenProviderClient();
         
@@ -1152,7 +1164,7 @@ export const openProviderDomainsRouter = router({
       auth_code_type: z.enum(['external', 'internal']).optional(),
     }))
     .mutation(async ({ ctx, input }) => {
-      await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+      await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
       try {
         const client = createOpenProviderClient();
         

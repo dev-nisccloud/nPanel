@@ -33,6 +33,7 @@ const ftpCredentialsSchema = z.object({
 	password: z.string().min(1, "Password is required"),
 	secure: z.boolean().default(true),
 	timeout: z.number().min(1000).default(30000),
+	pleskSubscriptionId: z.string().min(1),
 });
 
 function transformFtpFileToManagerItem(
@@ -110,6 +111,7 @@ export function useFtpFileManager(
 			ftpCredentials.password,
 			ftpCredentials.secure,
 			ftpCredentials.timeout,
+			ftpCredentials.pleskSubscriptionId,
 		],
 	);
 
@@ -213,6 +215,7 @@ export function useFtpFileManager(
 			ftpCredentials.password,
 			ftpCredentials.secure,
 			ftpCredentials.timeout,
+			ftpCredentials.pleskSubscriptionId,
 		],
 	);
 

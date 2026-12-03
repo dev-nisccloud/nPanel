@@ -1,4 +1,4 @@
-import { request, Agent } from 'undici';
+import { request, Agent, type Dispatcher } from 'undici';
 
 const niscBackupAgent = new Agent({
   connections: 5,
@@ -189,7 +189,6 @@ async function executeNiscBackupRequest<T>(
     body: JSON.stringify(body),
     dispatcher: niscBackupAgent,
     signal: AbortSignal.timeout(60000),
-    maxRedirections: 0,
   });
 
   const responseText = await response.body.text();
@@ -257,7 +256,7 @@ export async function sendNiscBackupRequest<T = any>(
 export interface NiscBackupDownloadFileResult {
   success: boolean;
   statusCode: number;
-  body: ReadableStream | null;
+  body: Dispatcher.ResponseData["body"] | null;
   filename?: string;
   contentType?: string;
   contentLength?: number;
@@ -293,7 +292,6 @@ export async function fetchNiscBackupDownloadArchive(
         headers: { Cookie: `PLESKSESSID=${sessionId}` },
         dispatcher: niscBackupAgent,
         signal: AbortSignal.timeout(600000),
-        maxRedirections: 0,
       });
     };
 

@@ -12,7 +12,6 @@
  * - Return flat objects (no nested structures in UI)
  */
 
-import type { z } from "zod";
 
 /* ------------------------------------------------------------------ */
 /*  Domain Overview Types                                              */
@@ -528,7 +527,6 @@ export function mapRankCheckResults(rawItems: any[]): RankCheckResult[] {
  * Transform raw audit page item to clean result
  */
 export function mapAuditPage(rawItem: any): AuditPageItem {
-  const onPageInfo = rawItem?.onpage_score;
   const meta = rawItem?.meta;
   const checks = rawItem?.checks;
 

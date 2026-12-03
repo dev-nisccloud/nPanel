@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { MpesaPaymentFields } from "./MpesaPaymentFields.tsx";
-import { JengaCardPaymentFields } from "./JengaCardPaymentFields.tsx";
 import {
   MpesaPayButton,
   PaymentMethodAccordion,
@@ -24,13 +23,12 @@ import {
 import {
   formatMpesaPhone,
   generateAccountReference,
+  getPaystackAvailability,
   getStorefrontJengaPaymentStatus,
   getStorefrontPaystackPaymentStatus,
-  initiateStorefrontJengaCheckout,
   initiateStorefrontPaystackCheckout,
   initiateStorefrontStkPush,
   queryStorefrontStkPush,
-  submitJengaPaymentForm,
   type StorefrontCartQuoteRequest,
   type StorefrontJengaCustomer,
 } from "@/lib/storefront-checkout-api.ts";
@@ -50,24 +48,6 @@ function formatMoney(amount: number, currency: "KES" | "USD") {
     minimumFractionDigits: currency === "KES" ? 0 : 2,
     maximumFractionDigits: currency === "KES" ? 0 : 2,
   }).format(amount);
-}
-
-function validateJengaCustomer(
-  customer: StorefrontJengaCustomer,
-): Partial<Record<keyof StorefrontJengaCustomer, string>> {
-  const errors: Partial<Record<keyof StorefrontJengaCustomer, string>> = {};
-  if (!customer.customerFirstName.trim()) errors.customerFirstName = "Required";
-  if (!customer.customerLastName.trim()) errors.customerLastName = "Required";
-  if (!customer.customerEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.customerEmail)) {
-    errors.customerEmail = "Valid email required";
-  }
-  if (customer.customerPhone.replace(/\D/g, "").length < 10) {
-    errors.customerPhone = "Valid phone required";
-  }
-  if (!customer.customerAddress.trim()) errors.customerAddress = "Required";
-  if (!customer.customerPostalCodeZip.trim()) errors.customerPostalCodeZip = "Required";
-  if (!/^[A-Z]{2}$/.test(customer.countryCode)) errors.countryCode = "Use KE etc.";
-  return errors;
 }
 
 interface StorefrontPaymentDialogProps {
@@ -108,18 +88,7 @@ export function StorefrontPaymentDialog({
   const [isPolling, setIsPolling] = React.useState(false);
   const [termsAccepted, setTermsAccepted] = React.useState(false);
   const [termsError, setTermsError] = React.useState(false);
-  const [jengaCustomer, setJengaCustomer] = React.useState<StorefrontJengaCustomer>({
-    customerFirstName: "",
-    customerLastName: "",
-    customerEmail: "",
-    customerPhone: defaultPhone,
-    customerAddress: "",
-    customerPostalCodeZip: "",
-    countryCode: "KE",
-  });
-  const [jengaErrors, setJengaErrors] = React.useState<
-    Partial<Record<keyof StorefrontJengaCustomer, string>>
-  >({});
+  const [cardEnabled, setCardEnabled] = React.useState(false);
   const pollingIntervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const pollingQuickRetryRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const terminalStateDetectedRef = React.useRef(false);
@@ -146,21 +115,26 @@ export function StorefrontPaymentDialog({
       setPaymentMethod(currency === "USD" ? "paystack" : "mpesa");
       terminalStateDetectedRef.current = false;
       pollAttemptsRef.current = 0;
-      setJengaCustomer({
-        customerFirstName: customerPrefill?.customerFirstName || "",
-        customerLastName: customerPrefill?.customerLastName || "",
-        customerEmail: customerPrefill?.customerEmail || "",
-        customerPhone: customerPrefill?.customerPhone || defaultPhone,
-        customerAddress: customerPrefill?.customerAddress || "",
-        customerPostalCodeZip: customerPrefill?.customerPostalCodeZip || "",
-        countryCode: customerPrefill?.countryCode || "KE",
-      });
-      setJengaErrors({});
     }
     return () => {
       stopPolling();
     };
-  }, [open, defaultPhone, customerPrefill, stopPolling, currency]);
+  }, [open, defaultPhone, stopPolling, currency]);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    void getPaystackAvailability()
+      .then((availability) => {
+        if (cancelled) return;
+        setCardEnabled(currency === "USD" ? availability.usdEnabled : availability.kesEnabled);
+      })
+      .catch(() => {
+        if (!cancelled) setCardEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currency]);
 
   const handlePaymentFailure = React.useCallback(
     (msg: string) => {
@@ -319,55 +293,10 @@ export function StorefrontPaymentDialog({
     }
   };
 
-  const handleCardPay = async () => {
-    setPaymentError(null);
-    if (!requireTerms()) return;
-    const errors = validateJengaCustomer(jengaCustomer);
-    setJengaErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      toast.error("Please complete billing details for card payment");
-      return;
-    }
-
-    setPhase("redirecting");
-    try {
-      const res = await initiateStorefrontJengaCheckout({
-        storefrontToken,
-        cart,
-        quoteToken,
-        customer: {
-          ...jengaCustomer,
-          customerPhone: formatMpesaPhone(jengaCustomer.customerPhone),
-        },
-        returnOrigin: window.location.origin,
-        returnPath: `${window.location.pathname || "/cart"}`,
-      });
-      // Persist token/ref so return from Jenga can resume order creation
-      sessionStorage.setItem(
-        "storefront_jenga_checkout",
-        JSON.stringify({
-          storefrontToken,
-          orderReference: res.orderReference,
-          cart,
-          quoteToken,
-        }),
-      );
-      trackEvent("payment_initiated", { method: "card" });
-      submitJengaPaymentForm(res.checkoutUrl, res.paymentData);
-    } catch (err) {
-      setPhase("form");
-      const msg = err instanceof Error ? err.message : "Failed to start card payment.";
-      setPaymentError(msg);
-      toast.error(msg);
-      trackEvent("checkout_failure", { method: "card", stage: "initiation" });
-    }
-  };
-
   const handlePaystackPay = async () => {
     setPaymentError(null);
     if (!requireTerms()) return;
-    const email =
-      customerPrefill?.customerEmail?.trim() || jengaCustomer.customerEmail.trim();
+    const email = customerPrefill?.customerEmail?.trim() || "";
     if (!email) {
       setPaymentError("A billing email is required for secure card checkout.");
       return;
@@ -598,52 +527,19 @@ export function StorefrontPaymentDialog({
             </PaymentMethodOption>
             )}
 
-            {currency === "KES" && (
-            <PaymentMethodOption
-              value="card"
-              trigger={
-                <PaymentMethodTrigger
-                  icon={<CreditCard className="h-7 w-7 text-foreground" />}
-                  title="Card"
-                  description="Pay securely with Visa, Mastercard and more"
-                />
-              }
-            >
-              <PaymentMethodContent>
-                {phase === "redirecting" && paymentMethod === "card" ? (
-                  <div className="py-8 flex flex-col items-center text-center">
-                    <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-                    <p className="text-sm font-medium text-foreground">
-                      Redirecting to secure card payment…
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <JengaCardPaymentFields
-                      value={jengaCustomer}
-                      onChange={setJengaCustomer}
-                      errors={jengaErrors}
-                      disabled={isWaiting}
-                    />
-                    <div className="flex justify-end pt-1">
-                      <Button onClick={() => void handleCardPay()} className="min-h-11 w-full sm:w-auto sm:min-w-[180px]">
-                        Pay {formatMoney(totalAmount, currency)} by card
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </PaymentMethodContent>
-            </PaymentMethodOption>
-            )}
-
-            {currency === "USD" && (
+            {/* Jenga card checkout is not in use. Card payments use Paystack for KES and USD. */}
+            {cardEnabled && (
               <PaymentMethodOption
                 value="paystack"
                 trigger={
                   <PaymentMethodTrigger
                     icon={<CreditCard className="h-7 w-7 text-foreground" />}
-                    title="Secure card"
-                    description="Pay in USD with Paystack Checkout"
+                    title="Card"
+                    description={
+                      currency === "USD"
+                        ? "Pay in USD with Paystack Checkout"
+                        : "Pay in KES with Paystack Checkout"
+                    }
                   />
                 }
               >
@@ -666,9 +562,9 @@ export function StorefrontPaymentDialog({
                       <div className="flex justify-end">
                         <Button
                           onClick={() => void handlePaystackPay()}
-                          className="min-w-[160px]"
+                          className="min-h-11 w-full sm:w-auto sm:min-w-[180px]"
                         >
-                          Pay {formatMoney(totalAmount, "USD")}
+                          Pay {formatMoney(totalAmount, currency)}
                         </Button>
                       </div>
                     </div>

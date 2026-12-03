@@ -21,6 +21,7 @@ import {
 	teamHivelocityAccessSchema,
 } from "./team-hivelocity-access";
 import { getRedisClient } from "../../lib/redis";
+import { assertVpsSshAccess, type VpsSshTicketClaims } from "../../lib/vps-ssh-session";
 import { getCachedHivelocityFacilities, getCachedHivelocityInventory } from "../../lib/hivelocity-inventory-cache";
 import { normalizeVpsPasswordResetRequestResult } from "../../lib/hivelocity-vps-password-reset";
 import {
@@ -237,7 +238,7 @@ async function fetchHivelocityResourcesForList(
 	};
 }
 
-function resourceRowDeviceId(r: HivelocityAnyResource): number | null {
+function resourceRowDeviceId(r: object): number | null {
 	const id = Number((r as any).deviceId ?? (r as any).id);
 	return Number.isFinite(id) && id > 0 ? id : null;
 }
@@ -257,7 +258,7 @@ function applyHivelocityResourceListFilters(
 	if (facilityCode) {
 		all = all.filter((r) => {
 			if (r.resourceType === "vps" && !("location" in r)) {
-				return (r.facilityCode ?? "").toLowerCase() === facilityCode.toLowerCase();
+				return String((r as { facilityCode?: unknown }).facilityCode ?? "").toLowerCase() === facilityCode.toLowerCase();
 			}
 			const loc = (r as any).location as any;
 			const code = loc?.facility || loc?.facilityCode || loc?.code || (r as any).facilityCode || "";
@@ -276,7 +277,7 @@ function applyHivelocityResourceListFilters(
 			if (r.resourceType === "vps" && !("location" in r)) {
 				common.push((r as HivelocityVps).osName ?? "");
 				common.push((r as HivelocityVps).facilityCode ?? "");
-				common.push(r.id ?? "");
+				common.push(String(r.id ?? ""));
 				common.push(String((r as HivelocityVps).deviceId ?? ""));
 			} else {
 				const d = r as HivelocityDeviceDump;
@@ -1037,7 +1038,12 @@ export const hivelocityRouter = router({
 			const filterMs = Date.now() - filterStart;
 
 			const paginateStart = Date.now();
-			let { items, total, nextCursor, counts } = paginateHivelocityResourceList(all, limit, cursor);
+			const paged = paginateHivelocityResourceList(all, limit, cursor);
+			const { total, nextCursor, counts } = paged;
+			// Suspended devices are swapped for a redacted row for customers, so the list holds both shapes.
+			let items: Array<
+				(typeof paged.items)[number] | ReturnType<typeof redactSuspendedHivelocityResourceForCustomer>
+			> = paged.items;
 			const paginateMs = Date.now() - paginateStart;
 
 			if (!isAgencyUserRole(session.user.role)) {
@@ -1284,7 +1290,7 @@ export const hivelocityRouter = router({
 				const redis = getRedisClient();
 				if (redis) {
 					let targetStatus = "ON";
-					if (apiAction === "shutdown" || apiAction === "off") targetStatus = "OFF";
+					if (apiAction === "shutdown") targetStatus = "OFF";
 					
 					await redis.setex(
 						VPS_POWER_ACTION_KEY(input.deviceId),
@@ -1857,15 +1863,30 @@ export const hivelocityRouter = router({
 		}),
 
 	/**
-	 * Private: Get a short-lived ticket for authenticating cross-origin WebSockets.
+	 * Short-lived ticket for the VPS SSH websocket.
+	 * The ticket is bound to one device the caller is allowed to open.
 	 */
-	getWsTicket: hivelocityProcedure.mutation(async ({ ctx }) => {
-		const redis = getRedisClient();
-		if (!redis) throw new Error("Redis required for WS tickets");
-		const ticket = crypto.randomUUID();
-		await redis.setex(`ws-ticket:${ticket}`, 60, ctx.session.user.id);
-		return { ticket };
-	}),
+	getWsTicket: hivelocityProcedure
+		.input(z.object({ deviceId: z.number().int().positive() }).and(teamHivelocityAccessSchema))
+		.mutation(async ({ ctx, input }) => {
+			const session = ctx.session;
+			if (!session?.user?.id) {
+				throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+			}
+			const redis = getRedisClient();
+			if (!redis) throw new Error("Redis required for WS tickets");
+			const claims: VpsSshTicketClaims = {
+				userId: session.user.id,
+				role: session.user.role ?? null,
+				deviceId: input.deviceId,
+				teamSlug: input.teamSlug,
+				teamResourceCategory: input.teamResourceCategory,
+			};
+			await assertVpsSshAccess(claims);
+			const ticket = crypto.randomUUID();
+			await redis.setex(`ws-ticket:${ticket}`, 60, JSON.stringify(claims));
+			return { ticket };
+		}),
 });
 
 

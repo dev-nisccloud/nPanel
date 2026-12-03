@@ -11,10 +11,12 @@ import { randomUUID } from "node:crypto";
 
 import { db } from "@npanel/db";
 import { niscOrder, niscOrderItem } from "@npanel/db/schema/nisc-orders";
+import type { niscProduct, niscProductPlan } from "@npanel/db/schema/products";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { niscClientSubscription } from "@npanel/db/schema/products";
 import { team } from "@npanel/db/schema/teams";
 import { niscLog } from "./nisc-order-logger";
+import type { ManualRegistrantDetails } from "./openprovider-nisc";
 import { provisionInitialUsageCreditsForSubscription } from "./subscription-usage-provisioning";
 import {
 	isZeepoAiAgentProduct,
@@ -100,6 +102,17 @@ function getDomainProvider(domain: string | null): "kenic" | "openprovider" {
 
 /** Stale PROCESSING claims older than this may be reclaimed by another worker. */
 const STALE_PROCESSING_MS = 15 * 60 * 1000;
+
+/**
+ * Drizzle types this relational load as a string index. The query selects the
+ * order item row plus product, plan and domain subscription, which is what
+ * provisioning reads.
+ */
+type LoadedProcessorItem = typeof niscOrderItem.$inferSelect & {
+	product: typeof niscProduct.$inferSelect;
+	productPlan: typeof niscProductPlan.$inferSelect | null;
+	domainSubscription: typeof niscClientSubscription.$inferSelect | null;
+};
 
 export type ProcessNiscOrderResult =
 	| { ok: true; status: "COMPLETED" | "PARTIAL" | "PROCESSING"; failureReason?: string }
@@ -197,7 +210,8 @@ export async function processNiscOrder(niscOrderId: string): Promise<ProcessNisc
 	let hasPendingVerification = false;
 	const failureReasons: string[] = [];
 
-	for (const item of order.orderItems) {
+	for (const rawItem of order.orderItems) {
+		const item = rawItem as LoadedProcessorItem;
 		const rawServiceType = item.product.serviceType;
 		const serviceType = resolveItemServiceType(rawServiceType, item);
 		if (rawServiceType !== serviceType) {
@@ -1602,7 +1616,7 @@ async function processOpenProviderTransferOrderItem(
 			nameServers,
 			period: resolveDomainRegistrationPeriodYears(item.billingCycle, item.metadata),
 			metadata: item.metadata,
-			manualDetails: metadata?.manualRegistrantDetails,
+			manualDetails: metadata?.manualRegistrantDetails as ManualRegistrantDetails | undefined,
 			domainTransferRequestId: metadata?.domainTransferRequestId,
 			orderCreatedAt: order.createdAt,
 		});
@@ -1625,7 +1639,14 @@ async function processOpenProviderTransferOrderItem(
 }
 
 async function processOpenProviderOrderItem(
-	order: { teamId: string | null; userId: string | null; createdBy: string | null; id: string; currency: string },
+	order: {
+		teamId: string | null;
+		userId: string | null;
+		createdBy: string | null;
+		id: string;
+		currency: string;
+		createdAt: Date;
+	},
 	item: {
 		id: string;
 		productId: string;
@@ -1693,7 +1714,7 @@ async function processOpenProviderOrderItem(
 			nameServers,
 			period: resolveDomainRegistrationPeriodYears(item.billingCycle, item.metadata),
 			metadata: item.metadata,
-			manualDetails: metadata?.manualRegistrantDetails,
+			manualDetails: metadata?.manualRegistrantDetails as ManualRegistrantDetails | undefined,
 		});
 		if (result.subscriptionId) {
 			return {

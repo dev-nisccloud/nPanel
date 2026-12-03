@@ -266,14 +266,9 @@ function assertTeamHasGa4Subscription(scope: SeoTeamScope, ga4PropertyId: string
 }
 
 function filterManageableSitesForTeam(
-  mapped: Array<{
-    siteUrl: string;
-    permissionLevel: string | null;
-    ga4PropertyId: string | null;
-    ga4DisplayName: string | null;
-  }>,
+  mapped: ManageableSite[],
   resources: TeamSeoSubscriptionResources,
-) {
+): ManageableSite[] {
   const { gscKeys, ga4PropertyIds } = resources;
   return mapped
     .filter((row) => gscKeys.has(normalizeUrl(row.siteUrl)))
@@ -349,7 +344,6 @@ export const seoReportsRouter = router({
 
         // Process GA4 Results if successful
         let ga4Current: any[] = [];
-        let ga4Prev: any[] = [];
         let ga4Pages: any[] = [];
 
         let ga4CurrentTotalsResponse: Awaited<ReturnType<GoogleAnalyticsClient['getOrganicPeriodTotals']>> | undefined;
@@ -357,7 +351,6 @@ export const seoReportsRouter = router({
 
         if (ga4Results) {
           if (ga4Results[0].status === 'fulfilled') ga4Current = (ga4Results[0] as any).value?.rows || [];
-          if (ga4Results[1].status === 'fulfilled') ga4Prev = (ga4Results[1] as any).value?.rows || [];
           if (ga4Results[2].status === 'fulfilled') {
             ga4CurrentTotalsResponse = (ga4Results[2] as any).value;
           }
@@ -664,7 +657,16 @@ export const seoReportsRouter = router({
       ) => (scope.mode === "open" ? mapped : filterManageableSitesForTeam(mapped, scope.resources));
 
       const cachedDirectory = googleSiteDirectoryCache.get("directory");
-      if (cachedDirectory) return applyTeamFilter(cachedDirectory);
+      if (cachedDirectory) {
+        return applyTeamFilter(
+          cachedDirectory.map((site) => ({
+            siteUrl: site.siteUrl,
+            permissionLevel: site.permissionLevel ?? null,
+            ga4PropertyId: site.ga4PropertyId ?? null,
+            ga4DisplayName: site.ga4DisplayName ?? null,
+          })),
+        );
+      }
 
       try {
         const gsc = new GoogleSearchConsoleClient();
@@ -686,12 +688,13 @@ export const seoReportsRouter = router({
             return normalizeUrl(p.defaultUrl) === normalizedSiteUrl;
           });
 
-          return {
+          const site: ManageableSite = {
             siteUrl: s.siteUrl || "",
             permissionLevel: s.permissionLevel || null,
             ga4PropertyId: matchedGa4?.propertyId || null,
-            ga4DisplayName: matchedGa4?.displayName || null
+            ga4DisplayName: matchedGa4?.displayName || null,
           };
+          return site;
         });
 
         googleSiteDirectoryCache.set("directory", mapped);
@@ -792,7 +795,7 @@ export const seoReportsRouter = router({
         const ga4 = new GoogleAnalyticsClient();
         const prevPeriod = getPreviousPeriod(input.from, input.to);
 
-        const [ga4Current, ga4Prev, ga4CurrentTotals, ga4PrevTotals, ga4Pages, ga4Countries, ga4Devices] =
+        const [ga4Current, , ga4CurrentTotals, ga4PrevTotals, ga4Pages, ga4Countries, ga4Devices] =
           await Promise.all([
             ga4.getOrganicPerformance(input.ga4PropertyId, input.from, input.to),
             ga4.getOrganicPerformance(input.ga4PropertyId, prevPeriod.from, prevPeriod.to),
@@ -804,7 +807,6 @@ export const seoReportsRouter = router({
           ]);
 
         const ga4CurrentRows = ga4Current?.rows ?? [];
-        const ga4PrevRows = ga4Prev?.rows ?? [];
         const currentGa4Summary = ga4OrganicSummaryFromRunReportResponse(ga4CurrentTotals);
         const prevGa4Summary = ga4OrganicSummaryFromRunReportResponse(ga4PrevTotals);
 

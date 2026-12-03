@@ -30,6 +30,7 @@ import { ensurePleskIntegration, provisionToPlesk } from "../lib/plesk-integrati
 import { buildInvoiceKraInsertFields } from "../lib/invoice-kra-db-fields";
 import { COMPANY_LOGO_URL } from "../lib/company-branding";
 
+import { oneRelation } from "@npanel/db/one-relation";
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DbLike = typeof db | DbTransaction;
 
@@ -487,13 +488,13 @@ export const ordersRouter = router({
 					metadata: order.metadata,
 					createdAt: order.createdAt,
 					updatedAt: order.updatedAt,
-					team: order.team || undefined,
+					team: order.team ? oneRelation(order.team) : undefined,
 					hostingSubscription: order.hostingSubscription
 						? {
-								id: order.hostingSubscription.id,
-								pleskName: order.hostingSubscription.pleskName,
-								status: order.hostingSubscription.status.toString(), // Convert enum to string
-								primaryDomain: order.hostingSubscription.primaryDomain,
+								id: oneRelation(order.hostingSubscription).id,
+								pleskName: oneRelation(order.hostingSubscription).pleskName,
+								status: oneRelation(order.hostingSubscription).status.toString(), // Convert enum to string
+								primaryDomain: oneRelation(order.hostingSubscription).primaryDomain,
 							}
 						: undefined,
 					orderItems: order.orderItems?.map((item) => ({
@@ -765,13 +766,13 @@ export const ordersRouter = router({
 				metadata: order.metadata,
 				createdAt: order.createdAt,
 				updatedAt: order.updatedAt,
-				team: order.team || undefined,
+				team: order.team ? oneRelation(order.team) : undefined,
 				hostingSubscription: order.hostingSubscription
 					? {
-							id: order.hostingSubscription.id,
-							pleskName: order.hostingSubscription.pleskName,
-							status: order.hostingSubscription.status.toString(), // Convert enum to string
-							primaryDomain: order.hostingSubscription.primaryDomain,
+							id: oneRelation(order.hostingSubscription).id,
+							pleskName: oneRelation(order.hostingSubscription).pleskName,
+							status: oneRelation(order.hostingSubscription).status.toString(), // Convert enum to string
+							primaryDomain: oneRelation(order.hostingSubscription).primaryDomain,
 						}
 					: undefined,
 				orderItems: order.orderItems?.map((item) => ({
@@ -1327,6 +1328,7 @@ export const ordersRouter = router({
 					success: true,
 					order: {
 						...result.order,
+						team: oneRelation(result.order.team),
 						domainId: result.order.domainId ?? null,
 						type: result.order.type as z.infer<typeof orderTypeSchema>,
 						status: result.order.status as z.infer<typeof orderStatusSchema>,
@@ -2401,8 +2403,8 @@ export const ordersRouter = router({
 
 				// Build detailed order item statuses for frontend toasts
 				const orderItemStatuses = orderItemsForStatus.map((item) => ({
-					planName: item.niscServicePlan?.name || "Unknown",
-					planType: item.niscServicePlan?.planType || "Unknown",
+					planName: oneRelation(item.niscServicePlan)?.name || "Unknown",
+					planType: oneRelation(item.niscServicePlan)?.planType || "Unknown",
 					status: item.status as z.infer<typeof orderItemStatusSchema>,
 					provisioningError: item.provisioningError,
 					domainName: item.domainName,
@@ -2412,6 +2414,7 @@ export const ordersRouter = router({
 					success: true,
 					order: {
 						...result.order,
+						team: oneRelation(result.order.team),
 						domainId: result.order.domainId ?? null,
 						type: result.order.type as z.infer<typeof orderTypeSchema>,
 						status: result.order.status as z.infer<typeof orderStatusSchema>,
@@ -2520,7 +2523,7 @@ export const ordersRouter = router({
 					orderType: order.type,
 					orderStatus: order.status,
 					teamId: order.teamId,
-					teamName: order.team?.name,
+					teamName: oneRelation(order.team)?.name,
 				},
 				createdAt: now,
 			});
@@ -2537,7 +2540,7 @@ export const ordersRouter = router({
 					orderType: order.type,
 					orderStatus: order.status,
 					teamId: order.teamId,
-					teamName: order.team?.name,
+					teamName: oneRelation(order.team)?.name,
 					deletedBy: session.user.id,
 					deletedByEmail: session.user.email,
 					hostingSubscriptionId: order.hostingSubscriptionId,
@@ -2587,7 +2590,7 @@ export const ordersRouter = router({
 						orderType: order.type,
 						orderStatus: order.status,
 						teamId: order.teamId,
-						teamName: order.team?.name,
+						teamName: oneRelation(order.team)?.name,
 						deletedBy: session.user!.id,
 						deletedByEmail: session.user!.email,
 						hostingSubscriptionId: order.hostingSubscriptionId,

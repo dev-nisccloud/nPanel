@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { Alert, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type Alert, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   extractList,
@@ -20,8 +20,7 @@ export const niscBackupAlertsRouter = router({
       );
       const alerts = sortByDateDesc(
         extractList(data, ["alerts", "items"]) as Alert[],
-        (alert) => (alert as Record<string, unknown>).created
-          ?? (alert as Record<string, unknown>).date,
+        (alert) => alert.created ?? alert.date,
       );
       return { alerts, total: alerts.length };
     }),

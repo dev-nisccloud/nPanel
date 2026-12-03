@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { AccountFilter, AccountFilterGroup, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type AccountFilter, type AccountFilterGroup, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 

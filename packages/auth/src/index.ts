@@ -302,7 +302,11 @@ export const auth = betterAuth<BetterAuthOptions>({
             });
           }
 
-          const actorId = session.impersonatedBy!;
+          const actorId =
+            "impersonatedBy" in session && typeof session.impersonatedBy === "string"
+              ? session.impersonatedBy
+              : "";
+          if (!actorId) return;
           const targetId = session.userId;
 
           const [actor] = await db
@@ -606,6 +610,31 @@ export const auth = betterAuth<BetterAuthOptions>({
 
         const sessionId = ctx.context.session?.session?.id;
         if (typeof sessionId === "string" && sessionId.length > 0) {
+          const sessionUserId =
+            sessionUser && typeof (sessionUser as { id?: unknown }).id === "string"
+              ? (sessionUser as { id: string }).id
+              : null;
+          if (sessionUserId) {
+            const [accountRow] = await db
+              .select({ status: user.status })
+              .from(user)
+              .where(eq(user.id, sessionUserId))
+              .limit(1);
+            if (!accountRow || accountRow.status !== "ACTIVE") {
+              await db.delete(session).where(eq(session.id, sessionId));
+              await invalidateSessionCache(sessionId);
+              ctx.context.session = null;
+              const returned = ctx.context.returned as
+                | { session?: unknown; user?: unknown }
+                | undefined;
+              if (returned && typeof returned === "object") {
+                returned.session = null;
+                returned.user = null;
+              }
+              return;
+            }
+          }
+
           const requestUa = ctx.headers?.get("user-agent") ?? null;
           const requestIp = resolveRequestIp(ctx.headers);
           const softFail =
@@ -1188,7 +1217,7 @@ export const auth = betterAuth<BetterAuthOptions>({
     enabled: true,
     // No session until the address is confirmed, for customers and staff alike.
     requireEmailVerification: true,
-    sendResetPassword: async ({ user: u, url, token }) => {
+    sendResetPassword: async ({ user: u, token }) => {
       void (async () => {
         try {
           await db.insert(userActivityLog).values({
@@ -1325,7 +1354,7 @@ export const auth = betterAuth<BetterAuthOptions>({
     },
   },
   emailVerification: {
-    sendVerificationEmail: async ({ user: u, url, token }) => {
+    sendVerificationEmail: async ({ user: u, token }) => {
       void (async () => {
         const tokenPayload = peekEmailVerificationToken(token);
         const isEmailChangeVerification =

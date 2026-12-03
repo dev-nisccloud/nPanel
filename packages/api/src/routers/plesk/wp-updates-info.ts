@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 
 async function getWpUpdatesInfo(installationId: number) {
   const installationEndpoint = `/v1/installations/${installationId}`;
@@ -37,7 +38,7 @@ async function getWpUpdatesInfo(installationId: number) {
 }
 
 export const wpUpdatesInfoRouter = router({
-  get: protectedProcedure
+  get: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const data = await getWpUpdatesInfo(input.installationId);

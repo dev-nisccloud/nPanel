@@ -238,6 +238,7 @@ function FileManagerContent({
       password: String(ftpPassword),
       secure: true,
       timeout: 30000,
+      pleskSubscriptionId: String(hostingData.id),
     };
   }, [hostingData]);
 
@@ -966,6 +967,7 @@ function FileManagerContent({
             password: ftpCredentials.password,
             secure: true,
             timeout: 30000,
+            pleskSubscriptionId: String(hostingData.id),
           })}
         />
       )}

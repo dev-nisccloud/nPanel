@@ -59,6 +59,7 @@ export type HostingFtpCredentials = {
   password: string;
   secure: boolean;
   timeout: number;
+  pleskSubscriptionId: string;
 };
 
 function getExtension(file: HostingFileViewerFile): string {

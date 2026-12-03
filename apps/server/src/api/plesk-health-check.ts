@@ -1,6 +1,5 @@
 import { Context } from "hono";
 import { appRouter } from "@npanel/api/routers/index";
-import { auth } from "@npanel/auth";
 import { createContext, t } from "@npanel/api";
 
 const appCaller = t.createCallerFactory(appRouter);

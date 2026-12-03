@@ -1,10 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import type { Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createContext } from "@npanel/api";
 import { createPhpMyAdminSsoRedirect } from "@npanel/api/lib/plesk/phpmyadmin-sso";
 import { bootstrapPhpMyAdminEmbed } from "./hosting-phpmyadmin-proxy";
 
-function httpStatusForTrpc(error: TRPCError): number {
+function httpStatusForTrpc(error: TRPCError): ContentfulStatusCode {
   switch (error.code) {
     case "UNAUTHORIZED":
       return 401;

@@ -154,7 +154,11 @@ export async function receiveFtpUpload(
 				callback(null, chunk);
 			},
 		});
-		await pipeline(Readable.fromWeb(body), limit, createWriteStream(tempFile));
+		await pipeline(
+			Readable.fromWeb(body as unknown as import("node:stream/web").ReadableStream<Uint8Array>),
+			limit,
+			createWriteStream(tempFile),
+		);
 		if (seen !== ticket.maxBytes) {
 			throw new FtpTransferError(
 				400,
@@ -286,6 +290,7 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 	let zipfile: ZipFile | null = null;
 	try {
 		client = await connectFtp(ticket.credentials);
+		const ftp = client;
 		let zipSize: number | undefined;
 		try {
 			zipSize = await client.size(zipPath);
@@ -369,7 +374,7 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 			let names = existingNames.get(parent);
 			if (!names) {
 				try {
-					const entries = await client.list(parent);
+					const entries = await ftp.list(parent);
 					names = new Set(entries.filter((entry) => !entry.isDirectory).map((entry) => entry.name));
 				} catch {
 					names = new Set();
@@ -389,7 +394,7 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 					noteFailure(remoteFile);
 					continue;
 				}
-				await uploadZipEntry(client, zipfile, item.entry, remoteFile, maxBytes);
+				await uploadZipEntry(ftp, zipfile, item.entry, remoteFile, maxBytes);
 				extractedCount += 1;
 			} catch (error) {
 				if (error instanceof FtpTransferError) throw error;

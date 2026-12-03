@@ -23,6 +23,17 @@ import {
 	loadAgencyAccess,
 } from "../lib/agency-permissions/assert";
 
+function definedAccessMap(
+	permissions: Partial<Record<string, "read" | "write">>,
+): Record<string, "read" | "write"> {
+	const out: Record<string, "read" | "write"> = {};
+	for (const [key, access] of Object.entries(permissions)) {
+		if (access === "read" || access === "write") out[key] = access;
+	}
+	return out;
+}
+
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS – independent from database schema (including enums)
 // ============================================================================
@@ -296,7 +307,9 @@ export const agencyRbacRouter = router({
 					access: rp.access,
 				})),
 			);
-			const grantList = Object.entries(grants).map(([key, access]) => ({ key, access }));
+			const grantList = Object.entries(grants).flatMap(([key, access]) =>
+				access ? [{ key, access }] : [],
+			);
 
 			return {
 				id: role.id,
@@ -441,7 +454,7 @@ export const agencyRbacRouter = router({
 			}
 
 			const grants = grantsFromStoredRole(
-				userRes.agencyRole?.permissions.map((row) => ({
+				oneRelation(userRes.agencyRole)?.permissions.map((row) => ({
 					key: row.permission.key,
 					access: row.access,
 				})) ?? [],
@@ -453,7 +466,9 @@ export const agencyRbacRouter = router({
 				email: userRes.email,
 				role: userRes.role,
 				unrestricted: userRes.role === "AGENCY_SUPER_ADMIN" || !userRes.agencyRole,
-				grants: Object.entries(grants).map(([key, access]) => ({ key, access })),
+				grants: Object.entries(grants).flatMap(([key, access]) =>
+					access ? [{ key, access }] : [],
+				),
 			};
 		}),
 
@@ -544,7 +559,7 @@ export const agencyRbacRouter = router({
 			unrestricted: access.unrestricted,
 			roleId: access.agencyRoleId,
 			roleName: access.agencyRoleName,
-			permissions: access.permissions,
+			permissions: definedAccessMap(access.permissions),
 		};
 	}),
 

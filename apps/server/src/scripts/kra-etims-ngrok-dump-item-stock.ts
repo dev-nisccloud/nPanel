@@ -1,3 +1,4 @@
+export {};
 const BASE = (process.env.ETIMS_CERT_NGROK_URL ?? "https://ffe3-197-232-51-43.ngrok-free.app").replace(/\/$/, "");
 
 async function raw(method: string, procedure: string, input?: unknown) {

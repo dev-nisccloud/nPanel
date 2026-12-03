@@ -437,7 +437,6 @@ export default function CartPage() {
     quoteError,
     quoteInitialLoading,
     quoteRefreshing,
-    quoteExpiresIn,
     quoteExpired,
     retryQuote,
   } = useStorefrontCartQuote(cartQuoteRequest);
@@ -731,7 +730,7 @@ export default function CartPage() {
   const quoteSummaryLoading = quoteRefreshing;
 
   const canContinueStep1 = React.useMemo(() => {
-    if (quoteInitialLoading || !quote || quoteSummaryLoading || quoteExpired) return false;
+    if (quoteInitialLoading || !quote || quoteSummaryLoading) return false;
     if (quoteError) return false;
     if (isDomainTransfer && !transferAuthCode.trim()) return false;
     if (selectedDomain?.isTransfer && !transferAuthCode.trim()) return false;
@@ -747,7 +746,6 @@ export default function CartPage() {
     quote,
     quoteError,
     quoteSummaryLoading,
-    quoteExpired,
     isDomainTransfer,
     transferAuthCode,
     selectedDomain,
@@ -1388,7 +1386,6 @@ export default function CartPage() {
               serverComponents={serverComponents}
               continueDisabled={
                 (step === 1 && !canContinueStep1) ||
-                quoteExpired ||
                 (step === 2 && checkoutIdentity.status === "loading")
               }
               authoritativeTotals={
@@ -1403,10 +1400,6 @@ export default function CartPage() {
               quoteSummaryLoading={quoteSummaryLoading}
               currency={currency as "KES" | "USD"}
               kesToDisplayRate={quote?.fxRate ?? 1}
-              quoteExpiresAt={quote?.quoteExpiresAt}
-              quoteExpiresIn={quoteExpiresIn}
-              quoteExpired={quoteExpired}
-              onRefreshQuote={retryQuote}
               taxRate={quote?.taxRate}
             />
           </div>
@@ -1433,7 +1426,6 @@ export default function CartPage() {
               isSubmitting ||
               showSkeleton ||
               quoteSummaryLoading ||
-              quoteExpired ||
               (step === 1 && !canContinueStep1) ||
               (step === 2 && checkoutIdentity.status === "loading")
             }

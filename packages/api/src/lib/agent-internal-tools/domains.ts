@@ -19,7 +19,6 @@ const OP_TOKEN_TTL_SEC = 47 * 60 * 60; // 47 hours (token lasts 48 h)
 
 export type DomainStatus = "available" | "taken" | "reserved" | "unknown";
 // Internal tracking only - never exposed to agent
-type DomainBackend = "kenic" | "openprovider" | "error";
 
 export interface DomainCheckEntry {
 	domain: string; // full FQDN e.g. "acme.co.ke"
@@ -117,7 +116,6 @@ async function checkViaOpenProvider(
 					domain: `${name}${ext}`,
 					status: "unknown",
 					available: false,
-					via: "error",
 					error: msg,
 				});
 			}
@@ -162,7 +160,6 @@ async function checkViaOpenProvider(
 					domain: fullDomain,
 					status: "unknown",
 					available: false,
-					via: "error",
 					error: "No result returned",
 				});
 				continue;

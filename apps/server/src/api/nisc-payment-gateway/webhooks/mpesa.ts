@@ -30,6 +30,12 @@ import { claimWebhookEvent } from "@npanel/api/lib/webhook-idempotency";
 export async function handleNiscGatewayMpesaWebhook(c: Context) {
   const req = c.req.raw;
   const merchantId = c.req.param("merchantId");
+  if (!merchantId) {
+    return c.json({
+      ResultCode: 1,
+      ResultDesc: "Invalid merchant",
+    }, 400);
+  }
 
   try {
     const clientIp =
@@ -189,7 +195,7 @@ async function deliverWebhookToMerchant(
   transaction: any,
   merchant: any,
   payload: any,
-  clientIp: string
+  _clientIp: string
 ) {
   const settings = merchant.settings as any;
   const webhookUrl = settings?.webhookUrl;

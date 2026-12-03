@@ -117,6 +117,7 @@ export function MediaViewerDialog<T extends MediaPreviewFile>({
       password: String(ftpPassword),
       secure: true,
       timeout: 30000,
+      pleskSubscriptionId: String(hostingData.id),
     };
   };
 

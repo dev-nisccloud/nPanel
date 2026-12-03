@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { NiscBackupListResponse, Schedule } from "../../types/nisc-backup";
+import { type NiscBackupListResponse, type Schedule } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 

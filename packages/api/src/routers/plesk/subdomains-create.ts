@@ -3,6 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
+import { assertParentDomainOnSite } from '../../lib/plesk/site-domain-access';
 
 type CreateInput = {
 	parent: string;
@@ -114,6 +116,7 @@ ${hostingXml}
 export const subdomainsCreateRouter = router({
   create: protectedProcedure
     .input(z.object({
+      siteId: z.number().int().positive(),
       parent: z.string(),
       name: z.string(),
       wwwRoot: z.string().min(1, 'Document root is required'),
@@ -132,7 +135,15 @@ export const subdomainsCreateRouter = router({
         ftpPassword: z.string().optional(),
       }).optional(),
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      await assertCanAccessPleskSite({
+        siteId: input.siteId,
+        userId: ctx.session.user.id,
+        role: ctx.session.user.role,
+        key: "hosting.subdomains",
+        access: "write",
+      });
+      await assertParentDomainOnSite(input.siteId, input.parent);
       try {
         if (!process.env.PLESK_XML_ENDPOINT) {
           throw new TRPCError({ 

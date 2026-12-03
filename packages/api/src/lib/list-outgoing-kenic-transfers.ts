@@ -4,7 +4,7 @@
  */
 
 import { XMLParser } from "fast-xml-parser";
-import { and, eq, inArray, isNotNull } from "@npanel/db";
+import { and, inArray, isNotNull } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscClientSubscription } from "@npanel/db/schema/products";
 import { createConnection, readFrame, sendFrame } from "./epp/epp-client";
@@ -103,7 +103,7 @@ export async function listOutgoingKenicTransfers(): Promise<OutgoingKenicTransfe
 			...new Set(
 				rows
 					.map((row) => row.primaryDomain?.trim().toLowerCase())
-					.filter((name): name is string => Boolean(name) && isKenicDomain(name)),
+					.filter((name): name is string => !!name && isKenicDomain(name)),
 			),
 		].slice(0, MAX_KENIC_OUTGOING_CHECKS);
 

@@ -6,7 +6,7 @@
  */
 
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { request } from "undici";
 import { z } from "zod";
 
@@ -146,7 +146,7 @@ function todayYmd(): string {
 }
 
 function shiftYmd(ymd: string, days: number): string {
-  const [year, month, day] = ymd.split("-").map(Number);
+  const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = ymd.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
@@ -163,7 +163,7 @@ function resolveWindow(input?: { since: string; until: string } | null) {
 function digits(value: unknown): string {
   const raw = String(value ?? "");
   const fromResource = raw.match(/customers\/(\d+)/);
-  if (fromResource) return fromResource[1];
+  if (fromResource) return fromResource[1] ?? "";
   return raw.replace(/\D/g, "");
 }
 
@@ -236,8 +236,12 @@ function overlapDays(since: string, until: string, start: string | null, end: st
   const from = start && start > since ? start : since;
   const to = end && end < until ? end : until;
   if (to < from) return 0;
-  const [fromYear, fromMonth, fromDay] = from.split("-").map(Number);
-  const [toYear, toMonth, toDay] = to.split("-").map(Number);
+  const [fromYear = Number.NaN, fromMonth = Number.NaN, fromDay = Number.NaN] = from
+    .split("-")
+    .map(Number);
+  const [toYear = Number.NaN, toMonth = Number.NaN, toDay = Number.NaN] = to
+    .split("-")
+    .map(Number);
   const span = Date.UTC(toYear, toMonth - 1, toDay) - Date.UTC(fromYear, fromMonth - 1, fromDay);
   return Math.floor(span / 86_400_000) + 1;
 }

@@ -5,8 +5,6 @@ import {
 	nebDesign,
 	nebDesignVersion,
 	nebGenerationJob,
-	nebMessage,
-	nebSession,
 } from "@npanel/db/schema/nisc-email-builder";
 import Replicate from "replicate";
 import { env } from "@npanel/env/server";

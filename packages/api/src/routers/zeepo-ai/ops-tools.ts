@@ -3,6 +3,7 @@
  * Reuses agent-internal-tools handlers; Anthropic-shaped tool schemas for Messages API.
  */
 import { eq } from "@npanel/db";
+import { resolveHivelocityPublicMessageFromError } from "../../lib/hivelocity-errors";
 import { db } from "@npanel/db";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";

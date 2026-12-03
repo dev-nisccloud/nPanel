@@ -425,7 +425,7 @@ function tryParseClarifyingQuestionsPartial(
 						...(q.allow_upload === true ? { allow_upload: true as const } : {}),
 					};
 				})
-				.filter((q): q is ParsedClarifyingQuestion => Boolean(q));
+				.flatMap((q): ParsedClarifyingQuestion[] => (q ? [q] : []));
 			return mapped.length > 0 ? mapped : null;
 		}
 	} catch {

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { NiscBackupListResponse, LogEntry, LogItem } from "../../types/nisc-backup";
+import { type NiscBackupListResponse, type LogEntry, type LogItem } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   extractList,
@@ -29,8 +29,7 @@ export const niscBackupLogsRouter = router({
       const data = await niscBackupCall<NiscBackupListResponse<LogEntry>>("listLogs", params);
       const logs = sortByDateDesc(
         extractList(data, ["logs", "items"]) as LogEntry[],
-        (log) => (log as Record<string, unknown>).start_time
-          ?? (log as Record<string, unknown>).created,
+        (log) => log.start_time ?? log.created,
       );
       return { logs, total: logs.length };
     }),

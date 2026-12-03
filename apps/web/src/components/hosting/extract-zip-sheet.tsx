@@ -61,6 +61,7 @@ function ftpCredentials(hostingData: z.infer<typeof hostingDetailSchema>) {
 		password: String(ftpPassword),
 		secure: true,
 		timeout: 300000,
+		pleskSubscriptionId: String(hostingData.id),
 	};
 }
 

@@ -2,7 +2,7 @@ import type { TLSSocket } from "node:tls";
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { publicProcedure, protectedProcedure, router } from "../../trpc";
+import { publicProcedure, router } from "../../trpc";
 import { createConnection, readFrame, sendFrame } from "../../lib/epp/epp-client";
 import {
 	buildLoginXml,
@@ -43,7 +43,7 @@ function isRetryableEppError(error: unknown): boolean {
 
 async function withKenicDomainCheckLock<T>(operation: () => Promise<T>): Promise<T> {
 	const previous = kenicDomainCheckQueue;
-	let release: (() => void) | null = null;
+	let release: () => void = () => {};
 	kenicDomainCheckQueue = new Promise<void>((resolve) => {
 		release = resolve;
 	});
@@ -51,7 +51,7 @@ async function withKenicDomainCheckLock<T>(operation: () => Promise<T>): Promise
 	try {
 		return await operation();
 	} finally {
-		release?.();
+		release();
 	}
 }
 

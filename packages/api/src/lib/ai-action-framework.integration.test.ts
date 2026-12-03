@@ -7,7 +7,7 @@
  *
  * Skipped when the variable is not set. Refuses any host other than localhost.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import { beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
 
 const url = process.env.AI_ACTION_IT_DATABASE_URL ?? "";
 const host = (() => {
@@ -272,10 +272,6 @@ suite("AI action framework (local Postgres)", () => {
     };
     await seedBase();
   }, 60_000);
-
-  afterAll(async () => {
-    await pool?.end?.();
-  });
 
   beforeEach(async () => {
     enqueued.length = 0;

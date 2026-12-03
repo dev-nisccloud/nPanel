@@ -1,4 +1,3 @@
-import React from "react";
 import { Page, Text } from "@react-pdf/renderer";
 import { InvoicePageFooter } from "./components/invoice-page-footer";
 import { PdfDetails } from "./components/pdf-details";

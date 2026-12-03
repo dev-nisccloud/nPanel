@@ -4,6 +4,7 @@ import { imageGeneratorGeneration, imageGeneratorVariation } from "@npanel/db/sc
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import Replicate from "replicate";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 
 interface ImageGeneratorPayload {
 	generationId: string;
@@ -50,7 +51,7 @@ export async function handleImageGenerator(c: Context) {
 
 	let body: ImageGeneratorPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		return c.json({ error: "Invalid JSON body" }, 400);
 	}

@@ -4,12 +4,12 @@ import { emailBuilderDesign } from "@npanel/db/schema";
 import Replicate from "replicate";
 import { env } from "@npanel/env/server";
 import {
-    AiEmailOutput,
+    type AiEmailOutput,
     IMAGE_MODEL,
     normalizeAiEmailDocument,
     validateEmailDocument,
     FALLBACK_IMAGE_URL,
-    ImageRequest,
+    type ImageRequest,
 } from "../ai/email-builder-logic";
 
 export async function handleEmailBuilderAiWebhook(c: Context) {
@@ -95,9 +95,8 @@ export async function handleEmailBuilderAiWebhook(c: Context) {
                 })
                 .where(eq(emailBuilderDesign.id, designId));
 
-            if (hasImages) {
-                // Trigger ONLY the first image
-                const firstReq = pendingImages[0];
+            const firstReq = pendingImages[0];
+            if (hasImages && firstReq) {
                 await triggerImageGeneration(replicate, webhookUrl!, designId, firstReq);
             }
         } else if (phase === "image") {
@@ -119,9 +118,8 @@ export async function handleEmailBuilderAiWebhook(c: Context) {
             const pendingImages = (context?.pendingImages || []) as ImageRequest[];
             const hasMore = pendingImages.length > 0;
 
-            if (hasMore) {
-                // Trigger the NEXT image in the queue
-                const nextReq = pendingImages[0];
+            const nextReq = pendingImages[0];
+            if (hasMore && nextReq) {
                 await triggerImageGeneration(replicate, webhookUrl!, designId, nextReq);
 
                 // Update DB: Save progress and pop the queue
@@ -233,7 +231,8 @@ async function handleImageFailure(designId: string, blockId: string | undefined)
         const replicate = new Replicate({ auth: env.REPLICATE_API_TOKEN });
         const webhookUrl = env.REPLICATE_EMAIL_BUILDER_AI_WEBHOOK_URL;
         const nextReq = pendingImages[0];
-        
+        if (!nextReq) return;
+
         // Update DB first to pop the queue, then trigger
         await db.update(emailBuilderDesign)
             .set({ 

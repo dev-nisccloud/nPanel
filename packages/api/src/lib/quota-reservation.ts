@@ -81,6 +81,9 @@ async function getOrCreateActiveWindow(now: Date) {
     })
     .returning();
 
+  if (!created) {
+    throw new Error("Failed to create the email quota window.");
+  }
   return created;
 }
 
@@ -142,7 +145,7 @@ export async function reserveQuotaForSendJob(params: {
 
   // Optional: prevent obvious race when many workers reserve at once.
   const lockHeld = redis
-    ? await redis.set(lockKey, "1", "EX", lockTtlSeconds, "NX")
+    ? await redis.set(lockKey, "1", { ex: lockTtlSeconds, nx: true })
     : true;
 
   if (redis && !lockHeld) {
@@ -177,7 +180,7 @@ export async function reserveQuotaForSendJob(params: {
     if (remainingEmails < requestedEmails) {
       return {
         ok: false as const,
-        error: { kind: "NOT_ENOUGH_QUOTA", remainingEmails },
+        error: { kind: "NOT_ENOUGH_QUOTA" as const, remainingEmails },
       };
     }
 

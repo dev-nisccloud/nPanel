@@ -29,7 +29,12 @@ export async function handleNiscBackupDownloadFile(c: Context) {
 
     const file = await fetchNiscBackupDownloadArchive(downloadId);
     if (!file.success || !file.body) {
-      return c.text(file.message ?? "Failed to fetch download file", file.statusCode || 502);
+      const status = file.statusCode;
+      const httpStatus =
+        status === 400 || status === 401 || status === 403 || status === 404 || status === 502
+          ? status
+          : 502;
+      return c.text(file.message ?? "Failed to fetch download file", httpStatus);
     }
 
     const headers: Record<string, string> = {

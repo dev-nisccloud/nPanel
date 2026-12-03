@@ -32,6 +32,6 @@ export const invoiceLineItemCreateSchema = z.object({
 	price: z.string(),
 	total: z.string(),
 	billingCycle: nullableString,
-	metadata: z.record(z.unknown()).optional().nullable(),
+	metadata: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 export type InvoiceLineItemCreate = z.infer<typeof invoiceLineItemCreateSchema>;

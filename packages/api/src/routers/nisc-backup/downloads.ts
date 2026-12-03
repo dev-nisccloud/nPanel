@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { Download, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type Download, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   extractList,
@@ -21,7 +21,7 @@ export const niscBackupDownloadsRouter = router({
       );
       const downloads = sortByDateDesc(
         extractList(data, ["downloads", "items"]) as Download[],
-        (item) => (item as Record<string, unknown>).created,
+        (item) => item.created,
       );
       return { downloads, total: downloads.length };
     }),

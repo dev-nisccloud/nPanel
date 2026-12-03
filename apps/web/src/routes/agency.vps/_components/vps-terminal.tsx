@@ -139,10 +139,17 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
 
     setConnState("connecting");
 
-    // Fetch auth ticket first
+    const numericDeviceId = Number(deviceId);
+    if (!Number.isInteger(numericDeviceId) || numericDeviceId <= 0) {
+      toast.error("This server cannot be opened.");
+      setConnState("disconnected");
+      return;
+    }
+
+    // Fetch auth ticket first. The server binds it to this device.
     let ticket = "";
     try {
-      const res = await getWsTicket();
+      const res = await getWsTicket({ deviceId: numericDeviceId, ...teamTrpc });
       ticket = res.ticket;
     } catch (err) {
       console.error("Failed to get WS ticket:", err);
@@ -169,8 +176,7 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
       ws.send(
         JSON.stringify({
           type: "init",
-          deviceId: deviceData.deviceId || deviceData.id,
-          hostIp: deviceData.primaryIp,
+          deviceId: numericDeviceId,
           password: usePassword || undefined,
           ticket: ticket
         })

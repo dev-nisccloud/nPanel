@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View } from "@react-pdf/renderer";
-import type { Style } from "@react-pdf/types";
+
+type Style = NonNullable<React.ComponentProps<typeof Text>["style"]>;
 import { currencyList } from "../currency-map";
 import { pdfTypography, pdfUtils } from "../pdf-styles";
 import type { InvoiceItemDetails, Item } from "../types";
@@ -243,7 +244,11 @@ function TotalsRow({
           ...totalsText,
           flex: 1,
           textAlign: "right",
-          fontWeight: bold ? "bold" : totalsText.fontWeight,
+          fontWeight: bold
+            ? "bold"
+            : totalsText && typeof totalsText === "object" && "fontWeight" in totalsText
+              ? totalsText.fontWeight
+              : undefined,
           flexWrap: "wrap",
         }}
       >
@@ -372,7 +377,8 @@ const addCommasToNumber = (number: number): string => {
   const fixed = roundMoney2(number);
   let numberString = fixed.toFixed(2);
   const parts = numberString.split(".");
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const whole = parts[0] ?? "";
+  parts[0] = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return parts.join(".");
 };
 

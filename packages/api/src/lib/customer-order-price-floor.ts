@@ -193,7 +193,15 @@ async function floorForItem(
 		serviceType === "domain_transfer";
 	if (isDomainType && item.primaryDomain?.trim()) {
 		const description = (item.description ?? "").toLowerCase();
-		if (description.includes("renew")) return { floor: 0, unchecked: `${label}: domain renewal` };
+		// Real renewals carry existingSubscriptionId and are priced above.
+		if (description.includes("renew")) {
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: beforePayment
+					? "We couldn't find the domain to renew on your account. You have not been charged."
+					: "We couldn't match this renewal to your account. If the payment already went through, don't pay again. Contact support and we'll complete it from that payment.",
+			});
+		}
 		try {
 			if (serviceType === "domain_transfer" || description === "transfer") {
 				return { floor: await resolveDomainTransferUpsellPriceKes(item.primaryDomain) };
@@ -202,6 +210,12 @@ async function floorForItem(
 			return { floor: (await resolveDomainRetailPriceKes(item.primaryDomain)) * years };
 		} catch (error) {
 			console.warn("[price-floor] Domain price unavailable:", error);
+			if (beforePayment) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: `We couldn't confirm the price for ${item.primaryDomain.trim()} right now. Try again in a minute. You have not been charged.`,
+				});
+			}
 			return { floor: 0, unchecked: `${label}: domain price unavailable` };
 		}
 	}

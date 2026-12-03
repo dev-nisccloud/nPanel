@@ -52,13 +52,13 @@ export declare function getSavedKeywords(projectId: string): Promise<{
     status: string;
     createdAt: Date;
     updatedAt: Date;
-    notes: string | null;
+    notes: string;
     source: string;
     tags: string[];
-    locationCode: number | null;
-    languageCode: string | null;
+    locationCode: number;
+    languageCode: string;
     projectId: string;
-    listId: string | null;
+    listId: string;
     keyword: string;
     metricsCache: unknown;
 }[]>;
@@ -79,16 +79,16 @@ export declare function saveKeyword(input: {
     status: string;
     createdAt: Date;
     updatedAt: Date;
-    notes: string | null;
+    notes: string;
     source: string;
     tags: string[];
-    locationCode: number | null;
-    languageCode: string | null;
+    locationCode: number;
+    languageCode: string;
     projectId: string;
-    listId: string | null;
+    listId: string;
     keyword: string;
     metricsCache: unknown;
-} | undefined>;
+}>;
 export declare function deleteKeyword(id: string): Promise<void>;
 export declare function getRankTrackers(projectId: string): Promise<{
     id: string;
@@ -102,8 +102,8 @@ export declare function getRankTrackers(projectId: string): Promise<{
     device: string;
     engine: string;
     enabled: boolean;
-    lastRunAt: Date | null;
-    nextRunAt: Date | null;
+    lastRunAt: Date;
+    nextRunAt: Date;
 }[]>;
 export declare function createRankTracker(input: {
     projectId: string;
@@ -123,17 +123,17 @@ export declare function createRankTracker(input: {
     device: string;
     engine: string;
     enabled: boolean;
-    lastRunAt: Date | null;
-    nextRunAt: Date | null;
-} | undefined>;
+    lastRunAt: Date;
+    nextRunAt: Date;
+}>;
 export declare function getRankHistory(trackerId: string, days?: number): Promise<{
     id: string;
-    url: string | null;
     projectId: string;
     rankKeywordId: string;
     checkedAt: Date;
-    rankAbsolute: number | null;
-    rankGroup: number | null;
+    rankAbsolute: number;
+    rankGroup: number;
+    url: string;
     serpFeatures: string[];
     aiOverview: boolean;
     serpSnapshot: unknown;

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { NiscBackupListResponse, QueueGroup, QueueItem, QueuePriority } from "../../types/nisc-backup";
+import { type NiscBackupListResponse, type QueueGroup, type QueueItem, type QueuePriority } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   buildAddQueueItemsParams,
@@ -75,7 +75,7 @@ export const niscBackupQueuesRouter = router({
 
       const sorted = sortByDateDesc(
         groups,
-        (group) => (group as Record<string, unknown>).created,
+        (group) => group.created,
       );
 
       if (sorted.length === 0 && errors.length > 0) {

@@ -12,7 +12,7 @@ import { handleIpAnomaly } from "@npanel/auth/session-security";
 import { resolveClientIp } from "@npanel/auth/session-policy";
 import { isImpersonatedSession } from "@npanel/auth/impersonation";
 import { getRootRedirectTargetFromHeaders } from "@npanel/auth/root-redirect-target";
-import { and, db, desc, eq, gt, isNull } from "@npanel/db";
+import { and, db, desc, eq, gt, isNull, lt, sql } from "@npanel/db";
 import {
   userActivityLog,
   userMfaChallenge,
@@ -22,7 +22,7 @@ import {
 import { account } from "@npanel/db/schema/auth";
 import { notification, notificationActivityLog } from "@npanel/db/schema/notifications";
 import { env } from "@npanel/env/server";
-import { createHash, randomInt, randomUUID } from "node:crypto";
+import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { verifyPassword } from "better-auth/crypto";
 import type { Hono } from "hono";
 
@@ -74,8 +74,12 @@ async function getActiveAuthSession(
   return session;
 }
 
-function hashMfaCode(code: string): string {
-  return createHash("sha256").update(code).digest("hex");
+type MfaIntent = "LOGIN" | "SETUP" | "DISABLE";
+
+function hashMfaCode(code: string, intent: MfaIntent): string {
+  return createHmac("sha256", env.BETTER_AUTH_SECRET)
+    .update(`${intent}:${code}`)
+    .digest("hex");
 }
 
 function generateOtpCode(): string {
@@ -97,11 +101,6 @@ async function getActiveAuthSessionParts(
 async function getSessionUser(headers: Headers) {
   const { sessionUser } = await getActiveAuthSessionParts(headers);
   return sessionUser;
-}
-
-async function getSessionRecord(headers: Headers) {
-  const { sessionRecord } = await getActiveAuthSessionParts(headers);
-  return sessionRecord;
 }
 
 async function getMfaStateForUser(userId: string): Promise<{
@@ -216,7 +215,11 @@ async function issueAndSendMfaEmailOtp(params: {
   sessionId: string;
   email: string;
   name: string | null | undefined;
-}) {
+  intent: MfaIntent;
+}): Promise<
+  | { ok: true; status: 200; expiresAt: string }
+  | { ok: false; status: 429; message: string }
+> {
   const now = new Date();
 
   const lastChallengeRows = await db
@@ -250,7 +253,7 @@ async function issueAndSendMfaEmailOtp(params: {
     id: randomUUID(),
     userId: params.userId,
     sessionId: params.sessionId,
-    codeHash: hashMfaCode(code),
+    codeHash: hashMfaCode(code, params.intent),
     expiresAt,
     consumedAt: null,
     attempts: 0,
@@ -291,7 +294,7 @@ export function registerAuthCustomRoutes(app: Hono) {
 
       const requestedRedirect =
         c.req.query("redirect") ?? c.req.query("returnUrl") ?? null;
-      const { session, sessionRecord, sessionUser } = await getActiveAuthSessionParts(
+      const { session, sessionRecord } = await getActiveAuthSessionParts(
         c.req.raw.headers,
       );
       const target = await getRootRedirectTargetFromHeaders(
@@ -493,11 +496,40 @@ export function registerAuthCustomRoutes(app: Hono) {
         );
       }
 
+      const since = new Date(Date.now() - 15 * 60 * 1000);
+      const recentFailures = await db
+        .select({ id: userActivityLog.id })
+        .from(userActivityLog)
+        .where(
+          and(
+            eq(userActivityLog.userId, sessionUser.id),
+            eq(userActivityLog.action, "SESSION_REAUTH_FAILED"),
+            gt(userActivityLog.createdAt, since),
+          ),
+        )
+        .limit(5);
+      if (recentFailures.length >= 5) {
+        return c.json(
+          { error: "Too many attempts. Wait a few minutes and try again." },
+          429,
+        );
+      }
+
       const valid = await verifyPassword({
         hash: passwordHash,
         password,
       });
       if (!valid) {
+        await db.insert(userActivityLog).values({
+          id: randomUUID(),
+          userId: sessionUser.id,
+          action: "SESSION_REAUTH_FAILED",
+          description: "Failed password re-authentication",
+          metadata: { sessionId: sessionRecord.id },
+          ipAddress: resolveIpAddress(c.req.raw.headers),
+          userAgent: c.req.raw.headers.get("user-agent"),
+          createdAt: new Date(),
+        });
         return c.json({ error: "Incorrect password" }, 400);
       }
 
@@ -536,58 +568,14 @@ export function registerAuthCustomRoutes(app: Hono) {
         return c.json({ error: "Authentication required" }, 401);
       }
 
-      const body = (await c.req.json().catch(() => ({}))) as { enabled?: boolean };
-      const enabled = body.enabled !== false;
-      const now = new Date();
-
-      const rows = await db
-        .select({ id: userMfaSettings.id })
-        .from(userMfaSettings)
-        .where(eq(userMfaSettings.userId, sessionUser.id))
-        .limit(1);
-
-      if (rows[0]) {
-        await db
-          .update(userMfaSettings)
-          .set({
-            emailOtpEnabled: enabled,
-            setupRequired: false,
-            preferredMethod: "EMAIL_OTP",
-            updatedAt: now,
-          })
-          .where(eq(userMfaSettings.userId, sessionUser.id));
-      } else {
-        await db.insert(userMfaSettings).values({
-          id: randomUUID(),
-          userId: sessionUser.id,
-          emailOtpEnabled: enabled,
-          setupRequired: false,
-          preferredMethod: "EMAIL_OTP",
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
-
-      await logMfaActivity({
-        userId: sessionUser.id,
-        action: enabled ? "MFA_EMAIL_OTP_ENABLED" : "MFA_EMAIL_OTP_DISABLED",
-        description: enabled
-          ? "User enabled MFA via email OTP"
-          : "User disabled MFA via email OTP",
-        headers: c.req.raw.headers,
-      }).catch((error) => console.error("Failed to log MFA setting change:", error));
-
-      await createMfaNotification({
-        userId: sessionUser.id,
-        title: enabled ? "Two-Factor Authentication Enabled" : "Two-Factor Authentication Disabled",
-        message: enabled
-          ? "Email OTP two-factor authentication has been enabled on your account."
-          : "Email OTP two-factor authentication has been disabled on your account.",
-        action: enabled ? "MFA_ENABLED" : "MFA_DISABLED",
-        headers: c.req.raw.headers,
-      }).catch((error) => console.error("Failed to create MFA setting notification:", error));
-
-      return c.json({ success: true, enabled });
+      // A signed-in session is not enough. Enable and disable go through the emailed code.
+      return c.json(
+        {
+          error:
+            "Email OTP changes require a verification code. Request a code, then confirm it.",
+        },
+        403,
+      );
     } catch (error: unknown) {
       return c.json(
         {
@@ -647,6 +635,7 @@ export function registerAuthCustomRoutes(app: Hono) {
         sessionId: sessionRecord.id,
         email: sessionUser.email,
         name: sessionUser.name,
+        intent,
       });
 
       if (!issued.ok) {
@@ -723,25 +712,37 @@ export function registerAuthCustomRoutes(app: Hono) {
         return c.json({ error: "Code expired or not found. Request a new code." }, 400);
       }
 
-      if (challenge.attempts >= MFA_MAX_ATTEMPTS) {
+      // Take the attempt in one statement so parallel guesses cannot pass the limit.
+      const [attempt] = await db
+        .update(userMfaChallenge)
+        .set({ attempts: sql`${userMfaChallenge.attempts} + 1`, updatedAt: new Date() })
+        .where(
+          and(
+            eq(userMfaChallenge.id, challenge.id),
+            isNull(userMfaChallenge.consumedAt),
+            lt(userMfaChallenge.attempts, MFA_MAX_ATTEMPTS),
+          ),
+        )
+        .returning({ id: userMfaChallenge.id });
+      if (!attempt) {
         return c.json({ error: "Too many attempts. Request a new code." }, 429);
       }
 
-      const submittedHash = hashMfaCode(code);
+      const submittedHash = hashMfaCode(code, intent);
       if (submittedHash !== challenge.codeHash) {
-        await db
-          .update(userMfaChallenge)
-          .set({ attempts: challenge.attempts + 1, updatedAt: new Date() })
-          .where(eq(userMfaChallenge.id, challenge.id));
         return c.json({ error: "Invalid verification code." }, 400);
       }
 
       const now = new Date();
-      await db.transaction(async (tx) => {
-        await tx
+      const consumed = await db.transaction(async (tx) => {
+        const [claimed] = await tx
           .update(userMfaChallenge)
           .set({ consumedAt: now, updatedAt: now })
-          .where(eq(userMfaChallenge.id, challenge.id));
+          .where(
+            and(eq(userMfaChallenge.id, challenge.id), isNull(userMfaChallenge.consumedAt)),
+          )
+          .returning({ id: userMfaChallenge.id });
+        if (!claimed) return false;
 
         const sessionRows = await tx
           .select({ id: userMfaSession.id })
@@ -807,7 +808,11 @@ export function registerAuthCustomRoutes(app: Hono) {
             })
             .where(eq(userMfaSettings.userId, sessionUser.id));
         }
+        return true;
       });
+      if (!consumed) {
+        return c.json({ error: "Code expired or not found. Request a new code." }, 400);
+      }
 
       await logMfaActivity({
         userId: sessionUser.id,
