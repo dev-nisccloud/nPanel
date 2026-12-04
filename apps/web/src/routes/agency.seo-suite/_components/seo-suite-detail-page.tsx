@@ -3,34 +3,11 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { asError } from "@/lib/as-error";
-import {
-  ArrowLeft,
-  LayoutDashboard,
-  Search,
-  Globe,
-  Swords,
-  Link2,
-  TrendingUp,
-  ShieldCheck,
-  Radar,
-  Bookmark,
-  Bot,
-  MessageSquareText,
-  Newspaper,
-  MapPin,
-  Cpu,
-  Bell,
-  CalendarClock,
-  ChartLine,
-  SlidersHorizontal,
-  Lightbulb,
-  FileText,
-  Binoculars,
-} from "lucide-react";
+import { ArrowLeft, Bot, CalendarClock, LayoutDashboard, MapPin, Search, Swords } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import {
   DetailCardTabsTrigger,
@@ -67,31 +44,80 @@ import { ContentStrategyTab } from "./content-strategy-tab";
 import { CompetitorIntelligenceTab } from "./competitor-intelligence-tab";
 import { AutomationTab } from "./automation-tab";
 
-const TABS = [
-  { value: "overview", title: "Overview", subtitle: "Snapshot", icon: LayoutDashboard },
-  { value: "automation", title: "Automation", subtitle: "Monitoring", icon: CalendarClock },
-  { value: "research", title: "Research", subtitle: "Keywords", icon: Search },
-  { value: "domain", title: "Domain", subtitle: "Visibility", icon: Globe },
-  { value: "competitors", title: "Competitors", subtitle: "Gaps", icon: Swords },
-  { value: "backlinks", title: "Backlinks", subtitle: "Links", icon: Link2 },
-  { value: "ranks", title: "Ranks", subtitle: "Tracking", icon: TrendingUp },
-  { value: "audit", title: "Audit", subtitle: "Technical", icon: ShieldCheck },
-  { value: "serp", title: "SERP Lab", subtitle: "Live", icon: Radar },
-  { value: "saved", title: "Saved", subtitle: "Lists", icon: Bookmark },
-  { value: "ai", title: "AI Visibility", subtitle: "GEO", icon: Bot },
-  { value: "prompts", title: "Prompts", subtitle: "Explorer", icon: MessageSquareText },
-  { value: "mentions", title: "Mentions", subtitle: "Content", icon: Newspaper },
-  { value: "local", title: "Local", subtitle: "Reviews", icon: MapPin },
-  { value: "tech", title: "Tech", subtitle: "WHOIS", icon: Cpu },
-  { value: "reports", title: "Reports", subtitle: "Alerts", icon: Bell },
-  { value: "trends", title: "Trends", subtitle: "Historical", icon: ChartLine },
-  { value: "advanced", title: "Advanced", subtitle: "Keywords", icon: SlidersHorizontal },
-  { value: "insights", title: "Insights", subtitle: "Smart", icon: Lightbulb },
-  { value: "content", title: "Content", subtitle: "Strategy", icon: FileText },
-  { value: "intel", title: "Intel", subtitle: "Competitive", icon: Binoculars },
+/** Six sections of at most five pages each (Miller's law). Page values stay the `?tab=` link values. */
+const SECTIONS = [
+  {
+    value: "home",
+    title: "Overview",
+    subtitle: "Summary and next steps",
+    icon: LayoutDashboard,
+    pages: [
+      { value: "overview", label: "Summary" },
+      { value: "insights", label: "Recommendations" },
+    ],
+  },
+  {
+    value: "monitor",
+    title: "Monitor",
+    subtitle: "Schedules, ranks, audits",
+    icon: CalendarClock,
+    pages: [
+      { value: "automation", label: "Automation" },
+      { value: "ranks", label: "Rank tracking" },
+      { value: "audit", label: "Site audit" },
+      { value: "reports", label: "Reports and alerts" },
+      { value: "trends", label: "Trends" },
+    ],
+  },
+  {
+    value: "research",
+    title: "Research",
+    subtitle: "Keywords and results",
+    icon: Search,
+    pages: [
+      { value: "research", label: "Keyword research" },
+      { value: "advanced", label: "Advanced keywords" },
+      { value: "serp", label: "SERP lab" },
+      { value: "saved", label: "Saved lists" },
+    ],
+  },
+  {
+    value: "competition",
+    title: "Competitors",
+    subtitle: "Domains and links",
+    icon: Swords,
+    pages: [
+      { value: "domain", label: "Domain" },
+      { value: "competitors", label: "Keyword gaps" },
+      { value: "intel", label: "Intelligence" },
+      { value: "backlinks", label: "Backlinks" },
+    ],
+  },
+  {
+    value: "content-ai",
+    title: "Content and AI",
+    subtitle: "AI answers and content",
+    icon: Bot,
+    pages: [
+      { value: "ai", label: "AI visibility" },
+      { value: "prompts", label: "Prompt explorer" },
+      { value: "mentions", label: "Mentions" },
+      { value: "content", label: "Content strategy" },
+    ],
+  },
+  {
+    value: "local-tech",
+    title: "Local and tech",
+    subtitle: "Reviews and site stack",
+    icon: MapPin,
+    pages: [
+      { value: "local", label: "Local reviews" },
+      { value: "tech", label: "Tech and WHOIS" },
+    ],
+  },
 ] as const;
 
-export type SeoSuiteTabValue = (typeof TABS)[number]["value"];
+export type SeoSuiteTabValue = (typeof SECTIONS)[number]["pages"][number]["value"];
 
 function DetailSkeleton() {
   return (
@@ -163,8 +189,18 @@ interface SeoSuiteDetailPageProps {
 export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
   const { data: project, isLoading, isError, error, refetch } = useSeoProject(projectId);
   const { isCustomer, basePath } = useSeoSuiteScope();
-  const tabs = isCustomer ? TABS.filter((tab) => CUSTOMER_SEO_SUITE_TABS.has(tab.value)) : TABS;
-  const [activeTab, setActiveTab] = useSeoSuiteTab(tabs.map((tab) => tab.value));
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    pages: section.pages.filter((page) => !isCustomer || CUSTOMER_SEO_SUITE_TABS.has(page.value)),
+  })).filter((section) => section.pages.length > 0);
+  const [activeTab, setActiveTab] = useSeoSuiteTab(sections.flatMap((section) => section.pages.map((page) => page.value)));
+  const activeSection = sections.find((section) => section.pages.some((page) => page.value === activeTab)) ?? sections[0]!;
+  const lastPage = React.useRef<Record<string, string>>({});
+  lastPage.current[activeSection.value] = activeTab;
+  const openSection = (value: string) => {
+    const section = sections.find((s) => s.value === value);
+    if (section) setActiveTab(lastPage.current[value] ?? section.pages[0]!.value);
+  };
 
   if (isLoading) return <DetailSkeleton />;
   if (isError || !project) {
@@ -201,88 +237,102 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
         </div>
 
         <div className="mt-8">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <Tabs value={activeSection.value} onValueChange={openSection} className="w-full">
             <ScrollArea className="w-full -mx-4 px-4 md:mx-0 md:px-0 scrollbar-default">
               <TabsList className={DETAIL_TABS_LIST_CLASS}>
-                {tabs.map((tab) => (
+                {sections.map((section) => (
                   <DetailCardTabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    icon={tab.icon}
-                    title={tab.title}
-                    subtitle={tab.subtitle}
+                    key={section.value}
+                    value={section.value}
+                    icon={section.icon}
+                    title={section.title}
+                    subtitle={section.subtitle}
                   />
                 ))}
               </TabsList>
               <ScrollBar orientation="horizontal" className="flex mt-0.5" />
             </ScrollArea>
 
-            <TabsContent value="overview" className="mt-10">
-              <OverviewTab
-                projectId={projectId}
-                project={seoProject}
-                onNavigateTab={setActiveTab}
-              />
-            </TabsContent>
-            <TabsContent value="automation" className="mt-10">
-              <AutomationTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="research" className="mt-10">
-              <KeywordResearchTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="domain" className="mt-10">
-              <DomainOverviewTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="competitors" className="mt-10">
-              <CompetitorsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="backlinks" className="mt-10">
-              <BacklinksTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="ranks" className="mt-10">
-              <RankTrackingTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="audit" className="mt-10">
-              <SiteAuditTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="serp" className="mt-10">
-              <SerpLabTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="saved" className="mt-10">
-              <SavedKeywordsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="ai" className="mt-10">
-              <AiVisibilityTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="prompts" className="mt-10">
-              <PromptExplorerTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="mentions" className="mt-10">
-              <ContentMentionsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="local" className="mt-10">
-              <LocalReviewsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="tech" className="mt-10">
-              <TechWhoisTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="reports" className="mt-10">
-              <ReportsAlertsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="trends" className="mt-10">
-              <HistoricalTrendsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="advanced" className="mt-10">
-              <AdvancedKeywordsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="insights" className="mt-10">
-              <SmartRecommendationsTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="content" className="mt-10">
-              <ContentStrategyTab projectId={projectId} project={seoProject} />
-            </TabsContent>
-            <TabsContent value="intel" className="mt-10">
-              <CompetitorIntelligenceTab projectId={projectId} project={seoProject} />
+            <TabsContent value={activeSection.value} className="mt-6">
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                {activeSection.pages.length > 1 && (
+                  <TabsList aria-label={`${activeSection.title} pages`} className="max-w-full flex-wrap justify-start">
+                    {activeSection.pages.map((page) => (
+                      <TabsTrigger key={page.value} value={page.value} className="flex-none px-3">
+                        {page.label}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                )}
+
+                <TabsContent value="overview" className="mt-6">
+                  <OverviewTab
+                    projectId={projectId}
+                    project={seoProject}
+                    onNavigateTab={setActiveTab}
+                  />
+                </TabsContent>
+                <TabsContent value="automation" className="mt-6">
+                  <AutomationTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="research" className="mt-6">
+                  <KeywordResearchTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="domain" className="mt-6">
+                  <DomainOverviewTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="competitors" className="mt-6">
+                  <CompetitorsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="backlinks" className="mt-6">
+                  <BacklinksTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="ranks" className="mt-6">
+                  <RankTrackingTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="audit" className="mt-6">
+                  <SiteAuditTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="serp" className="mt-6">
+                  <SerpLabTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="saved" className="mt-6">
+                  <SavedKeywordsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="ai" className="mt-6">
+                  <AiVisibilityTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="prompts" className="mt-6">
+                  <PromptExplorerTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="mentions" className="mt-6">
+                  <ContentMentionsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="local" className="mt-6">
+                  <LocalReviewsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="tech" className="mt-6">
+                  <TechWhoisTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="reports" className="mt-6">
+                  <ReportsAlertsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="trends" className="mt-6">
+                  <HistoricalTrendsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="advanced" className="mt-6">
+                  <AdvancedKeywordsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="insights" className="mt-6">
+                  <SmartRecommendationsTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="content" className="mt-6">
+                  <ContentStrategyTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+                <TabsContent value="intel" className="mt-6">
+                  <CompetitorIntelligenceTab projectId={projectId} project={seoProject} />
+                </TabsContent>
+              </Tabs>
             </TabsContent>
           </Tabs>
         </div>
