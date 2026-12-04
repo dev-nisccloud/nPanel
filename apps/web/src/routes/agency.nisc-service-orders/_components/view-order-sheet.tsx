@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/collapsible";
 import { toast } from "@/components/ui/sonner";
 import { trpc } from "@/utils/trpc";
+import { latestEmailFailureNotice } from "@npanel/api/lib/nisc-order-email-notices";
 import { transferItemNeedsNewAuthCode } from "@npanel/api/lib/transfer-auth-retry";
 import { ComboboxDropdown, type ComboboxItem } from "@npanel/ui/components/combobox-dropdown";
 import { OrderInvoiceSection } from "./order-invoice-section";
@@ -269,6 +270,17 @@ export function ViewOrderSheet({
 								<p className="text-sm text-destructive">{order.failureReason}</p>
 							</div>
 						)}
+						{(() => {
+							const emailNotice = latestEmailFailureNotice(
+								(order.processingLogs as unknown as ViewProcessingLog[] | undefined) ?? [],
+							);
+							if (!emailNotice) return null;
+							return (
+								<p className="w-full text-sm text-destructive" role="alert">
+									{emailNotice}
+								</p>
+							);
+						})()}
 						<div className="w-full">
 							<p className="text-sm font-medium text-muted-foreground mb-2">Items</p>
 							<ul className="space-y-2 w-full">

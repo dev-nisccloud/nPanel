@@ -28,6 +28,7 @@ import { mirrorNebBriefLogoIfNeeded } from "./logo";
 import { saveToNebMediaLibrary } from "./media-library-persist";
 import { buildIconImagePrompt } from "./icon-image-prompt";
 import { runAnthropicOnReplicate } from "./replicate-llm";
+import { buildNebFailureMessage } from "./job-failure";
 import { pickTemplates, loadTemplateHtml } from "./template-picker";
 import {
 	clearRevisionRedoStack,
@@ -463,7 +464,7 @@ export async function runNebBuildEmail(params: RunNebBuildEmailParams): Promise<
 			.update(nebGenerationJob)
 			.set({
 				status: "FAILED",
-				errorMessage: msg.slice(0, 500),
+				errorMessage: buildNebFailureMessage(msg),
 				completedAt: new Date(),
 			})
 			.where(eq(nebGenerationJob.id, params.jobId));
@@ -681,7 +682,7 @@ export async function runNebDirectBuild(params: RunNebDirectBuildParams): Promis
 			.update(nebGenerationJob)
 			.set({
 				status: "FAILED",
-				errorMessage: msg.slice(0, 500),
+				errorMessage: buildNebFailureMessage(msg),
 				completedAt: new Date(),
 			})
 			.where(eq(nebGenerationJob.id, params.jobId));
@@ -826,7 +827,7 @@ export async function runNebRevision(
 			.update(nebGenerationJob)
 			.set({
 				status: "FAILED",
-				errorMessage: msg.slice(0, 500),
+				errorMessage: buildNebFailureMessage(msg),
 				completedAt: new Date(),
 			})
 			.where(eq(nebGenerationJob.id, params.jobId));

@@ -10,7 +10,7 @@ import type { CreditNoteDetail, InvoiceDetail } from "../routers/invoicing/schem
 
 const SELLER_FROM_DETAILS = {
 	name: "Nisc Cloud Limited",
-	email: "accounts@nisccloud.com",
+	email: "billing@nisccloud.com",
 	address: "P.O BOX 21615 - 00505",
 	city: "Nairobi",
 	country: "Kenya",

@@ -288,7 +288,7 @@ export async function createAndEmailNiscOrderInvoice(
 			orderNumber: order.orderNumber,
 			totalAmount: order.total,
 			currency: order.currency,
-			supportEmail: "accounts@nisccloud.com",
+			supportEmail: "billing@nisccloud.com",
 			supportPhone: "+254 748 777 666",
 			invoiceLink: invoiceDashboardUrl,
 		});

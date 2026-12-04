@@ -24,6 +24,8 @@ import { formatNiscDateTime } from "./nisc-datetime-format";
 import { buildNiscOrderReceivedEmailItems } from "./nisc-order-received-email";
 import { resolveNiscCustomerNotificationRecipient } from "./nisc-order-invoice-billing";
 import { joinPublicAppPath } from "./public-app-url";
+import { explainEmailSendFailure } from "./nisc-order-email-notices";
+import { niscLog } from "./nisc-order-logger";
 
 export const NISC_RESEND_KINDS = [
 	"payment_receipt",
@@ -327,7 +329,7 @@ export async function resendNiscOrderNotifications(params: {
 					orderNumber: order.orderNumber,
 					totalAmount: order.total,
 					currency: order.currency,
-					supportEmail: "accounts@nisccloud.com",
+					supportEmail: "billing@nisccloud.com",
 					supportPhone: "+254 748 777 666",
 					invoiceLink: teamRow?.slug
 						? joinPublicAppPath(`/${teamRow.slug}/invoices`)
@@ -356,7 +358,7 @@ export async function resendNiscOrderNotifications(params: {
 					...line,
 					status: items[index]?.status,
 				})),
-				supportEmail: "accounts@nisccloud.com",
+				supportEmail: "billing@nisccloud.com",
 				supportPhone: "+254 748 777 666",
 				orderLink: teamRow?.slug
 					? joinPublicAppPath(`/${teamRow.slug}/subscriptions`)
@@ -371,8 +373,26 @@ export async function resendNiscOrderNotifications(params: {
 			});
 			results.push({ kind, sent: true, message: "Order confirmation sent." });
 		} catch (error) {
-			const message = error instanceof Error ? error.message : "Failed to send email.";
-			results.push({ kind, sent: false, message });
+			const raw = error instanceof Error ? error.message : "Failed to send email.";
+			await niscLog("worker_email_failed", {
+				niscOrderId: order.id,
+				recipients: "resend",
+				emailType: kind,
+				error: raw,
+			});
+			const label =
+				kind === "payment_receipt"
+					? "Payment receipt"
+					: kind === "order_received"
+						? "Order received"
+						: kind === "invoice"
+							? "Invoice"
+							: "Order confirmation";
+			results.push({
+				kind,
+				sent: false,
+				message: `${label}: ${explainEmailSendFailure(raw)}`,
+			});
 		}
 	}
 

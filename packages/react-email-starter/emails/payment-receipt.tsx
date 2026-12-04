@@ -52,7 +52,7 @@ export const PaymentReceiptEmail = ({
           </EmailText>
         </EmailDetails>
         <EmailText>
-          You will receive a separate confirmation once your services are ready.
+          Your order is being provisioned now and will be ready shortly. We will email you when it is ready.
         </EmailText>
         <EmailSignature />
       </Section>

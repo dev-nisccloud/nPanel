@@ -1432,72 +1432,9 @@ export const niscServiceOrdersRouter = router({
 				}
 			}
 
-			// Fire-and-forget: send "order received" email (skipped for agency manual provision).
-			if (!skipInvoice) {
-				void (async () => {
-					try {
-						const orderWithUser = await db.query.niscOrder.findFirst({
-							where: eq(niscOrder.id, order.id),
-							with: {
-								orderItems: {
-									with: {
-										product: { columns: { name: true, serviceType: true } },
-										productPlan: { columns: { name: true } },
-									},
-								},
-								user: { columns: { id: true, name: true, email: true } },
-							},
-						});
-						if (!orderWithUser) return;
-						const { resolveNiscCustomerNotificationRecipient } = await import(
-							"../lib/nisc-order-invoice-billing"
-						);
-						const recipient = await resolveNiscCustomerNotificationRecipient({
-							teamId: orderWithUser.teamId,
-							userId: orderWithUser.userId,
-						});
-						if (!recipient) return;
-						const { sendEmail } = await import("../lib/email");
-						const { renderNiscOrderReceivedEmail } = await import("../lib/email-templates");
-						const { buildNiscOrderReceivedEmailItems } = await import(
-							"../lib/nisc-order-received-email"
-						);
-						const { formatNiscDateTime } = await import("../lib/nisc-datetime-format");
-						const { orderItems, totalAmount } = buildNiscOrderReceivedEmailItems({
-							createdAt: orderWithUser.createdAt,
-							currency: orderWithUser.currency,
-							subtotal: orderWithUser.subtotal,
-							orderItems: orderWithUser.orderItems.map((i) => ({
-								itemPrice: i.itemPrice,
-								itemSubtotal: i.itemSubtotal,
-								primaryDomain: i.primaryDomain,
-								billingCycle: i.billingCycle,
-								description: i.description,
-								product: {
-									name: i.product?.name ?? "Service",
-									serviceType: i.product?.serviceType ?? null,
-								},
-								productPlan: i.productPlan,
-							})),
-						});
-						const html = await renderNiscOrderReceivedEmail({
-							customerName: recipient.name,
-							orderNumber: orderWithUser.orderNumber,
-							orderDate: formatNiscDateTime(orderWithUser.createdAt),
-							totalAmount,
-							currency: orderWithUser.currency,
-							orderItems,
-						});
-						await sendEmail({
-							to: recipient.email,
-							subject: `Order ${orderWithUser.orderNumber} received`,
-							html,
-						});
-					} catch (e) {
-						console.error("Failed to send order received email:", e);
-					}
-				})();
-			}
+			// No "order received" email here. The payment receipt already says the order is
+			// being provisioned. A second note is sent only if that receipt did not go out
+			// and the first provision pass does not finish. The confirmation waits until it does.
 
 			return db.query.niscOrder.findFirst({
 				where: eq(niscOrder.id, order.id),

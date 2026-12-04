@@ -186,6 +186,17 @@ export async function handleJengaIpn(c: Context) {
 				}
 			} catch (emailError) {
 				console.error("[Webhook][Jenga] Failed to send receipt email:", emailError);
+				try {
+					const { recordPaymentEmailFailure } = await import(
+						"@npanel/api/lib/nisc-order-balance-retry"
+					);
+					await recordPaymentEmailFailure({
+						paymentTransactionId: result.transactionId,
+						error: emailError,
+					});
+				} catch (recordError) {
+					console.error("[Webhook][Jenga] Could not record the email failure:", recordError);
+				}
 			}
 		}
 

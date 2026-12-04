@@ -178,6 +178,15 @@ export async function handleMpesaWebhook(c: Context) {
           }
         } catch (emailError) {
           console.error("[Webhook][M-Pesa] Failed to send email:", emailError);
+          try {
+            const { recordPaymentEmailFailure } = await import("@npanel/api/lib/nisc-order-balance-retry");
+            await recordPaymentEmailFailure({
+              paymentTransactionId: verifiedTransaction.id,
+              error: emailError,
+            });
+          } catch (recordError) {
+            console.error("[Webhook][M-Pesa] Could not record the email failure:", recordError);
+          }
         }
       }
     }

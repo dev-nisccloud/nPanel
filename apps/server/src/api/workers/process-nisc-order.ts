@@ -8,7 +8,15 @@ import {
 	renderOrderConfirmationEmail,
 	renderNiscOrderConfirmationEmail,
 	renderNiscOrderFailedEmail,
+	renderNiscOrderStillFinishingEmail,
 } from "@npanel/api/lib/email-templates";
+import { staffOrderRecipients } from "@npanel/api/lib/nisc-order-email-notices";
+import {
+	hasSentOrderEmail,
+	paymentReceiptNeedsFollowUp,
+	prepareRegistrarBalanceRetry,
+	scheduleRegistrarBalanceRetry,
+} from "@npanel/api/lib/nisc-order-balance-retry";
 import { sendEmail, sendEmailBatch } from "@npanel/api/lib/email";
 import {
 	niscOrderSkipsInvoice,
@@ -23,6 +31,7 @@ import { resolveNiscCustomerNotificationRecipient } from "@npanel/api/lib/nisc-o
 
 interface NiscOrderPayload {
 	niscOrderId: string;
+	registrarBalanceRetry?: boolean;
 }
 
 export async function handleProcessNiscOrder(c: Context) {
@@ -50,6 +59,12 @@ export async function handleProcessNiscOrder(c: Context) {
 	}
 
 	const { niscOrderId } = body;
+	if (body.registrarBalanceRetry === true && niscOrderId) {
+		const ready = await prepareRegistrarBalanceRetry(niscOrderId);
+		if (!ready) {
+			return c.json({ message: "Registrar balance retry skipped", niscOrderId });
+		}
+	}
 	if (!niscOrderId) {
 		await niscLog("worker_missing_payload", { step: "missing_niscOrderId" });
 		return c.json({ error: "Missing niscOrderId" }, 400);
@@ -170,7 +185,7 @@ export async function handleProcessNiscOrder(c: Context) {
 						totalAmount: confirmationTotal,
 						currency: orderAfter.currency,
 						orderItems: confirmationItems,
-						supportEmail: "accounts@nisccloud.com",
+						supportEmail: "billing@nisccloud.com",
 						supportPhone: "+254 748 777 666",
 						orderLink: customerOrderLink,
 					});
@@ -189,11 +204,53 @@ export async function handleProcessNiscOrder(c: Context) {
 					await niscLog("worker_email_failed", {
 						niscOrderId,
 						recipients: "customer",
+						emailType: "order_confirmation",
 						error: errMsg,
 					});
 				}
 			}
-
+		} else if (
+			!skipCustomerEmails &&
+			orderAfter &&
+			(!result.ok || result.status === "PARTIAL")
+		) {
+			const alreadyTold =
+				(await hasSentOrderEmail(niscOrderId, "order_still_finishing")) ||
+				(await hasSentOrderEmail(niscOrderId, "order_received"));
+			const receiptMissing = await paymentReceiptNeedsFollowUp(niscOrderId);
+			if (!alreadyTold && receiptMissing) {
+				const recipient = await resolveNiscCustomerNotificationRecipient({
+					teamId: order.teamId,
+					userId: order.userId,
+				});
+				if (recipient) {
+					try {
+						const html = await renderNiscOrderStillFinishingEmail({
+							customerName: recipient.name,
+							orderNumber: orderAfter.orderNumber,
+						});
+						await sendEmail({
+							to: recipient.email,
+							subject: `Payment received for ${orderAfter.orderNumber}`,
+							html,
+						});
+						await niscLog("worker_email_sent", {
+							niscOrderId,
+							emailType: "order_still_finishing",
+							recipients: "customer",
+						});
+					} catch (customerEmailErr) {
+						const errMsg =
+							customerEmailErr instanceof Error ? customerEmailErr.message : String(customerEmailErr);
+						await niscLog("worker_email_failed", {
+							niscOrderId,
+							recipients: "customer",
+							emailType: "order_still_finishing",
+							error: errMsg,
+						});
+					}
+				}
+			}
 		}
 
 		const superAdmins = await db.query.user.findMany({
@@ -203,8 +260,9 @@ export async function handleProcessNiscOrder(c: Context) {
 		const superAdminEmails = superAdmins
 			.map((u) => u.email)
 			.filter((e): e is string => typeof e === "string" && e.trim().length > 0);
+		const staffEmails = staffOrderRecipients(superAdminEmails);
 
-		if (superAdminEmails.length > 0 && orderAfter) {
+		if (orderAfter) {
 			try {
 				if (result.ok && result.status === "COMPLETED") {
 					const { orderItems: adminConfirmationItems, totalAmount: adminConfirmationTotal } =
@@ -238,12 +296,17 @@ export async function handleProcessNiscOrder(c: Context) {
 						orderLink,
 					});
 					await sendEmailBatch(
-						superAdminEmails.map((to) => ({
+						staffEmails.map((to) => ({
 							to,
 							subject: `[Nisc Admin] Order confirmed: ${orderAfter!.orderNumber}`,
 							html,
 						})),
 					);
+					await niscLog("worker_email_sent", {
+						niscOrderId,
+						emailType: "staff_order",
+						recipients: "staff",
+					});
 				} else if (!result.ok || result.status === "PARTIAL") {
 					const failedItems = orderAfter.orderItems
 						.filter((i) => i.status === "FAILED")
@@ -259,21 +322,37 @@ export async function handleProcessNiscOrder(c: Context) {
 						retryLink,
 					});
 					await sendEmailBatch(
-						superAdminEmails.map((to) => ({
+						staffEmails.map((to) => ({
 							to,
 							subject: `[Nisc Admin] Order could not be completed: ${orderAfter!.orderNumber}`,
 							html,
 						})),
 					);
+					await niscLog("worker_email_sent", {
+						niscOrderId,
+						emailType: "staff_order",
+						recipients: "staff",
+					});
 				}
 			} catch (emailErr) {
 				const emailErrMsg = emailErr instanceof Error ? emailErr.message : String(emailErr);
 				await niscLog("worker_email_failed", {
 					niscOrderId,
-					recipients: "super_admins",
+					recipients: "staff",
+					emailType: "staff_order",
 					error: emailErrMsg,
 				});
 			}
+		}
+
+		if (orderAfter && (!result.ok || result.status === "PARTIAL")) {
+			const failureText = [result.failureReason, ...orderAfter.orderItems.map((item) => item.provisioningError)]
+				.filter((part): part is string => typeof part === "string" && part.length > 0)
+				.join("\n");
+			await scheduleRegistrarBalanceRetry({
+				niscOrderId,
+				failureText,
+			});
 		}
 
 		return c.json({

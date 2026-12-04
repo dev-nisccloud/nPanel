@@ -14,7 +14,7 @@ export const YourDetailsForm = () => {
 	return (
 		<div className="pt-24">
 			<p className="text-2xl font-semibold pb-3">Nisc Cloud details</p>
-			<CustomTextInput label="Accounts email" placeholder="accounts@nisccloud.com" variableName="yourEmail" />
+			<CustomTextInput label="Billing email" placeholder="billing@nisccloud.com" variableName="yourEmail" />
 			<p className="pb-10 pt-3 text-xs font-medium text-neutral-500">
 				These details appear as the issuer on the service order.
 			</p>

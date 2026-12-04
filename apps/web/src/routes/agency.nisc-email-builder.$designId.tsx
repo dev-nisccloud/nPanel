@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, Download, CheckCircle2, Images, Pencil } from "lucide-react";
+import { AlertCircle, ArrowLeft, Download, CheckCircle2, Images, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -330,8 +331,17 @@ export default function NiscEmailBuilderEditorPage() {
 		hasHtml ||
 		safeMessages.length > 0;
 
-	// Brief form only before the user has kicked off a build.
-	const showBrief = !hasStartedBuild;
+	// A first build that failed leaves no email and no creative to refine, and the chat box
+	// stays disabled. Without this the person has nowhere to go but a new design.
+	const firstBuildFailed =
+		!isBusy &&
+		!startBuild.isPending &&
+		(design?.aiStatus === "FAILED" || phase === "FAILED") &&
+		!hasHtml &&
+		!hasCreative;
+
+	// Brief form before the first build, and again after a first build that failed.
+	const showBrief = !hasStartedBuild || firstBuildFailed;
 
 	// After submit, messages may lag behind - avoid an empty chat column.
 	const showChatBootstrap =
@@ -542,6 +552,19 @@ export default function NiscEmailBuilderEditorPage() {
 					Export HTML
 				</Button>
 			</header>
+
+			{!isBusy && (design.aiStatus === "FAILED" || phase === "FAILED") ? (
+				<div className="shrink-0 border-b bg-background px-4 py-3">
+					<Alert variant="destructive" role="alert">
+						<AlertCircle className="size-4" aria-hidden="true" />
+						<AlertTitle>The last build did not finish</AlertTitle>
+						<AlertDescription>
+							{design.lastFailure?.message ??
+								"The build stopped before an email could be produced."}
+						</AlertDescription>
+					</Alert>
+				</div>
+			) : null}
 
 			<ImageLibrarySheet
 				open={mediaLibraryOpen}

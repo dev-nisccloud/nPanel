@@ -138,7 +138,7 @@ export function emptyServiceOrderForm(): ServiceOrderFormValues {
 		preparedBy: "Account Executive — Nisc Cloud",
 		niscName: "Nisc Cloud Limited",
 		niscTaxId: "P052377334H",
-		niscEmail: "accounts@nisccloud.com",
+		niscEmail: "billing@nisccloud.com",
 		niscAddress: "P.O BOX 21615, Nairobi, 00505, Kenya",
 		companyName: "",
 		contactPerson: "",
