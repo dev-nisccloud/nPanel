@@ -571,6 +571,17 @@ export const seoSuiteRecommendation = pgTable("seo_suite_recommendation", {
     metadata: jsonb("metadata"),
     dismissed: integer("dismissed").default(0).notNull(),
     completed: integer("completed").default(0).notNull(),
+    /** Page the finding is about, when it is page-specific. */
+    pageUrl: text("page_url"),
+    /** Per source: what was found, or that the source is missing or empty. */
+    evidence: jsonb("evidence"),
+    businessRelevance: text("business_relevance"),
+    proposedImprovement: text("proposed_improvement"),
+    /** fix_object | manual | not_applicable */
+    automationEligibility: text("automation_eligibility").default("manual").notNull(),
+    /** open | dismissed | completed */
+    status: text("status").default("open").notNull(),
+    sourceAuditRunId: text("source_audit_run_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [
     index("seo_suite_recommendation_projectId_idx").on(table.projectId),
