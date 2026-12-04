@@ -1,39 +1,52 @@
 import * as crypto from "crypto";
-import { and, eq } from "@npanel/db";
+import { and, desc, eq, ne } from "@npanel/db";
 import { db } from "@npanel/db";
 import {
+  seoSuiteAiEntity,
+  seoSuiteAiMentionSnapshot,
   seoSuiteAuditIssue,
   seoSuiteAuditPage,
   seoSuiteAuditRun,
+  seoSuiteBacklinkSnapshot,
+  seoSuiteDomainSnapshot,
   seoSuiteProject,
   seoSuiteRankKeyword,
   seoSuiteRankResult,
   seoSuiteRankTracker,
+  seoSuiteReportRun,
   seoSuiteVendorUsage,
 } from "@npanel/db/schema/seo-suite";
 import {
   dataForSeoLiveResult,
   dataForSeoRequest,
+  normalizeDomain,
   type DataForSEOUsageContext,
 } from "./dataforseo-client";
 
-function usageWriter(ctx: {
+export type SeoUsageScope = {
   projectId?: string | null;
+  teamId?: string | null;
   userId?: string | null;
-}): DataForSEOUsageContext {
+  /** Tags each vendor usage row so a workflow run can total what it consumed. */
+  workflowRunId?: string | null;
+};
+
+export function seoUsageWriter(ctx: SeoUsageScope): DataForSEOUsageContext {
   return {
     projectId: ctx.projectId,
+    teamId: ctx.teamId,
     userId: ctx.userId,
     onUsage: async (info) => {
       await db.insert(seoSuiteVendorUsage).values({
         id: crypto.randomUUID(),
         projectId: ctx.projectId ?? null,
+        teamId: ctx.teamId ?? null,
         userId: ctx.userId ?? null,
         api: info.api,
         endpoint: info.endpoint,
         units: info.units,
         costEstimate: info.costEstimate,
-        meta: info.meta ?? null,
+        meta: ctx.workflowRunId ? { ...(info.meta ?? {}), workflowRunId: ctx.workflowRunId } : (info.meta ?? null),
         createdAt: new Date(),
       });
     },
@@ -52,20 +65,27 @@ export async function processSeoSuiteRankTracker(input: {
   trackerId: string;
   projectId: string;
   userId?: string;
-}): Promise<{ checked: number }> {
+  workflowRunId?: string;
+}): Promise<{ checked: number; keywords: number; failed: number }> {
   const tracker = await db.query.seoSuiteRankTracker.findFirst({
-    where: eq(seoSuiteRankTracker.id, input.trackerId),
+    where: and(eq(seoSuiteRankTracker.id, input.trackerId), eq(seoSuiteRankTracker.projectId, input.projectId)),
   });
   const project = await db.query.seoSuiteProject.findFirst({
     where: eq(seoSuiteProject.id, input.projectId),
   });
-  if (!tracker || !project) return { checked: 0 };
+  if (!tracker || !project) return { checked: 0, keywords: 0, failed: 0 };
 
   const keywords = await db.query.seoSuiteRankKeyword.findMany({
     where: eq(seoSuiteRankKeyword.trackerId, tracker.id),
   });
-  const usage = usageWriter({ projectId: project.id, userId: input.userId });
+  const usage = seoUsageWriter({
+    projectId: project.id,
+    teamId: project.teamId,
+    userId: input.userId,
+    workflowRunId: input.workflowRunId,
+  });
   let checked = 0;
+  let failed = 0;
 
   for (const kw of keywords) {
     try {
@@ -114,6 +134,7 @@ export async function processSeoSuiteRankTracker(input: {
       });
       checked += 1;
     } catch (err) {
+      failed += 1;
       console.error(`[seo-suite] rank check failed for ${kw.keyword}:`, err);
     }
   }
@@ -127,158 +148,246 @@ export async function processSeoSuiteRankTracker(input: {
     })
     .where(eq(seoSuiteRankTracker.id, tracker.id));
 
-  return { checked };
+  return { checked, keywords: keywords.length, failed };
 }
 
-export async function processSeoSuiteAuditRun(input: {
+type AuditSummary = {
+  page_metrics?: { onpage_score?: number; checks?: Record<string, number> };
+  crawl_progress?: string;
+};
+
+/** Starts the vendor crawl for a pending audit run. Idempotent: a run that has a task id is left alone. */
+export async function startSeoSuiteAudit(input: {
   auditRunId: string;
   projectId: string;
   userId?: string;
-}): Promise<{ ok: boolean }> {
+  teamId?: string | null;
+  workflowRunId?: string;
+}): Promise<{ taskId: string }> {
   const run = await db.query.seoSuiteAuditRun.findFirst({
-    where: and(
-      eq(seoSuiteAuditRun.id, input.auditRunId),
-      eq(seoSuiteAuditRun.projectId, input.projectId),
-    ),
+    where: and(eq(seoSuiteAuditRun.id, input.auditRunId), eq(seoSuiteAuditRun.projectId, input.projectId)),
   });
-  if (!run) return { ok: false };
-
-  const usage = usageWriter({ projectId: input.projectId, userId: input.userId });
+  if (!run) throw new Error("Audit run not found");
+  if (run.vendorTaskId) return { taskId: run.vendorTaskId };
+  const usage = seoUsageWriter({ ...input });
 
   await db
     .update(seoSuiteAuditRun)
     .set({ status: "running", startedAt: new Date() })
     .where(eq(seoSuiteAuditRun.id, run.id));
 
+  const post = await dataForSeoRequest<{ tasks?: Array<{ id?: string }> }>("/v3/on_page/task_post", {
+    method: "POST",
+    body: [
+      {
+        target: run.targetUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
+        max_crawl_pages: run.maxPages,
+        enable_javascript: true,
+        load_resources: true,
+      },
+    ],
+    usage,
+  });
+  const taskId = post.tasks?.[0]?.id;
+  if (!taskId) throw new Error("No On-Page task id returned");
+  await db.update(seoSuiteAuditRun).set({ vendorTaskId: taskId }).where(eq(seoSuiteAuditRun.id, run.id));
+  return { taskId };
+}
+
+/**
+ * Reads the crawl result once. Issues and pages are stored, and the run marked completed, only when
+ * the vendor reports the crawl finished; otherwise the run stays running and `done` is false.
+ */
+export async function collectSeoSuiteAuditResults(input: {
+  auditRunId: string;
+  projectId: string;
+  userId?: string;
+  teamId?: string | null;
+  workflowRunId?: string;
+}): Promise<{ done: boolean; score: number | null; issues: number; pages: number }> {
+  const run = await db.query.seoSuiteAuditRun.findFirst({
+    where: and(eq(seoSuiteAuditRun.id, input.auditRunId), eq(seoSuiteAuditRun.projectId, input.projectId)),
+  });
+  if (!run?.vendorTaskId) throw new Error("Audit has not been started");
+  if (run.status === "completed") return { done: true, score: run.score, issues: 0, pages: 0 };
+  const usage = seoUsageWriter({ ...input });
+
+  const sum = await dataForSeoRequest<{ tasks?: Array<{ result?: unknown[] }> }>(
+    `/v3/on_page/summary/${run.vendorTaskId}`,
+    { method: "GET", usage },
+  );
+  const summary = (sum.tasks?.[0]?.result?.[0] ?? null) as AuditSummary | null;
+  const finished = summary != null && (summary.crawl_progress == null || summary.crawl_progress === "finished");
+  if (!finished) return { done: false, score: null, issues: 0, pages: 0 };
+
+  const score = typeof summary.page_metrics?.onpage_score === "number" ? Math.round(summary.page_metrics.onpage_score) : null;
+  const checks = summary.page_metrics?.checks ?? {};
+  const issues = Object.entries(checks)
+    .filter(([, count]) => typeof count === "number" && count > 0)
+    .slice(0, 50)
+    .map(([key, count]) => ({
+      id: crypto.randomUUID(),
+      auditRunId: run.id,
+      projectId: input.projectId,
+      category: key.split("_")[0] ?? "onpage",
+      severity: Number(count) > 10 ? "error" : "warning",
+      title: key.replace(/_/g, " "),
+      description: `${count} occurrence(s) detected`,
+      url: null as string | null,
+      evidence: { count },
+    }));
+
+  let pageItems: Array<Record<string, unknown>> = [];
   try {
-    const post = await dataForSeoRequest<{
-      tasks?: Array<{ id?: string }>;
-    }>("/v3/on_page/task_post", {
-      method: "POST",
-      body: [
-        {
-          target: run.targetUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-          max_crawl_pages: run.maxPages,
-          enable_javascript: true,
-          load_resources: true,
-        },
-      ],
-      usage,
-    });
+    const pagesResp = await dataForSeoRequest<{
+      tasks?: Array<{ result?: Array<{ items?: Array<Record<string, unknown>> }> }>;
+    }>("/v3/on_page/pages", { method: "POST", body: [{ id: run.vendorTaskId, limit: 100 }], usage });
+    pageItems = pagesResp.tasks?.[0]?.result?.[0]?.items ?? [];
+  } catch (err) {
+    console.warn("[seo-suite] audit pages fetch failed:", err);
+  }
 
-    const taskId = post.tasks?.[0]?.id;
-    if (!taskId) {
-      throw new Error("No On-Page task id returned");
-    }
-
-    await db
+  const stored = await db.transaction(async (tx) => {
+    const [claimed] = await tx
       .update(seoSuiteAuditRun)
-      .set({ vendorTaskId: taskId })
-      .where(eq(seoSuiteAuditRun.id, run.id));
+      .set({ status: "completed", score, summary, completedAt: new Date(), errorMessage: null })
+      .where(and(eq(seoSuiteAuditRun.id, run.id), ne(seoSuiteAuditRun.status, "completed")))
+      .returning({ id: seoSuiteAuditRun.id });
+    if (!claimed) return false;
+    if (issues.length) await tx.insert(seoSuiteAuditIssue).values(issues);
+    if (pageItems.length) {
+      await tx.insert(seoSuiteAuditPage).values(
+        pageItems.map((p) => ({
+          id: crypto.randomUUID(),
+          auditRunId: run.id,
+          projectId: input.projectId,
+          url: String(p.url ?? ""),
+          statusCode: typeof p.status_code === "number" ? p.status_code : null,
+          score: typeof p.onpage_score === "number" ? Math.round(p.onpage_score) : null,
+          metrics: p,
+        })),
+      );
+    }
+    return true;
+  });
+  return { done: true, score, issues: stored ? issues.length : 0, pages: stored ? pageItems.length : 0 };
+}
 
-    // Poll briefly for summary (up to ~45s); remaining progress can be refreshed from UI.
-    let summary: unknown = null;
+export async function markSeoSuiteAuditFailed(auditRunId: string, message: string) {
+  await db
+    .update(seoSuiteAuditRun)
+    .set({ status: "failed", errorMessage: message, completedAt: new Date() })
+    .where(and(eq(seoSuiteAuditRun.id, auditRunId), ne(seoSuiteAuditRun.status, "completed")));
+}
+
+/** Manual audits: start the crawl and poll briefly; a slow crawl finishes later on refresh. */
+export async function processSeoSuiteAuditRun(input: {
+  auditRunId: string;
+  projectId: string;
+  userId?: string;
+}): Promise<{ ok: boolean }> {
+  try {
+    await startSeoSuiteAudit(input);
     for (let i = 0; i < 9; i++) {
       await new Promise((r) => setTimeout(r, 5000));
       try {
-        const ready = await dataForSeoRequest<{
-          tasks?: Array<{ result?: Array<{ id?: string }> }>;
-        }>("/v3/on_page/tasks_ready", { method: "GET", usage });
-        const ids = ready.tasks?.[0]?.result?.map((t) => t.id) ?? [];
-        if (!ids.includes(taskId) && i < 8) continue;
-
-        const sum = await dataForSeoRequest<{
-          tasks?: Array<{ result?: unknown[] }>;
-        }>(`/v3/on_page/summary/${taskId}`, { method: "GET", usage });
-        summary = sum.tasks?.[0]?.result?.[0] ?? null;
-        if (summary) break;
+        const r = await collectSeoSuiteAuditResults(input);
+        if (r.done) break;
       } catch {
         // keep polling
       }
     }
-
-    const summaryObj = (summary ?? {}) as {
-      page_metrics?: {
-        onpage_score?: number;
-        checks?: Record<string, number>;
-      };
-      crawl_progress?: string;
-    };
-
-    const score =
-      typeof summaryObj.page_metrics?.onpage_score === "number"
-        ? Math.round(summaryObj.page_metrics.onpage_score)
-        : null;
-
-    const checks = summaryObj.page_metrics?.checks ?? {};
-    const issues = Object.entries(checks)
-      .filter(([, count]) => typeof count === "number" && count > 0)
-      .slice(0, 50)
-      .map(([key, count]) => ({
-        id: crypto.randomUUID(),
-        auditRunId: run.id,
-        projectId: input.projectId,
-        category: key.split("_")[0] ?? "onpage",
-        severity: Number(count) > 10 ? "error" : "warning",
-        title: key.replace(/_/g, " "),
-        description: `${count} occurrence(s) detected`,
-        url: null as string | null,
-        evidence: { count },
-      }));
-
-    if (issues.length) {
-      await db.insert(seoSuiteAuditIssue).values(issues);
-    }
-
-    try {
-      const pagesResp = await dataForSeoRequest<{
-        tasks?: Array<{ result?: Array<{ items?: Array<Record<string, unknown>> }> }>;
-      }>("/v3/on_page/pages", {
-        method: "POST",
-        body: [{ id: taskId, limit: 50 }],
-        usage,
-      });
-      const pageItems = pagesResp.tasks?.[0]?.result?.[0]?.items ?? [];
-      if (pageItems.length) {
-        await db.insert(seoSuiteAuditPage).values(
-          pageItems.map((p) => ({
-            id: crypto.randomUUID(),
-            auditRunId: run.id,
-            projectId: input.projectId,
-            url: String(p.url ?? ""),
-            statusCode: typeof p.status_code === "number" ? p.status_code : null,
-            score:
-              typeof (p as { onpage_score?: number }).onpage_score === "number"
-                ? Math.round((p as { onpage_score: number }).onpage_score)
-                : null,
-            metrics: p,
-          })),
-        );
-      }
-    } catch (err) {
-      console.warn("[seo-suite] audit pages fetch failed:", err);
-    }
-
-    await db
-      .update(seoSuiteAuditRun)
-      .set({
-        status: summary ? "completed" : "running",
-        score,
-        summary: summaryObj,
-        completedAt: summary ? new Date() : null,
-      })
-      .where(eq(seoSuiteAuditRun.id, run.id));
-
     return { ok: true };
   } catch (err) {
-    await db
-      .update(seoSuiteAuditRun)
-      .set({
-        status: "failed",
-        errorMessage: err instanceof Error ? err.message : "Audit failed",
-        completedAt: new Date(),
-      })
-      .where(eq(seoSuiteAuditRun.id, run.id));
+    await markSeoSuiteAuditFailed(input.auditRunId, err instanceof Error ? err.message : "Audit failed");
     throw err;
   }
+}
+
+/** One AI visibility capture for the project's tracked names, stored as a snapshot. */
+export async function captureAiVisibility(input: {
+  project: { id: string; teamId: string | null; primaryDomain: string; locationCode: number; languageCode: string };
+  platform?: "google" | "chat_gpt";
+  userId?: string;
+  workflowRunId?: string;
+}): Promise<{ snapshotId: string; items: unknown; mentions: number | null }> {
+  const { project } = input;
+  const usage = seoUsageWriter({ projectId: project.id, teamId: project.teamId, userId: input.userId, workflowRunId: input.workflowRunId });
+  const entities = await db.query.seoSuiteAiEntity.findMany({ where: eq(seoSuiteAiEntity.projectId, project.id) });
+  const targets =
+    entities.length > 0
+      ? entities.map((e) => (e.entityType === "domain" ? { domain: normalizeDomain(e.value) } : { keyword: e.value }))
+      : [{ domain: project.primaryDomain }];
+
+  const result = await dataForSeoLiveResult(
+    "/v3/ai_optimization/llm_mentions/search_mentions/live",
+    [{ target: targets, platform: input.platform, location_code: project.locationCode, language_code: project.languageCode, limit: 50 }],
+    usage,
+  );
+  const snapshotId = crypto.randomUUID();
+  await db.insert(seoSuiteAiMentionSnapshot).values({
+    id: snapshotId,
+    projectId: project.id,
+    platform: input.platform ?? "all",
+    payload: result,
+    capturedAt: new Date(),
+  });
+  return { snapshotId, items: result, mentions: countMentions(result) };
+}
+
+/** Mentions in a stored LLM-mentions payload; null when the shape is not recognised. */
+export function countMentions(payload: unknown): number | null {
+  const first = Array.isArray(payload) ? payload[0] : null;
+  if (!first || typeof first !== "object") return Array.isArray(payload) ? 0 : null;
+  const f = first as { total_count?: unknown; items?: unknown };
+  if (typeof f.total_count === "number") return f.total_count;
+  if (Array.isArray(f.items)) return f.items.length;
+  return null;
+}
+
+/** Builds and stores a report from stored snapshots only. */
+export async function createSeoReport(input: {
+  project: { id: string; name: string; primaryDomain: string; locationName: string };
+  reportType: string;
+  title: string;
+  extra?: Record<string, unknown>;
+}): Promise<{ id: string; payload: Record<string, unknown> }> {
+  const { project } = input;
+  const [domainSnap, backlinkSnap, latestAudit, aiSnap] = await Promise.all([
+    db.query.seoSuiteDomainSnapshot.findFirst({
+      where: eq(seoSuiteDomainSnapshot.projectId, project.id),
+      orderBy: [desc(seoSuiteDomainSnapshot.capturedAt)],
+    }),
+    db.query.seoSuiteBacklinkSnapshot.findFirst({
+      where: eq(seoSuiteBacklinkSnapshot.projectId, project.id),
+      orderBy: [desc(seoSuiteBacklinkSnapshot.capturedAt)],
+    }),
+    db.query.seoSuiteAuditRun.findFirst({
+      where: eq(seoSuiteAuditRun.projectId, project.id),
+      orderBy: [desc(seoSuiteAuditRun.createdAt)],
+    }),
+    db.query.seoSuiteAiMentionSnapshot.findFirst({
+      where: eq(seoSuiteAiMentionSnapshot.projectId, project.id),
+      orderBy: [desc(seoSuiteAiMentionSnapshot.capturedAt)],
+    }),
+  ]);
+  const id = crypto.randomUUID();
+  const payload = {
+    project: { name: project.name, domain: project.primaryDomain, location: project.locationName },
+    domain: domainSnap?.payload ?? null,
+    backlinks: backlinkSnap?.summary ?? null,
+    audit: latestAudit ? { score: latestAudit.score, status: latestAudit.status, summary: latestAudit.summary } : null,
+    ai: aiSnap?.payload ?? null,
+    ...input.extra,
+    generatedAt: new Date().toISOString(),
+  };
+  await db.insert(seoSuiteReportRun).values({
+    id,
+    projectId: project.id,
+    reportType: input.reportType,
+    title: input.title,
+    payload,
+    createdAt: new Date(),
+  });
+  return { id, payload };
 }
