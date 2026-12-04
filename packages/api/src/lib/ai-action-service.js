@@ -12,6 +12,10 @@ import { AI_ACTION_IN_FLIGHT_STATUSES, approvalExpiry, canTransitionAiAction, ch
 import { getOperationalAction } from "./ai-action-registry";
 import { startNiscCampaignDispatch } from "./nisc-em-start-dispatch";
 import { computeCampaignScope, findMatchingApproval, loadActionPolicy, OUTREACH_SEND_ACTION, SendBlockedError, } from "./outreach-send-guard";
+/** Nisc staff acting on a customer's action are recorded as staff, not as a team member. */
+function person(userId, asStaff) {
+    return asStaff ? { kind: "staff", userId } : { kind: "user", userId };
+}
 export class AiActionError extends Error {
     code;
     constructor(code, message) {
@@ -29,7 +33,7 @@ function isUniqueViolation(err) {
     return false;
 }
 function actorId(actor) {
-    return actor.kind === "user" ? actor.userId : null;
+    return actor.kind === "user" || actor.kind === "staff" ? actor.userId : null;
 }
 /**
  * Moves an action from one of `from` to `to` if it is still there. Returns the updated row, or
@@ -183,6 +187,7 @@ export async function proposeCampaignSend(params) {
                 scopeSnapshot: scope.scope,
                 estimatedUnits: scope.scope.recipientCount,
                 costUnit: def.costUnit,
+                rollbackStatus: "not_supported",
                 expiresAt: approvalExpiry(now, policy.approvalTtlHours),
                 createdAt: now,
                 updatedAt: now,
@@ -252,7 +257,7 @@ export async function approveAction(params) {
         id: row.id,
         from: ["awaiting_approval"],
         to: "approved",
-        actor: { kind: "user", userId: params.approverId },
+        actor: person(params.approverId, params.asStaff),
         patch: { approvedById: params.approverId, approvedAt: new Date() },
         data: { policyMode: policy.mode, scopeHash: row.scopeHash },
     });
@@ -267,7 +272,7 @@ export async function rejectAction(params) {
         id: row.id,
         from: ["awaiting_approval"],
         to: "rejected",
-        actor: { kind: "user", userId: params.userId },
+        actor: person(params.userId, params.asStaff),
         patch: { completedAt: new Date(), failureReason: params.reason ?? null },
         note: params.reason ?? null,
     }).catch(() => null);
@@ -292,7 +297,7 @@ export async function cancelAction(params) {
         id: row.id,
         from: ["proposed", "awaiting_approval", "approved", "queued"],
         to: "cancelled",
-        actor: { kind: "user", userId: params.userId },
+        actor: person(params.userId, params.asStaff),
         patch: { cancelledById: params.userId, cancelledAt: new Date(), completedAt: new Date(), failureReason: params.reason ?? null },
         note: params.reason ?? null,
     });
@@ -325,7 +330,7 @@ export async function executeAction(params) {
         id: row.id,
         from: ["approved"],
         to: "queued",
-        actor: { kind: "user", userId: params.executorId },
+        actor: person(params.executorId, params.asStaff),
         patch: { executedById: params.executorId, queuedAt: new Date() },
         note: params.sendNow ? "Send now" : "Send as scheduled",
     });
@@ -413,9 +418,10 @@ export async function syncOutreachAction(row) {
     }
     const outcome = outreachOutcome(campaignStatus, counts);
     const verification = { campaignStatus, counts, checkedAt: now.toISOString() };
+    const actualUnits = counts.sent;
     if (outcome.status === row.status) {
-        await db.update(aiAction).set({ verification, lastVerifiedAt: now }).where(eq(aiAction.id, row.id));
-        return { ...row, verification, lastVerifiedAt: now };
+        await db.update(aiAction).set({ verification, actualUnits, lastVerifiedAt: now }).where(eq(aiAction.id, row.id));
+        return { ...row, verification, actualUnits, lastVerifiedAt: now };
     }
     if (!canTransitionAiAction(row.status, outcome.status))
         return row;
@@ -427,6 +433,7 @@ export async function syncOutreachAction(row) {
         actor: { kind: "system" },
         patch: {
             verification,
+            actualUnits,
             lastVerifiedAt: now,
             failureReason: outcome.reason,
             ...(outcome.status === "executing" ? { executedAt: now } : {}),

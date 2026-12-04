@@ -6,6 +6,9 @@ export type Actor = {
     kind: "user";
     userId: string;
 } | {
+    kind: "staff";
+    userId: string;
+} | {
     kind: "system";
 } | {
     kind: "worker";
@@ -44,11 +47,13 @@ export declare function proposeCampaignSend(params: {
 export declare function approveAction(params: {
     id: string;
     approverId: string;
+    asStaff?: boolean;
 }): Promise<AiActionRow>;
 export declare function rejectAction(params: {
     id: string;
     userId: string;
     reason?: string | null;
+    asStaff?: boolean;
 }): Promise<{
     id: string;
     status: string;
@@ -80,6 +85,9 @@ export declare function rejectAction(params: {
     costUnit: string;
     creditCost: number;
     providerRefs: unknown;
+    actualUnits: number | null;
+    workflowRunId: string | null;
+    rollbackStatus: string | null;
     queuedAt: Date | null;
     executedAt: Date | null;
     cancelledAt: Date | null;
@@ -89,6 +97,7 @@ export declare function cancelAction(params: {
     id: string;
     userId: string;
     reason?: string | null;
+    asStaff?: boolean;
 }): Promise<{
     id: string;
     status: string;
@@ -120,6 +129,9 @@ export declare function cancelAction(params: {
     costUnit: string;
     creditCost: number;
     providerRefs: unknown;
+    actualUnits: number | null;
+    workflowRunId: string | null;
+    rollbackStatus: string | null;
     queuedAt: Date | null;
     executedAt: Date | null;
     cancelledAt: Date | null;
@@ -128,6 +140,7 @@ export declare function executeAction(params: {
     id: string;
     executorId: string;
     sendNow: boolean;
+    asStaff?: boolean;
 }): Promise<{
     id: string;
     status: string;
@@ -159,6 +172,9 @@ export declare function executeAction(params: {
     costUnit: string;
     creditCost: number;
     providerRefs: unknown;
+    actualUnits: number | null;
+    workflowRunId: string | null;
+    rollbackStatus: string | null;
     queuedAt: Date | null;
     executedAt: Date | null;
     cancelledAt: Date | null;

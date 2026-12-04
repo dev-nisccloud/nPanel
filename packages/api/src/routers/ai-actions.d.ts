@@ -73,6 +73,9 @@ export declare const aiActionsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 costUnit: string;
                 creditCost: number;
                 providerRefs: unknown;
+                actualUnits: number | null;
+                workflowRunId: string | null;
+                rollbackStatus: string | null;
                 queuedAt: Date | null;
                 executedAt: Date | null;
                 cancelledAt: Date | null;

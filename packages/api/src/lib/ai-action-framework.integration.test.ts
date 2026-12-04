@@ -35,6 +35,9 @@ if (enabled) {
     QSTASH_ZEEPO_CANVAS_WORKER_ENDPOINT: "https://example.invalid/worker",
     REPLICATE_API_TOKEN: "test",
     NISC_EM_ALLOWANCE_ENFORCEMENT: "enforce",
+    // The env package parses once per process; the workflow suite in the same run needs these.
+    DATAFORSEO_LOGIN: "it-login",
+    DATAFORSEO_PASSWORD: "it-password",
   });
 }
 
