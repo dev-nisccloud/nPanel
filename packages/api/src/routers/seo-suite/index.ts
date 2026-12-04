@@ -69,6 +69,7 @@ import {
   type TeamSeoEntitlement,
 } from "../../lib/seo-suite-entitlements";
 import { loadProfileForTeam, refreshSeoRecommendations } from "../../lib/seo-recommendation-refresh";
+import { auditCheckCategory, auditCheckLabel } from "../../lib/seo-audit-labels";
 import { automationEvent, seoFix, workflowRun, workflowSchedule } from "@npanel/db/schema/automation";
 import { seoSuiteRecommendation } from "@npanel/db/schema/seo-suite";
 import type { AutomationActor } from "../../lib/automation-events";
@@ -1203,7 +1204,11 @@ export const seoSuiteRouter = router({
         where: eq(seoSuiteAuditPage.auditRunId, run.id),
         limit: 100,
       });
-      return { run, issues, pages };
+      return {
+        run,
+        issues: issues.map((issue) => ({ ...issue, title: auditCheckLabel(issue.title), category: auditCheckCategory(issue.title) })),
+        pages,
+      };
     }),
 
   instantPageAudit: seoSuiteProcedure
@@ -1546,6 +1551,24 @@ export const seoSuiteRouter = router({
         createdAt: new Date(),
       });
       return { id };
+    }),
+
+  setAlertRuleEnabled: seoSuiteProcedure
+    .input(z.object({ ruleId: z.string().min(1), enabled: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const user = getSeoSuiteActor(ctx);
+      const rule = await db.query.seoSuiteAlertRule.findFirst({
+        where: eq(seoSuiteAlertRule.id, input.ruleId),
+        columns: { id: true, projectId: true },
+      });
+      if (!rule) throw new TRPCError({ code: "NOT_FOUND", message: "Alert rule not found." });
+      await getProjectOrThrow(user, rule.projectId);
+      const [row] = await db
+        .update(seoSuiteAlertRule)
+        .set({ enabled: input.enabled })
+        .where(eq(seoSuiteAlertRule.id, rule.id))
+        .returning({ id: seoSuiteAlertRule.id, enabled: seoSuiteAlertRule.enabled });
+      return row!;
     }),
 
   listAlertEvents: seoSuiteProcedure

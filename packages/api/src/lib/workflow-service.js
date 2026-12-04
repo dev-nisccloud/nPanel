@@ -12,6 +12,7 @@ import { db } from "@npanel/db";
 import { notification, seoSuiteAlertEvent, seoSuiteAuditIssue, seoSuiteAuditRun, seoSuiteBudgetAlert, seoSuiteProject, seoSuiteRankKeyword, seoSuiteRankTracker, seoSuiteVendorUsage, seoFix, team, teamMember, user, workflowRun, workflowSchedule, } from "@npanel/db/schema";
 import { recordAutomationEvent } from "./automation-events";
 import { enqueueWorkflowRun } from "./qstash/workflow-jobs";
+import { auditCheckLabel } from "./seo-audit-labels";
 import { loadProfileForTeam, loadSearchConsolePages, refreshSeoRecommendations } from "./seo-recommendation-refresh";
 import { syncSeoFixesForAudit } from "./seo-fix-service";
 import { loadTeamSeoEntitlement, refundSeoDataCredits, reserveSeoDataCredits, SeoCreditsError, } from "./seo-suite-entitlements";
@@ -156,7 +157,7 @@ export async function setScheduleState(input) {
         subjectId: s.id,
         actor: input.actor,
         event: `schedule_${row.status === "active" ? "resumed" : row.status}`,
-        message: input.reason ?? null,
+        message: `${getWorkflowType(s.workflowType)?.label ?? "Scheduled work"} ${row.status === "active" ? "resumed" : row.status === "paused" ? "paused" : "turned off"}.${input.reason ? ` ${input.reason}` : ""}`,
         data: { nextRunAt: row.nextRunAt },
     });
     return row;
@@ -642,13 +643,13 @@ async function recordNewIssues(projectId, auditRunId) {
         db.select().from(seoSuiteAuditIssue).where(eq(seoSuiteAuditIssue.auditRunId, auditRunId)),
         db.select({ title: seoSuiteAuditIssue.title, evidence: seoSuiteAuditIssue.evidence }).from(seoSuiteAuditIssue).where(eq(seoSuiteAuditIssue.auditRunId, previous.id)),
     ]);
-    const prior = new Map(before.map((b) => [b.title.toLowerCase(), Number(b.evidence?.count ?? 0)]));
-    const fresh = current.filter((c) => !prior.has(c.title.toLowerCase()));
+    const prior = new Map(before.map((b) => [auditCheckLabel(b.title).toLowerCase(), Number(b.evidence?.count ?? 0)]));
+    const fresh = current.filter((c) => !prior.has(auditCheckLabel(c.title).toLowerCase()));
     if (fresh.length) {
         await db.insert(seoSuiteAlertEvent).values(fresh.map((c) => ({
             id: randomUUID(),
             projectId,
-            title: `New issue: ${c.title}`,
+            title: `New issue: ${auditCheckLabel(c.title)}`,
             message: `${c.description ?? ""} Not present in the previous audit.`.trim(),
             severity: c.severity === "error" ? "critical" : "warning",
             payload: { auditRunId, previousAuditRunId: previous.id, issueId: c.id, evidence: c.evidence },

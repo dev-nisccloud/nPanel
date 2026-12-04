@@ -362,6 +362,8 @@ suite("recurring workflows (local Postgres)", () => {
     await makeDue(s.id);
     const runId = await dispatchOne();
     await svc.setScheduleState({ scheduleId: s.id, action: "pause", actor: member, reason: "Holiday" });
+    const paused = (await q(`select message from automation_event where subject_id = $1 and event = 'schedule_paused'`, [s.id])).rows[0];
+    expect(paused.message).toBe("Rank tracking paused. Holiday");
     expect((await run(runId)).status).toBe("cancelled");
     expect((await svc.executeWorkflowRun(runId)).state).toBe("ignored");
     await makeDue(s.id);
@@ -469,7 +471,9 @@ suite("recurring workflows (local Postgres)", () => {
     expect(verified.verification.kind).toBe("audit_recheck");
     expect((await run(second)).result.newIssues).toBe(1);
     const alerts = (await q(`select title from seo_suite_alert_event where project_id = $1`, [PROJECT])).rows.map((a) => a.title);
-    expect(alerts).toContain("New issue: no image alt");
+    expect(alerts).toContain("New issue: Images without alt text");
+    const latest = await api.seoSuite.getAuditRun({ projectId: PROJECT, auditRunId: (await run(second)).result.auditRunId as string });
+    expect(latest.issues.map((i: { title: string }) => i.title).sort()).toEqual(["Images without alt text", "Pages without a meta description"]);
   });
 
   test("a crawl that never finishes fails at the deadline and returns the credits", async () => {
@@ -511,6 +515,20 @@ suite("recurring workflows (local Postgres)", () => {
     await q(`update team_member_permission set access = 'read' where id = 'wf_tm_member_p'`);
     await expectError(caller({ id: USERS.member }).seoSuite.setWorkflowScheduleState({ scheduleId: s.id, action: "pause" }), "FORBIDDEN");
     expect((await caller({ id: USERS.member }).seoSuite.listWorkflowRuns({ projectId: PROJECT })).length).toBeGreaterThanOrEqual(0);
+  });
+
+  test("an alert rule turns off and back on, and other teams cannot change it", async () => {
+    await q(`insert into seo_suite_alert_rule (_id, project_id, name, rule_type, config, enabled) values ('wf_rule_1', $1, 'Rank drop', 'rank_drop', '{}', true) on conflict (_id) do update set enabled = true`, [PROJECT]);
+    const api = caller({ id: USERS.member });
+    const ruleIsOn = async () => (await q(`select enabled from seo_suite_alert_rule where _id = 'wf_rule_1'`)).rows[0].enabled;
+    expect(await api.seoSuite.setAlertRuleEnabled({ ruleId: "wf_rule_1", enabled: false })).toEqual({ id: "wf_rule_1", enabled: false });
+    expect(await ruleIsOn()).toBe(false);
+    expect((await api.seoSuite.listAlertRules({ projectId: PROJECT })).find((r: { id: string }) => r.id === "wf_rule_1")?.enabled).toBe(false);
+    expect(await api.seoSuite.setAlertRuleEnabled({ ruleId: "wf_rule_1", enabled: true })).toEqual({ id: "wf_rule_1", enabled: true });
+    expect(await ruleIsOn()).toBe(true);
+    await expectError(caller({ id: USERS.outsider }).seoSuite.setAlertRuleEnabled({ ruleId: "wf_rule_1", enabled: false }), "NOT_FOUND");
+    await expectError(api.seoSuite.setAlertRuleEnabled({ ruleId: "wf_rule_missing", enabled: false }), "NOT_FOUND");
+    expect(await ruleIsOn()).toBe(true);
   });
 
   test("automation history cannot be edited", async () => {

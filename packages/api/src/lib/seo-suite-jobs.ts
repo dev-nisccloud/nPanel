@@ -22,6 +22,7 @@ import {
   normalizeDomain,
   type DataForSEOUsageContext,
 } from "./dataforseo-client";
+import { auditCheckCategory, auditCheckLabel } from "./seo-audit-labels";
 
 export type SeoUsageScope = {
   projectId?: string | null;
@@ -229,10 +230,10 @@ export async function collectSeoSuiteAuditResults(input: {
       id: crypto.randomUUID(),
       auditRunId: run.id,
       projectId: input.projectId,
-      category: key.split("_")[0] ?? "onpage",
+      category: auditCheckCategory(key),
       severity: Number(count) > 10 ? "error" : "warning",
-      title: key.replace(/_/g, " "),
-      description: `${count} occurrence(s) detected`,
+      title: auditCheckLabel(key),
+      description: `${count} ${count === 1 ? "page" : "pages"} affected`,
       url: null as string | null,
       evidence: { count },
     }));

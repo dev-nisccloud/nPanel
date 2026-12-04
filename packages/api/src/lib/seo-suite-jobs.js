@@ -3,6 +3,7 @@ import { and, desc, eq, ne } from "@npanel/db";
 import { db } from "@npanel/db";
 import { seoSuiteAiEntity, seoSuiteAiMentionSnapshot, seoSuiteAuditIssue, seoSuiteAuditPage, seoSuiteAuditRun, seoSuiteBacklinkSnapshot, seoSuiteDomainSnapshot, seoSuiteProject, seoSuiteRankKeyword, seoSuiteRankResult, seoSuiteRankTracker, seoSuiteReportRun, seoSuiteVendorUsage, } from "@npanel/db/schema/seo-suite";
 import { dataForSeoLiveResult, dataForSeoRequest, normalizeDomain, } from "./dataforseo-client";
+import { auditCheckCategory, auditCheckLabel } from "./seo-audit-labels";
 export function seoUsageWriter(ctx) {
     return {
         projectId: ctx.projectId,
@@ -165,10 +166,10 @@ export async function collectSeoSuiteAuditResults(input) {
         id: crypto.randomUUID(),
         auditRunId: run.id,
         projectId: input.projectId,
-        category: key.split("_")[0] ?? "onpage",
+        category: auditCheckCategory(key),
         severity: Number(count) > 10 ? "error" : "warning",
-        title: key.replace(/_/g, " "),
-        description: `${count} occurrence(s) detected`,
+        title: auditCheckLabel(key),
+        description: `${count} ${count === 1 ? "page" : "pages"} affected`,
         url: null,
         evidence: { count },
     }));

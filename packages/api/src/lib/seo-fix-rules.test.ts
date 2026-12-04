@@ -123,7 +123,20 @@ describe("recommendation evidence", () => {
       audit: { id: "a2", completedAt: new Date(), pages: [], previousIssueTitles: ["no image alt"] },
       rank: { tracked: 2, keywords: [{ keyword: "leak repair nairobi", latest: 9, previous: 3, checkedAt: new Date() }] },
     });
-    expect(recs.find((r) => r.title === "broken links")!.description).toContain("New since the previous audit");
+    expect(recs.find((r) => r.title === "Broken links")!.description).toContain("New since the previous audit");
     expect(recs.find((r) => r.metadata.source === "rank_tracking")!.description).toContain("from position 3 to 9");
+  });
+
+  test("an issue stored under its old raw title is not reported as new", () => {
+    const recs = buildSeoRecommendations({
+      domain: "acme.example",
+      profile,
+      auditIssues: [{ title: "Images without alt text", severity: "warning", category: "no", url: null }],
+      contentGaps: [],
+      audit: { id: "a3", completedAt: new Date(), pages: [], previousIssueTitles: ["no image alt"] },
+    });
+    const rec = recs.find((r) => r.metadata.source === "audit_issue")!;
+    expect(rec.title).toBe("Images without alt text");
+    expect(rec.description).not.toContain("New since the previous audit");
   });
 });

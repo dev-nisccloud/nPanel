@@ -40,6 +40,7 @@ export const SEO_SUITE_CUSTOMER_PROCEDURES: ReadonlySet<string> = new Set([
   "saveTrackedPrompt",
   "listAlertRules",
   "createAlertRule",
+  "setAlertRuleEnabled",
   "listAlertEvents",
   "listReportRuns",
   "createReportRun",

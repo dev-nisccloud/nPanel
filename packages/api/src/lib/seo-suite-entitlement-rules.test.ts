@@ -74,6 +74,11 @@ describe("customer procedures", () => {
     }
   });
 
+  test("a customer can turn their own alert rules on and off at no charge", () => {
+    expect(SEO_SUITE_CUSTOMER_PROCEDURES.has("setAlertRuleEnabled")).toBe(true);
+    expect(SEO_SUITE_DATA_CREDIT_COSTS.setAlertRuleEnabled).toBeUndefined();
+  });
+
   test("strips the router prefix", () => {
     expect(seoSuiteProcedureName("seoSuite.listProjects")).toBe("listProjects");
   });

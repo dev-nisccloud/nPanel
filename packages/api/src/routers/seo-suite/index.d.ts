@@ -833,10 +833,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
                 startedAt: Date | null;
             };
             issues: {
+                title: string;
+                category: "link" | "content" | "technical";
                 id: string;
                 description: string | null;
-                title: string;
-                category: string;
                 projectId: string;
                 url: string | null;
                 auditRunId: string;
@@ -1195,6 +1195,27 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: `${string}-${string}-${string}-${string}-${string}`;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    setAlertRuleEnabled: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            ruleId: string;
+            enabled: boolean;
+        };
+        output: {
+            id: string;
+            enabled: boolean;
         };
         meta: object;
         errorShape: {

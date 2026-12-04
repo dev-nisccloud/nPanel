@@ -1,4 +1,5 @@
 import { missingEssentials } from "./business-profile-rules";
+import { auditCheckCategory, auditCheckLabel } from "./seo-audit-labels";
 import { buildFixDrafts } from "./seo-fix-rules";
 const CATEGORIES = new Set(["keyword", "content", "technical", "link", "local"]);
 function categoryOf(value) {
@@ -66,15 +67,16 @@ export function buildSeoRecommendations(input) {
     const services = profile?.services.map((s) => s.name).filter(Boolean) ?? [];
     const banned = profile?.bannedClaims ?? [];
     const sources = sourceSummary(input);
-    const previous = input.audit?.previousIssueTitles ? new Set(input.audit.previousIssueTitles.map((t) => t.toLowerCase())) : null;
+    const previous = input.audit?.previousIssueTitles ? new Set(input.audit.previousIssueTitles.map((t) => auditCheckLabel(t).toLowerCase())) : null;
     const impactRank = { high: 0, medium: 1, low: 2 };
     const groups = new Map();
     for (const issue of input.auditIssues) {
-        const title = issue.title.trim();
-        if (!title)
+        if (!issue.title.trim())
             continue;
+        const title = auditCheckLabel(issue.title);
         const key = title.toLowerCase();
-        const group = groups.get(key) ?? { title, severity: issue.severity, category: issue.category, urls: [], count: 0 };
+        const category = CATEGORIES.has(issue.category.toLowerCase()) ? issue.category : auditCheckCategory(issue.title);
+        const group = groups.get(key) ?? { title, severity: issue.severity, category, urls: [], count: 0 };
         group.count += 1;
         if (impactRank[impactOf(issue.severity)] < impactRank[impactOf(group.severity)])
             group.severity = issue.severity;

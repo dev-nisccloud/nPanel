@@ -38,6 +38,7 @@ export const SEO_SUITE_CUSTOMER_PROCEDURES = new Set([
     "saveTrackedPrompt",
     "listAlertRules",
     "createAlertRule",
+    "setAlertRuleEnabled",
     "listAlertEvents",
     "listReportRuns",
     "createReportRun",
