@@ -12,6 +12,7 @@ export * from "./auth-extras";
 export * from "./nameservers";
 export * from "./domains";
 export * from "./hosting";
+export * from "./mailbox-assignment";
 export * from "./hivelocity-pricing-settings";
 export * from "./promos";
 export * from "./creative-assets";

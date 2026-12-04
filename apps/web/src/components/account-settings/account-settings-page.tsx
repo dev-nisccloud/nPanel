@@ -10,8 +10,9 @@ import { ProfileCompletionBanner } from "./profile-completion-banner";
 import { AccountActivitiesList } from "./account-activities-list";
 import { SecurityMfaForm } from "./security-mfa-form";
 import { DisplayCurrencyPreference } from "./display-currency-preference";
+import { AssignedMailboxes } from "./assigned-mailboxes";
 
-const ACCOUNT_TABS = new Set<AccountTab>(["profile", "security", "activities"]);
+const ACCOUNT_TABS = new Set<AccountTab>(["profile", "security", "mail", "activities"]);
 
 function parseAccountTab(value: string | null): AccountTab {
   if (value && ACCOUNT_TABS.has(value as AccountTab)) {
@@ -68,6 +69,7 @@ export function AccountSettingsPage({ title, showProfileCompletionPrompt = false
           </div>
         )}
         {activeTab === "security" && <SecurityMfaForm />}
+        {activeTab === "mail" && <AssignedMailboxes />}
         {activeTab === "activities" && <AccountActivitiesList />}
       </AccountSettingsShell>
     </div>

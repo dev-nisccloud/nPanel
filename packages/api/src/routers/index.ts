@@ -108,6 +108,8 @@ import { hivelocityPricingSettingsRouter } from "./hivelocity-pricing-settings";
 import { cronWorkflowRunRouter } from "./cron-workflow-run";
 import { apiKeysRouter } from "./api-keys";
 import { mailMcpRouter } from "./mail-mcp";
+import { mailboxAssignmentRouter } from "./mailbox-assignment";
+import { assignedMailboxRouter } from "./assigned-mailbox";
 import { userPresenceRouter } from "./user-presence";
 import { digitaxRouter } from "./digitax";
 import { ipRecordsRouter } from "./ip-records";
@@ -299,6 +301,8 @@ export const appRouter = router({
 	webDesignQuotes: webDesignQuotesRouter,
 	// User preferences and profile
 	user: userRouter,
+	mailboxAssignment: mailboxAssignmentRouter,
+	assignedMailbox: assignedMailboxRouter,
 	// Email Builder (Design Management)
 	emailBuilder: emailBuilderRouter,
 	// Email Builder Asset Library (uploads)

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { value: "profile", label: "Profile" },
   { value: "security", label: "Security" },
+  { value: "mail", label: "Mail" },
   { value: "activities", label: "Sessions" },
 ] as const;
 
@@ -24,7 +25,7 @@ interface AccountSettingsShellProps {
 
 export function AccountSettingsShell({
   title,
-  description = "Manage your profile, security, and active sessions",
+  description = "Manage your profile, security, mailboxes, and active sessions",
   activeTab,
   onTabChange,
   header,
@@ -53,7 +54,7 @@ export function AccountSettingsShell({
               type="button"
               onClick={() => onTabChange(tab.value)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-left text-sm font-medium whitespace-nowrap transition-colors",
+                "min-h-11 rounded-md px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors",
                 activeTab === tab.value
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
