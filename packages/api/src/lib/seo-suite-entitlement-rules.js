@@ -47,6 +47,16 @@ export const SEO_SUITE_CUSTOMER_PROCEDURES = new Set([
     "listTrackedPages",
     "listRecommendations",
     "dismissRecommendation",
+    // Automation: runs reserve credits in the workflow executor, not here.
+    "seoWorkspaceOverview",
+    "listWorkflowRuns",
+    "upsertWorkflowSchedule",
+    "setWorkflowScheduleState",
+    "runWorkflowNow",
+    "listSeoFixes",
+    "decideSeoFix",
+    "editSeoFixProposal",
+    "listAutomationActivity",
     // Paid lookups: also need SEO data credits (see SEO_SUITE_DATA_CREDIT_COSTS).
     "keywordResearch",
     "keywordOverview",

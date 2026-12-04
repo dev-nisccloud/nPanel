@@ -42,7 +42,12 @@ import {
 } from "../../lib/dataforseo-client";
 import { protectedProcedure, router, type Context } from "../../trpc";
 import { enqueueSeoSuiteAuditJob, enqueueSeoSuiteRankJob } from "../../lib/qstash/seo-suite-jobs";
-import { processSeoSuiteAuditRun, processSeoSuiteRankTracker } from "../../lib/seo-suite-jobs";
+import {
+  captureAiVisibility,
+  createSeoReport,
+  processSeoSuiteAuditRun,
+  processSeoSuiteRankTracker,
+} from "../../lib/seo-suite-jobs";
 import { SeoSuiteService } from "../../services/SeoSuiteService";
 import {
   canAccessSeoSuiteProject,
@@ -63,7 +68,20 @@ import {
   seoSuiteProcedureName,
   type TeamSeoEntitlement,
 } from "../../lib/seo-suite-entitlements";
-import { refreshSeoRecommendations } from "../../lib/seo-recommendation-refresh";
+import { loadProfileForTeam, refreshSeoRecommendations } from "../../lib/seo-recommendation-refresh";
+import { automationEvent, seoFix, workflowRun, workflowSchedule } from "@npanel/db/schema/automation";
+import { seoSuiteRecommendation } from "@npanel/db/schema/seo-suite";
+import type { AutomationActor } from "../../lib/automation-events";
+import { decideSeoFix, editSeoFixProposal, getFixProject, SEO_FIX_OPEN_STATUSES, SeoFixError } from "../../lib/seo-fix-service";
+import {
+  dispatchDueWorkflows,
+  loadSchedule,
+  requestManualRun,
+  setScheduleState,
+  upsertWorkflowSchedule,
+  WorkflowError,
+} from "../../lib/workflow-service";
+import { getWorkflowType, WORKFLOW_TYPES } from "../../lib/workflow-rules";
 import { assertTeamPermission } from "../../lib/team-permissions/assert";
 import { getUserTeamIds } from "../imagegen-studio/team-scope";
 
@@ -1261,46 +1279,8 @@ export const seoSuiteRouter = router({
     .mutation(async ({ ctx, input }) => {
       const user = getSeoSuiteActor(ctx);
       const project = await getProjectOrThrow(user, input.projectId);
-      const usage = usageWriter({
-        projectId: project.id,
-        teamId: project.teamId,
-        userId: user.id,
-      });
-      const entities = await db.query.seoSuiteAiEntity.findMany({
-        where: eq(seoSuiteAiEntity.projectId, project.id),
-      });
-      const targets =
-        entities.length > 0
-          ? entities.map((e) =>
-              e.entityType === "domain"
-                ? { domain: normalizeDomain(e.value) }
-                : { keyword: e.value },
-            )
-          : [{ domain: project.primaryDomain }];
-
-      const result = await dataForSeoLiveResult(
-        "/v3/ai_optimization/llm_mentions/search_mentions/live",
-        [
-          {
-            target: targets,
-            platform: input.platform,
-            location_code: project.locationCode,
-            language_code: project.languageCode,
-            limit: 50,
-          },
-        ],
-        usage,
-      );
-
-      await db.insert(seoSuiteAiMentionSnapshot).values({
-        id: crypto.randomUUID(),
-        projectId: project.id,
-        platform: input.platform ?? "all",
-        payload: result,
-        capturedAt: new Date(),
-      });
-
-      return { items: result };
+      const captured = await captureAiVisibility({ project, platform: input.platform, userId: user.id });
+      return { items: captured.items };
     }),
 
   latestAiMentionSnapshot: seoSuiteProcedure
@@ -1591,48 +1571,7 @@ export const seoSuiteRouter = router({
     .mutation(async ({ ctx, input }) => {
       const user = getSeoSuiteActor(ctx);
       const project = await getProjectOrThrow(user, input.projectId);
-      const [domainSnap, backlinkSnap, latestAudit, aiSnap] = await Promise.all([
-        db.query.seoSuiteDomainSnapshot.findFirst({
-          where: eq(seoSuiteDomainSnapshot.projectId, project.id),
-          orderBy: [desc(seoSuiteDomainSnapshot.capturedAt)],
-        }),
-        db.query.seoSuiteBacklinkSnapshot.findFirst({
-          where: eq(seoSuiteBacklinkSnapshot.projectId, project.id),
-          orderBy: [desc(seoSuiteBacklinkSnapshot.capturedAt)],
-        }),
-        db.query.seoSuiteAuditRun.findFirst({
-          where: eq(seoSuiteAuditRun.projectId, project.id),
-          orderBy: [desc(seoSuiteAuditRun.createdAt)],
-        }),
-        db.query.seoSuiteAiMentionSnapshot.findFirst({
-          where: eq(seoSuiteAiMentionSnapshot.projectId, project.id),
-          orderBy: [desc(seoSuiteAiMentionSnapshot.capturedAt)],
-        }),
-      ]);
-      const id = crypto.randomUUID();
-      const payload = {
-        project: {
-          name: project.name,
-          domain: project.primaryDomain,
-          location: project.locationName,
-        },
-        domain: domainSnap?.payload ?? null,
-        backlinks: backlinkSnap?.summary ?? null,
-        audit: latestAudit
-          ? { score: latestAudit.score, status: latestAudit.status, summary: latestAudit.summary }
-          : null,
-        ai: aiSnap?.payload ?? null,
-        generatedAt: new Date().toISOString(),
-      };
-      await db.insert(seoSuiteReportRun).values({
-        id,
-        projectId: project.id,
-        reportType: input.reportType,
-        title: input.title,
-        payload,
-        createdAt: new Date(),
-      });
-      return { id, payload };
+      return createSeoReport({ project, reportType: input.reportType, title: input.title });
     }),
 
   listReportRuns: seoSuiteProcedure
@@ -2328,4 +2267,202 @@ export const seoSuiteRouter = router({
         where: eq(seoSuiteBudgetAlert.projectId, input.projectId),
       });
     }),
+
+  // ── Automation: recurring workflows, fix proposals, activity ─────────────
+  seoWorkspaceOverview: seoSuiteProcedure
+    .input(z.object({ projectId: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      const project = await getProjectOrThrow(getSeoSuiteActor(ctx), input.projectId);
+      const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1));
+      const [latestAudit, schedules, fixCounts, openRecs, runStats] = await Promise.all([
+        db.query.seoSuiteAuditRun.findFirst({
+          where: and(eq(seoSuiteAuditRun.projectId, project.id), eq(seoSuiteAuditRun.status, "completed")),
+          orderBy: [desc(seoSuiteAuditRun.completedAt)],
+        }),
+        db.select().from(workflowSchedule).where(and(eq(workflowSchedule.subjectId, project.id), sql`${workflowSchedule.status} <> 'cancelled'`)),
+        db.select({ status: seoFix.status, count: sql<number>`count(*)::int` }).from(seoFix).where(eq(seoFix.projectId, project.id)).groupBy(seoFix.status),
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(seoSuiteRecommendation)
+          .where(and(eq(seoSuiteRecommendation.projectId, project.id), eq(seoSuiteRecommendation.dismissed, 0))),
+        db
+          .select({
+            succeeded: sql<number>`count(*) filter (where ${workflowRun.status} = 'succeeded')::int`,
+            failed: sql<number>`count(*) filter (where ${workflowRun.status} in ('failed','timed_out'))::int`,
+            skipped: sql<number>`count(*) filter (where ${workflowRun.status} = 'skipped')::int`,
+            credits: sql<number>`coalesce(sum(${workflowRun.reservedUnits}) filter (where ${workflowRun.status} = 'succeeded'), 0)::int`,
+            providerUnits: sql<number>`coalesce(sum(${workflowRun.providerUnits}), 0)::int`,
+          })
+          .from(workflowRun)
+          .where(and(eq(workflowRun.subjectId, project.id), sql`${workflowRun.createdAt} >= ${monthStart}`)),
+      ]);
+      const active = schedules.filter((s) => s.status === "active" && s.nextRunAt);
+      const nextRun = active.sort((a, b) => a.nextRunAt!.getTime() - b.nextRunAt!.getTime())[0] ?? null;
+      return {
+        health: latestAudit
+          ? { auditRunId: latestAudit.id, score: latestAudit.score, completedAt: latestAudit.completedAt, summary: latestAudit.summary }
+          : null,
+        schedules: schedules.map((s) => ({ ...s, label: getWorkflowType(s.workflowType)?.label ?? s.workflowType })),
+        nextRun: nextRun ? { workflowType: nextRun.workflowType, at: nextRun.nextRunAt } : null,
+        findings: openRecs[0]?.count ?? 0,
+        fixes: Object.fromEntries(fixCounts.map((f) => [f.status, f.count])) as Record<string, number>,
+        thisMonth: runStats[0] ?? { succeeded: 0, failed: 0, skipped: 0, credits: 0, providerUnits: 0 },
+        workflowTypes: Object.values(WORKFLOW_TYPES).map((w) => ({ type: w.type, label: w.label, credits: w.credits, cadences: w.cadences, defaultCadence: w.defaultCadence })),
+      };
+    }),
+
+  listWorkflowRuns: seoSuiteProcedure
+    .input(z.object({ projectId: z.string().min(1), limit: z.number().int().min(1).max(100).optional() }))
+    .query(async ({ ctx, input }) => {
+      const project = await getProjectOrThrow(getSeoSuiteActor(ctx), input.projectId);
+      return db
+        .select()
+        .from(workflowRun)
+        .where(eq(workflowRun.subjectId, project.id))
+        .orderBy(desc(workflowRun.createdAt))
+        .limit(input.limit ?? 30);
+    }),
+
+  upsertWorkflowSchedule: seoSuiteProcedure
+    .input(
+      z.object({
+        projectId: z.string().min(1),
+        workflowType: z.string().min(1),
+        cadence: z.string().min(1),
+        timezone: z.string().min(1).max(64).optional(),
+        runHour: z.number().int().min(0).max(23).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const actor = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(actor, input.projectId);
+      if (!project.teamId) throw new TRPCError({ code: "BAD_REQUEST", message: "Assign this project to a team before scheduling work." });
+      return withWorkflowErrors(() =>
+        upsertWorkflowSchedule({
+          teamId: project.teamId!,
+          projectId: project.id,
+          workflowType: input.workflowType,
+          cadence: input.cadence,
+          timezone: input.timezone,
+          runHour: input.runHour,
+          actor: automationActor(actor),
+        }),
+      );
+    }),
+
+  setWorkflowScheduleState: seoSuiteProcedure
+    .input(z.object({ scheduleId: z.string().min(1), action: z.enum(["pause", "resume", "cancel"]), reason: z.string().max(300).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = getSeoSuiteActor(ctx);
+      const schedule = await withWorkflowErrors(() => loadSchedule(input.scheduleId));
+      await getProjectOrThrow(actor, schedule.subjectId);
+      return withWorkflowErrors(() =>
+        setScheduleState({ scheduleId: schedule.id, action: input.action, reason: input.reason ?? null, actor: automationActor(actor) }),
+      );
+    }),
+
+  /** Queues one run now through the same checks, credits and worker as a scheduled run. */
+  runWorkflowNow: seoSuiteProcedure
+    .input(z.object({ projectId: z.string().min(1), workflowType: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(actor, input.projectId);
+      if (!project.teamId) throw new TRPCError({ code: "BAD_REQUEST", message: "Assign this project to a team first." });
+      const run = await withWorkflowErrors(() =>
+        requestManualRun({ teamId: project.teamId!, projectId: project.id, workflowType: input.workflowType, actor: automationActor(actor) }),
+      );
+      await dispatchDueWorkflows({ limit: 5 }).catch((error) => console.error("[seo-suite] dispatch after manual run failed", error));
+      return run;
+    }),
+
+  listSeoFixes: seoSuiteProcedure
+    .input(z.object({ projectId: z.string().min(1), status: z.enum(["open", "all"]).optional() }))
+    .query(async ({ ctx, input }) => {
+      const project = await getProjectOrThrow(getSeoSuiteActor(ctx), input.projectId);
+      return db
+        .select()
+        .from(seoFix)
+        .where(
+          and(
+            eq(seoFix.projectId, project.id),
+            input.status === "all" ? undefined : inArray(seoFix.status, [...SEO_FIX_OPEN_STATUSES]),
+          ),
+        )
+        .orderBy(desc(seoFix.updatedAt))
+        .limit(200);
+    }),
+
+  decideSeoFix: seoSuiteProcedure
+    .input(z.object({ fixId: z.string().min(1), decision: z.enum(["accept", "reject"]), note: z.string().max(500).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = getSeoSuiteActor(ctx);
+      await getProjectOrThrow(actor, await withWorkflowErrors(() => getFixProject(input.fixId)));
+      return withWorkflowErrors(() => decideSeoFix({ fixId: input.fixId, decision: input.decision, note: input.note ?? null, actor: automationActor(actor) }));
+    }),
+
+  editSeoFixProposal: seoSuiteProcedure
+    .input(z.object({ fixId: z.string().min(1), proposedValue: z.string().min(1).max(300) }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = getSeoSuiteActor(ctx);
+      const project = await getProjectOrThrow(actor, await withWorkflowErrors(() => getFixProject(input.fixId)));
+      const profile = await loadProfileForTeam(project.teamId);
+      return withWorkflowErrors(() =>
+        editSeoFixProposal({ fixId: input.fixId, proposedValue: input.proposedValue, bannedClaims: profile?.bannedClaims ?? [], actor: automationActor(actor) }),
+      );
+    }),
+
+  /** Who did what on this project's automation: schedules, runs and fix decisions. */
+  listAutomationActivity: seoSuiteProcedure
+    .input(z.object({ projectId: z.string().min(1), limit: z.number().int().min(1).max(200).optional() }))
+    .query(async ({ ctx, input }) => {
+      const project = await getProjectOrThrow(getSeoSuiteActor(ctx), input.projectId);
+      return db
+        .select({
+          id: automationEvent.id,
+          subjectType: automationEvent.subjectType,
+          subjectId: automationEvent.subjectId,
+          actorKind: automationEvent.actorKind,
+          actorName: userTable.name,
+          event: automationEvent.event,
+          message: automationEvent.message,
+          data: automationEvent.data,
+          createdAt: automationEvent.createdAt,
+        })
+        .from(automationEvent)
+        .leftJoin(userTable, eq(userTable.id, automationEvent.actorId))
+        .where(
+          or(
+            and(eq(automationEvent.subjectType, "seo_project"), eq(automationEvent.subjectId, project.id)),
+            and(
+              eq(automationEvent.subjectType, "workflow_schedule"),
+              inArray(automationEvent.subjectId, db.select({ id: workflowSchedule.id }).from(workflowSchedule).where(eq(workflowSchedule.subjectId, project.id))),
+            ),
+            and(
+              eq(automationEvent.subjectType, "workflow_run"),
+              inArray(automationEvent.subjectId, db.select({ id: workflowRun.id }).from(workflowRun).where(eq(workflowRun.subjectId, project.id))),
+            ),
+            and(
+              eq(automationEvent.subjectType, "seo_fix"),
+              inArray(automationEvent.subjectId, db.select({ id: seoFix.id }).from(seoFix).where(eq(seoFix.projectId, project.id))),
+            ),
+          ),
+        )
+        .orderBy(desc(automationEvent.createdAt))
+        .limit(input.limit ?? 50);
+    }),
 });
+
+function automationActor(actor: SeoSuiteRequestActor): AutomationActor & { userId: string } {
+  return isSeoSuiteAgencyRole(actor.role) ? { kind: "staff", userId: actor.id } : { kind: "user", userId: actor.id };
+}
+
+async function withWorkflowErrors<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (error instanceof WorkflowError || error instanceof SeoFixError) {
+      throw new TRPCError({ code: error.code, message: error.message });
+    }
+    throw error;
+  }
+}

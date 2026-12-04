@@ -67,6 +67,13 @@ describe("customer procedures", () => {
     }
   });
 
+  test("automation procedures are customer-allowed and never charge in the router", () => {
+    for (const name of ["seoWorkspaceOverview", "upsertWorkflowSchedule", "setWorkflowScheduleState", "runWorkflowNow", "listSeoFixes", "decideSeoFix", "editSeoFixProposal"]) {
+      expect(SEO_SUITE_CUSTOMER_PROCEDURES.has(name)).toBe(true);
+      expect(SEO_SUITE_DATA_CREDIT_COSTS[name]).toBeUndefined();
+    }
+  });
+
   test("strips the router prefix", () => {
     expect(seoSuiteProcedureName("seoSuite.listProjects")).toBe("listProjects");
   });
