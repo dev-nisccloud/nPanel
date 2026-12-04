@@ -2,13 +2,19 @@
 
 Branch `npanel-ai-updates`. This records the recurring workflows, SEO fix proposals, business-aware recommendations and the customer Automation tab built on 4 Dec, plus release readiness. Read with `implementation-matrix-2026-11-29.md`.
 
-Nothing in this handoff is committed, pushed, deployed or migrated outside the local test database.
+The work is committed locally in the six groups listed in section 9. Nothing is pushed, deployed or migrated outside the local test database.
 
 ## 1. Commit and branch status
 
-- Local `npanel-ai-updates` is 16 commits ahead of `origin/npanel-ai-updates` and 0 behind. It contains all of `origin/staging` (merged locally as `8fac0106`).
-- Commits on the local branch only, not pushed: `f53f10fa`, `6755161c`, `2a6029b2`, `de8c3b12`, `93e04539`, `70b6168f`, `8fac0106`, `44546640`.
-- The work below is uncommitted: 32 source files plus 33 generated `.js`/`.d.ts` siblings.
+- Local `npanel-ai-updates` is 22 commits ahead of `origin/npanel-ai-updates` and 0 behind. It contains all of `origin/staging` (merged locally as `8fac0106`).
+- Earlier local commits, not pushed: `f53f10fa`, `6755161c`, `2a6029b2`, `de8c3b12`, `93e04539`, `70b6168f`, `8fac0106`, `44546640`.
+- This work, committed locally on 4 Dec, not pushed:
+  - `d7ed0f46` schema and migration 0089;
+  - `dc782668` workflow engine and workers;
+  - `d29aa332` SEO fixes and recommendations;
+  - `b6207297` action framework;
+  - `0ea24e70` UI;
+  - the docs commit.
 
 ## 2. Cloud Run blocker (`CUSTOMER_OAUTH_ENCRYPTION_KEY`)
 
