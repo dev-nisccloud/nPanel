@@ -32,12 +32,18 @@ const WEEKDAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 function intensity(count: number): string {
-	if (count <= 0) return "bg-muted";
-	if (count === 1) return "bg-primary/30";
-	if (count === 2) return "bg-primary/55";
-	if (count <= 4) return "bg-primary/80";
-	return "bg-primary";
+	if (count <= 0) return "bg-muted text-muted-foreground";
+	if (count === 1) return "bg-primary/30 text-foreground";
+	if (count === 2) return "bg-primary/55 text-foreground";
+	if (count <= 4) return "bg-primary/80 text-primary-foreground";
+	return "bg-primary text-primary-foreground";
 }
+
+function dayNumber(day: string): string {
+	return String(Number(day.slice(8, 10)));
+}
+
+const DAY_CELL = "flex aspect-square w-full items-center justify-center rounded-[2px] text-[10px] leading-none font-medium";
 
 function monthWeeks(year: number, month: number): (string | null)[][] {
 	const first = new Date(year, month, 1);
@@ -138,9 +144,11 @@ export function AttendanceHeatmap({
 												return (
 													<span
 														key={day}
-														className="aspect-square w-full rounded-[2px] bg-muted"
+														className={cn(DAY_CELL, intensity(0))}
 														aria-label={`${formatDayLabel(day)}, no punches`}
-													/>
+													>
+														{dayNumber(day)}
+													</span>
 												);
 											}
 											return (
@@ -148,10 +156,12 @@ export function AttendanceHeatmap({
 													<TooltipTrigger asChild>
 														<button
 															type="button"
-															className={cn("aspect-square w-full rounded-[2px]", intensity(dayPunches.length))}
+															className={cn(DAY_CELL, intensity(dayPunches.length))}
 															aria-label={`${formatDayLabel(day)}, ${dayPunches.length} punches`}
 															onClick={() => setOpenDay(day)}
-														/>
+														>
+															{dayNumber(day)}
+														</button>
 													</TooltipTrigger>
 													<TooltipContent side="top" className="max-w-xs px-3 py-2 text-left">
 														<p className="mb-1 font-medium">{formatDayLabel(day)}</p>
