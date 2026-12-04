@@ -12,6 +12,36 @@ import { CheckCircle2Icon, XIcon, AlertTriangleIcon, TrendingUpIcon } from "luci
 import { useCredentialsConfigured } from "./credentials-banner";
 import { CREDENTIALS_TOAST, type SeoProject } from "./seo-suite-utils";
 
+const SOURCE_LABEL: Record<string, string> = {
+  audit: "Audit",
+  searchConsole: "Search Console",
+  rankTracking: "Rank tracking",
+  aiVisibility: "AI visibility",
+  businessProfile: "Business profile",
+};
+
+const STATE_TEXT: Record<string, string> = {
+  present: "used",
+  empty: "no data yet",
+  missing: "not run",
+  not_connected: "not connected",
+  error: "couldn't load",
+};
+
+/** Which data the recommendation was built from; missing data is shown as missing, not as a bad result. */
+function EvidenceSources({ evidence }: { evidence: unknown }) {
+  const sources = (evidence as { sources?: Record<string, { state?: string }> } | null)?.sources;
+  if (!sources) return null;
+  return (
+    <p className="mt-2 text-[11px] text-muted-foreground">
+      {Object.entries(SOURCE_LABEL)
+        .filter(([key]) => sources[key]?.state)
+        .map(([key, label]) => `${label}: ${STATE_TEXT[sources[key]!.state!] ?? sources[key]!.state}`)
+        .join(" · ")}
+    </p>
+  );
+}
+
 interface SmartRecommendationsTabProps {
   projectId: string;
   project: SeoProject;
@@ -93,7 +123,7 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
         <div>
           <h2 className="text-sm font-semibold tracking-tight">Smart Recommendations</h2>
           <p className="text-xs text-muted-foreground">
-            From the latest stored audit, content gaps and business profile
+            From the latest audit, Search Console, rank tracking, AI visibility and your business profile
           </p>
         </div>
         {!isCustomer && (
@@ -145,6 +175,21 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
                       <p className="text-sm text-muted-foreground mt-1">
                         {rec.description}
                       </p>
+                      {rec.pageUrl && (
+                        <a href={rec.pageUrl} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-muted-foreground hover:underline">
+                          {rec.pageUrl}
+                        </a>
+                      )}
+                      {rec.proposedImprovement && (
+                        <p className="mt-2 text-sm">
+                          <span className="font-medium">Suggested: </span>
+                          {rec.proposedImprovement}
+                        </p>
+                      )}
+                      {rec.businessRelevance && (
+                        <p className="mt-1 text-xs text-muted-foreground">Why it matters for you: {rec.businessRelevance}</p>
+                      )}
+                      <EvidenceSources evidence={rec.evidence} />
                     </div>
                     <Button
                       variant="ghost"
@@ -161,6 +206,9 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
                     </Badge>
                     <Badge variant="outline">Effort: {rec.effort || "unknown"}</Badge>
                     <Badge variant="secondary">{rec.category}</Badge>
+                    {rec.automationEligibility && rec.automationEligibility !== "manual" && (
+                      <Badge variant="outline">{rec.automationEligibility === "fix_object" ? "Fix proposal in Automation" : rec.automationEligibility.replace(/_/g, " ")}</Badge>
+                    )}
                     {rec.priority != null && (
                       <Badge>Priority: {rec.priority}</Badge>
                     )}

@@ -20,6 +20,7 @@ import {
   MapPin,
   Cpu,
   Bell,
+  CalendarClock,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -57,9 +58,11 @@ import { AdvancedKeywordsTab } from "./advanced-keywords-tab";
 import { SmartRecommendationsTab } from "./smart-recommendations-tab";
 import { ContentStrategyTab } from "./content-strategy-tab";
 import { CompetitorIntelligenceTab } from "./competitor-intelligence-tab";
+import { AutomationTab } from "./automation-tab";
 
 const TABS = [
   { value: "overview", title: "Overview", subtitle: "Snapshot", icon: LayoutDashboard },
+  { value: "automation", title: "Automation", subtitle: "Monitoring", icon: CalendarClock },
   { value: "research", title: "Research", subtitle: "Keywords", icon: Search },
   { value: "domain", title: "Domain", subtitle: "Visibility", icon: Globe },
   { value: "competitors", title: "Competitors", subtitle: "Gaps", icon: Swords },
@@ -213,6 +216,9 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
                 project={seoProject}
                 onNavigateTab={setActiveTab}
               />
+            </TabsContent>
+            <TabsContent value="automation" className="mt-10">
+              <AutomationTab projectId={projectId} project={seoProject} />
             </TabsContent>
             <TabsContent value="research" className="mt-10">
               <KeywordResearchTab projectId={projectId} project={seoProject} />
