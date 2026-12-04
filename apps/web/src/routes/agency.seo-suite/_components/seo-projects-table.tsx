@@ -20,7 +20,8 @@ import { asError } from "@/lib/as-error";
 import { useSeoProjects } from "./use-seo-projects";
 import { CreateProjectSheet } from "./create-project-sheet";
 import { CredentialsBanner } from "./credentials-banner";
-import { formatDate } from "./seo-suite-utils";
+import { formatDate, SEO_TOUCH_TARGETS } from "./seo-suite-utils";
+import { cn } from "@/lib/utils";
 import { useSeoSuiteScope } from "./seo-suite-scope";
 import { SeoSuiteUsageCard } from "./seo-suite-usage-card";
 
@@ -94,7 +95,7 @@ export function SeoProjectsTable() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className={cn("space-y-4", SEO_TOUCH_TARGETS)}>
       {isCustomer ? <SeoSuiteUsageCard /> : <CredentialsBanner />}
 
       <div className="flex items-center justify-between gap-4">
@@ -114,7 +115,7 @@ export function SeoProjectsTable() {
             </Badge>
           )}
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(true)}>
+        <Button type="button" variant="outline" onClick={() => setCreateOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
           New project
         </Button>

@@ -152,7 +152,7 @@ function runSummary(type: string, result: unknown): string {
   return "";
 }
 
-export function AutomationTab({ projectId }: AutomationTabProps) {
+export function AutomationTab({ projectId, project }: AutomationTabProps) {
   const utils = trpc.useUtils();
   const overview = trpc.seoSuite.seoWorkspaceOverview.useQuery({ projectId }, { staleTime: 30_000 });
   const runs = trpc.seoSuite.listWorkflowRuns.useQuery({ projectId, limit: 20 }, { staleTime: 30_000 });
@@ -188,7 +188,8 @@ export function AutomationTab({ projectId }: AutomationTabProps) {
   const o = overview.data;
   const awaiting = (o.fixes.proposed ?? 0) + (o.fixes.needs_input ?? 0);
   const scheduleFor = (type: string) => o.schedules.find((s) => s.workflowType === type) ?? null;
-  const nextControl = awaiting > 0 ? null : nextScheduleControl(o.workflowTypes, scheduleFor);
+  const teamless = !project.teamId;
+  const nextControl = awaiting > 0 || teamless ? null : nextScheduleControl(o.workflowTypes, scheduleFor);
   const confirmed = (o.fixes.resolved ?? 0) + (o.fixes.verified ?? 0);
   const openFixes = fixes.data ?? [];
   const primaryFixId = openFixes.find((item) => item.status === "proposed")?.id ?? openFixes.find((item) => item.status === "needs_input")?.id;
@@ -196,6 +197,11 @@ export function AutomationTab({ projectId }: AutomationTabProps) {
   const monitoring = (
       <section className="space-y-3">
         <SectionTitle title="Monitoring" subtitle="Scheduled checks run on Nisc workers as part of your plan. Nothing on your website is changed." />
+        {teamless && (
+          <p role="status" className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+            This project is not linked to a customer team, so checks cannot be scheduled or run from here. Checks run for a team's SEO plan; projects a customer adds are linked automatically.
+          </p>
+        )}
         <div className="divide-y rounded-lg border">
           {o.workflowTypes.map((w) => (
             <ScheduleRow
@@ -204,6 +210,7 @@ export function AutomationTab({ projectId }: AutomationTabProps) {
               type={w}
               schedule={scheduleFor(w.type)}
               primary={nextControl?.type === w.type ? nextControl.kind : null}
+              locked={teamless}
               onChange={refresh}
             />
           ))}
@@ -286,11 +293,11 @@ export function AutomationTab({ projectId }: AutomationTabProps) {
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Site health" value={o.health?.score != null ? `${o.health.score}/100` : "No audit yet"} hint={o.health ? `Audit ${shortWhen(o.health.completedAt)}` : "Turn on the weekly audit below"} />
+        <Stat label="Site health" value={o.health?.score != null ? `${o.health.score}/100` : "No audit yet"} hint={o.health ? `Audit ${shortWhen(o.health.completedAt)}` : teamless ? "No team linked yet" : "Turn on the weekly audit below"} />
         <Stat
           label="Next run"
           value={o.nextRun ? (o.workflowTypes.find((w) => w.type === o.nextRun!.workflowType)?.label ?? o.nextRun.workflowType) : "Nothing scheduled"}
-          hint={o.nextRun ? shortWhen(o.nextRun.at) : "Choose a check below"}
+          hint={o.nextRun ? shortWhen(o.nextRun.at) : teamless ? "Needs a linked team" : "Choose a check below"}
         />
         <Stat label="Waiting for you" value={String(awaiting)} hint={awaiting > 0 ? "Fix proposals to review, first on this page" : "Nothing to approve"} standout={awaiting > 0} />
         <Stat label="This month" value={`${o.thisMonth.succeeded} runs`} hint={`${o.thisMonth.credits} credits on manual runs · ${o.thisMonth.failed} failed · ${o.thisMonth.skipped} skipped`} />
@@ -392,25 +399,46 @@ function ScheduleRow({
   type,
   schedule,
   primary,
+  locked,
   onChange,
 }: {
   projectId: string;
   type: WorkflowTypeInfo;
   schedule: ScheduleInfo | null;
   primary: "on" | "resume" | null;
+  locked: boolean;
   onChange: () => void;
 }) {
   const [cadence, setCadence] = React.useState(schedule?.cadence ?? type.defaultCadence);
   React.useEffect(() => setCadence(schedule?.cadence ?? type.defaultCadence), [schedule?.cadence, type.defaultCadence]);
-  const onError = (e: { message: string }) => toast.error(e.message);
+  const utils = trpc.useUtils();
+  const onError = (e: { message: string }) => toast.error(`Could not update ${type.label}`, { description: e.message });
+  /** Shows the state the server confirmed right away; the refetch in onChange then fills in the rest. */
+  const applyConfirmed = async (row: ScheduleInfo & { workflowType: string }) => {
+    await utils.seoSuite.seoWorkspaceOverview.cancel({ projectId });
+    utils.seoSuite.seoWorkspaceOverview.setData({ projectId }, (prev) => {
+      if (!prev) return prev;
+      const others = prev.schedules.filter((s) => s.workflowType !== row.workflowType);
+      const current = prev.schedules.find((s) => s.workflowType === row.workflowType);
+      const schedules = row.status === "cancelled" ? others : [...others, { ...(current ?? { label: type.label }), ...row } as (typeof prev.schedules)[number]];
+      return { ...prev, schedules };
+    });
+    onChange();
+  };
   const upsert = trpc.seoSuite.upsertWorkflowSchedule.useMutation({
-    onSuccess: () => {
-      toast.success("Schedule saved");
-      onChange();
+    onSuccess: (row) => {
+      toast.success(schedule ? `${type.label} schedule saved` : `${type.label} is on`);
+      void applyConfirmed(row);
     },
     onError,
   });
-  const setState = trpc.seoSuite.setWorkflowScheduleState.useMutation({ onSuccess: () => onChange(), onError });
+  const setState = trpc.seoSuite.setWorkflowScheduleState.useMutation({
+    onSuccess: (row) => {
+      toast.success(row.status === "paused" ? `${type.label} paused` : row.status === "active" ? `${type.label} resumed` : `${type.label} is off`);
+      void applyConfirmed(row);
+    },
+    onError,
+  });
   const runNow = trpc.seoSuite.runWorkflowNow.useMutation({
     onSuccess: () => {
       toast.success(`${type.label} queued`);
@@ -418,7 +446,7 @@ function ScheduleRow({
     },
     onError,
   });
-  const busy = upsert.isPending || setState.isPending || runNow.isPending;
+  const busy = locked || upsert.isPending || setState.isPending || runNow.isPending;
   const active = schedule?.status === "active";
   const paused = schedule?.status === "paused";
   const pausing = setState.isPending && setState.variables?.action === "pause";
@@ -440,7 +468,7 @@ function ScheduleRow({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Select value={cadence} onValueChange={setCadence}>
+        <Select value={cadence} onValueChange={setCadence} disabled={locked}>
           <SelectTrigger className="h-11! w-40">
             <SelectValue />
           </SelectTrigger>
@@ -502,10 +530,17 @@ function FixCard({ fix, primary, onChange }: { fix: FixInfo; primary: boolean; o
   React.useEffect(() => {
     if (!editing) setText(fix.proposedValue ?? "");
   }, [editing, fix.proposedValue]);
-  const onError = (e: { message: string }) => toast.error(e.message);
-  const decide = trpc.seoSuite.decideSeoFix.useMutation({ onSuccess: () => onChange(), onError });
+  const onError = (e: { message: string }) => toast.error("Could not update this fix", { description: e.message });
+  const decide = trpc.seoSuite.decideSeoFix.useMutation({
+    onSuccess: (_row, vars) => {
+      toast.success(vars.decision === "accept" ? "Fix accepted" : "Fix rejected");
+      onChange();
+    },
+    onError,
+  });
   const edit = trpc.seoSuite.editSeoFixProposal.useMutation({
     onSuccess: () => {
+      toast.success("Wording saved");
       setEditing(false);
       onChange();
     },

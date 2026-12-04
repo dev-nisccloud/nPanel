@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { toast } from "@/components/ui/sonner";
@@ -26,6 +26,15 @@ import { captureEvent } from "@/lib/posthog";
 import { trpc } from "@/utils/trpc";
 import { useSeoSuiteScope } from "./seo-suite-scope";
 import { formatDate, formatNumber, type SeoProject } from "./seo-suite-utils";
+
+const RULE_TYPE_LABEL: Record<string, string> = {
+  rank_drop: "Rank drop",
+  backlink_loss: "Backlink loss",
+  audit_score: "Audit score",
+  ai_mention: "AI mention",
+};
+
+const REPORT_TYPE_LABEL: Record<string, string> = { snapshot: "Snapshot", monthly: "Monthly", audit: "Audit" };
 
 interface ReportsAlertsTabProps {
   projectId: string;
@@ -66,6 +75,21 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
     onError: (e) => toast.error(e.message || "Failed to create alert rule"),
   });
 
+  const setRuleEnabled = trpc.seoSuite.setAlertRuleEnabled.useMutation({
+    onMutate: async ({ ruleId, enabled }) => {
+      await utils.seoSuite.listAlertRules.cancel({ projectId });
+      const previous = utils.seoSuite.listAlertRules.getData({ projectId });
+      utils.seoSuite.listAlertRules.setData({ projectId }, (rows) => rows?.map((r) => (r.id === ruleId ? { ...r, enabled } : r)));
+      return { previous };
+    },
+    onError: (e, vars, context) => {
+      utils.seoSuite.listAlertRules.setData({ projectId }, context?.previous);
+      toast.error(`Could not turn the alert rule ${vars.enabled ? "on" : "off"}`, { description: e.message });
+    },
+    onSuccess: (row) => toast.success(row.enabled ? "Alert rule on" : "Alert rule off"),
+    onSettled: () => utils.seoSuite.listAlertRules.invalidate({ projectId }),
+  });
+
   const createReport = trpc.seoSuite.createReportRun.useMutation({
     onSuccess: () => {
       captureEvent("seo_report_generated", {
@@ -101,7 +125,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
             usage.refetch();
           }}
         >
-          Try Again
+          Try again
         </Button>
       </div>
     );
@@ -169,7 +193,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
               <TableRow>
                 <TableHead className="pl-6">Name</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Enabled</TableHead>
+                <TableHead>Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -183,9 +207,17 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
                 (rules.data ?? []).map((rule) => (
                   <TableRow key={rule.id}>
                     <TableCell className="pl-6 font-medium">{rule.name}</TableCell>
-                    <TableCell>{rule.ruleType}</TableCell>
+                    <TableCell>{RULE_TYPE_LABEL[rule.ruleType] ?? rule.ruleType}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{rule.enabled ? "on" : "off"}</Badge>
+                      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2">
+                        <Switch
+                          checked={rule.enabled}
+                          disabled={setRuleEnabled.isPending && setRuleEnabled.variables?.ruleId === rule.id}
+                          onCheckedChange={(enabled) => setRuleEnabled.mutate({ ruleId: rule.id, enabled })}
+                          aria-label={`${rule.name}: turn ${rule.enabled ? "off" : "on"}`}
+                        />
+                        <span className={rule.enabled ? "text-sm font-medium" : "text-sm text-muted-foreground"}>{rule.enabled ? "On" : "Off"}</span>
+                      </label>
                     </TableCell>
                   </TableRow>
                 ))
@@ -292,7 +324,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
                 (reports.data ?? []).map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="pl-6 font-medium">{r.title}</TableCell>
-                    <TableCell>{r.reportType}</TableCell>
+                    <TableCell>{REPORT_TYPE_LABEL[r.reportType] ?? r.reportType}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatDate(r.createdAt)}
                     </TableCell>

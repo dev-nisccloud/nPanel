@@ -112,3 +112,7 @@ export function parseCommaList(text: string): string[] {
 
 export const CREDENTIALS_TOAST =
   "DataForSEO credentials are not configured. Set DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD.";
+
+/** 44px minimum for every button, select, input and tab inside the SEO Suite and its dialogs (Fitts's law). */
+export const SEO_TOUCH_TARGETS =
+  "[&_[data-slot=button]]:min-h-11 [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=input]]:min-h-11 [&_[data-slot=tabs-list]]:h-auto [&_[data-slot=tabs-trigger]]:min-h-11";

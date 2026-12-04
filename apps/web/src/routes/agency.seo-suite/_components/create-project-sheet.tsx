@@ -24,7 +24,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { trpc } from "@/utils/trpc";
 import { captureEvent } from "@/lib/posthog";
-import { parseCommaList } from "./seo-suite-utils";
+import { parseCommaList, SEO_TOUCH_TARGETS } from "./seo-suite-utils";
+import { cn } from "@/lib/utils";
 import { useSeoSuiteScope } from "./seo-suite-scope";
 
 const FormSchema = z.object({
@@ -92,7 +93,7 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col">
+      <SheetContent className={cn("flex flex-col", SEO_TOUCH_TARGETS)}>
         <SheetHeader className="mb-6 flex-shrink-0 flex justify-between items-center flex-row">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-primary/10 rounded-full">
@@ -108,11 +109,7 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
             </div>
           </div>
           <SheetClose asChild>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="p-0 m-0 size-auto hover:bg-transparent"
-            >
+            <Button size="icon" variant="ghost" className="size-11" aria-label="Close">
               <XIcon className="size-5" />
             </Button>
           </SheetClose>

@@ -20,7 +20,9 @@ import {
   asRecord,
   formatNumber,
   getNested,
+  SEO_TOUCH_TARGETS
 } from "./seo-suite-utils";
+import { cn } from "@/lib/utils";
 
 interface KeywordOverviewSheetProps {
   open: boolean;
@@ -36,9 +38,13 @@ export function KeywordOverviewSheet({
   keyword,
 }: KeywordOverviewSheetProps) {
   const [data, setData] = React.useState<unknown>(null);
+  const currentKeyword = React.useRef(keyword);
+  currentKeyword.current = keyword;
 
   const overview = trpc.seoSuite.keywordOverview.useMutation({
-    onSuccess: (res) => setData(res),
+    onSuccess: (res, vars) => {
+      if (vars.keyword === currentKeyword.current) setData(res);
+    },
     onError: (e) => toast.error(e.message || "Failed to load keyword overview"),
   });
 
@@ -60,7 +66,7 @@ export function KeywordOverviewSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col sm:max-w-lg">
+      <SheetContent className={cn("flex flex-col sm:max-w-lg", SEO_TOUCH_TARGETS)}>
         <SheetHeader className="mb-6 flex-shrink-0 flex justify-between items-center flex-row">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-primary/10 rounded-full">
@@ -72,7 +78,7 @@ export function KeywordOverviewSheet({
             </div>
           </div>
           <SheetClose asChild>
-            <Button size="icon" variant="ghost" className="p-0 m-0 size-auto hover:bg-transparent">
+            <Button size="icon" variant="ghost" className="size-11" aria-label="Close">
               <XIcon className="size-5" />
             </Button>
           </SheetClose>

@@ -14,13 +14,18 @@ import {
   ShieldCheck,
   Radar,
   Bookmark,
-  Sparkles,
+  Bot,
   MessageSquareText,
   Newspaper,
   MapPin,
   Cpu,
   Bell,
   CalendarClock,
+  ChartLine,
+  SlidersHorizontal,
+  Lightbulb,
+  FileText,
+  Binoculars,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -34,7 +39,9 @@ import {
 
 import { useSeoProject } from "./use-seo-project";
 import { CredentialsBanner } from "./credentials-banner";
-import type { SeoProject } from "./seo-suite-utils";
+import { SEO_TOUCH_TARGETS, type SeoProject } from "./seo-suite-utils";
+import { useSeoSuiteTab } from "./seo-suite-tab";
+import { cn } from "@/lib/utils";
 import { CUSTOMER_SEO_SUITE_TABS, useSeoSuiteScope } from "./seo-suite-scope";
 import { SeoSuiteUsageCard } from "./seo-suite-usage-card";
 
@@ -71,17 +78,17 @@ const TABS = [
   { value: "audit", title: "Audit", subtitle: "Technical", icon: ShieldCheck },
   { value: "serp", title: "SERP Lab", subtitle: "Live", icon: Radar },
   { value: "saved", title: "Saved", subtitle: "Lists", icon: Bookmark },
-  { value: "ai", title: "AI Visibility", subtitle: "GEO", icon: Sparkles },
+  { value: "ai", title: "AI Visibility", subtitle: "GEO", icon: Bot },
   { value: "prompts", title: "Prompts", subtitle: "Explorer", icon: MessageSquareText },
   { value: "mentions", title: "Mentions", subtitle: "Content", icon: Newspaper },
   { value: "local", title: "Local", subtitle: "Reviews", icon: MapPin },
   { value: "tech", title: "Tech", subtitle: "WHOIS", icon: Cpu },
   { value: "reports", title: "Reports", subtitle: "Alerts", icon: Bell },
-  { value: "trends", title: "Trends", subtitle: "Historical", icon: TrendingUp },
-  { value: "advanced", title: "Advanced", subtitle: "Keywords", icon: Sparkles },
-  { value: "insights", title: "Insights", subtitle: "Smart", icon: Sparkles },
-  { value: "content", title: "Content", subtitle: "Strategy", icon: Newspaper },
-  { value: "intel", title: "Intel", subtitle: "Competitive", icon: Swords },
+  { value: "trends", title: "Trends", subtitle: "Historical", icon: ChartLine },
+  { value: "advanced", title: "Advanced", subtitle: "Keywords", icon: SlidersHorizontal },
+  { value: "insights", title: "Insights", subtitle: "Smart", icon: Lightbulb },
+  { value: "content", title: "Content", subtitle: "Strategy", icon: FileText },
+  { value: "intel", title: "Intel", subtitle: "Competitive", icon: Binoculars },
 ] as const;
 
 export type SeoSuiteTabValue = (typeof TABS)[number]["value"];
@@ -116,12 +123,12 @@ function DetailError({ error, onRetry }: { error: Error; onRetry: () => void }) 
     <div className="@container/main flex flex-col gap-4 md:gap-6 px-4 md:px-6 lg:px-8 py-4 md:py-6">
       <div className="w-full max-w-7xl mx-auto">
         <div className="flex items-center gap-4">
-          <Link to={basePath}>
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+          <Button asChild variant="ghost" className="h-11">
+            <Link to={basePath}>
+              <ArrowLeft className="h-4 w-4" />
               Back
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <div>
             <h1 className="text-base font-semibold tracking-tight">Error loading project</h1>
             <p className="text-xs text-muted-foreground">Failed to load SEO project details</p>
@@ -133,15 +140,15 @@ function DetailError({ error, onRetry }: { error: Error; onRetry: () => void }) 
             {error.message || "An error occurred while fetching the SEO project."}
           </p>
           <div className="flex gap-2">
-            <Button onClick={onRetry} variant="outline">
-              Try Again
+            <Button className="h-11" onClick={onRetry} variant="outline">
+              Try again
             </Button>
-            <Link to={basePath}>
-              <Button variant="ghost">
-                <ArrowLeft className="h-4 w-4 mr-2" />
+            <Button asChild variant="ghost" className="h-11">
+              <Link to={basePath}>
+                <ArrowLeft className="h-4 w-4" />
                 Back to SEO Suite
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -157,7 +164,7 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
   const { data: project, isLoading, isError, error, refetch } = useSeoProject(projectId);
   const { isCustomer, basePath } = useSeoSuiteScope();
   const tabs = isCustomer ? TABS.filter((tab) => CUSTOMER_SEO_SUITE_TABS.has(tab.value)) : TABS;
-  const [activeTab, setActiveTab] = React.useState<string>("overview");
+  const [activeTab, setActiveTab] = useSeoSuiteTab(tabs.map((tab) => tab.value));
 
   if (isLoading) return <DetailSkeleton />;
   if (isError || !project) {
@@ -167,16 +174,16 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
   const seoProject = project as SeoProject;
 
   return (
-    <div className="@container/main flex flex-col gap-4 md:gap-6 px-4 md:px-6 lg:px-8 py-4 md:py-6">
+    <div className={cn("@container/main flex flex-col gap-4 md:gap-6 px-4 md:px-6 lg:px-8 py-4 md:py-6", SEO_TOUCH_TARGETS)}>
       <div className="w-full max-w-7xl mx-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link to={basePath}>
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" />
+            <Button asChild variant="ghost" className="h-11">
+              <Link to={basePath}>
+                <ArrowLeft className="h-4 w-4" />
                 Back
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <div>
               <h1 className="text-base font-semibold tracking-tight">{seoProject.name}</h1>
               <p className="text-xs text-muted-foreground">

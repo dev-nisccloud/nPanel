@@ -144,7 +144,6 @@ export function DomainOverviewTab({ projectId, project }: DomainOverviewTabProps
         </p>
         <Button
           variant="outline"
-          size="sm"
           disabled={refresh.isPending}
           onClick={() => {
             if (!configured) {
@@ -181,7 +180,6 @@ export function DomainOverviewTab({ projectId, project }: DomainOverviewTabProps
         </div>
         <Button
           variant="outline"
-          size="sm"
           disabled={refresh.isPending}
           onClick={() => {
             if (!configured) {

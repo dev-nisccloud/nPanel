@@ -66,8 +66,8 @@ export function HistoricalTrendsTab({ projectId, project }: HistoricalTrendsTabP
     utils.seoSuite.historicalRankOverview.invalidate({ projectId });
     utils.seoSuite.historicalTraffic.invalidate({ projectId });
     utils.seoSuite.historicalBacklinks.invalidate({ projectId });
-    toast.success("Refreshing historical data...");
   };
+  const refreshing = historicalRank.isFetching || historicalTraffic.isFetching || historicalBacklinks.isFetching;
 
   if (!configured) {
     return (
@@ -124,11 +124,11 @@ export function HistoricalTrendsTab({ projectId, project }: HistoricalTrendsTabP
               <SelectItem value="180">Last 180 days</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={refreshAll}>
-            {historicalRank.isFetching ? (
+          <Button variant="outline" onClick={refreshAll} disabled={refreshing}>
+            {refreshing ? (
               <>
-                <Spinner className="mr-2 h-4 w-4" />
-                Refreshing...
+                <Spinner className="h-4 w-4" />
+                Refreshing…
               </>
             ) : (
               "Refresh"
