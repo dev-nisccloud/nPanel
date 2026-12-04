@@ -24,7 +24,7 @@ export declare const aiHistoryRouter: import("@trpc/server").TRPCBuiltRouter<{
             title: string | null;
             lastMessage: string | null;
             timestamp: Date;
-            status: "ACTIVE" | "ESCALATED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "ESCALATED";
         }[];
         meta: object;
         errorShape: {
@@ -47,7 +47,7 @@ export declare const aiHistoryRouter: import("@trpc/server").TRPCBuiltRouter<{
             userId: string;
             teamId: string | null;
             title: string | null;
-            status: "ACTIVE" | "ESCALATED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "ESCALATED";
             createdAt: Date;
             updatedAt: Date;
             closedAt: Date | null;

@@ -71,9 +71,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 isDefault: boolean;
@@ -82,9 +82,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 stages: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     color: string | null;
                     displayOrder: number;
@@ -126,9 +126,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             isActive: boolean;
             createdById: string;
             isDefault: boolean;
@@ -137,9 +137,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
             deals: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 amount: string | null;
@@ -177,10 +177,10 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 company: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -193,8 +193,8 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -216,9 +216,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 } | null;
                 primaryContact: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -264,9 +264,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 stage: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     color: string | null;
                     displayOrder: number;
@@ -283,9 +283,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
             stages: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 color: string | null;
                 displayOrder: number;
@@ -321,9 +321,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             isActive: boolean;
             createdById: string;
             isDefault: boolean;
@@ -406,9 +406,9 @@ export declare const pipelinesRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             isActive: boolean;
             color: string | null;
             displayOrder: number;

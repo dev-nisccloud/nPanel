@@ -60,8 +60,8 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: {
             id: string;
-            description: string | null;
             createdAt: Date;
+            description: string | null;
             balanceAfter: string;
             operationType: string;
             modelId: string | null;
@@ -92,7 +92,7 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             limit?: number | undefined;
             provider?: "google" | "all" | "anthropic" | undefined;
             eventType?: "generation" | "all" | "other" | "chat_turn" | "image_edit" | undefined;
-            status?: "failed" | "succeeded" | "cancelled" | "all" | "partial" | undefined;
+            status?: "failed" | "succeeded" | "cancelled" | "partial" | "all" | undefined;
             teamId?: string | undefined;
             groupBy?: "user" | "team" | undefined;
             surface?: "all" | "zeepo_ai" | "support_fab" | undefined;
@@ -194,9 +194,9 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             isActive: boolean;
             metadata: unknown;
             currency: string | null;

@@ -29,9 +29,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             data: {
                 id: string;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -121,9 +121,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            email: string | null;
             isActive: boolean;
             createdById: string;
             addressLine1: string | null;
@@ -173,8 +173,8 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 tag: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
+                    description: string | null;
                     createdById: string;
                     color: string | null;
                 };
@@ -182,10 +182,10 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             company: {
                 id: string;
                 name: string;
-                description: string | null;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -198,8 +198,8 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 linkedinUrl: string | null;
                 lastSyncedAt: Date | null;
                 size: string | null;
-                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 industry: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 website: string | null;
                 twitterUrl: string | null;
                 facebookUrl: string | null;
@@ -227,9 +227,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             deals: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 amount: string | null;
@@ -267,9 +267,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pipeline: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     isDefault: boolean;
@@ -279,9 +279,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 stage: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     color: string | null;
                     displayOrder: number;
@@ -336,9 +336,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            email: string | null;
             isActive: boolean;
             createdById: string;
             addressLine1: string | null;
@@ -383,9 +383,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         } | {
             reused: boolean;
             id: string;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            email: string | null;
             isActive: boolean;
             createdById: string;
             addressLine1: string | null;
@@ -614,10 +614,10 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             createdAt: Date;
             ipAddress: string | null;
             userAgent: string | null;
+            description: string | null;
             createdById: string;
             action: string;
             metadata: Record<string, any> | null;

@@ -24,8 +24,8 @@ export declare const zeepoAgentImageEditsRouter: import("@trpc/server").TRPCBuil
             history: {
                 id: string;
                 createdAt: Date;
-                userId: string;
                 metadata: unknown;
+                userId: string;
                 sessionId: string;
                 prompt: string | null;
                 operationType: string;

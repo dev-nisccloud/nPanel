@@ -24,7 +24,7 @@ export declare const transactionsRouter: import("@trpc/server").TRPCBuiltRouter<
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             merchantId: string;
-            status?: "PENDING" | "PROCESSING" | "FAILED" | "SUCCESS" | "CANCELLED" | undefined;
+            status?: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUCCESS" | undefined;
             provider?: string | undefined;
             limit?: number | undefined;
             offset?: number | undefined;

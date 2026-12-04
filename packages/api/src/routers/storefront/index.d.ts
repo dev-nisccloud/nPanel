@@ -492,6 +492,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
                 quoteToken: string;
                 email: string;
+                captchaToken?: string | undefined;
             };
             output: {
                 reference: string;
@@ -579,6 +580,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     } | undefined;
                 };
                 quoteToken: string;
+                captchaToken?: string | undefined;
             };
             output: {
                 checkoutRequestId: string;
@@ -817,7 +819,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     } | undefined;
                 } | undefined;
                 serverHostname?: string | undefined;
-                transferNameservers?: "nisc" | "keep" | undefined;
+                transferNameservers?: "keep" | "nisc" | undefined;
             };
             output: {
                 orderId: string;

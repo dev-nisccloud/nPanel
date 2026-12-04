@@ -86,7 +86,7 @@ export declare const crmCustomFieldDefinition: import("drizzle-orm/pg-core").PgT
             tableName: "crm_custom_field_definition";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+            data: "number" | "boolean" | "text" | "date" | "select" | "user" | "email" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
             driverParam: string;
             notNull: true;
             hasDefault: false;

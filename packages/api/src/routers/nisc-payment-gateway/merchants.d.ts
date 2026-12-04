@@ -44,9 +44,9 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
             merchant: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 createdById: string;
                 teamId: string | null;
@@ -87,7 +87,7 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
      */
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            status?: "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "CLOSED" | "SUSPENDED" | undefined;
             teamIds?: string[] | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
@@ -256,7 +256,7 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "SUSPENDED";
             reason?: string | undefined;
         };
         output: {

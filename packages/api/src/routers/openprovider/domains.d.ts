@@ -1,3 +1,5 @@
+/** Signs in ahead of a search; at most once every few minutes per process, never throws. */
+export declare function warmUpOpenProvider(): Promise<boolean>;
 export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
@@ -502,7 +504,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
                 name: string;
                 extension: string;
             };
-            operation: "transfer" | "create" | "renew" | "restore";
+            operation: "create" | "renew" | "restore" | "transfer";
             period?: number | undefined;
             additional_data?: {
                 idn_script?: string | undefined;
@@ -540,7 +542,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             meta: {
                 priced_at: string;
                 domain: string;
-                operation: "transfer" | "create" | "renew" | "restore";
+                operation: "create" | "renew" | "restore" | "transfer";
                 period: number;
             };
         };

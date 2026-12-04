@@ -24,7 +24,7 @@ async function userCanReadTeam(teamId, userId) {
     ]);
     return !!(membership || ownedTeam);
 }
-async function teamIdsLinkedToPleskSite(siteId) {
+export async function teamIdsLinkedToPleskSite(siteId) {
     const idStr = String(siteId);
     const [direct, viaHosting, viaLegacy] = await Promise.all([
         db

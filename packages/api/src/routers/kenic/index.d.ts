@@ -111,6 +111,24 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+        warm: import("@trpc/server").TRPCMutationProcedure<{
+            input: void;
+            output: {
+                kenic: boolean;
+                openProvider: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
         check: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 domains: string[];
@@ -217,7 +235,7 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 authInfo?: string | undefined;
                 disclose?: {
                     flag: 0 | 1;
-                    elements?: ("name" | "email" | "voice" | "org" | "addr" | "fax")[] | undefined;
+                    elements?: ("name" | "email" | "voice" | "addr" | "fax" | "org")[] | undefined;
                 } | undefined;
             };
             output: {

@@ -8,6 +8,7 @@ import { updateContactProcedure } from './update-contact';
 import { assertAgencySuperAdmin } from '../../lib/domain-transfer-access';
 import { domainProviderAudienceFromContext } from "../../lib/domain-provider-copy";
 import { loadMarginMapCached, retailAmount, withRetailPrices } from "../../lib/domain-retail-pricing";
+import { probeDnsTaken } from "../../lib/domain-dns-taken";
 import { assertCanManageRegistrarDomain, assertCanTransferRegistrarDomain, loadOwnedRegistrarDomains, loadTransferableRegistrarDomains, ownsDomain, } from "../../lib/registrar-access";
 import { userIsAgencyStaff } from "../../lib/domain-transfer-access";
 /** Whether an OpenProvider error indicates expired/invalid auth (retry with re-auth). */
@@ -25,6 +26,78 @@ const OPENPROVIDER_TOKEN_KEY = 'openprovider:auth-token';
 const OPENPROVIDER_TOKEN_TTL_SEC = 47 * 60 * 60; // 47 hours
 const OPENPROVIDER_TRANSIENT_RETRY_DELAY_MS = 400;
 const DOMAIN_CHECK_CACHE_TTL_SEC = 600; // 10 min for domain availability
+/** Per-process copy of the token so searches skip the sign-in round trip even when Redis is not configured. */
+let memoryToken = null;
+async function signInOpenProvider(client) {
+    const redis = getRedisClient();
+    const authResponse = await client.authenticate({
+        username: process.env.OPENPROVIDER_USERNAME,
+        password: process.env.OPENPROVIDER_PASSWORD,
+        ip: process.env.OPENPROVIDER_IP,
+    });
+    const token = authResponse?.data?.token;
+    if (!token)
+        return;
+    const expiresAt = Date.now() + OPENPROVIDER_TOKEN_TTL_SEC * 1000;
+    memoryToken = { token, expiresAt };
+    if (redis) {
+        await redis.setex(OPENPROVIDER_TOKEN_KEY, OPENPROVIDER_TOKEN_TTL_SEC, JSON.stringify({ token, expiresAt })).catch(() => { });
+    }
+}
+/** Gives the client a token from memory, then Redis, then a fresh sign-in. */
+async function ensureOpenProviderToken(client) {
+    if (client.isAuthenticated())
+        return;
+    if (memoryToken && memoryToken.expiresAt > Date.now()) {
+        client.setToken(memoryToken.token);
+        return;
+    }
+    const redis = getRedisClient();
+    if (redis) {
+        try {
+            const cachedToken = await redis.get(OPENPROVIDER_TOKEN_KEY);
+            if (cachedToken) {
+                const parsed = typeof cachedToken === 'string' ? JSON.parse(cachedToken) : cachedToken;
+                if (parsed?.token && typeof parsed.expiresAt === 'number' && parsed.expiresAt > Date.now()) {
+                    memoryToken = { token: parsed.token, expiresAt: parsed.expiresAt };
+                    client.setToken(parsed.token);
+                    return;
+                }
+            }
+        }
+        catch {
+            // Ignore Redis parse/read errors; fall back to sign-in
+        }
+    }
+    await signInOpenProvider(client);
+}
+/** Drops every cached token after OpenProvider rejects it. */
+async function forgetOpenProviderToken() {
+    memoryToken = null;
+    const redis = getRedisClient();
+    if (redis)
+        await redis.del(OPENPROVIDER_TOKEN_KEY).catch(() => { });
+}
+const WARM_UP_MIN_INTERVAL_MS = 3 * 60_000;
+let lastOpenProviderWarmUp = 0;
+/** Signs in ahead of a search; at most once every few minutes per process, never throws. */
+export async function warmUpOpenProvider() {
+    if (memoryToken && memoryToken.expiresAt > Date.now())
+        return true;
+    if (Date.now() - lastOpenProviderWarmUp < WARM_UP_MIN_INTERVAL_MS)
+        return false;
+    lastOpenProviderWarmUp = Date.now();
+    try {
+        await ensureOpenProviderToken(createOpenProviderClient());
+        return memoryToken !== null;
+    }
+    catch (error) {
+        console.warn('[OpenProvider] warm-up sign-in failed', {
+            error: error instanceof Error ? error.message : String(error),
+        });
+        return false;
+    }
+}
 const TransferFoaConfirmationSchema = z.object({
     domainId: z.string().min(1, 'Domain ID is required').max(32),
     authCode: z.string().min(1, 'Authorization code is required').max(128),
@@ -39,7 +112,8 @@ const DomainCheckRequestSchema = z.object({
     name: z.string().min(1, 'Domain name is required').optional(),
     extensions: z.array(z.string().min(1, 'Extension cannot be empty')).optional(),
     with_price: z.boolean().optional().default(true),
-    with_whois: z.boolean().optional().default(true),
+    // WHOIS is slow and unused by the public search UI. Opt in only when a staff tool needs it.
+    with_whois: z.boolean().optional().default(false),
     additional_data: z.object({
         idn_script: z.string().optional(),
     }).optional(),
@@ -185,45 +259,6 @@ async function runDomainAvailabilityCheck(input) {
                 // Continue with API call if cache read fails
             }
         }
-        const client = createOpenProviderClient();
-        // Use token from Redis when available to skip auth round-trip (resilient + performant across cold starts)
-        if (!client.isAuthenticated()) {
-            let hasToken = false;
-            if (redis) {
-                try {
-                    const cachedToken = await redis.get(OPENPROVIDER_TOKEN_KEY);
-                    if (cachedToken) {
-                        const parsed = typeof cachedToken === 'string' ? JSON.parse(cachedToken) : cachedToken;
-                        if (parsed?.token && typeof parsed.expiresAt === 'number' && parsed.expiresAt > Date.now()) {
-                            client.setToken(parsed.token);
-                            hasToken = true;
-                        }
-                    }
-                }
-                catch {
-                    // Ignore Redis parse/read errors; fall back to auth
-                }
-            }
-            if (!hasToken) {
-                try {
-                    const authResponse = await client.authenticate({
-                        username: process.env.OPENPROVIDER_USERNAME,
-                        password: process.env.OPENPROVIDER_PASSWORD,
-                        ip: process.env.OPENPROVIDER_IP,
-                    });
-                    if (redis && authResponse?.data?.token) {
-                        const expiresAt = Date.now() + OPENPROVIDER_TOKEN_TTL_SEC * 1000;
-                        await redis.setex(OPENPROVIDER_TOKEN_KEY, OPENPROVIDER_TOKEN_TTL_SEC, JSON.stringify({ token: authResponse.data.token, expiresAt })).catch(() => { });
-                    }
-                }
-                catch (authError) {
-                    throw new TRPCError({
-                        code: 'INTERNAL_SERVER_ERROR',
-                        message: 'OpenProvider service unavailable. Please check your environment credentials.',
-                    });
-                }
-            }
-        }
         let checkRequest;
         if (input.name && !input.domains) {
             // Extensions are required when checking by name (validated by schema)
@@ -249,7 +284,44 @@ async function runDomainAvailabilityCheck(input) {
                 additional_data: input.additional_data,
             };
         }
+        // Instant Hostinger-style filter: live DNS => taken. Empty DNS still goes to OpenProvider.
+        const dnsProvenTaken = [];
+        if (checkRequest.domains && checkRequest.domains.length > 0) {
+            const fqdns = checkRequest.domains.map((d) => `${d.name}.${d.extension}`.toLowerCase());
+            const probes = await probeDnsTaken(fqdns);
+            const dnsTaken = new Map(probes);
+            for (const [domain, taken] of dnsTaken) {
+                if (taken) {
+                    dnsProvenTaken.push({
+                        domain,
+                        status: "active",
+                        reason: "Domain already has public DNS",
+                    });
+                }
+            }
+            checkRequest = {
+                ...checkRequest,
+                domains: checkRequest.domains.filter((d) => !dnsTaken.get(`${d.name}.${d.extension}`.toLowerCase())),
+            };
+        }
+        const client = createOpenProviderClient();
+        const needsRegistrar = (checkRequest.domains?.length ?? 0) > 0;
+        // Use token from Redis when available to skip auth round-trip (resilient + performant across cold starts)
+        if (needsRegistrar) {
+            try {
+                await ensureOpenProviderToken(client);
+            }
+            catch {
+                throw new TRPCError({
+                    code: 'INTERNAL_SERVER_ERROR',
+                    message: 'OpenProvider service unavailable. Please check your environment credentials.',
+                });
+            }
+        }
         const doCheck = async () => {
+            if (!checkRequest.domains || checkRequest.domains.length === 0) {
+                return { code: 0, desc: "OK", data: { results: [] } };
+            }
             if (checkRequest.domains && checkRequest.domains.length > 15) {
                 const batchSize = 15;
                 const batches = [];
@@ -301,17 +373,8 @@ async function runDomainAvailabilityCheck(input) {
         }
         catch (firstError) {
             if (isOpenProviderAuthError(firstError)) {
-                if (redis)
-                    await redis.del(OPENPROVIDER_TOKEN_KEY).catch(() => { });
-                const authResponse = await client.authenticate({
-                    username: process.env.OPENPROVIDER_USERNAME,
-                    password: process.env.OPENPROVIDER_PASSWORD,
-                    ip: process.env.OPENPROVIDER_IP,
-                });
-                if (redis && authResponse?.data?.token) {
-                    const expiresAt = Date.now() + OPENPROVIDER_TOKEN_TTL_SEC * 1000;
-                    await redis.setex(OPENPROVIDER_TOKEN_KEY, OPENPROVIDER_TOKEN_TTL_SEC, JSON.stringify({ token: authResponse.data.token, expiresAt })).catch(() => { });
-                }
+                await forgetOpenProviderToken();
+                await signInOpenProvider(client);
                 checkResponse = await doCheck();
             }
             else if (isOpenProviderTransientError(firstError)) {
@@ -322,14 +385,20 @@ async function runDomainAvailabilityCheck(input) {
                 throw firstError;
             }
         }
+        const registrarResults = Array.isArray(checkResponse.data?.results)
+            ? checkResponse.data.results
+            : [];
+        const mergedResults = [...dnsProvenTaken, ...registrarResults];
         const response = {
             success: true,
-            data: checkResponse.data,
+            data: { ...checkResponse.data, results: mergedResults },
             meta: {
                 checked_at: new Date().toISOString(),
-                total_domains_checked: checkRequest.domains?.length || 0,
+                total_domains_checked: dnsProvenTaken.length + (checkRequest.domains?.length ?? 0),
                 request_type: input.name ? 'name_with_specific_extensions' : 'specific_domains',
                 cached: false,
+                dnsTakenCount: dnsProvenTaken.length,
+                registrarCheckedCount: checkRequest.domains?.length ?? 0,
             },
         };
         // Cache the response (10 min) to reduce OpenProvider load and improve repeat-search latency

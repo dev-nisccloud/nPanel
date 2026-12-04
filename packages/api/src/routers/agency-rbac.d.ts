@@ -50,7 +50,7 @@ export declare const agencyRbacRouter: import("@trpc/server").TRPCBuiltRouter<{
             permissionKeys: string[];
             grants: {
                 key: string;
-                access: "write" | "read";
+                access: "read" | "write";
             }[];
         };
         meta: object;
@@ -140,7 +140,7 @@ export declare const agencyRbacRouter: import("@trpc/server").TRPCBuiltRouter<{
             roleId: string;
             grants: {
                 key: string;
-                access: "write" | "read";
+                access: "read" | "write";
             }[];
         };
         output: {
@@ -170,7 +170,7 @@ export declare const agencyRbacRouter: import("@trpc/server").TRPCBuiltRouter<{
             unrestricted: boolean;
             grants: {
                 key: string;
-                access: "write" | "read";
+                access: "read" | "write";
             }[];
         };
         meta: object;
@@ -190,7 +190,7 @@ export declare const agencyRbacRouter: import("@trpc/server").TRPCBuiltRouter<{
             userId: string;
             grants: {
                 key: string;
-                access: "write" | "read";
+                access: "read" | "write";
             }[];
         };
         output: {
@@ -262,7 +262,7 @@ export declare const agencyRbacRouter: import("@trpc/server").TRPCBuiltRouter<{
             unrestricted: boolean;
             roleId: string | null;
             roleName: string | null;
-            permissions: Record<string, "write" | "read">;
+            permissions: Record<string, "read" | "write">;
         };
         meta: object;
         errorShape: {

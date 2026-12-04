@@ -104,7 +104,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -122,17 +122,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -188,10 +188,10 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: unknown;
             preparedBy?: unknown;
             note?: unknown;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -202,7 +202,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: unknown;
                 price?: unknown;
                 total?: unknown;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         output: {
@@ -230,7 +230,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -248,17 +248,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -297,10 +297,10 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: unknown;
             preparedBy?: unknown;
             note?: unknown;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -311,7 +311,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: unknown;
                 price?: unknown;
                 total?: unknown;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         output: {
@@ -339,7 +339,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -357,17 +357,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -412,7 +412,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -430,17 +430,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -526,7 +526,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -544,17 +544,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -575,9 +575,9 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
         };
         output: {
             id: string;
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             createdAt: string | Date;
             updatedAt: string | Date;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             token: string;
             currency: string;
             issueDate: string | Date | null;
@@ -593,7 +593,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             validUntil: string | Date | null;
             publicShare: {
@@ -602,7 +602,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             };
             editableFields: string[];
             billingEmail?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
             amount?: string | null | undefined;
@@ -612,15 +612,15 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             vat?: string | null | undefined;
             discount?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
             phone?: string | null | undefined;
             orderNumber?: string | null | undefined;
             linkedUserId?: string | null | undefined;
             contactPerson?: string | null | undefined;
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {
@@ -639,7 +639,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             token: string;
             status?: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED" | undefined;
             billingEmail?: unknown;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             customerName?: unknown;
             customerEmail?: unknown;
             amount?: unknown;
@@ -651,8 +651,8 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             currency?: string | undefined;
             issueDate?: unknown;
             note?: unknown;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -663,7 +663,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: unknown;
                 price?: unknown;
                 total?: unknown;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
             phone?: unknown;
             orderNumber?: unknown;
@@ -672,13 +672,13 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             validUntil?: unknown;
             paymentTerms?: unknown;
             preparedBy?: unknown;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
         };
         output: {
             id: string;
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             createdAt: string | Date;
             updatedAt: string | Date;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             token: string;
             currency: string;
             issueDate: string | Date | null;
@@ -694,7 +694,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             validUntil: string | Date | null;
             publicShare: {
@@ -703,7 +703,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             };
             editableFields: string[];
             billingEmail?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
             amount?: string | null | undefined;
@@ -713,15 +713,15 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             vat?: string | null | undefined;
             discount?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
             phone?: string | null | undefined;
             orderNumber?: string | null | undefined;
             linkedUserId?: string | null | undefined;
             contactPerson?: string | null | undefined;
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {

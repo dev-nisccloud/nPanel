@@ -21,8 +21,8 @@ export declare const zeepoAiImageEditsRouter: import("@trpc/server").TRPCBuiltRo
             history: {
                 id: string;
                 createdAt: Date;
-                userId: string;
                 metadata: unknown;
+                userId: string;
                 sessionId: string;
                 prompt: string | null;
                 provider: string | null;

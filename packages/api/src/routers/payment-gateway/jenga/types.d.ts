@@ -70,10 +70,10 @@ export declare const initiateCardPaymentInputSchema: z.ZodObject<{
     countryCode: z.ZodString;
     amount: z.ZodNumber;
     currency: z.ZodDefault<z.ZodEnum<{
-        KES: "KES";
         USD: "USD";
         EUR: "EUR";
         GBP: "GBP";
+        KES: "KES";
         TZS: "TZS";
         UGX: "UGX";
     }>>;

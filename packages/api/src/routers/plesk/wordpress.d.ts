@@ -17,7 +17,7 @@ export declare const wordpressRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             domain?: string | undefined;
             installationIds?: number[] | undefined;
-            sortBy?: "title" | "version" | "displayTitle" | "ownerName" | undefined;
+            sortBy?: "title" | "version" | "ownerName" | "displayTitle" | undefined;
             sortOrder?: "asc" | "desc" | undefined;
         } | undefined;
         output: {
@@ -30,7 +30,7 @@ export declare const wordpressRouter: import("@trpc/server").TRPCBuiltRouter<{
                 filters: {
                     domain: string | null;
                     installationIds: number[] | null;
-                    sortBy: "title" | "version" | "displayTitle" | "ownerName";
+                    sortBy: "title" | "version" | "ownerName" | "displayTitle";
                     sortOrder: "asc" | "desc";
                 };
                 note: string;

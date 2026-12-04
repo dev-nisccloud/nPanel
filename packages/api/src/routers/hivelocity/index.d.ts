@@ -338,7 +338,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -417,7 +417,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -446,7 +446,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             type_code?: string | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -473,7 +473,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -543,7 +543,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "unavailable" | "available" | "limited";
+                    stock: "available" | "unavailable" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -617,7 +617,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "unavailable" | "available" | "limited";
+                    stock: "available" | "unavailable" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -692,7 +692,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "unavailable" | "available" | "limited";
+                    stock: "available" | "unavailable" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -767,7 +767,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "unavailable" | "available" | "limited";
+                    stock: "available" | "unavailable" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -842,7 +842,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "unavailable" | "available" | "limited";
+                    stock: "available" | "unavailable" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -916,7 +916,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "unavailable" | "available" | "limited";
+                    stock: "available" | "unavailable" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -984,7 +984,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 [x: string]: unknown;
                 product_id: number;
                 product_name: string;
-                stock: "unavailable" | "available" | "limited";
+                stock: "available" | "unavailable" | "limited";
                 data_center: string;
                 location_option_id: number;
                 edge: boolean;
@@ -1025,7 +1025,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 [x: string]: unknown;
                 product_id: number;
                 product_name: string;
-                stock: "unavailable" | "available" | "limited";
+                stock: "available" | "unavailable" | "limited";
                 data_center: string;
                 location_option_id: number;
                 edge: boolean;
@@ -1188,7 +1188,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
      */
     getMyAllResources: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            type?: "all" | "dedicated" | "vds" | "vps" | undefined;
+            type?: "all" | "vps" | "vds" | "dedicated" | undefined;
             search?: string | undefined;
             facilityCode?: string | undefined;
             limit?: number | undefined;
@@ -1201,7 +1201,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 totalMs: number;
                 filteredCount: number;
                 returnedCount: number;
-                typeFilter: "all" | "dedicated" | "vds" | "vps";
+                typeFilter: "all" | "vps" | "vds" | "dedicated";
                 hivelocity: {
                     device: HivelocityRequestTiming;
                     /** Not used for list views; kept for dev timing UI compatibility. */
@@ -1248,7 +1248,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
     getTeamMyResources: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamSlug: string;
-            type: "dedicated" | "vds" | "vps";
+            type: "vps" | "vds" | "dedicated";
             search?: string | undefined;
             facilityCode?: string | undefined;
             limit?: number | undefined;
@@ -1268,7 +1268,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 allowedDeviceCount: number;
                 filteredCount: number;
                 returnedCount: number;
-                typeFilter: "dedicated" | "vds" | "vps";
+                typeFilter: "vps" | "vds" | "dedicated";
                 hivelocity: {
                     device: HivelocityRequestTiming;
                     /** Not used for list views; kept for dev timing UI compatibility. */
@@ -1326,7 +1326,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             deviceId: number;
             teamSlug: string;
-            teamResourceCategory: "dedicated" | "vds" | "vps";
+            teamResourceCategory: "vps" | "vds" | "dedicated";
         };
         output: {
             suspended: false;
@@ -1365,7 +1365,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1425,7 +1425,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1486,7 +1486,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1517,7 +1517,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             imageHeight?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1543,7 +1543,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1567,7 +1567,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             action: "on" | "off" | "reboot" | "boot" | "shutdown";
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1593,7 +1593,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1619,7 +1619,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1645,7 +1645,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1671,7 +1671,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1697,7 +1697,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1725,7 +1725,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             clientId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1751,7 +1751,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             [x: string]: unknown;
             timezone: string;
             volumeId: string;
-            intervalType: "MONTHLY" | "DAILY" | "WEEKLY" | "HOURLY";
+            intervalType: "MONTHLY" | "DAILY" | "HOURLY" | "WEEKLY";
             maxSnapshots: number;
             facilityCode: string;
             day?: number | undefined;
@@ -1762,7 +1762,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1789,7 +1789,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             size: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1817,7 +1817,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -1844,7 +1844,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2020,7 +2020,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             script?: string | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2048,7 +2048,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             hostname?: string | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2075,7 +2075,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2102,7 +2102,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             token: string;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2151,7 +2151,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2178,7 +2178,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             isoId: string;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2204,7 +2204,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2230,7 +2230,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2325,7 +2325,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             sshKeyIds: number[];
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             success: boolean;
@@ -2404,7 +2404,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
         };
         output: {
             ticket: `${string}-${string}-${string}-${string}-${string}`;

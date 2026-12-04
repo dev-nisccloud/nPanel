@@ -1,6 +1,7 @@
 {
   "extends": "@npanel/config/tsconfig.base.json",
   "compilerOptions": {
+    "declaration": false,
     "outDir": "dist",
     "baseUrl": ".",
     "paths": {

@@ -446,16 +446,16 @@ export declare const assignTagSchema: z.ZodObject<{
 export declare const fieldTypeSchema: z.ZodEnum<{
     number: "number";
     boolean: "boolean";
-    url: "url";
-    date: "date";
-    select: "select";
     user: "user";
+    date: "date";
     email: "email";
+    text: "text";
+    select: "select";
     currency: "currency";
     phone: "phone";
+    url: "url";
     percentage: "percentage";
     rating: "rating";
-    text: "text";
     textarea: "textarea";
     decimal: "decimal";
     datetime: "datetime";
@@ -483,16 +483,16 @@ export declare const createCustomFieldDefinitionSchema: z.ZodObject<{
     fieldType: z.ZodEnum<{
         number: "number";
         boolean: "boolean";
-        url: "url";
-        date: "date";
-        select: "select";
         user: "user";
+        date: "date";
         email: "email";
+        text: "text";
+        select: "select";
         currency: "currency";
         phone: "phone";
+        url: "url";
         percentage: "percentage";
         rating: "rating";
-        text: "text";
         textarea: "textarea";
         decimal: "decimal";
         datetime: "datetime";
@@ -519,16 +519,16 @@ export declare const updateCustomFieldDefinitionSchema: z.ZodObject<{
     fieldType: z.ZodOptional<z.ZodEnum<{
         number: "number";
         boolean: "boolean";
-        url: "url";
-        date: "date";
-        select: "select";
         user: "user";
+        date: "date";
         email: "email";
+        text: "text";
+        select: "select";
         currency: "currency";
         phone: "phone";
+        url: "url";
         percentage: "percentage";
         rating: "rating";
-        text: "text";
         textarea: "textarea";
         decimal: "decimal";
         datetime: "datetime";

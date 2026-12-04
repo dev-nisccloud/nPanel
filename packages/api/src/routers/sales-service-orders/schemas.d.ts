@@ -260,8 +260,6 @@ export declare const serviceOrderDetailSchema: z.ZodObject<{
 export type ServiceOrderDetail = z.infer<typeof serviceOrderDetailSchema>;
 export declare const serviceOrderPublicViewSchema: z.ZodObject<{
     id: z.ZodString;
-    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
-    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     status: z.ZodEnum<{
         DRAFT: "DRAFT";
         SENT: "SENT";
@@ -270,6 +268,8 @@ export declare const serviceOrderPublicViewSchema: z.ZodObject<{
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
     }>;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     token: z.ZodString;
     billingEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;

@@ -37,11 +37,11 @@ export declare const apiKeysRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id: string;
                 name: string;
                 createdAt: Date;
-                permissions: string[];
                 expiresAt: Date | null;
                 isActive: boolean;
                 createdById: string;
                 metadata: unknown;
+                permissions: string[];
                 keyHash: string;
                 lastUsedAt: Date | null;
                 merchantId: string;

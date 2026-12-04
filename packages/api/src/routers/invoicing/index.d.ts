@@ -32,12 +32,12 @@ declare function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string): Promis
         price?: string | null | undefined;
         discount?: string | null | undefined;
         total?: string | null | undefined;
-        metadata?: Record<string, unknown> | unknown[] | null | undefined;
+        metadata?: unknown[] | Record<string, unknown> | null | undefined;
     }[];
     teamId?: string | null | undefined;
     creditNumber?: string | null | undefined;
     reason?: string | null | undefined;
-    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+    metadata?: unknown[] | Record<string, unknown> | null | undefined;
     updatedBy?: string | null | undefined;
     activityLogs?: {
         id: string;
@@ -45,7 +45,7 @@ declare function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string): Promis
         action: string;
         createdAt: string | Date;
         description?: string | null | undefined;
-        metadata?: Record<string, unknown> | unknown[] | null | undefined;
+        metadata?: unknown[] | Record<string, unknown> | null | undefined;
         ipAddress?: string | null | undefined;
         userAgent?: string | null | undefined;
     }[] | undefined;
@@ -56,20 +56,20 @@ declare function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string): Promis
     kraSignature?: string | null | undefined;
     kraQrCode?: string | null | undefined;
     kraVerifiedDate?: string | Date | null | undefined;
-    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
     kraError?: string | null | undefined;
     kraSubmittedAt?: string | Date | null | undefined;
     kraLastAttemptAt?: string | Date | null | undefined;
     kraAttemptCount?: number | null | undefined;
     kraVerificationUrl?: string | null | undefined;
-    kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-    kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+    kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+    kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
     invoiceNumber?: string | null | undefined;
     customerName?: string | null | undefined;
     customerEmail?: string | null | undefined;
-    fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-    customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-    paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+    fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+    customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+    paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
     subtotal?: string | null | undefined;
     tax?: string | null | undefined;
     taxPercentage?: number | null | undefined;
@@ -136,7 +136,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 dueDate?: string | Date | null | undefined;
                 teamId?: string | null | undefined;
                 teamName?: string | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             }[];
             total: number;
         };
@@ -199,7 +199,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -207,7 +207,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -217,14 +217,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -236,7 +236,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -254,7 +254,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -270,7 +270,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -278,7 +278,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -289,14 +289,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -304,17 +304,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -325,8 +325,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -384,7 +384,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -392,7 +392,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -402,14 +402,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -421,7 +421,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -439,7 +439,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -455,7 +455,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -463,7 +463,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -474,14 +474,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -489,17 +489,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -510,8 +510,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -550,7 +550,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
     updatePayment: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             invoiceId: string;
-            type: "PARTIAL" | "COMPLETE";
+            type: "COMPLETE" | "PARTIAL";
             amountPaid?: string | undefined;
         };
         output: {
@@ -571,7 +571,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -579,7 +579,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -589,14 +589,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -608,7 +608,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -626,7 +626,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -642,7 +642,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -650,7 +650,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -661,14 +661,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -676,17 +676,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -697,8 +697,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -756,7 +756,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -764,7 +764,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -774,14 +774,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -793,7 +793,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -811,7 +811,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -827,7 +827,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -835,7 +835,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -846,14 +846,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -861,17 +861,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -882,8 +882,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -940,13 +940,13 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             createdBy: string;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             token?: string | undefined;
             lineItems?: {
@@ -959,7 +959,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
             transactions?: {
                 invoiceId: string;
@@ -968,11 +968,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id?: string | undefined;
                 reference?: string | null | undefined;
                 providerReference?: string | null | undefined;
-                status?: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED" | undefined;
+                status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
                 currency?: string | undefined;
                 paidAt?: unknown;
                 notes?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
@@ -988,7 +988,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 currency?: string | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 issuedAt?: unknown;
                 appliedAt?: unknown;
                 updatedBy?: string | null | undefined;
@@ -998,14 +998,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: unknown;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: unknown;
             kraLastAttemptAt?: unknown;
             kraAttemptCount?: number | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             id?: string | undefined;
             teamId?: string | null | undefined;
             customerId?: string | null | undefined;
@@ -1031,7 +1031,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: unknown;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             updatedBy?: string | null | undefined;
         };
         output: {
@@ -1052,7 +1052,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -1060,7 +1060,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -1070,14 +1070,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1089,7 +1089,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1107,7 +1107,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -1123,7 +1123,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -1131,7 +1131,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1142,14 +1142,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -1157,17 +1157,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -1178,8 +1178,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -1218,13 +1218,13 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             token?: string | undefined;
             transactions?: {
@@ -1234,11 +1234,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id?: string | undefined;
                 reference?: string | null | undefined;
                 providerReference?: string | null | undefined;
-                status?: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED" | undefined;
+                status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
                 currency?: string | undefined;
                 paidAt?: unknown;
                 notes?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
@@ -1254,7 +1254,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 currency?: string | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 issuedAt?: unknown;
                 appliedAt?: unknown;
                 updatedBy?: string | null | undefined;
@@ -1264,14 +1264,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: unknown;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: unknown;
             kraLastAttemptAt?: unknown;
             kraAttemptCount?: number | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             teamId?: string | null | undefined;
             customerId?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -1296,7 +1296,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: unknown;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             createdBy?: string | undefined;
             updatedBy?: string | null | undefined;
             lineItems?: {
@@ -1309,7 +1309,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         output: {
@@ -1330,7 +1330,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -1338,7 +1338,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -1348,14 +1348,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1367,7 +1367,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1385,7 +1385,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -1401,7 +1401,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -1409,7 +1409,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1420,14 +1420,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -1435,17 +1435,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -1456,8 +1456,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -1538,7 +1538,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -1546,7 +1546,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -1556,14 +1556,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1575,7 +1575,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1593,7 +1593,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -1609,7 +1609,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -1617,7 +1617,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1628,14 +1628,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -1643,17 +1643,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -1664,8 +1664,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -1709,11 +1709,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             id?: string | undefined;
             reference?: string | null | undefined;
             providerReference?: string | null | undefined;
-            status?: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED" | undefined;
+            status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
             currency?: string | undefined;
             paidAt?: unknown;
             notes?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             balanceBefore?: string | null | undefined;
             balanceAfter?: string | null | undefined;
             recordedBy?: string | null | undefined;
@@ -1736,7 +1736,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -1744,7 +1744,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -1754,14 +1754,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1773,7 +1773,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1791,7 +1791,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -1807,7 +1807,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -1815,7 +1815,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1826,14 +1826,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -1841,17 +1841,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -1862,8 +1862,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -1922,7 +1922,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -1930,7 +1930,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -1940,14 +1940,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -1959,7 +1959,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -1977,7 +1977,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -1993,7 +1993,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -2001,7 +2001,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2012,14 +2012,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -2027,17 +2027,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -2048,8 +2048,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -2097,7 +2097,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             currency?: string | undefined;
             reason?: string | null | undefined;
             note?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             issuedAt?: unknown;
             appliedAt?: unknown;
             updatedBy?: string | null | undefined;
@@ -2120,7 +2120,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -2128,7 +2128,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -2138,14 +2138,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2157,7 +2157,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -2175,7 +2175,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -2191,7 +2191,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -2199,7 +2199,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2210,14 +2210,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -2225,17 +2225,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -2246,8 +2246,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -2305,7 +2305,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -2313,7 +2313,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -2323,14 +2323,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2342,7 +2342,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -2360,7 +2360,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -2376,7 +2376,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -2384,7 +2384,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2395,14 +2395,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -2410,17 +2410,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -2431,8 +2431,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -2471,13 +2471,13 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
     submitInvoice: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             billingEmail: string;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             status?: "DRAFT" | "SENT" | "CANCELLED" | "REFUNDED" | "UNPAID" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "WRITTEN_OFF" | undefined;
             token?: string | undefined;
             lineItems?: {
@@ -2490,7 +2490,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
             transactions?: {
                 invoiceId: string;
@@ -2499,11 +2499,11 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id?: string | undefined;
                 reference?: string | null | undefined;
                 providerReference?: string | null | undefined;
-                status?: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED" | undefined;
+                status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
                 currency?: string | undefined;
                 paidAt?: unknown;
                 notes?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
@@ -2519,7 +2519,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 currency?: string | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 issuedAt?: unknown;
                 appliedAt?: unknown;
                 updatedBy?: string | null | undefined;
@@ -2529,14 +2529,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: unknown;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: unknown;
             kraLastAttemptAt?: unknown;
             kraAttemptCount?: number | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             id?: string | undefined;
             teamId?: string | null | undefined;
             customerId?: string | null | undefined;
@@ -2562,7 +2562,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: unknown;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             pdfBase64?: string | undefined;
             createdBy?: string | undefined;
             updatedBy?: string | undefined;
@@ -2585,7 +2585,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -2593,7 +2593,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -2603,14 +2603,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2622,7 +2622,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -2640,7 +2640,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -2656,7 +2656,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -2664,7 +2664,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2675,14 +2675,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -2690,17 +2690,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -2711,8 +2711,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -2813,7 +2813,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -2821,7 +2821,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -2831,14 +2831,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2850,7 +2850,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -2868,7 +2868,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -2884,7 +2884,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -2892,7 +2892,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -2903,14 +2903,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -2918,17 +2918,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -2939,8 +2939,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;
@@ -3003,7 +3003,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     price?: string | null | undefined;
                     discount?: string | null | undefined;
                     total?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 }[];
                 transactions: {
                     invoiceId: string;
@@ -3011,7 +3011,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     amount: string;
                     currency: string;
                     id: string;
-                    status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                    status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                     paidAt: string | Date | null;
                     createdAt: string | Date;
                     updatedAt: string | Date;
@@ -3021,14 +3021,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     balanceBefore?: string | null | undefined;
                     balanceAfter?: string | null | undefined;
                     recordedBy?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     activityLogs?: {
                         id: string;
                         userId: string;
                         action: string;
                         createdAt: string | Date;
                         description?: string | null | undefined;
-                        metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                        metadata?: unknown[] | Record<string, unknown> | null | undefined;
                         ipAddress?: string | null | undefined;
                         userAgent?: string | null | undefined;
                     }[] | undefined;
@@ -3040,7 +3040,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 dueDate?: string | Date | null | undefined;
                 teamId?: string | null | undefined;
                 teamName?: string | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 customerId?: string | null | undefined;
                 subtotal?: string | null | undefined;
                 tax?: string | null | undefined;
@@ -3058,7 +3058,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 viewedAt?: string | Date | null | undefined;
                 note?: string | null | undefined;
                 internalNote?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 creditNote?: {
                     invoiceId: string;
                     amount: string;
@@ -3074,7 +3074,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     creditNumber?: string | null | undefined;
                     reason?: string | null | undefined;
                     note?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     updatedBy?: string | null | undefined;
                     activityLogs?: {
                         id: string;
@@ -3082,7 +3082,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                         action: string;
                         createdAt: string | Date;
                         description?: string | null | undefined;
-                        metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                        metadata?: unknown[] | Record<string, unknown> | null | undefined;
                         ipAddress?: string | null | undefined;
                         userAgent?: string | null | undefined;
                     }[] | undefined;
@@ -3093,14 +3093,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     kraSignature?: string | null | undefined;
                     kraQrCode?: string | null | undefined;
                     kraVerifiedDate?: string | Date | null | undefined;
-                    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                    kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                     kraError?: string | null | undefined;
                     kraSubmittedAt?: string | Date | null | undefined;
                     kraLastAttemptAt?: string | Date | null | undefined;
                     kraAttemptCount?: number | null | undefined;
                     kraVerificationUrl?: string | null | undefined;
-                    kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                    kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                    kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                    kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
                 } | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -3108,17 +3108,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
-                fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-                customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-                paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-                noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-                template?: Record<string, unknown> | unknown[] | null | undefined;
-                topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-                bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+                fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+                customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+                paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+                noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+                template?: unknown[] | Record<string, unknown> | null | undefined;
+                topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+                bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
                 kraInvoiceNumber?: string | null | undefined;
                 kraReceiptNumber?: string | null | undefined;
                 kraSignature?: string | null | undefined;
@@ -3129,8 +3129,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
                 etimsFiscal?: {
                     rcptSign?: string | null | undefined;
                     intrlData?: string | null | undefined;
@@ -3209,7 +3209,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 invoiceNumber?: string | null | undefined;
                 customerName?: string | null | undefined;
                 customerEmail?: string | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 originalInvoiceNumber?: string | null | undefined;
                 teamId?: string | null | undefined;
             }[];
@@ -3254,12 +3254,12 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             teamId?: string | null | undefined;
             creditNumber?: string | null | undefined;
             reason?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             updatedBy?: string | null | undefined;
             activityLogs?: {
                 id: string;
@@ -3267,7 +3267,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
@@ -3278,20 +3278,20 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: string | Date | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: string | Date | null | undefined;
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             invoiceNumber?: string | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
             taxPercentage?: number | null | undefined;
@@ -3359,12 +3359,12 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             teamId?: string | null | undefined;
             creditNumber?: string | null | undefined;
             reason?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             updatedBy?: string | null | undefined;
             activityLogs?: {
                 id: string;
@@ -3372,7 +3372,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
@@ -3383,20 +3383,20 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: string | Date | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: string | Date | null | undefined;
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             invoiceNumber?: string | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
             taxPercentage?: number | null | undefined;
@@ -3467,12 +3467,12 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             teamId?: string | null | undefined;
             creditNumber?: string | null | undefined;
             reason?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             updatedBy?: string | null | undefined;
             activityLogs?: {
                 id: string;
@@ -3480,7 +3480,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
@@ -3491,20 +3491,20 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraSignature?: string | null | undefined;
             kraQrCode?: string | null | undefined;
             kraVerifiedDate?: string | Date | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             kraError?: string | null | undefined;
             kraSubmittedAt?: string | Date | null | undefined;
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             invoiceNumber?: string | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
             taxPercentage?: number | null | undefined;
@@ -3577,12 +3577,12 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     price?: string | null | undefined;
                     discount?: string | null | undefined;
                     total?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 }[];
                 teamId?: string | null | undefined;
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -3590,7 +3590,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -3601,20 +3601,20 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
                 invoiceNumber?: string | null | undefined;
                 customerName?: string | null | undefined;
                 customerEmail?: string | null | undefined;
-                fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-                customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-                paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
+                fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+                customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+                paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
                 subtotal?: string | null | undefined;
                 tax?: string | null | undefined;
                 taxPercentage?: number | null | undefined;
@@ -3660,7 +3660,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             limit?: number | undefined;
             offset?: number | undefined;
-            status?: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED" | undefined;
+            status?: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | undefined;
         };
         output: {
             transactions: {
@@ -3669,7 +3669,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -3679,14 +3679,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -3731,7 +3731,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             transactions: {
                 invoiceId: string;
@@ -3739,7 +3739,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 amount: string;
                 currency: string;
                 id: string;
-                status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+                status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
                 paidAt: string | Date | null;
                 createdAt: string | Date;
                 updatedAt: string | Date;
@@ -3749,14 +3749,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 balanceBefore?: string | null | undefined;
                 balanceAfter?: string | null | undefined;
                 recordedBy?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 activityLogs?: {
                     id: string;
                     userId: string;
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -3768,7 +3768,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             dueDate?: string | Date | null | undefined;
             teamId?: string | null | undefined;
             teamName?: string | null | undefined;
-            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+            kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
             customerId?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
@@ -3786,7 +3786,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             viewedAt?: string | Date | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             creditNote?: {
                 invoiceId: string;
                 amount: string;
@@ -3802,7 +3802,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 creditNumber?: string | null | undefined;
                 reason?: string | null | undefined;
                 note?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 updatedBy?: string | null | undefined;
                 activityLogs?: {
                     id: string;
@@ -3810,7 +3810,7 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                     action: string;
                     createdAt: string | Date;
                     description?: string | null | undefined;
-                    metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                    metadata?: unknown[] | Record<string, unknown> | null | undefined;
                     ipAddress?: string | null | undefined;
                     userAgent?: string | null | undefined;
                 }[] | undefined;
@@ -3821,14 +3821,14 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 kraSignature?: string | null | undefined;
                 kraQrCode?: string | null | undefined;
                 kraVerifiedDate?: string | Date | null | undefined;
-                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "VERIFIED" | "SKIPPED" | "SUBMITTING" | null | undefined;
+                kraStatus?: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null | undefined;
                 kraError?: string | null | undefined;
                 kraSubmittedAt?: string | Date | null | undefined;
                 kraLastAttemptAt?: string | Date | null | undefined;
                 kraAttemptCount?: number | null | undefined;
                 kraVerificationUrl?: string | null | undefined;
-                kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-                kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+                kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+                kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             } | null | undefined;
             activityLogs?: {
                 id: string;
@@ -3836,17 +3836,17 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            paymentDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            paymentDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             kraInvoiceNumber?: string | null | undefined;
             kraReceiptNumber?: string | null | undefined;
             kraSignature?: string | null | undefined;
@@ -3857,8 +3857,8 @@ export declare const invoicingRouter: import("@trpc/server").TRPCBuiltRouter<{
             kraLastAttemptAt?: string | Date | null | undefined;
             kraAttemptCount?: number | null | undefined;
             kraVerificationUrl?: string | null | undefined;
-            kraSyncPayload?: Record<string, unknown> | unknown[] | null | undefined;
-            kraSyncResponse?: Record<string, unknown> | unknown[] | null | undefined;
+            kraSyncPayload?: unknown[] | Record<string, unknown> | null | undefined;
+            kraSyncResponse?: unknown[] | Record<string, unknown> | null | undefined;
             etimsFiscal?: {
                 rcptSign?: string | null | undefined;
                 intrlData?: string | null | undefined;

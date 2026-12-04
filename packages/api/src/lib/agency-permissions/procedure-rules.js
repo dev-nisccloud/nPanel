@@ -243,6 +243,8 @@ const NAMESPACE_RULES = {
     ipRecords: () => key("hosting.overview"),
     objectStorage: () => ({ type: "anyGranted" }),
     niscStorage: () => key("storage.browse"),
+    mailboxAssignment: () => key("hosting.mail"),
+    assignedMailbox: () => ({ type: "allow" }),
 };
 export function resolveAgencyProcedure(path) {
     if (ALWAYS_ALLOW_EXACT.has(path))

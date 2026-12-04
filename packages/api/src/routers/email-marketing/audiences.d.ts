@@ -160,7 +160,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress?: string | null | undefined;
             description?: string | null | undefined;
             company?: string | null | undefined;
-            status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | undefined;
         };
         output: {
             id: string;
@@ -170,7 +170,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress: string | null;
             description: string | null;
             company: string | null;
-            status: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null;
+            status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
             createdAt: Date;
             updatedAt: Date;
         };
@@ -195,7 +195,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
                 emailAddress?: string | null | undefined;
                 description?: string | null | undefined;
                 company?: string | null | undefined;
-                status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null | undefined;
+                status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
             }[];
         };
         output: {
@@ -222,7 +222,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress?: string | null | undefined;
             description?: string | null | undefined;
             company?: string | null | undefined;
-            status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
         };
         output: {
             id: string;
@@ -232,7 +232,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress: string | null;
             description: string | null;
             company: string | null;
-            status: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null;
+            status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
             createdAt: Date;
             updatedAt: Date;
         };
@@ -291,7 +291,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
         input: {
             audienceId: string;
             search?: string | undefined;
-            status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | undefined;
             from?: unknown;
             to?: unknown;
             limit?: number | undefined;
@@ -306,7 +306,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
                 emailAddress: string | null;
                 description: string | null;
                 company: string | null;
-                status: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null;
+                status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
                 createdAt: Date;
                 updatedAt: Date;
             }[];

@@ -133,7 +133,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             quotationNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -147,23 +147,23 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {
@@ -197,12 +197,12 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             status?: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED" | undefined;
             token?: string | undefined;
             lineItems?: {
@@ -215,7 +215,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
             id?: string | undefined;
             quotationNumber?: string | null | undefined;
@@ -232,7 +232,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
             issueDate?: unknown;
             note?: unknown;
             internalNote?: unknown;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             createdBy?: string | undefined;
             updatedBy?: string | null | undefined;
         };
@@ -255,7 +255,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             quotationNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -269,23 +269,23 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {
@@ -302,12 +302,12 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -318,7 +318,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
             quotationNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -336,7 +336,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
             issueDate?: unknown;
             note?: unknown;
             internalNote?: unknown;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             createdBy?: string | undefined;
             updatedBy?: string | null | undefined;
         };
@@ -359,7 +359,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             quotationNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -373,23 +373,23 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {
@@ -428,7 +428,7 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 price?: string | null | undefined;
                 discount?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             quotationNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -442,23 +442,23 @@ export declare const quotationsRouter: import("@trpc/server").TRPCBuiltRouter<{
             discount?: string | null | undefined;
             note?: string | null | undefined;
             internalNote?: string | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
                 createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
                 ipAddress?: string | null | undefined;
                 userAgent?: string | null | undefined;
             }[] | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            noteDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            template?: Record<string, unknown> | unknown[] | null | undefined;
-            topBlock?: Record<string, unknown> | unknown[] | null | undefined;
-            bottomBlock?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            noteDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            template?: unknown[] | Record<string, unknown> | null | undefined;
+            topBlock?: unknown[] | Record<string, unknown> | null | undefined;
+            bottomBlock?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {

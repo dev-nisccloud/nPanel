@@ -48,10 +48,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -64,8 +64,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -96,8 +96,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         tag: {
                             id: string;
                             name: string;
-                            description: string | null;
                             createdAt: Date;
+                            description: string | null;
                             createdById: string;
                             color: string | null;
                         };
@@ -146,10 +146,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -162,8 +162,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 linkedinUrl: string | null;
                 lastSyncedAt: Date | null;
                 size: string | null;
-                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 industry: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 website: string | null;
                 twitterUrl: string | null;
                 facebookUrl: string | null;
@@ -217,17 +217,17 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     tag: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
+                        description: string | null;
                         createdById: string;
                         color: string | null;
                     };
                 }[];
                 contacts: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -277,8 +277,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         tag: {
                             id: string;
                             name: string;
-                            description: string | null;
                             createdAt: Date;
+                            description: string | null;
                             createdById: string;
                             color: string | null;
                         };
@@ -293,9 +293,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deals: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -333,9 +333,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     pipeline: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         createdById: string;
                         isDefault: boolean;
@@ -349,9 +349,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stage: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         color: string | null;
                         displayOrder: number;
@@ -368,9 +368,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 activities: {
                     duration: number | null;
                     id: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     createdById: string;
                     subject: string;
                     location: string | null;
@@ -378,8 +378,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     completedAt: Date | null;
                     scheduledAt: Date | null;
                     contactId: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     outcome: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -412,10 +412,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
                 tasks: {
                     id: string;
-                    description: string | null;
+                    status: "completed" | "todo" | "in_progress" | "cancelled";
                     createdAt: Date;
                     updatedAt: Date;
-                    status: "completed" | "todo" | "in_progress" | "cancelled";
+                    description: string | null;
                     createdById: string;
                     title: string;
                     dueDate: Date | null;
@@ -483,10 +483,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -499,8 +499,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 linkedinUrl: string | null;
                 lastSyncedAt: Date | null;
                 size: string | null;
-                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 industry: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 website: string | null;
                 twitterUrl: string | null;
                 facebookUrl: string | null;
@@ -691,10 +691,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    description: string | null;
                     createdAt: Date;
                     ipAddress: string | null;
                     userAgent: string | null;
+                    description: string | null;
                     createdById: string;
                     action: string;
                     metadata: Record<string, any> | null;
@@ -794,9 +794,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -886,9 +886,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -938,8 +938,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     tag: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
+                        description: string | null;
                         createdById: string;
                         color: string | null;
                     };
@@ -947,10 +947,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 company: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -963,8 +963,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -992,9 +992,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deals: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -1032,9 +1032,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     pipeline: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         createdById: string;
                         isDefault: boolean;
@@ -1044,9 +1044,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stage: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         color: string | null;
                         displayOrder: number;
@@ -1101,9 +1101,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -1148,9 +1148,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | {
                 reused: boolean;
                 id: string;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
                 isActive: boolean;
                 createdById: string;
                 addressLine1: string | null;
@@ -1379,10 +1379,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                description: string | null;
                 createdAt: Date;
                 ipAddress: string | null;
                 userAgent: string | null;
+                description: string | null;
                 createdById: string;
                 action: string;
                 metadata: Record<string, any> | null;
@@ -1449,9 +1449,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -1504,9 +1504,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     pipeline: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         createdById: string;
                         isDefault: boolean;
@@ -1522,9 +1522,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stage: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         color: string | null;
                         displayOrder: number;
@@ -1566,9 +1566,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 amount: string | null;
@@ -1611,8 +1611,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     tag: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
+                        description: string | null;
                         createdById: string;
                         color: string | null;
                     };
@@ -1620,10 +1620,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 company: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -1636,8 +1636,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -1665,9 +1665,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pipeline: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     isDefault: boolean;
@@ -1676,9 +1676,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
                 primaryContact: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -1724,9 +1724,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 stage: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     color: string | null;
                     displayOrder: number;
@@ -1770,9 +1770,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 amount: string | null;
@@ -2031,10 +2031,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                description: string | null;
                 createdAt: Date;
                 ipAddress: string | null;
                 userAgent: string | null;
+                description: string | null;
                 createdById: string;
                 action: string;
                 metadata: Record<string, any> | null;
@@ -2092,9 +2092,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: {
                     duration: number | null;
                     id: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     createdById: string;
                     subject: string;
                     location: string | null;
@@ -2102,8 +2102,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     completedAt: Date | null;
                     scheduledAt: Date | null;
                     contactId: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     outcome: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2132,10 +2132,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     company: {
                         id: string;
                         name: string;
-                        description: string | null;
+                        email: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        email: string | null;
+                        description: string | null;
                         isActive: boolean;
                         createdById: string;
                         addressLine1: string | null;
@@ -2148,8 +2148,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         linkedinUrl: string | null;
                         lastSyncedAt: Date | null;
                         size: string | null;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                         industry: string | null;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                         website: string | null;
                         twitterUrl: string | null;
                         facebookUrl: string | null;
@@ -2171,9 +2171,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     } | null;
                     contact: {
                         id: string;
+                        email: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        email: string | null;
                         isActive: boolean;
                         createdById: string;
                         addressLine1: string | null;
@@ -2219,9 +2219,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     deal: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         createdById: string;
                         amount: string | null;
@@ -2286,9 +2286,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 duration: number | null;
                 id: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 createdById: string;
                 subject: string;
                 location: string | null;
@@ -2296,8 +2296,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 completedAt: Date | null;
                 scheduledAt: Date | null;
                 contactId: string | null;
-                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 outcome: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -2326,10 +2326,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 company: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -2342,8 +2342,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -2365,9 +2365,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 } | null;
                 contact: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -2413,9 +2413,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deal: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -2487,9 +2487,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 duration: number | null;
                 id: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 createdById: string;
                 subject: string;
                 location: string | null;
@@ -2497,8 +2497,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 completedAt: Date | null;
                 scheduledAt: Date | null;
                 contactId: string | null;
-                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 outcome: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -2664,10 +2664,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    description: string | null;
+                    status: "completed" | "todo" | "in_progress" | "cancelled";
                     createdAt: Date;
                     updatedAt: Date;
-                    status: "completed" | "todo" | "in_progress" | "cancelled";
+                    description: string | null;
                     createdById: string;
                     title: string;
                     dueDate: Date | null;
@@ -2724,10 +2724,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                description: string | null;
+                status: "completed" | "todo" | "in_progress" | "cancelled";
                 createdAt: Date;
                 updatedAt: Date;
-                status: "completed" | "todo" | "in_progress" | "cancelled";
+                description: string | null;
                 createdById: string;
                 title: string;
                 dueDate: Date | null;
@@ -2755,10 +2755,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 company: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -2771,8 +2771,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -2794,9 +2794,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 } | null;
                 contact: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -2842,9 +2842,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deal: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -2909,10 +2909,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                description: string | null;
+                status: "completed" | "todo" | "in_progress" | "cancelled";
                 createdAt: Date;
                 updatedAt: Date;
-                status: "completed" | "todo" | "in_progress" | "cancelled";
+                description: string | null;
                 createdById: string;
                 title: string;
                 dueDate: Date | null;
@@ -3170,10 +3170,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 company: {
                     id: string;
                     name: string;
-                    description: string | null;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -3186,8 +3186,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     linkedinUrl: string | null;
                     lastSyncedAt: Date | null;
                     size: string | null;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     industry: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     website: string | null;
                     twitterUrl: string | null;
                     facebookUrl: string | null;
@@ -3209,9 +3209,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 } | null;
                 contact: {
                     id: string;
+                    email: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    email: string | null;
                     isActive: boolean;
                     createdById: string;
                     addressLine1: string | null;
@@ -3257,9 +3257,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deal: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -3429,8 +3429,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
+                    description: string | null;
                     createdById: string;
                     color: string | null;
                 }[];
@@ -3462,8 +3462,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
+                description: string | null;
                 createdById: string;
                 color: string | null;
             };
@@ -3488,8 +3488,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
+                description: string | null;
                 createdById: string;
                 color: string | null;
             } | undefined;
@@ -3752,9 +3752,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     isDefault: boolean;
@@ -3763,9 +3763,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stages: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         color: string | null;
                         displayOrder: number;
@@ -3807,9 +3807,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 isDefault: boolean;
@@ -3818,9 +3818,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deals: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     createdById: string;
                     amount: string | null;
@@ -3858,10 +3858,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     company: {
                         id: string;
                         name: string;
-                        description: string | null;
+                        email: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        email: string | null;
+                        description: string | null;
                         isActive: boolean;
                         createdById: string;
                         addressLine1: string | null;
@@ -3874,8 +3874,8 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         linkedinUrl: string | null;
                         lastSyncedAt: Date | null;
                         size: string | null;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                         industry: string | null;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                         website: string | null;
                         twitterUrl: string | null;
                         facebookUrl: string | null;
@@ -3897,9 +3897,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     } | null;
                     primaryContact: {
                         id: string;
+                        email: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        email: string | null;
                         isActive: boolean;
                         createdById: string;
                         addressLine1: string | null;
@@ -3945,9 +3945,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stage: {
                         id: string;
                         name: string;
-                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
+                        description: string | null;
                         isActive: boolean;
                         color: string | null;
                         displayOrder: number;
@@ -3964,9 +3964,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 stages: {
                     id: string;
                     name: string;
-                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
                     isActive: boolean;
                     color: string | null;
                     displayOrder: number;
@@ -4002,9 +4002,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
                 isDefault: boolean;
@@ -4087,9 +4087,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 color: string | null;
                 displayOrder: number;
@@ -4198,16 +4198,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    description: string | null;
-                    isSystem: boolean;
                     createdAt: Date;
                     updatedAt: Date;
+                    description: string | null;
+                    isSystem: boolean;
                     isActive: boolean;
                     createdById: string;
                     entityType: "company" | "contact" | "deal" | "activity" | "task";
                     fieldName: string;
                     fieldLabel: string;
-                    fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                    fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                     isRequired: boolean;
                     displayOrder: number;
                     fieldConfig: {
@@ -4251,7 +4251,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                 description?: string | null | undefined;
                 isRequired?: boolean | undefined;
                 displayOrder?: number | undefined;
@@ -4260,16 +4260,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                description: string | null;
-                isSystem: boolean;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
+                isSystem: boolean;
                 isActive: boolean;
                 createdById: string;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                 isRequired: boolean;
                 displayOrder: number;
                 fieldConfig: {
@@ -4313,7 +4313,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 entityType?: "company" | "contact" | "deal" | "activity" | "task" | undefined;
                 fieldName?: string | undefined;
                 fieldLabel?: string | undefined;
-                fieldType?: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation" | undefined;
+                fieldType?: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation" | undefined;
                 description?: string | null | undefined;
                 isRequired?: boolean | undefined;
                 displayOrder?: number | undefined;
@@ -4325,7 +4325,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                 description: string | null;
                 isRequired: boolean;
                 isActive: boolean;
@@ -4511,7 +4511,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         inbox: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                view?: "open" | "overdue" | "needs_reply" | "mine" | undefined;
+                view?: "needs_reply" | "overdue" | "mine" | "open" | undefined;
             };
             output: {
                 counts: {

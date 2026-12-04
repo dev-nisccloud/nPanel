@@ -509,9 +509,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             projectId: string;
         }[];
         meta: object;
@@ -535,9 +535,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             projectId: string;
         } | undefined;
         meta: object;
@@ -559,9 +559,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
+            status: string;
             createdAt: Date;
             updatedAt: Date;
-            status: string;
             notes: string | null;
             source: string;
             tags: string[];
@@ -737,13 +737,13 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             limit?: number | undefined;
         };
         output: {
-            url: string | null;
             id: string;
             projectId: string;
             rankKeywordId: string;
             checkedAt: Date;
             rankAbsolute: number | null;
             rankGroup: number | null;
+            url: string | null;
             serpFeatures: string[];
             aiOverview: boolean;
             serpSnapshot: unknown;
@@ -766,8 +766,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            createdAt: Date;
             status: string;
+            createdAt: Date;
             summary: unknown;
             errorMessage: string | null;
             completedAt: Date | null;
@@ -820,8 +820,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             run: {
                 id: string;
-                createdAt: Date;
                 status: string;
+                createdAt: Date;
                 summary: unknown;
                 errorMessage: string | null;
                 completedAt: Date | null;
@@ -833,20 +833,20 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
                 startedAt: Date | null;
             };
             issues: {
-                url: string | null;
                 id: string;
                 description: string | null;
                 title: string;
                 category: string;
                 projectId: string;
+                url: string | null;
                 auditRunId: string;
                 severity: string;
                 evidence: unknown;
             }[];
             pages: {
-                url: string;
                 id: string;
                 projectId: string;
+                url: string;
                 score: number | null;
                 auditRunId: string;
                 statusCode: number | null;
@@ -888,9 +888,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            value: string;
             id: string;
             createdAt: Date;
+            value: string;
             projectId: string;
             entityType: string;
         }[];
@@ -1169,10 +1169,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             name: string;
             createdAt: Date;
+            config: unknown;
             projectId: string;
             enabled: boolean;
             ruleType: string;
-            config: unknown;
         }[];
         meta: object;
         errorShape: {
@@ -1213,10 +1213,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            message: string | null;
             id: string;
             createdAt: Date;
             title: string;
+            message: string | null;
             payload: unknown;
             projectId: string;
             severity: string;
@@ -1654,10 +1654,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            url: string;
             id: string;
             createdAt: Date;
             projectId: string;
+            url: string;
             traffic: number | null;
             keywords: {
                 keyword: string;
@@ -1765,12 +1765,12 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            type: string;
             id: string;
-            description: string;
             createdAt: Date;
+            description: string;
             metadata: unknown;
             title: string;
+            type: string;
             priority: number | null;
             category: string;
             projectId: string;

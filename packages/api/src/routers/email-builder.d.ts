@@ -27,10 +27,10 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
                 json: string;
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                description: string | null;
                 teamId: string | null;
                 isPublic: boolean;
                 thumbnailUrl: string | null;
@@ -64,10 +64,10 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
                 json: string;
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                description: string | null;
                 teamId: string | null;
                 isPublic: boolean;
                 thumbnailUrl: string | null;
@@ -211,15 +211,15 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
     getOperations: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             designId: string;
-            status?: "QUEUED" | "PROCESSING" | "FAILED" | "COMPLETED" | undefined;
+            status?: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED" | undefined;
             limit?: number | undefined;
         };
         output: {
             data: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 result: unknown;
@@ -250,14 +250,14 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
             designId: string;
             operationType: "AUTO_SAVE" | "AI_GENERATION" | "IMAGE_UPLOAD";
             payload?: any;
-            status?: "QUEUED" | "PROCESSING" | "FAILED" | "COMPLETED" | undefined;
+            status?: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED" | undefined;
         };
         output: {
             data: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 result: unknown;
@@ -336,10 +336,10 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
                 json: string;
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                description: string | null;
                 teamId: string | null;
                 isPublic: boolean;
                 thumbnailUrl: string | null;

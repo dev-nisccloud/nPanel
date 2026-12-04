@@ -51,9 +51,9 @@ export declare function rejectAction(params: {
     reason?: string | null;
 }): Promise<{
     id: string;
+    status: string;
     createdAt: Date;
     updatedAt: Date;
-    status: string;
     expiresAt: Date | null;
     verification: unknown;
     teamId: string;
@@ -91,9 +91,9 @@ export declare function cancelAction(params: {
     reason?: string | null;
 }): Promise<{
     id: string;
+    status: string;
     createdAt: Date;
     updatedAt: Date;
-    status: string;
     expiresAt: Date | null;
     verification: unknown;
     teamId: string;
@@ -130,9 +130,9 @@ export declare function executeAction(params: {
     sendNow: boolean;
 }): Promise<{
     id: string;
+    status: string;
     createdAt: Date;
     updatedAt: Date;
-    status: string;
     expiresAt: Date | null;
     verification: unknown;
     teamId: string;

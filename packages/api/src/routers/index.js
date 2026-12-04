@@ -40,6 +40,8 @@ import { invoicingRouter } from "./invoicing";
 import { ipRecordsRouter } from "./ip-records";
 import { kenicRouter } from "./kenic";
 import { mailMcpRouter } from "./mail-mcp";
+import { mailboxAssignmentRouter } from "./mailbox-assignment";
+import { assignedMailboxRouter } from "./assigned-mailbox";
 import { manageUsersRouter } from "./manage-users";
 import { nameserverGroupsRouter } from "./nameserver-groups";
 import { niscEmailBuilderRouter } from "./nisc-email-builder";
@@ -127,6 +129,8 @@ export const appRouter = router({
     niscEmailBuilder: niscEmailBuilderRouter,
     webDesignQuotes: webDesignQuotesRouter,
     user: userRouter,
+    mailboxAssignment: mailboxAssignmentRouter,
+    assignedMailbox: assignedMailboxRouter,
     emailBuilder: emailBuilderRouter,
     emailBuilderLibrary: emailBuilderLibraryRouter,
     ai: aiRouter,

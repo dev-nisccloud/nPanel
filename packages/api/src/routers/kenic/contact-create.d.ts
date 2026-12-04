@@ -51,7 +51,7 @@ export declare const kenicContactCreateRouter: import("@trpc/server").TRPCBuiltR
             authInfo?: string | undefined;
             disclose?: {
                 flag: 0 | 1;
-                elements?: ("name" | "email" | "voice" | "org" | "addr" | "fax")[] | undefined;
+                elements?: ("name" | "email" | "voice" | "addr" | "fax" | "org")[] | undefined;
             } | undefined;
         };
         output: {

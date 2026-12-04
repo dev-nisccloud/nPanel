@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { createWriteStream, existsSync, rmSync, statSync } from "node:fs";
+import { createWriteStream, existsSync, openSync, readSync, closeSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { PassThrough, Readable, Transform } from "node:stream";
@@ -7,6 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { Client } from "basic-ftp";
 import { openPromise, validateFileName } from "yauzl";
 import { FTP_PUBLIC_ERROR_MESSAGE, connectFtp, isOptionalFtpSizeError, openFtpTicket, sealFtpTicket, } from "./ftp-download";
+import { blockedPageContent, blockedUploadName, pageNeedsContentCheck } from "./publish-safety";
 const TICKET_TTL_MS = 5 * 60 * 1000;
 export const FTP_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
 export const FTP_EXTRACT_MAX_BYTES = 500 * 1024 * 1024;
@@ -85,6 +86,11 @@ export async function receiveFtpUpload(ticket, body, contentLength, revealDetail
     const remotePath = safeRemotePath(ticket.remotePath);
     if (!remotePath || remotePath === "/")
         return jsonError(FTP_PUBLIC_ERROR_MESSAGE, 400);
+    const nameBlock = blockedUploadName(remotePath);
+    if (nameBlock) {
+        console.error("[publish] refused file type:", remotePath);
+        return jsonError(nameBlock, 422);
+    }
     const tempFile = join(tmpdir(), `ftp-upload-${Date.now()}-${randomBytes(6).toString("hex")}`);
     let client = null;
     try {
@@ -107,6 +113,13 @@ export async function receiveFtpUpload(ticket, body, contentLength, revealDetail
         await pipeline(Readable.fromWeb(body), limit, createWriteStream(tempFile));
         if (seen !== ticket.maxBytes) {
             throw new FtpTransferError(400, revealDetails ? "Upload size did not match the declared file size." : FTP_PUBLIC_ERROR_MESSAGE);
+        }
+        if (pageNeedsContentCheck(remotePath)) {
+            const contentBlock = blockedPageContent(remotePath, readFilePrefix(tempFile));
+            if (contentBlock) {
+                console.error("[publish] refused page:", remotePath);
+                throw new FtpTransferError(422, contentBlock);
+            }
         }
         client = await connectFtp(ticket.credentials);
         const parent = posix.dirname(remotePath);
@@ -139,6 +152,35 @@ export async function receiveFtpUpload(ticket, body, contentLength, revealDetail
             console.error("Failed to cleanup FTP upload temp file:", error);
         }
     }
+}
+function readFilePrefix(filePath, max = 65_536) {
+    const handle = openSync(filePath, "r");
+    try {
+        const buffer = Buffer.alloc(max);
+        const bytesRead = readSync(handle, buffer, 0, max, 0);
+        return buffer.subarray(0, bytesRead).toString("utf8");
+    }
+    finally {
+        closeSync(handle);
+    }
+}
+async function readZipPrefix(zipfile, entry, max = 65_536) {
+    const source = await zipfile.openReadStreamPromise(entry);
+    const chunks = [];
+    let total = 0;
+    try {
+        for await (const chunk of source) {
+            const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+            chunks.push(buffer);
+            total += buffer.length;
+            if (total >= max)
+                break;
+        }
+    }
+    finally {
+        source.destroy();
+    }
+    return Buffer.concat(chunks).subarray(0, max).toString("utf8");
 }
 function remoteDir(path) {
     const parent = posix.dirname(path);
@@ -289,6 +331,24 @@ export async function runFtpExtract(ticket, revealDetails) {
                 }
             }
             planned.push({ entry, relative, directory });
+        }
+        for (const item of planned) {
+            if (item.directory)
+                continue;
+            const nameBlock = blockedUploadName(item.relative);
+            if (nameBlock) {
+                console.error("[publish] refused archive entry:", item.relative);
+                return jsonError(nameBlock, 422);
+            }
+        }
+        for (const item of planned) {
+            if (item.directory || !pageNeedsContentCheck(item.relative))
+                continue;
+            const contentBlock = blockedPageContent(item.relative, await readZipPrefix(zipfile, item.entry));
+            if (contentBlock) {
+                console.error("[publish] refused archive page:", item.relative);
+                return jsonError(contentBlock, 422);
+            }
         }
         const directories = new Set([extractTo]);
         for (const item of planned) {

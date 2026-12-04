@@ -87,7 +87,7 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
                 } | undefined;
             } | undefined;
             serverHostname?: string | undefined;
-            transferNameservers?: "nisc" | "keep" | undefined;
+            transferNameservers?: "keep" | "nisc" | undefined;
         };
         output: {
             orderId: string;

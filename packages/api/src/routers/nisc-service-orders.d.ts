@@ -37,7 +37,7 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
         input: {
             userId?: string | undefined;
             teamId?: string | undefined;
-            status?: "PENDING" | "PROCESSING" | "FAILED" | "COMPLETED" | "PARTIAL" | undefined;
+            status?: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "PARTIAL" | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
         };
@@ -105,10 +105,10 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
             orderItems: {
                 provisioningError: string | null;
                 id: string;
-                description: string | null;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
+                description: string | null;
                 metadata: unknown;
                 productId: string;
                 billingCycle: string | null;
@@ -121,67 +121,14 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
                 provisioningErrorDetails: unknown;
                 niscClientSubscriptionId: string | null;
                 domainSubscriptionId: string | null;
-                product: {
-                    id: string;
-                    name: string;
-                    description: string | null;
-                    createdAt: Date;
-                    updatedAt: Date;
-                    isActive: boolean;
-                    metadata: unknown;
-                    category: string;
-                    serviceType: string;
-                    hidden: boolean;
-                    sortOrder: number;
-                    features: unknown;
-                    highlights: unknown;
-                    isAddOn: boolean;
-                    etimsItemCd: string | null;
-                    etimsItemClsCd: string | null;
-                    etimsTaxTyCd: string | null;
-                    etimsDefaultPrice: string | null;
-                    etimsPkgUnitCd: string | null;
-                    etimsQtyUnitCd: string | null;
-                };
-                productPlan: {
-                    id: string;
-                    name: string;
-                    description: string | null;
-                    createdAt: Date;
-                    updatedAt: Date;
-                    isActive: boolean;
-                    metadata: unknown;
-                    currency: string | null;
-                    price: string | null;
-                    hidden: boolean;
-                    sortOrder: number;
-                    highlights: unknown;
-                    productId: string;
-                    pricingModel: string;
-                    billingCycle: string | null;
-                    setupFee: string | null;
-                    cost: string | null;
-                    costCurrency: string | null;
-                    commissionRate: string | null;
-                    commissionBase: string | null;
-                    commissionBaseDescription: string | null;
-                    planFeatures: unknown;
-                    isPopular: boolean;
-                    isRecommended: boolean;
-                    isDefault: boolean;
-                    pleskServicePlanId: string | null;
-                    pleskFilterId: string | null;
-                    pleskIpAddress: string | null;
-                    hostingType: string | null;
-                } | null;
                 niscClientSubscription: {
                     id: string;
                     name: string | null;
-                    description: string | null;
+                    status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    status: string;
                     userId: string | null;
+                    description: string | null;
                     teamId: string | null;
                     metadata: unknown;
                     invoiceId: string | null;
@@ -225,14 +172,67 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
                     progressPercent: number | null;
                     progressStatus: string | null;
                 } | null;
+                product: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                    description: string | null;
+                    isActive: boolean;
+                    metadata: unknown;
+                    category: string;
+                    serviceType: string;
+                    hidden: boolean;
+                    sortOrder: number;
+                    features: unknown;
+                    highlights: unknown;
+                    isAddOn: boolean;
+                    etimsItemCd: string | null;
+                    etimsItemClsCd: string | null;
+                    etimsTaxTyCd: string | null;
+                    etimsDefaultPrice: string | null;
+                    etimsPkgUnitCd: string | null;
+                    etimsQtyUnitCd: string | null;
+                };
+                productPlan: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                    description: string | null;
+                    isActive: boolean;
+                    metadata: unknown;
+                    currency: string | null;
+                    price: string | null;
+                    hidden: boolean;
+                    sortOrder: number;
+                    highlights: unknown;
+                    productId: string;
+                    pricingModel: string;
+                    billingCycle: string | null;
+                    setupFee: string | null;
+                    cost: string | null;
+                    costCurrency: string | null;
+                    commissionRate: string | null;
+                    commissionBase: string | null;
+                    commissionBaseDescription: string | null;
+                    planFeatures: unknown;
+                    isPopular: boolean;
+                    isRecommended: boolean;
+                    isDefault: boolean;
+                    pleskServicePlanId: string | null;
+                    pleskFilterId: string | null;
+                    pleskIpAddress: string | null;
+                    hostingType: string | null;
+                } | null;
                 domainSubscription: {
                     id: string;
                     name: string | null;
-                    description: string | null;
+                    status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    status: string;
                     userId: string | null;
+                    description: string | null;
                     teamId: string | null;
                     metadata: unknown;
                     invoiceId: string | null;
@@ -285,9 +285,9 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
                 payload: unknown;
             }[];
             id: string;
+            status: string;
             createdAt: Date;
             updatedAt: Date;
-            status: string;
             userId: string | null;
             teamId: string | null;
             metadata: unknown;
@@ -320,8 +320,6 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
             user: {
                 id: string;
                 name: string;
-                createdAt: Date;
-                updatedAt: Date;
                 email: string;
                 emailVerified: boolean;
                 role: string;
@@ -351,6 +349,8 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
                 banned: boolean | null;
                 banReason: string | null;
                 banExpires: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
             } | null;
             team: {
                 id: string;
@@ -366,9 +366,9 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
             niscProductPromo: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
                 isActive: boolean;
                 code: string;
                 productId: string | null;
@@ -400,7 +400,7 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
             items: {
                 productId: string;
                 productPlanId: string;
-                billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY" | "ONE_TIME" | undefined;
+                billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM" | "ONE_TIME" | undefined;
                 primaryDomain?: string | undefined;
                 domainSubscriptionId?: string | undefined;
                 metadata?: unknown;
@@ -412,9 +412,9 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
         };
         output: {
             id: string;
+            status: string;
             createdAt: Date;
             updatedAt: Date;
-            status: string;
             userId: string | null;
             teamId: string | null;
             metadata: unknown;
@@ -456,10 +456,10 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
             } | null;
             orderItems: {
                 id: string;
-                description: string | null;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
+                description: string | null;
                 metadata: unknown;
                 productId: string;
                 billingCycle: string | null;
@@ -508,7 +508,7 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
                 itemPrice: string;
                 itemSubtotal: string;
                 productPlanId?: string | null | undefined;
-                billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY" | "ONE_TIME" | undefined;
+                billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM" | "ONE_TIME" | undefined;
                 primaryDomain?: string | undefined;
                 description?: string | undefined;
                 domainSubscriptionId?: string | undefined;
@@ -521,9 +521,9 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
         };
         output: {
             id: string;
+            status: string;
             createdAt: Date;
             updatedAt: Date;
-            status: string;
             userId: string | null;
             teamId: string | null;
             metadata: unknown;
@@ -565,10 +565,10 @@ export declare const niscServiceOrdersRouter: import("@trpc/server").TRPCBuiltRo
             } | null;
             orderItems: {
                 id: string;
-                description: string | null;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
+                description: string | null;
                 metadata: unknown;
                 productId: string;
                 billingCycle: string | null;

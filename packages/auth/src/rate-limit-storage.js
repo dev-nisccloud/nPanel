@@ -3,6 +3,11 @@ import { getAuthRedisClient } from "./redis";
 const ENTRY_TTL_SEC = 3600;
 const KEY_PREFIX = "npanel:auth-rl:";
 const memory = new Map();
+/**
+ * One Redis round-trip. The count resets once `window` seconds have passed
+ * since the last allowed request. Older JSON values are read once, then stored
+ * as `count:timestamp`.
+ */
 const CONSUME_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 local windowMs = tonumber(ARGV[1]) * 1000
@@ -85,12 +90,7 @@ export const authRateLimitStorage = {
         const redis = getAuthRedisClient();
         if (redis) {
             try {
-                const raw = await redis.eval(CONSUME_SCRIPT, [KEY_PREFIX + key], [
-                    String(rule.window),
-                    String(rule.max),
-                    String(Date.now()),
-                    String(ENTRY_TTL_SEC),
-                ]);
+                const raw = await redis.eval(CONSUME_SCRIPT, [KEY_PREFIX + key], [String(rule.window), String(rule.max), String(Date.now()), String(ENTRY_TTL_SEC)]);
                 const parsed = parseConsumeResult(raw);
                 if (parsed)
                     return parsed;

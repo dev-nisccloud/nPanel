@@ -21,9 +21,9 @@ export declare const storedOrderIntentSchema: z.ZodObject<{
             MONTHLY: "MONTHLY";
             YEARLY: "YEARLY";
             BIENNIALLY: "BIENNIALLY";
-            CUSTOM: "CUSTOM";
             TRIENNIALLY: "TRIENNIALLY";
             QUADRENNIALLY: "QUADRENNIALLY";
+            CUSTOM: "CUSTOM";
             ONE_TIME: "ONE_TIME";
         }>>;
         primaryDomain: z.ZodOptional<z.ZodString>;

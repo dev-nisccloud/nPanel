@@ -142,7 +142,7 @@ export declare const niscEmailMarketingAudiencesRouter: import("@trpc/server").T
                 emailAddress?: string | null | undefined;
                 description?: string | null | undefined;
                 company?: string | null | undefined;
-                status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null | undefined;
+                status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
             }[];
         };
         output: {
@@ -191,7 +191,7 @@ export declare const niscEmailMarketingAudiencesRouter: import("@trpc/server").T
             emailAddress?: string | null | undefined;
             description?: string | null | undefined;
             company?: string | null | undefined;
-            status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
         };
         output: {
             ok: true;
@@ -251,7 +251,7 @@ export declare const niscEmailMarketingAudiencesRouter: import("@trpc/server").T
         input: {
             audienceId: string;
             search?: string | undefined;
-            status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | undefined;
             from?: unknown;
             to?: unknown;
             limit?: number | undefined;
@@ -266,7 +266,7 @@ export declare const niscEmailMarketingAudiencesRouter: import("@trpc/server").T
                 emailAddress: string | null;
                 description: string | null;
                 company: string | null;
-                status: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null;
+                status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
                 createdAt: Date;
                 updatedAt: Date;
             }[];

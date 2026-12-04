@@ -28,7 +28,7 @@ export declare function mapGatewayPaymentToInvoiceTransaction(invoiceId: string,
     invoiceId: string;
     reference: string | null;
     providerReference: string;
-    status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+    status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
     method: InvoicePaymentMethod;
     amount: string;
     currency: string;

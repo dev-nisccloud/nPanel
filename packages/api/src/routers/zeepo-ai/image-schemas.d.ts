@@ -4,24 +4,24 @@ export declare const generateImagesArgsSchema: z.ZodObject<{
     prompts: z.ZodOptional<z.ZodArray<z.ZodString>>;
     count: z.ZodDefault<z.ZodNumber>;
     aspect_ratio: z.ZodDefault<z.ZodEnum<{
-        "21:9": "21:9";
-        "16:9": "16:9";
-        "3:2": "3:2";
-        "5:4": "5:4";
         "1:1": "1:1";
-        "4:5": "4:5";
         "2:3": "2:3";
-        "9:16": "9:16";
+        "3:2": "3:2";
         "3:4": "3:4";
         "4:3": "4:3";
+        "4:5": "4:5";
+        "5:4": "5:4";
+        "9:16": "9:16";
+        "16:9": "16:9";
+        "21:9": "21:9";
     }>>;
     intent: z.ZodDefault<z.ZodEnum<{
         draft: "draft";
         design: "design";
-        suite: "suite";
         photo: "photo";
         logo: "logo";
         mockup: "mockup";
+        suite: "suite";
     }>>;
     reference_attachment_ids: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodString>>>;
     title: z.ZodOptional<z.ZodString>;
@@ -49,16 +49,16 @@ export declare const createImagePresentationArgsSchema: z.ZodObject<{
         imageUrl: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
     aspect_ratio: z.ZodDefault<z.ZodEnum<{
-        "21:9": "21:9";
-        "16:9": "16:9";
-        "3:2": "3:2";
-        "5:4": "5:4";
         "1:1": "1:1";
-        "4:5": "4:5";
         "2:3": "2:3";
-        "9:16": "9:16";
+        "3:2": "3:2";
         "3:4": "3:4";
         "4:3": "4:3";
+        "4:5": "4:5";
+        "5:4": "5:4";
+        "9:16": "9:16";
+        "16:9": "16:9";
+        "21:9": "21:9";
     }>>;
 }, z.core.$strip>;
 export type CreateImagePresentationArgs = z.infer<typeof createImagePresentationArgsSchema>;

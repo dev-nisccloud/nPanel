@@ -53,8 +53,8 @@ export declare function getSavedKeywords(projectId: string): Promise<{
     updatedAt: Date;
     status: string;
     notes: string | null;
-    source: string;
     tags: string[];
+    source: string;
     locationCode: number | null;
     languageCode: string | null;
     projectId: string;
@@ -80,8 +80,8 @@ export declare function saveKeyword(input: {
     updatedAt: Date;
     status: string;
     notes: string | null;
-    source: string;
     tags: string[];
+    source: string;
     locationCode: number | null;
     languageCode: string | null;
     projectId: string;

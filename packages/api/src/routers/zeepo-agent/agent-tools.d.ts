@@ -66,8 +66,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
     layout: z.ZodEnum<{
         title: "title";
         content: "content";
-        quote: "quote";
         stats: "stats";
+        quote: "quote";
         bullets: "bullets";
         "image-full": "image-full";
         "two-column": "two-column";
@@ -85,8 +85,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
     imageUrl: z.ZodOptional<z.ZodString>;
     imagePosition: z.ZodOptional<z.ZodEnum<{
         background: "background";
-        right: "right";
         left: "left";
+        right: "right";
     }>>;
     bgColor: z.ZodOptional<z.ZodString>;
     textColor: z.ZodOptional<z.ZodString>;
@@ -117,8 +117,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
 export declare const createPresentationArgsSchema: z.ZodObject<{
     title: z.ZodString;
     theme: z.ZodEnum<{
-        dark: "dark";
         light: "light";
+        dark: "dark";
         branded: "branded";
         minimal: "minimal";
     }>;
@@ -126,8 +126,8 @@ export declare const createPresentationArgsSchema: z.ZodObject<{
         layout: z.ZodEnum<{
             title: "title";
             content: "content";
-            quote: "quote";
             stats: "stats";
+            quote: "quote";
             bullets: "bullets";
             "image-full": "image-full";
             "two-column": "two-column";
@@ -145,8 +145,8 @@ export declare const createPresentationArgsSchema: z.ZodObject<{
         imageUrl: z.ZodOptional<z.ZodString>;
         imagePosition: z.ZodOptional<z.ZodEnum<{
             background: "background";
-            right: "right";
             left: "left";
+            right: "right";
         }>>;
         bgColor: z.ZodOptional<z.ZodString>;
         textColor: z.ZodOptional<z.ZodString>;
@@ -227,9 +227,9 @@ export type GetCloudPlansArgs = z.infer<typeof getCloudPlansArgsSchema>;
 export declare const getCloudServersArgsSchema: z.ZodObject<{
     type: z.ZodOptional<z.ZodEnum<{
         all: "all";
-        dedicated: "dedicated";
-        vds: "vds";
         vps: "vps";
+        vds: "vds";
+        dedicated: "dedicated";
     }>>;
 }, z.core.$strip>;
 export type GetCloudServersArgs = z.infer<typeof getCloudServersArgsSchema>;

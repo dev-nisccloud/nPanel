@@ -281,136 +281,140 @@ export const emailsUpdateRouter = router({
             key: "hosting.mail",
             access: "write",
         });
-        try {
-            if (!process.env.PLESK_XML_ENDPOINT) {
-                throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Server configuration error: PLESK_XML_ENDPOINT is not set' });
-            }
-            const { setXml, addXml, removeXml, autoresponderXml, fieldMappings } = buildMailUpdateXml(input.siteId, input);
-            const mainSetMappings = Object.fromEntries(Object.entries(fieldMappings).filter(([field]) => field !== "autoresponder"));
-            if (!(setXml || addXml || removeXml || autoresponderXml)) {
-                throw new TRPCError({
-                    code: 'BAD_REQUEST',
-                    message: 'No valid update fields provided',
-                    cause: 'No fields to update'
-                });
-            }
-            const results = {
-                success: true,
-                mailName: input.name,
-                siteId: input.siteId,
-                operationsPerformed: [],
-                fieldResults: {},
-                warnings: [],
-            };
-            // Remove dropped list entries before adding or replacing the rest.
-            if (removeXml) {
-                const { xml: removeResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(removeXml);
-                if (isHostUnreachable) {
-                    throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
-                }
-                if (isAuthError) {
-                    throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
-                }
-                if (!removeResponse) {
-                    throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during REMOVE operation' });
-                }
-                const removeResult = processUpdateResult(removeResponse, 'remove', fieldMappings);
-                results.operationsPerformed.push('REMOVE');
-                Object.assign(results.fieldResults, removeResult.fieldResults);
-                if (!removeResult.success) {
-                    results.warnings.push(`REMOVE operation failed: ${removeResult.error}`);
-                }
-            }
-            // Execute SET operation if needed
-            if (setXml) {
-                const { xml: setResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(setXml);
-                if (isHostUnreachable) {
-                    throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
-                }
-                if (isAuthError) {
-                    throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
-                }
-                if (!setResponse) {
-                    throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during SET operation' });
-                }
-                const setResult = processUpdateResult(setResponse, 'set', mainSetMappings);
-                results.operationsPerformed.push('SET');
-                Object.assign(results.fieldResults, setResult.fieldResults);
-                if (!setResult.success) {
-                    results.warnings.push(`SET operation failed: ${setResult.error}`);
-                }
-            }
-            // Execute ADD operation if needed
-            if (addXml) {
-                const { xml: addResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(addXml);
-                if (isHostUnreachable) {
-                    throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
-                }
-                if (isAuthError) {
-                    throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
-                }
-                if (!addResponse) {
-                    throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during ADD operation' });
-                }
-                const addResult = processUpdateResult(addResponse, 'add', fieldMappings);
-                results.operationsPerformed.push('ADD');
-                Object.assign(results.fieldResults, addResult.fieldResults);
-                if (!addResult.success) {
-                    results.warnings.push(`ADD operation failed: ${addResult.error}`);
-                }
-            }
-            if (autoresponderXml) {
-                const { xml: autoResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(autoresponderXml);
-                if (isHostUnreachable) {
-                    throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
-                }
-                if (isAuthError) {
-                    throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
-                }
-                if (!autoResponse) {
-                    throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during auto reply update' });
-                }
-                const autoResult = processUpdateResult(autoResponse, 'set', fieldMappings.autoresponder ? { autoresponder: fieldMappings.autoresponder } : {});
-                results.operationsPerformed.push('SET_AUTORESPONDER');
-                Object.assign(results.fieldResults, autoResult.fieldResults);
-                if (!autoResult.success) {
-                    results.warnings.push(`Auto reply update failed: ${autoResult.error}`);
-                }
-            }
-            if (results.warnings.length > 0) {
-                throw new TRPCError({
-                    code: 'BAD_REQUEST',
-                    message: results.warnings.join(' '),
-                    cause: results,
-                });
-            }
-            // Determine overall success
-            const successfulFields = Object.values(results.fieldResults).filter((result) => result.success).length;
-            const totalFields = Object.keys(results.fieldResults).length;
-            if (successfulFields === 0 && totalFields > 0) {
-                results.success = false;
-                throw new TRPCError({
-                    code: 'BAD_REQUEST',
-                    message: 'All update operations failed',
-                    cause: results
-                });
-            }
-            return {
-                ...results,
-                message: successfulFields === totalFields
-                    ? 'Mail account updated successfully'
-                    : `Partially updated: ${successfulFields}/${totalFields} fields succeeded`,
-                summary: {
-                    total: totalFields,
-                    successful: successfulFields,
-                    failed: totalFields - successfulFields,
-                },
-            };
-        }
-        catch (error) {
-            if (error instanceof TRPCError)
-                throw error;
-            throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update email account', cause: error });
-        }
+        return applyPleskMailUpdate(input);
     }),
 });
+/** Callers must check site access first; this only talks to Plesk. */
+export async function applyPleskMailUpdate(input) {
+    try {
+        if (!process.env.PLESK_XML_ENDPOINT) {
+            throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Server configuration error: PLESK_XML_ENDPOINT is not set' });
+        }
+        const { setXml, addXml, removeXml, autoresponderXml, fieldMappings } = buildMailUpdateXml(input.siteId, input);
+        const mainSetMappings = Object.fromEntries(Object.entries(fieldMappings).filter(([field]) => field !== "autoresponder"));
+        if (!(setXml || addXml || removeXml || autoresponderXml)) {
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'No valid update fields provided',
+                cause: 'No fields to update'
+            });
+        }
+        const results = {
+            success: true,
+            mailName: input.name,
+            siteId: input.siteId,
+            operationsPerformed: [],
+            fieldResults: {},
+            warnings: [],
+        };
+        // Remove dropped list entries before adding or replacing the rest.
+        if (removeXml) {
+            const { xml: removeResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(removeXml);
+            if (isHostUnreachable) {
+                throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
+            }
+            if (isAuthError) {
+                throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
+            }
+            if (!removeResponse) {
+                throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during REMOVE operation' });
+            }
+            const removeResult = processUpdateResult(removeResponse, 'remove', fieldMappings);
+            results.operationsPerformed.push('REMOVE');
+            Object.assign(results.fieldResults, removeResult.fieldResults);
+            if (!removeResult.success) {
+                results.warnings.push(`REMOVE operation failed: ${removeResult.error}`);
+            }
+        }
+        // Execute SET operation if needed
+        if (setXml) {
+            const { xml: setResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(setXml);
+            if (isHostUnreachable) {
+                throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
+            }
+            if (isAuthError) {
+                throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
+            }
+            if (!setResponse) {
+                throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during SET operation' });
+            }
+            const setResult = processUpdateResult(setResponse, 'set', mainSetMappings);
+            results.operationsPerformed.push('SET');
+            Object.assign(results.fieldResults, setResult.fieldResults);
+            if (!setResult.success) {
+                results.warnings.push(`SET operation failed: ${setResult.error}`);
+            }
+        }
+        // Execute ADD operation if needed
+        if (addXml) {
+            const { xml: addResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(addXml);
+            if (isHostUnreachable) {
+                throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
+            }
+            if (isAuthError) {
+                throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
+            }
+            if (!addResponse) {
+                throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during ADD operation' });
+            }
+            const addResult = processUpdateResult(addResponse, 'add', fieldMappings);
+            results.operationsPerformed.push('ADD');
+            Object.assign(results.fieldResults, addResult.fieldResults);
+            if (!addResult.success) {
+                results.warnings.push(`ADD operation failed: ${addResult.error}`);
+            }
+        }
+        if (autoresponderXml) {
+            const { xml: autoResponse, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(autoresponderXml);
+            if (isHostUnreachable) {
+                throw new TRPCError({ code: 'SERVICE_UNAVAILABLE', message: 'Plesk host is unreachable' });
+            }
+            if (isAuthError) {
+                throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication failed' });
+            }
+            if (!autoResponse) {
+                throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Empty response from Plesk server during auto reply update' });
+            }
+            const autoResult = processUpdateResult(autoResponse, 'set', fieldMappings.autoresponder ? { autoresponder: fieldMappings.autoresponder } : {});
+            results.operationsPerformed.push('SET_AUTORESPONDER');
+            Object.assign(results.fieldResults, autoResult.fieldResults);
+            if (!autoResult.success) {
+                results.warnings.push(`Auto reply update failed: ${autoResult.error}`);
+            }
+        }
+        if (results.warnings.length > 0) {
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: results.warnings.join(' '),
+                cause: results,
+            });
+        }
+        // Determine overall success
+        const successfulFields = Object.values(results.fieldResults).filter((result) => result.success).length;
+        const totalFields = Object.keys(results.fieldResults).length;
+        if (successfulFields === 0 && totalFields > 0) {
+            results.success = false;
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'All update operations failed',
+                cause: results
+            });
+        }
+        return {
+            ...results,
+            message: successfulFields === totalFields
+                ? 'Mail account updated successfully'
+                : `Partially updated: ${successfulFields}/${totalFields} fields succeeded`,
+            summary: {
+                total: totalFields,
+                successful: successfulFields,
+                failed: totalFields - successfulFields,
+            },
+        };
+    }
+    catch (error) {
+        if (error instanceof TRPCError)
+            throw error;
+        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update email account', cause: error });
+    }
+}

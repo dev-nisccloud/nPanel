@@ -25,9 +25,9 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: {
             id: string;
+            status: string;
             createdAt: Date;
             updatedAt: Date;
-            status: string;
             userId: string;
             teamId: string | null;
             metadata: unknown;
@@ -52,9 +52,9 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
         output: {
             session: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -62,9 +62,9 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
             };
             messages: {
                 id: string;
-                createdAt: Date;
                 role: string;
                 status: string;
+                createdAt: Date;
                 metadata: unknown;
                 content: string | null;
             }[];
@@ -134,9 +134,9 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
             input: void;
             output: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -161,9 +161,9 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
             output: {
                 session: {
                     id: string;
+                    status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    status: string;
                     userId: string;
                     teamId: string | null;
                     metadata: unknown;
@@ -171,9 +171,9 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
                 };
                 messages: {
                     id: string;
-                    createdAt: Date;
                     role: string;
                     status: string;
+                    createdAt: Date;
                     metadata: unknown;
                     content: string | null;
                 }[];

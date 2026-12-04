@@ -20,7 +20,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             email: string;
             emailVerified: boolean;
-            role: "CUSTOMER" | "AGENCY_USER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN";
+            role: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             image: string | null;
             lastLoginAt: Date | null;
@@ -54,7 +54,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             name: string;
             email: string;
-            role?: "CUSTOMER" | "AGENCY_USER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | undefined;
+            role?: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER" | undefined;
             profile?: {
                 firstName?: string | undefined;
                 lastName?: string | undefined;
@@ -90,7 +90,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             email: string;
             emailVerified: boolean;
-            role: "CUSTOMER" | "AGENCY_USER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN";
+            role: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             image: string | null;
             lastLoginAt: Date | null;
@@ -135,7 +135,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             userId: string;
             name?: string | undefined;
             email?: string | undefined;
-            role?: "CUSTOMER" | "AGENCY_USER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | undefined;
+            role?: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER" | undefined;
             generalEmailsAccepted?: boolean | null | undefined;
             invoiceEmailsAccepted?: boolean | null | undefined;
             supportEmailsAccepted?: boolean | null | undefined;
@@ -153,7 +153,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             email: string;
             emailVerified: boolean;
-            role: "CUSTOMER" | "AGENCY_USER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN";
+            role: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             image: string | null;
             lastLoginAt: Date | null;

@@ -2,6 +2,7 @@ import type { TeamPermissionGrantedAccess, TeamPermissionKey } from "../team-per
 import { hostingDomainCovers, hostingHostname } from "./hosting-domain";
 export { hostingDomainCovers, hostingHostname };
 export declare function isAgencyUserRole(role: string | null | undefined): boolean;
+export declare function teamIdsLinkedToPleskSite(siteId: number): Promise<string[]>;
 /**
  * Agency staff may act on any Plesk webspace. Customers must have a linked
  * nisc_client_subscription (or legacy service_subscription) for a team they can read.

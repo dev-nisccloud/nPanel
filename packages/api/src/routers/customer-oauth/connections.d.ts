@@ -23,7 +23,7 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             platform?: "meta_facebook" | "google_ads" | "linkedin_ads" | "meta_facebook_pages" | undefined;
-            status?: "ACTIVE" | "ERROR" | "EXPIRED" | "REVOKED" | "PENDING_SELECTION" | undefined;
+            status?: "ACTIVE" | "EXPIRED" | "REVOKED" | "ERROR" | "PENDING_SELECTION" | undefined;
             includeInactive?: boolean | undefined;
         } | undefined;
         output: {
@@ -34,10 +34,10 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
             activeAssetCount: number;
             needsAction: boolean;
             id: string;
-            createdAt: Date;
-            updatedAt: Date;
             email: string | null;
             status: string;
+            createdAt: Date;
+            updatedAt: Date;
             userId: string;
             teamId: string | null;
             createdBy: string | null;
@@ -84,14 +84,14 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
                 assetAccessToken: undefined;
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                permissions: unknown;
                 userId: string;
+                description: string | null;
                 isActive: boolean;
                 teamId: string | null;
                 metadata: unknown;
+                permissions: unknown;
                 currency: string | null;
                 usageCount: number;
                 lastUsedAt: Date | null;
@@ -100,11 +100,12 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
                 profilePictureUrl: string | null;
                 lastVerifiedAt: Date | null;
                 connectionId: string;
+                username: string | null;
+                verificationError: string | null;
                 assetType: string;
                 platformAssetId: string;
                 platformParentId: string | null;
                 assetTokenExpiresAt: Date | null;
-                username: string | null;
                 parentAssetId: string | null;
                 businessId: string | null;
                 capabilities: unknown;
@@ -115,7 +116,6 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
                 balance: string | null;
                 accountStatus: string | null;
                 isVerified: boolean;
-                verificationError: string | null;
                 healthScore: number | null;
                 lastPostAt: Date | null;
                 lastCampaignAt: Date | null;
@@ -123,12 +123,12 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
             recentActivity: {
                 errorMessage: string | null | undefined;
                 id: string;
-                description: string | null;
-                createdAt: Date;
                 status: string;
-                userId: string;
+                createdAt: Date;
                 ipAddress: string | null;
                 userAgent: string | null;
+                userId: string;
+                description: string | null;
                 action: string;
                 metadata: unknown;
                 connectionId: string | null;
@@ -136,10 +136,10 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
             }[];
             needsAction: boolean;
             id: string;
-            createdAt: Date;
-            updatedAt: Date;
             email: string | null;
             status: string;
+            createdAt: Date;
+            updatedAt: Date;
             userId: string;
             teamId: string | null;
             createdBy: string | null;
@@ -217,12 +217,12 @@ export declare const customerOAuthConnectionsRouter: import("@trpc/server").TRPC
             items: {
                 errorMessage: string | null | undefined;
                 id: string;
-                description: string | null;
-                createdAt: Date;
                 status: string;
-                userId: string;
+                createdAt: Date;
                 ipAddress: string | null;
                 userAgent: string | null;
+                userId: string;
+                description: string | null;
                 action: string;
                 metadata: unknown;
                 connectionId: string | null;

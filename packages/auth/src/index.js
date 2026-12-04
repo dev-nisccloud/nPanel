@@ -38,7 +38,7 @@ async function findPasswordOwner(ctx, record) {
     try {
         let userId = null;
         if (ctx.path.endsWith("/reset-password")) {
-            const query = ctx.query ?? {};
+            const query = (ctx.query ?? {});
             const token = typeof record.token === "string" ? record.token : typeof query.token === "string" ? query.token : null;
             if (token) {
                 const verification = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`);
@@ -61,23 +61,25 @@ async function findPasswordOwner(ctx, record) {
         return {};
     }
 }
+/** Sign-up, reset, change and staff-set passwords. Sign-in is left alone. */
 async function rejectWeakNewPassword(ctx) {
     const { path, body } = ctx;
     if (!body || typeof body !== "object")
         return;
+    const record = body;
     const isSignUp = path.startsWith("/sign-up");
     const isNewPasswordPath = path.endsWith("/reset-password") ||
         path.endsWith("/change-password") ||
         path.endsWith("/admin/set-user-password");
-    const candidate = isSignUp ? body.password : isNewPasswordPath ? body.newPassword : undefined;
+    const candidate = isSignUp ? record.password : isNewPasswordPath ? record.newPassword : undefined;
     if (typeof candidate !== "string" || candidate.length === 0)
         return;
     const owner = isSignUp
         ? {
-            name: typeof body.name === "string" ? body.name : null,
-            email: typeof body.email === "string" ? body.email : null,
+            name: typeof record.name === "string" ? record.name : null,
+            email: typeof record.email === "string" ? record.email : null,
         }
-        : await findPasswordOwner(ctx, body);
+        : await findPasswordOwner(ctx, record);
     const message = passwordQualityMessage(candidate, owner);
     if (message) {
         throw new APIError("BAD_REQUEST", { message });
@@ -713,6 +715,7 @@ export const auth = betterAuth({
                     })
                         .catch((error) => console.error("Failed to update login-related data:", error));
                     if (loginSessionId) {
+                        // Awaited: the API treats a session with no pending MFA row as verified.
                         await ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) => console.error("Failed to ensure MFA session on login:", error));
                         void maybeNotifyNewSignIn({
                             userId: loginUserId,

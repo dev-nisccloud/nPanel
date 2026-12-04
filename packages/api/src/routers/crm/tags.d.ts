@@ -23,8 +23,8 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: {
                 id: string;
                 name: string;
-                description: string | null;
                 createdAt: Date;
+                description: string | null;
                 createdById: string;
                 color: string | null;
             }[];
@@ -56,8 +56,8 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
+            description: string | null;
             createdById: string;
             color: string | null;
         };
@@ -82,8 +82,8 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            description: string | null;
             createdAt: Date;
+            description: string | null;
             createdById: string;
             color: string | null;
         } | undefined;

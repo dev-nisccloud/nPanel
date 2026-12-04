@@ -128,8 +128,8 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
         input: {
             limit?: number | undefined;
             offset?: number | undefined;
-            status?: "PENDING" | "PROCESSING" | "FAILED" | "SUCCESS" | "CANCELLED" | "REFUNDED" | "PARTIALLY_REFUNDED" | undefined;
-            gateway?: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | undefined;
+            status?: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED" | undefined;
+            gateway?: "MPESA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | "JENGA" | undefined;
             teamId?: string | undefined;
             unassignedOnly?: boolean | undefined;
         };
@@ -140,8 +140,8 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
                 teamId: string | null;
                 userName: string | null;
                 teamName: string | null;
-                gateway: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
-                status: "PENDING" | "PROCESSING" | "FAILED" | "SUCCESS" | "CANCELLED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                gateway: "MPESA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | "JENGA";
+                status: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED";
                 amount: string;
                 currency: string;
                 accountReference: string | null;
@@ -177,7 +177,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             teamId: string | null;
             userName: string | null;
             teamName: string | null;
-            gateway: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
+            gateway: "MPESA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | "JENGA";
             gatewayStatus: string | null;
             gatewayMessage: string | null;
             gatewayTransactionId: string | null;
@@ -190,7 +190,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             accountReference: string | null;
             transactionDesc: string | null;
             phoneNumber: string | null;
-            status: "PENDING" | "PROCESSING" | "FAILED" | "SUCCESS" | "CANCELLED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+            status: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED";
             rawResponse: unknown;
             rawError: unknown;
             initiatedAt: Date;

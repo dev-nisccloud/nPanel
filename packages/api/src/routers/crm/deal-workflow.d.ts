@@ -26,7 +26,7 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     inbox: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            view?: "open" | "overdue" | "needs_reply" | "mine" | undefined;
+            view?: "needs_reply" | "overdue" | "mine" | "open" | undefined;
         };
         output: {
             counts: {

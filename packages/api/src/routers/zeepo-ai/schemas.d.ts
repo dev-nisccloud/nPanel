@@ -80,8 +80,8 @@ export declare const listUsageActivitySchema: z.ZodObject<{
         failed: "failed";
         succeeded: "succeeded";
         cancelled: "cancelled";
-        all: "all";
         partial: "partial";
+        all: "all";
     }>>;
     teamId: z.ZodOptional<z.ZodString>;
     groupBy: z.ZodDefault<z.ZodEnum<{

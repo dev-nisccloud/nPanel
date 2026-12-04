@@ -244,6 +244,8 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	ipRecords: () => key("hosting.overview"),
 	objectStorage: () => ({ type: "anyGranted" }),
 	niscStorage: () => key("storage.browse"),
+	mailboxAssignment: () => key("hosting.mail"),
+	assignedMailbox: () => ({ type: "allow" }),
 };
 
 export function resolveAgencyProcedure(path: string): AgencyRequirement | null {

@@ -37,8 +37,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
 export declare const createPresentationArgsSchema: z.ZodObject<{
     title: z.ZodString;
     theme: z.ZodDefault<z.ZodEnum<{
-        dark: "dark";
         light: "light";
+        dark: "dark";
         branded: "branded";
         minimal: "minimal";
     }>>;

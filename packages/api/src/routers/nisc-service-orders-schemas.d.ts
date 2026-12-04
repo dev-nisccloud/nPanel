@@ -17,8 +17,8 @@ export type BillingCycle = z.infer<typeof billingCycleSchema>;
 export declare const niscOrderStatusSchema: z.ZodEnum<{
     PENDING: "PENDING";
     PROCESSING: "PROCESSING";
-    FAILED: "FAILED";
     COMPLETED: "COMPLETED";
+    FAILED: "FAILED";
     PARTIAL: "PARTIAL";
 }>;
 export type NiscOrderStatus = z.infer<typeof niscOrderStatusSchema>;
@@ -399,8 +399,8 @@ export declare const getAllNiscOrdersInputSchema: z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<{
         PENDING: "PENDING";
         PROCESSING: "PROCESSING";
-        FAILED: "FAILED";
         COMPLETED: "COMPLETED";
+        FAILED: "FAILED";
         PARTIAL: "PARTIAL";
     }>>;
     limit: z.ZodDefault<z.ZodNumber>;

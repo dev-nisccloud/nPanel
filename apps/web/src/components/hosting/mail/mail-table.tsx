@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2, Search, RefreshCw, Mail, Pencil, Eye, Globe, BookOpen, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Search, RefreshCw, Mail, Pencil, Eye, Globe, BookOpen, ExternalLink, UserPlus } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
 
@@ -30,8 +30,10 @@ import { useEmailsBySiteId } from "./use-emails-by-site-id";
 import { AddMailAddressSheet } from "./add-mail-address-sheet";
 import { ViewMailAddressSheet } from "./view-mail-address-sheet";
 import { MailClientSetupSheet } from "./mail-client-setup-sheet";
+import { AssignMailboxDialog } from "./assign-mailbox-dialog";
 import { buildWebmailUrl } from "./mail-client-settings";
 import { captureEvent } from "@/lib/posthog";
+import { useCanTeamPermission, useOptionalTeamPermissions } from "@/contexts/team-permissions-context";
 
 interface MailTableProps {
   siteId: number;
@@ -115,6 +117,10 @@ export function MailTable({
   const [sheetInitial, setSheetInitial] = React.useState<any | null>(null);
   const [sheetMode, setSheetMode] = React.useState<"create" | "edit">("create");
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [assignMailName, setAssignMailName] = React.useState<string | null>(null);
+  const teamPermissions = useOptionalTeamPermissions();
+  const { can } = useCanTeamPermission();
+  const canAssign = can("hosting.mail", "write") || can("emails.mail", "write");
   const [mailToDelete, setMailToDelete] = React.useState<{ id: number; name: string } | null>(null);
   const [isDeleting, setIsDeleting] = React.useState(false);
 
@@ -380,6 +386,20 @@ export function MailTable({
                     <Pencil className="mr-1 h-3.5 w-3.5" />
                     Edit
                   </Button>
+                  {canAssign ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11 px-3 text-xs"
+                      disabled={!email.name || !domainName}
+                      onClick={() => {
+                        if (email.name) setAssignMailName(email.name);
+                      }}
+                    >
+                      <UserPlus className="mr-1 h-3.5 w-3.5" />
+                      Assign email
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="outline"
@@ -413,6 +433,17 @@ export function MailTable({
         data={selectedMail}
         domainName={domainName}
         maxMailboxQuotaBytes={maxMailboxQuotaBytes}
+      />
+
+      <AssignMailboxDialog
+        open={assignMailName != null}
+        onOpenChange={(open) => {
+          if (!open) setAssignMailName(null);
+        }}
+        siteId={siteId}
+        domainName={domainName ?? ""}
+        mailName={assignMailName ?? ""}
+        teamId={teamPermissions?.teamId}
       />
 
       <AddMailAddressSheet

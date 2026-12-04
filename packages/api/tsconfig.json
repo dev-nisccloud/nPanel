@@ -1,11 +1,12 @@
 {
   "extends": "@npanel/config/tsconfig.base.json",
   "compilerOptions": {
-    "declaration": true,
-    "declarationMap": true,
+    "declaration": false,
+    "declarationMap": false,
     "sourceMap": true,
     "outDir": "dist",
-    "composite": true,
+    "rootDir": "src",
+    "composite": false,
     "skipLibCheck": true,
     "noCheck": false
   },

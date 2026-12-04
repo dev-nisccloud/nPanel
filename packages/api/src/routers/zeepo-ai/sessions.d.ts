@@ -20,9 +20,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
         };
         output: {
             id: string;
+            status: string;
             createdAt: Date;
             updatedAt: Date;
-            status: string;
             userId: string;
             teamId: string | null;
             metadata: unknown;
@@ -49,9 +49,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
         output: {
             sessions: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -85,9 +85,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 sessionTitle: string;
                 isEditHistory: boolean;
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -116,9 +116,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 sessionTitle: string;
                 isEditHistory: false;
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -222,9 +222,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
         output: {
             session: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -232,9 +232,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
             };
             messages: {
                 id: string;
-                createdAt: Date;
                 role: string;
                 status: string;
+                createdAt: Date;
                 metadata: unknown;
                 content: string | null;
                 toolCalls: unknown;
@@ -248,9 +248,9 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
             }[];
             generations: {
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -272,7 +272,6 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 parentGenerationId: string | null;
             }[];
             attachments: {
-                url: string;
                 id: string;
                 name: string;
                 createdAt: Date;
@@ -282,12 +281,13 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 mimeType: string;
                 storageKey: string | null;
                 sessionId: string;
+                url: string;
                 sizeBytes: number | null;
             }[];
             toolInvocations: {
                 id: string;
-                createdAt: Date;
                 status: string;
+                createdAt: Date;
                 messageId: string | null;
                 result: unknown;
                 toolName: string;

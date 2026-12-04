@@ -93,6 +93,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             };
             quoteToken: string;
             email: string;
+            captchaToken?: string | undefined;
         };
         output: {
             reference: string;
@@ -185,6 +186,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                 } | undefined;
             };
             quoteToken: string;
+            captchaToken?: string | undefined;
         };
         output: {
             checkoutRequestId: string;

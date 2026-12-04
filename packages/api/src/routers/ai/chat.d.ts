@@ -23,7 +23,7 @@ export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             userId: string;
             teamId: string | null;
             title: string | null;
-            status: "ACTIVE" | "ESCALATED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "ESCALATED";
             createdAt: Date;
             updatedAt: Date;
             closedAt: Date | null;

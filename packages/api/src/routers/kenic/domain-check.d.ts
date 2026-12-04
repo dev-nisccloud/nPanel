@@ -4,6 +4,11 @@ export type EppResultExtValue = {
     reason?: string;
 };
 /**
+ * Logs in ahead of a search (called when a visitor opens the domain page or starts typing).
+ * At most once every few minutes per process so bots cannot make us log in repeatedly; never throws.
+ */
+export declare function warmUpKenic(): Promise<boolean>;
+/**
  * KENIC EPP domain check router.
  * Connects, logs in, sends domain:check and returns only the cleaned-up availability rows.
  * The registry's raw reply never leaves the server (this check is public).

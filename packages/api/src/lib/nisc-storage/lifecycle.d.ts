@@ -22,9 +22,9 @@ export declare function provisionTeamStorage(actor: StorageActor, teamId: string
 }): Promise<{
     resource: {
         id: string;
+        status: string;
         createdAt: Date;
         updatedAt: Date;
-        status: string;
         teamId: string | null;
         deletedAt: Date | null;
         productPlanId: string | null;
@@ -66,9 +66,9 @@ export declare function createInternalStorage(actor: StorageActor, input: {
 }): Promise<{
     resource: {
         id: string;
+        status: string;
         createdAt: Date;
         updatedAt: Date;
-        status: string;
         teamId: string | null;
         deletedAt: Date | null;
         productPlanId: string | null;

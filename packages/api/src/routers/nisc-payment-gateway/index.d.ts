@@ -76,9 +76,9 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 success: boolean;
                 merchant: {
                     id: string;
+                    status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    status: string;
                     userId: string;
                     createdById: string;
                     teamId: string | null;
@@ -116,7 +116,7 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                status?: "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED" | undefined;
+                status?: "ACTIVE" | "PENDING" | "CLOSED" | "SUSPENDED" | undefined;
                 teamIds?: string[] | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;
@@ -276,7 +276,7 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
         updateStatus: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+                status: "ACTIVE" | "CLOSED" | "SUSPENDED";
                 reason?: string | undefined;
             };
             output: {
@@ -530,11 +530,11 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                     id: string;
                     name: string;
                     createdAt: Date;
-                    permissions: string[];
                     expiresAt: Date | null;
                     isActive: boolean;
                     createdById: string;
                     metadata: unknown;
+                    permissions: string[];
                     keyHash: string;
                     lastUsedAt: Date | null;
                     merchantId: string;
@@ -630,7 +630,7 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 merchantId: string;
-                status?: "PENDING" | "PROCESSING" | "FAILED" | "SUCCESS" | "CANCELLED" | undefined;
+                status?: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUCCESS" | undefined;
                 provider?: string | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;

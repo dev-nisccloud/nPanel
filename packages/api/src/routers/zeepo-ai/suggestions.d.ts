@@ -19,12 +19,12 @@ export declare const zeepoAiSuggestionsRouter: import("@trpc/server").TRPCBuiltR
             teamId: string;
         };
         output: {
-            source: "generated" | "cache" | "fallback";
+            source: "cache" | "generated" | "fallback";
             suggestions: {
                 id: string;
                 label: string;
                 starter: string;
-                icon: "server" | "search" | "image" | "invoice" | "mail" | "support" | "document" | "globe" | "calendar" | "marketing";
+                icon: "search" | "image" | "invoice" | "server" | "support" | "mail" | "marketing" | "document" | "globe" | "calendar";
                 enableSearch: boolean;
             }[];
         };

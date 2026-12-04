@@ -24,6 +24,8 @@ export declare const audienceContactStatusSchema: z.ZodEnum<{
     BOUNCED: "BOUNCED";
     COMPLAINED: "COMPLAINED";
     UNSUBSCRIBED: "UNSUBSCRIBED";
+    BOUNCED: "BOUNCED";
+    COMPLAINED: "COMPLAINED";
 }>;
 export type AudienceContactStatus = z.infer<typeof audienceContactStatusSchema>;
 export declare const emailEventTypeSchema: z.ZodEnum<{
@@ -366,6 +368,8 @@ export declare const audienceContactCreateInputSchema: z.ZodObject<{
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>;
 }, z.core.$strip>;
 export type AudienceContactCreateInput = z.infer<typeof audienceContactCreateInputSchema>;
@@ -382,6 +386,8 @@ export declare const audienceContactUpdateInputSchema: z.ZodObject<{
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>>;
 }, z.core.$strip>;
 export type AudienceContactUpdateInput = z.infer<typeof audienceContactUpdateInputSchema>;
@@ -396,6 +402,8 @@ export declare const audienceContactBulkCreateItemSchema: z.ZodObject<{
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>>;
 }, z.core.$strip>;
 export type AudienceContactBulkCreateItem = z.infer<typeof audienceContactBulkCreateItemSchema>;
@@ -412,6 +420,8 @@ export declare const audienceContactBulkCreateInputSchema: z.ZodObject<{
             BOUNCED: "BOUNCED";
             COMPLAINED: "COMPLAINED";
             UNSUBSCRIBED: "UNSUBSCRIBED";
+            BOUNCED: "BOUNCED";
+            COMPLAINED: "COMPLAINED";
         }>>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
@@ -429,6 +439,8 @@ export declare const audienceContactSummarySchema: z.ZodObject<{
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>;
     createdAt: z.ZodDate;
     updatedAt: z.ZodDate;
@@ -442,6 +454,8 @@ export declare const audienceContactListFiltersSchema: z.ZodObject<{
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
     }>>;
     from: z.ZodOptional<z.ZodCoercedDate<unknown>>;
     to: z.ZodOptional<z.ZodCoercedDate<unknown>>;
@@ -463,6 +477,8 @@ export declare const audienceContactListResponseSchema: z.ZodObject<{
             BOUNCED: "BOUNCED";
             COMPLAINED: "COMPLAINED";
             UNSUBSCRIBED: "UNSUBSCRIBED";
+            BOUNCED: "BOUNCED";
+            COMPLAINED: "COMPLAINED";
         }>>;
         createdAt: z.ZodDate;
         updatedAt: z.ZodDate;

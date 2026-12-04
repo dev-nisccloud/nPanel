@@ -44,9 +44,9 @@ export declare const aiActionsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 } | null;
                 scopeChanged: boolean;
                 id: string;
+                status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                status: string;
                 expiresAt: Date | null;
                 verification: unknown;
                 teamId: string;
@@ -128,7 +128,7 @@ export declare const aiActionsRouter: import("@trpc/server").TRPCBuiltRouter<{
             operational: boolean;
             risk: import("../lib/ai-action-registry").AiActionRisk;
             approval: "always" | "policy";
-            costUnit: "emails" | "none" | "seo_credits";
+            costUnit: "none" | "emails" | "seo_credits";
             cancellation: string;
             rollback: string;
         }[];

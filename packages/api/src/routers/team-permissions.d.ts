@@ -51,7 +51,7 @@ export declare const teamPermissionsRouter: import("@trpc/server").TRPCBuiltRout
             memberId: string;
             role: string;
             isOwner: boolean;
-            permissions: Record<string, "write" | "read">;
+            permissions: Record<string, "read" | "write">;
         };
         meta: object;
         errorShape: {
@@ -75,7 +75,7 @@ export declare const teamPermissionsRouter: import("@trpc/server").TRPCBuiltRout
             userId: string;
             role: string;
             isOwner: boolean;
-            permissions: Record<string, "write" | "read">;
+            permissions: Record<string, "read" | "write">;
         };
         meta: object;
         errorShape: {
@@ -95,7 +95,7 @@ export declare const teamPermissionsRouter: import("@trpc/server").TRPCBuiltRout
             memberId: string;
             permissions: {
                 key: string;
-                access: "write" | "none" | "read";
+                access: "none" | "read" | "write";
             }[];
         };
         output: {

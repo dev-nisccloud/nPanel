@@ -119,7 +119,7 @@ export declare const agencyDashboardRouter: import("@trpc/server").TRPCBuiltRout
             latest: PleskServerStatSnapshot | null;
             history: ServerMetricsHistoryPoint[];
             unavailable: boolean;
-            reason: "auth" | "unreachable" | "empty" | "parse" | null;
+            reason: "unreachable" | "auth" | "empty" | "parse" | null;
         };
         meta: object;
         errorShape: {
@@ -140,7 +140,7 @@ export declare const agencyDashboardRouter: import("@trpc/server").TRPCBuiltRout
             latest: PleskServerStatSnapshot | null;
             history: ServerMetricsHistoryPoint[];
             unavailable: boolean;
-            reason: "auth" | "unreachable" | "empty" | "parse" | null;
+            reason: "unreachable" | "auth" | "empty" | "parse" | null;
         };
         meta: object;
         errorShape: {

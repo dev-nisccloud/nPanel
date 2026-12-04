@@ -361,6 +361,12 @@ export const emailsUpdateRouter = router({
         key: "hosting.mail",
         access: "write",
       });
+      return applyPleskMailUpdate(input as UpdateInput);
+    }),
+});
+
+/** Callers must check site access first; this only talks to Plesk. */
+export async function applyPleskMailUpdate(input: UpdateInput) {
       try {
 
         if (!process.env.PLESK_XML_ENDPOINT) {
@@ -531,5 +537,4 @@ export const emailsUpdateRouter = router({
         if (error instanceof TRPCError) throw error;
         throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update email account', cause: error });
       }
-    }),
-});
+}

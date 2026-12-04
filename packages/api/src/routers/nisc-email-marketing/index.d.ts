@@ -157,7 +157,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
                     emailAddress?: string | null | undefined;
                     description?: string | null | undefined;
                     company?: string | null | undefined;
-                    status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null | undefined;
+                    status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
                 }[];
             };
             output: {
@@ -206,7 +206,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
                 emailAddress?: string | null | undefined;
                 description?: string | null | undefined;
                 company?: string | null | undefined;
-                status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null | undefined;
+                status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
             };
             output: {
                 ok: true;
@@ -266,7 +266,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
             input: {
                 audienceId: string;
                 search?: string | undefined;
-                status?: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | undefined;
+                status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | undefined;
                 from?: unknown;
                 to?: unknown;
                 limit?: number | undefined;
@@ -281,7 +281,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
                     emailAddress: string | null;
                     description: string | null;
                     company: string | null;
-                    status: "SUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null;
+                    status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
                     createdAt: Date;
                     updatedAt: Date;
                 }[];
@@ -318,7 +318,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 teamId?: string | null | undefined;
-                status?: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED" | undefined;
+                status?: "DRAFT" | "SCHEDULED" | "COMPLETED" | "FAILED" | "CANCELLED" | undefined;
                 search?: string | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;
@@ -329,7 +329,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
                     name: string;
                     subject: string;
                     fromEmail: string;
-                    status: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED";
+                    status: "DRAFT" | "SCHEDULED" | "COMPLETED" | "FAILED" | "CANCELLED";
                     recipientCount: number;
                     userId: string;
                     teamId: string | null;
@@ -361,7 +361,7 @@ export declare const niscEmailMarketingRouter: import("@trpc/server").TRPCBuiltR
                 name: string;
                 subject: string;
                 fromEmail: string;
-                status: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED";
+                status: "DRAFT" | "SCHEDULED" | "COMPLETED" | "FAILED" | "CANCELLED";
                 recipientCount: number;
                 userId: string;
                 teamId: string | null;

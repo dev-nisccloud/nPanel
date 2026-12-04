@@ -15,7 +15,7 @@ export declare const hivelocityPricingSettingsRouter: import("@trpc/server").TRP
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            productType: "VPS" | "VDS" | "DEDICATED_SERVERS";
+            productType: "DEDICATED_SERVERS" | "VPS" | "VDS";
         };
         output: {
             success: boolean;
@@ -57,7 +57,7 @@ export declare const hivelocityPricingSettingsRouter: import("@trpc/server").TRP
     }>;
     upsert: import("@trpc/server").TRPCMutationProcedure<{
         input: {
-            productType: "VPS" | "VDS" | "DEDICATED_SERVERS";
+            productType: "DEDICATED_SERVERS" | "VPS" | "VDS";
             marginType?: "FIXED" | "PERCENTAGE" | null | undefined;
             percentageMargin?: string | null | undefined;
             fixedMargin?: string | null | undefined;
@@ -111,7 +111,7 @@ export declare const hivelocityPricingSettingsRouter: import("@trpc/server").TRP
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
-            productType: "VPS" | "VDS" | "DEDICATED_SERVERS";
+            productType: "DEDICATED_SERVERS" | "VPS" | "VDS";
         };
         output: {
             success: boolean;
@@ -131,7 +131,7 @@ export declare const hivelocityPricingSettingsRouter: import("@trpc/server").TRP
     }>;
     getActivityLogs: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            productType: "VPS" | "VDS" | "DEDICATED_SERVERS";
+            productType: "DEDICATED_SERVERS" | "VPS" | "VDS";
             limit?: number | undefined;
             offset?: number | undefined;
         };
