@@ -118,7 +118,7 @@ export function GoogleButton({
       {...props}
       className={cn(className)}
       onClick={handleGoogleSignIn}
-      disabled={isLoading}
+      disabled={isLoading || props.disabled}
     >
       {isLoading ? <Spinner variant="ellipsis" size={16} /> : <GoogleColorIcon />}
       <span className="font-semibold">{isLoading ? "Redirecting to Google…" : "Continue with Google"}</span>

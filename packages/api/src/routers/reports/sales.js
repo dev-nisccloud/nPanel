@@ -8,17 +8,18 @@ import { aggregateSales } from "./utils";
 import { computeSalesReportOverview } from "./sales-overview";
 import { revenueByServiceSnapshotSchema, revenueByTeamSnapshotSchema, salesReportSnapshotSchema, } from "./schemas";
 import { salesReportOverviewInputSchema, salesReportOverviewSchema, } from "./sales-overview-schemas";
-/** Aggregate daily team snapshots into one row per team (total amount), sorted by amount desc, top N. */
+/** Aggregate daily team snapshots by team and currency, sorted by amount desc, top N. */
 function aggregateRevenueByTeam(rows, limit) {
     const byTeam = new Map();
     for (const r of rows) {
         const amount = Number(r.amount);
-        const existing = byTeam.get(r.teamId);
+        const aggregationKey = `${r.teamId}:${r.currency}`;
+        const existing = byTeam.get(aggregationKey);
         if (existing) {
             existing.amount += amount;
         }
         else {
-            byTeam.set(r.teamId, {
+            byTeam.set(aggregationKey, {
                 teamId: r.teamId,
                 teamName: r.teamName,
                 amount,
@@ -32,7 +33,7 @@ function aggregateRevenueByTeam(rows, limit) {
         .sort((a, b) => b.amount - a.amount)
         .slice(0, limit)
         .map(({ teamId, teamName, amount, date, period, currency }) => ({
-        id: `${teamId}-${date.toISOString()}`,
+        id: `${teamId}-${currency}-${date.toISOString()}`,
         teamId,
         teamName,
         amount,
@@ -62,13 +63,14 @@ export const salesReportsRouter = router({
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
         limit: z.number().optional().default(30),
+        currency: z.string().optional().default("KES"),
     }))
         .output(z.array(salesReportSnapshotSchema))
         .query(async ({ input }) => {
         const startDate = input.from || subDays(new Date(), 30);
         const endDate = input.to || new Date();
         const results = await db.query.salesReportSnapshot.findMany({
-            where: and(eq(salesReportSnapshot.period, "DAILY"), gte(salesReportSnapshot.date, startDate), lte(salesReportSnapshot.date, endDate)),
+            where: and(eq(salesReportSnapshot.period, "DAILY"), eq(salesReportSnapshot.currency, input.currency), gte(salesReportSnapshot.date, startDate), lte(salesReportSnapshot.date, endDate)),
             orderBy: [desc(salesReportSnapshot.date)],
             limit: input.limit,
         });
@@ -76,7 +78,7 @@ export const salesReportsRouter = router({
         if (results.length === 0) {
             await aggregateSales("DAILY");
             const newResults = await db.query.salesReportSnapshot.findMany({
-                where: and(eq(salesReportSnapshot.period, "DAILY"), gte(salesReportSnapshot.date, startDate), lte(salesReportSnapshot.date, endDate)),
+                where: and(eq(salesReportSnapshot.period, "DAILY"), eq(salesReportSnapshot.currency, input.currency), gte(salesReportSnapshot.date, startDate), lte(salesReportSnapshot.date, endDate)),
                 orderBy: [desc(salesReportSnapshot.date)],
                 limit: input.limit,
             });
@@ -105,20 +107,21 @@ export const salesReportsRouter = router({
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
         limit: z.number().optional().default(10),
+        currency: z.string().optional().default("KES"),
     }))
         .output(z.array(revenueByServiceSnapshotSchema))
         .query(async ({ input }) => {
         const startDate = input.from || subDays(new Date(), 30);
         const endDate = input.to || new Date();
         const results = await db.query.revenueByServiceSnapshot.findMany({
-            where: and(eq(revenueByServiceSnapshot.period, "DAILY"), gte(revenueByServiceSnapshot.date, startDate), lte(revenueByServiceSnapshot.date, endDate)),
+            where: and(eq(revenueByServiceSnapshot.period, "DAILY"), eq(revenueByServiceSnapshot.currency, input.currency), gte(revenueByServiceSnapshot.date, startDate), lte(revenueByServiceSnapshot.date, endDate)),
             orderBy: [desc(revenueByServiceSnapshot.date)],
             limit: input.limit,
         });
         if (results.length === 0) {
             await aggregateSales("DAILY");
             const newResults = await db.query.revenueByServiceSnapshot.findMany({
-                where: and(eq(revenueByServiceSnapshot.period, "DAILY"), gte(revenueByServiceSnapshot.date, startDate), lte(revenueByServiceSnapshot.date, endDate)),
+                where: and(eq(revenueByServiceSnapshot.period, "DAILY"), eq(revenueByServiceSnapshot.currency, input.currency), gte(revenueByServiceSnapshot.date, startDate), lte(revenueByServiceSnapshot.date, endDate)),
                 orderBy: [desc(revenueByServiceSnapshot.date)],
                 limit: input.limit,
             });
@@ -137,19 +140,20 @@ export const salesReportsRouter = router({
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
         limit: z.number().optional().default(10),
+        currency: z.string().optional().default("KES"),
     }))
         .output(z.array(revenueByTeamSnapshotSchema))
         .query(async ({ input }) => {
         const startDate = input.from || subDays(new Date(), 30);
         const endDate = input.to || new Date();
         const results = await db.query.revenueByTeamSnapshot.findMany({
-            where: and(eq(revenueByTeamSnapshot.period, "DAILY"), gte(revenueByTeamSnapshot.date, startDate), lte(revenueByTeamSnapshot.date, endDate)),
+            where: and(eq(revenueByTeamSnapshot.period, "DAILY"), eq(revenueByTeamSnapshot.currency, input.currency), gte(revenueByTeamSnapshot.date, startDate), lte(revenueByTeamSnapshot.date, endDate)),
             orderBy: [desc(revenueByTeamSnapshot.date)],
         });
         if (results.length === 0) {
             await aggregateSales("DAILY");
             const newResults = await db.query.revenueByTeamSnapshot.findMany({
-                where: and(eq(revenueByTeamSnapshot.period, "DAILY"), gte(revenueByTeamSnapshot.date, startDate), lte(revenueByTeamSnapshot.date, endDate)),
+                where: and(eq(revenueByTeamSnapshot.period, "DAILY"), eq(revenueByTeamSnapshot.currency, input.currency), gte(revenueByTeamSnapshot.date, startDate), lte(revenueByTeamSnapshot.date, endDate)),
                 orderBy: [desc(revenueByTeamSnapshot.date)],
             });
             return aggregateRevenueByTeam(newResults, input.limit);

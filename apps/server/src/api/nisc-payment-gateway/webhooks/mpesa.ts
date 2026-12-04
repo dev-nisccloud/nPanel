@@ -13,6 +13,8 @@ import { randomUUID } from "node:crypto";
 import {
   niscPaymentGatewayTransaction,
   niscPaymentGatewayMerchant,
+  niscPaymentGatewayMerchantCredentials,
+  niscPaymentGatewayApiKey,
   niscPaymentGatewayWebhookLog,
 } from "@npanel/db/schema/nisc-payment-gateway";
 import {
@@ -21,6 +23,10 @@ import {
   isPaymentSuccessful,
 } from "@npanel/api/routers/payment-gateway/mpesa/callback";
 import { claimWebhookEvent } from "@npanel/api/lib/webhook-idempotency";
+import { decryptCredentials } from "@npanel/api/lib/nisc-payment-gateway-encryption";
+import type { MpesaCredentials } from "@npanel/api/lib/nisc-payment-gateway-encryption";
+import { queryGatewayMpesaStkPush } from "@npanel/api/lib/nisc-payment-gateway-mpesa";
+import { isTerminalResultCode } from "@npanel/api/routers/payment-gateway/mpesa/error-codes";
 
 /**
  * Nisc Gateway M-Pesa Webhook Handler
@@ -112,8 +118,24 @@ export async function handleNiscGatewayMpesaWebhook(c: Context) {
       });
     }
 
-    // Idempotency check
-    const idempotencyKey = `nisc_gateway:${merchantId}:${checkoutRequestId}:${paymentStatus.resultCode}`;
+    // Daraja does not sign callbacks. Confirm the checkout with Safaricom
+    // before any status is written. A missing credential or a failed query
+    // leaves the payment unchanged so Safaricom can retry.
+    const confirmed = await confirmGatewayCheckout(merchantId, transaction.apiKeyId, checkoutRequestId);
+    if (!confirmed) {
+      return c.json({
+        ResultCode: 1,
+        ResultDesc: "Callback could not be confirmed",
+      });
+    }
+    if (!isTerminalResultCode(confirmed.resultCode)) {
+      return c.json({
+        ResultCode: 1,
+        ResultDesc: "Payment is still processing",
+      });
+    }
+
+    const idempotencyKey = `nisc_gateway:${merchantId}:${checkoutRequestId}:${confirmed.resultCode}`;
     const claimed = await claimWebhookEvent("nisc_gateway_mpesa", idempotencyKey);
     if (!claimed) {
       return c.json({
@@ -122,8 +144,8 @@ export async function handleNiscGatewayMpesaWebhook(c: Context) {
       });
     }
 
-    // Update transaction status
-    if (isPaymentSuccessful(validatedCallback)) {
+    const confirmedCode = Number.parseInt(confirmed.resultCode, 10);
+    if (confirmedCode === 0) {
       // SUCCESS
       await db
         .update(niscPaymentGatewayTransaction)
@@ -150,9 +172,7 @@ export async function handleNiscGatewayMpesaWebhook(c: Context) {
         clientIp
       );
     } else {
-      // FAILED or CANCELLED
-      const transactionStatus =
-        paymentStatus.resultCode === 1032 ? "CANCELLED" : "FAILED";
+      const transactionStatus = confirmedCode === 1032 ? "CANCELLED" : "FAILED";
 
       await db
         .update(niscPaymentGatewayTransaction)
@@ -169,8 +189,8 @@ export async function handleNiscGatewayMpesaWebhook(c: Context) {
         merchant,
         {
           status: transactionStatus,
-          resultCode: paymentStatus.resultCode,
-          resultDesc: paymentStatus.resultDesc,
+          resultCode: confirmedCode,
+          resultDesc: confirmed.resultDesc,
         },
         clientIp
       );
@@ -188,6 +208,50 @@ export async function handleNiscGatewayMpesaWebhook(c: Context) {
   }
 }
 
+async function confirmGatewayCheckout(
+  merchantId: string,
+  apiKeyId: string,
+  checkoutRequestId: string,
+): Promise<{ resultCode: string; resultDesc: string } | null> {
+  const apiKey = await db.query.niscPaymentGatewayApiKey.findFirst({
+    where: eq(niscPaymentGatewayApiKey.id, apiKeyId),
+    columns: { environment: true },
+  });
+  const environment =
+    apiKey?.environment === "live"
+      ? "PRODUCTION"
+      : apiKey?.environment === "test"
+        ? "SANDBOX"
+        : null;
+  if (!environment) return null;
+
+  const credentialRow = await db.query.niscPaymentGatewayMerchantCredentials.findFirst({
+    where: and(
+      eq(niscPaymentGatewayMerchantCredentials.merchantId, merchantId),
+      eq(niscPaymentGatewayMerchantCredentials.provider, "MPESA"),
+      eq(niscPaymentGatewayMerchantCredentials.environment, environment),
+      eq(niscPaymentGatewayMerchantCredentials.isActive, true),
+    ),
+  });
+  if (!credentialRow) return null;
+
+  let credentials: MpesaCredentials;
+  try {
+    credentials = decryptCredentials<MpesaCredentials>(
+      credentialRow.credentialsEncrypted,
+      credentialRow.encryptionVersion,
+    );
+  } catch {
+    return null;
+  }
+
+  try {
+    return await queryGatewayMpesaStkPush(credentials, environment, checkoutRequestId);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Deliver webhook to merchant's configured endpoint
  */
@@ -200,7 +264,8 @@ async function deliverWebhookToMerchant(
   const settings = merchant.settings as any;
   const webhookUrl = settings?.webhookUrl;
 
-  if (!webhookUrl) {
+  const webhookSecret = settings?.webhookSecret;
+  if (!webhookUrl || typeof webhookSecret !== "string" || webhookSecret.trim() === "") {
     await db
       .update(niscPaymentGatewayTransaction)
       .set({ webhookDeliveryStatus: "NOT_CONFIGURED" })
@@ -226,7 +291,6 @@ async function deliverWebhookToMerchant(
 
   try {
     // Sign webhook with merchant's webhook secret
-    const webhookSecret = settings?.webhookSecret;
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "User-Agent": "Nisc-Payment-Gateway/1.0",
@@ -234,14 +298,11 @@ async function deliverWebhookToMerchant(
       "X-Nisc-Gateway-Merchant": merchant.id,
     };
 
-    if (webhookSecret) {
-      const crypto = await import("node:crypto");
-      const signature = crypto
-        .createHmac("sha256", webhookSecret)
-        .update(JSON.stringify(webhookPayload))
-        .digest("hex");
-      headers["X-Nisc-Gateway-Signature"] = signature;
-    }
+    const crypto = await import("node:crypto");
+    headers["X-Nisc-Gateway-Signature"] = crypto
+      .createHmac("sha256", webhookSecret.trim())
+      .update(JSON.stringify(webhookPayload))
+      .digest("hex");
 
     // Make HTTP request to merchant's webhook URL
     const response = await fetch(webhookUrl, {

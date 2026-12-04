@@ -1,10 +1,10 @@
 import type { Context } from "./context";
 export type { Context } from "./context";
 export declare const t: import("@trpc/server").TRPCRootObject<Context, object, {
-    errorFormatter({ shape, error, ctx }: import("@trpc/server/unstable-core-do-not-import").ErrorFormatterOptions<Context>): {
+    errorFormatter({ shape, error, ctx }: import("@trpc/server/unstable-core-do-not-import").ErrorFormatterOptions<Context | undefined>): {
         message: string;
         data: {
-            stack: string;
+            stack: string | undefined;
             code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
             httpStatus: number;
             path?: string;
@@ -14,17 +14,45 @@ export declare const t: import("@trpc/server").TRPCRootObject<Context, object, {
 }, {
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }>;
 export declare const router: import("@trpc/server").TRPCRouterBuilder<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }>;
-export declare const publicProcedure: import("@trpc/server").TRPCProcedureBuilder<Context, object, {}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, import("@trpc/server").TRPCDefaultErrorShape>;
+export declare const publicProcedure: import("@trpc/server").TRPCProcedureBuilder<Context, object, {}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, {
+    message: string;
+    data: {
+        stack: string | undefined;
+        code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+        httpStatus: number;
+        path?: string;
+    };
+    code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+}>;
 export declare const protectedProcedure: import("@trpc/server").TRPCProcedureBuilder<Context, object, {
+    ipAddress: string | null | undefined;
     session: {
         user: import("./context").SessionUser;
         session: {
@@ -34,31 +62,40 @@ export declare const protectedProcedure: import("@trpc/server").TRPCProcedureBui
             userId: string;
             expiresAt: Date;
             token: string;
-            ipAddress?: string | null | undefined;
-            userAgent?: string | null | undefined;
+            ipAddress?: string | null | undefined | undefined;
+            userAgent?: string | null | undefined | undefined;
         };
     };
-    ipAddress: string;
-    userAgent: string;
+    userAgent: string | null;
     apiKey: {
         id: string;
         permissions: string[];
-    };
-    mfaRequired: boolean;
-    mfaVerified: boolean;
-    mfaSetupRequired: boolean;
-    reauthRequired: boolean;
-    createCaller: (ctx: Context) => unknown;
-    apiKeyError: string;
-    req: import("hono").HonoRequest<any, unknown>;
-    getCookie: (name: string) => string | undefined;
-    setCookie: (name: string, value: string, options?: import("./context").CookieOptions) => void;
+    } | undefined;
     db: import("drizzle-orm/node-postgres").NodePgDatabase<typeof import("@npanel/db/schema")> & {
         $client: import("pg").Pool;
     };
-    ip: string;
-}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, import("@trpc/server").TRPCDefaultErrorShape>;
+    reauthRequired: boolean | undefined;
+    mfaRequired: boolean | undefined;
+    mfaVerified: boolean | undefined;
+    req: import("hono").HonoRequest<any, unknown>;
+    getCookie: (name: string) => string | undefined;
+    setCookie: (name: string, value: string, options?: import("./context").CookieOptions) => void;
+    mfaSetupRequired: boolean | undefined;
+    createCaller: ((ctx: Context) => unknown) | undefined;
+    apiKeyError: string | null | undefined;
+    ip: string | null;
+}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, {
+    message: string;
+    data: {
+        stack: string | undefined;
+        code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+        httpStatus: number;
+        path?: string;
+    };
+    code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+}>;
 export declare const agencyStaffProcedure: import("@trpc/server").TRPCProcedureBuilder<Context, object, {
+    ipAddress: string | null | undefined;
     session: {
         user: import("./context").SessionUser;
         session: {
@@ -68,27 +105,35 @@ export declare const agencyStaffProcedure: import("@trpc/server").TRPCProcedureB
             userId: string;
             expiresAt: Date;
             token: string;
-            ipAddress?: string | null | undefined;
-            userAgent?: string | null | undefined;
+            ipAddress?: string | null | undefined | undefined;
+            userAgent?: string | null | undefined | undefined;
         };
     };
-    ipAddress: string;
-    userAgent: string;
+    userAgent: string | null;
     apiKey: {
         id: string;
         permissions: string[];
-    };
-    mfaRequired: boolean;
-    mfaVerified: boolean;
-    mfaSetupRequired: boolean;
-    reauthRequired: boolean;
-    createCaller: (ctx: Context) => unknown;
-    apiKeyError: string;
-    req: import("hono").HonoRequest<any, unknown>;
-    getCookie: (name: string) => string | undefined;
-    setCookie: (name: string, value: string, options?: import("./context").CookieOptions) => void;
+    } | undefined;
     db: import("drizzle-orm/node-postgres").NodePgDatabase<typeof import("@npanel/db/schema")> & {
         $client: import("pg").Pool;
     };
-    ip: string;
-}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, import("@trpc/server").TRPCDefaultErrorShape>;
+    reauthRequired: boolean | undefined;
+    mfaRequired: boolean | undefined;
+    mfaVerified: boolean | undefined;
+    req: import("hono").HonoRequest<any, unknown>;
+    getCookie: (name: string) => string | undefined;
+    setCookie: (name: string, value: string, options?: import("./context").CookieOptions) => void;
+    mfaSetupRequired: boolean | undefined;
+    createCaller: ((ctx: Context) => unknown) | undefined;
+    apiKeyError: string | null | undefined;
+    ip: string | null;
+}, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, import("@trpc/server").TRPCUnsetMarker, false, {
+    message: string;
+    data: {
+        stack: string | undefined;
+        code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+        httpStatus: number;
+        path?: string;
+    };
+    code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+}>;

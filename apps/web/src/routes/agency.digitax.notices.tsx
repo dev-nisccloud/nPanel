@@ -31,9 +31,7 @@ import { extractDigitaxArray, formatDigitaxDate } from "./agency.digitax/_compon
 export default function DigitaxNoticesPage() {
 	const [searchQuery, setSearchQuery] = React.useState("");
 
-	const { data: noticesData, isLoading, refetch, isFetching } = trpc.digitax.notices.getAll.useQuery({
-		page_size: 20,
-	});
+	const { data: noticesData, isLoading, refetch, isFetching } = trpc.digitax.notices.getAll.useQuery();
 
 	const notices = React.useMemo(() => extractDigitaxArray<Record<string, unknown>>(noticesData), [noticesData]);
 

@@ -261,6 +261,8 @@ function keywordPick(brief) {
         score: t.tags.filter((tag) => text.includes(tag.toLowerCase())).length,
     })).sort((a, b) => b.score - a.score);
     const [first, second, third] = scored;
+    if (!first)
+        return [];
     const results = [first.template];
     // Add 2nd if it has a meaningful score close to the first
     if (second && second.score > 0 && first.score - second.score <= 2) {

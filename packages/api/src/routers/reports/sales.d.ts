@@ -1,7 +1,16 @@
 export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getSalesReportOverview: import("@trpc/server").TRPCQueryProcedure<{
@@ -185,6 +194,7 @@ export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<
             invoiceStatusMix: {
                 DRAFT: number;
                 SENT: number;
+                UNPAID: number;
                 PARTIALLY_PAID: number;
                 PAID: number;
                 OVERDUE: number;
@@ -287,12 +297,23 @@ export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getRevenueTrends: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             from?: unknown;
             to?: unknown;
             limit?: number | undefined;
+            currency?: string | undefined;
         };
         output: {
             id: string;
@@ -311,12 +332,23 @@ export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getRevenueByService: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             from?: unknown;
             to?: unknown;
             limit?: number | undefined;
+            currency?: string | undefined;
         };
         output: {
             id: string;
@@ -329,12 +361,23 @@ export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getRevenueByCompany: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             from?: unknown;
             to?: unknown;
             limit?: number | undefined;
+            currency?: string | undefined;
         };
         output: {
             id: string;
@@ -348,6 +391,16 @@ export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     sync: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -357,5 +410,15 @@ export declare const salesReportsRouter: import("@trpc/server").TRPCBuiltRouter<
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

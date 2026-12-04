@@ -25,7 +25,7 @@ type AudioTransformProps = AudioNodeProps & {
   title: string;
 };
 
-const getDefaultModel = (models: Record<string, { default?: boolean }>) => {
+const getDefaultModel = <T extends { default?: boolean }>(models: Record<string, T>) => {
   const defaultModel = Object.entries(models).find(
     ([_, model]) => model.default
   );

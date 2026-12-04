@@ -906,7 +906,7 @@ export const openProviderDomainsRouter = router({
     .mutation(async ({ ctx, input }) => {
       await assertCanManageRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
       if (input.is_locked !== undefined) {
-        await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+        await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId }, "lock");
       }
       const wantsContactChange = Boolean(
         input.owner_handle || input.admin_handle || input.tech_handle || input.billing_handle,
@@ -1096,7 +1096,7 @@ export const openProviderDomainsRouter = router({
       domainId: z.number().min(1, 'Domain ID is required'),
     }))
     .query(async ({ ctx, input }) => {
-      await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+      await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId }, "view");
       try {
         const client = createOpenProviderClient();
         
@@ -1164,7 +1164,7 @@ export const openProviderDomainsRouter = router({
       auth_code_type: z.enum(['external', 'internal']).optional(),
     }))
     .mutation(async ({ ctx, input }) => {
-      await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId });
+      await assertCanTransferRegistrarDomain(ctx.session.user.id, { openProviderId: input.domainId }, "change");
       try {
         const client = createOpenProviderClient();
         

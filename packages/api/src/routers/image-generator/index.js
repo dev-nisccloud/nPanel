@@ -11,6 +11,7 @@ import { z } from "zod";
 import { generateImageSchema, startGenerationSchema, startGenerationResponseSchema, updateVariationAfterUploadSchema, getGenerationsSchema, deleteGenerationSchema, getGenerationsResponseSchema, imageGeneratorVariationSchema, imageGeneratorGenerationSchema, generationStatusSchema, variationStatusSchema, getGenerationByIdSchema, } from "./schemas";
 import { enqueueImageGeneration } from "../../lib/qstash/image-generator";
 import { getAiImageGeneratorCreditsForTeam } from "../../lib/image-generator-credits";
+import { oneRelation } from "@npanel/db/one-relation";
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 async function isTeamMemberUser(teamId, userId) {
@@ -20,6 +21,21 @@ async function isTeamMemberUser(teamId, userId) {
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
     return Boolean(membership);
+}
+async function ensureImageGeneratorTeamAccess(teamId, userId, role, access) {
+    if (isAgencyUserRole(role))
+        return;
+    if (!(await isTeamMemberUser(teamId, userId))) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "You do not have access to this team." });
+    }
+    const { assertTeamPermission } = await import("../../lib/team-permissions/assert");
+    await assertTeamPermission({
+        teamId,
+        userId,
+        userRole: role,
+        key: "gen_ai.image_generator",
+        access,
+    });
 }
 const replicate = new Replicate({
     auth: process.env.REPLICATE_API_TOKEN,
@@ -199,13 +215,7 @@ export const imageGeneratorRouter = router({
                     message: "Team is required for customer image generation.",
                 });
             }
-            const hasMembership = await isTeamMemberUser(input.teamId, userId);
-            if (!hasMembership) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "You do not have access to this team.",
-                });
-            }
+            await ensureImageGeneratorTeamAccess(input.teamId, userId, userRole, "write");
             const creditsResult = await getAiImageGeneratorCreditsForTeam(input.teamId);
             if (!creditsResult) {
                 throw new TRPCError({
@@ -506,7 +516,7 @@ export const imageGeneratorRouter = router({
             throw new TRPCError({ code: "NOT_FOUND", message: "Variation not found" });
         }
         if (!isAgencySuperAdminRole(userRole) &&
-            variation.imageGeneratorGeneration.userId !== userId) {
+            oneRelation(variation.imageGeneratorGeneration).userId !== userId) {
             throw new TRPCError({ code: "FORBIDDEN", message: "Only the generation owner can modify it" });
         }
         await db
@@ -534,16 +544,8 @@ export const imageGeneratorRouter = router({
         }
         let whereCond;
         if (input.teamId) {
-            if (!isAgencyUserRole(userRole) && !(await isTeamMemberUser(input.teamId, userId))) {
-                return {
-                    data: [],
-                    pagination: {
-                        page: input.page,
-                        limit: input.limit,
-                        total: 0,
-                        totalPages: 0,
-                    },
-                };
+            if (!isAgencyUserRole(userRole)) {
+                await ensureImageGeneratorTeamAccess(input.teamId, userId, userRole, "read");
             }
             whereCond = eq(imageGeneratorGeneration.teamId, input.teamId);
         }

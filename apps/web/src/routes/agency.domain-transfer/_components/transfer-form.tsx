@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -102,7 +102,7 @@ export function TransferForm({
   const createCheckoutRequest = trpc.domainTransfer.createCheckoutRequest.useMutation();
 
   const form = useForm<TransferFormValues>({
-    resolver: zodResolver(transferFormSchema),
+    resolver: zodFormResolver(transferFormSchema),
     defaultValues: {
       authCode: "",
     },

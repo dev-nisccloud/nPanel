@@ -1,7 +1,16 @@
 export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -15,6 +24,36 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             sessionId: `${string}-${string}-${string}-${string}-${string}`;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    linkOrganization: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            designId: string;
+            teamId: string;
+        };
+        output: {
+            ok: true;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -38,6 +77,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             nextPage: number | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -46,9 +95,9 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             name: string;
-            status: string;
             createdAt: Date;
             updatedAt: Date;
+            status: string;
             userId: string;
             teamId: string | null;
             metadata: unknown;
@@ -78,11 +127,11 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
                 designId: string;
                 messages: {
                     id: string;
-                    role: string;
                     createdAt: Date;
+                    role: string;
                     metadata: unknown;
-                    sessionId: string;
                     content: string;
+                    sessionId: string;
                 }[];
             } | null;
             versions: {
@@ -99,6 +148,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateMeta: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -112,6 +171,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -124,6 +193,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     duplicate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -134,9 +213,9 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: {
                 id: string;
                 name: string;
-                status: string;
                 createdAt: Date;
                 updatedAt: Date;
+                status: string;
                 userId: string;
                 teamId: string | null;
                 metadata: unknown;
@@ -160,6 +239,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     saveHtmlContent: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -199,6 +288,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             version: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     saveHtml: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -216,6 +315,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             warnings: string[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     exportHtml: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -228,6 +337,16 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             preheader: string | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     restoreVersion: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -238,5 +357,15 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

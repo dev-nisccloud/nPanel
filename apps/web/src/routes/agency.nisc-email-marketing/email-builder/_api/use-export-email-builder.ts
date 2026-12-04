@@ -1,3 +1,4 @@
+import * as React from "react";
 import { trpc } from "@/utils/trpc";
 import { toast } from "sonner";
 import { captureEvent } from "@/lib/posthog";
@@ -13,22 +14,19 @@ import { captureEvent } from "@/lib/posthog";
  * No background jobs, no QStash, no operations tracking.
  */
 export function useExportEmailBuilder() {
-    const getDesignHtml = trpc.emailBuilder.getDesignHtml.useQuery(
-        { designId: "" },
-        { enabled: false } // Manual trigger only
-    );
+    const utils = trpc.useUtils();
+    const [isExporting, setIsExporting] = React.useState(false);
 
     const exportDesign = async (designId: string, fileName?: string) => {
+        setIsExporting(true);
         try {
-            const result = await getDesignHtml.refetch({ 
-                designId,
-            });
+            const result = await utils.emailBuilder.getDesignHtml.fetch({ designId });
 
-            if (!result.data?.data?.html) {
+            if (!result.data?.html) {
                 throw new Error("No HTML content to export");
             }
 
-            const { html, name } = result.data.data;
+            const { html, name } = result.data;
             const blob = new Blob([html], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -47,11 +45,13 @@ export function useExportEmailBuilder() {
             toast.error("Failed to export", {
                 description: error instanceof Error ? error.message : "Please try again",
             });
+        } finally {
+            setIsExporting(false);
         }
     };
 
     return {
         exportDesign,
-        isExporting: getDesignHtml.isFetching,
+        isExporting,
     };
 }

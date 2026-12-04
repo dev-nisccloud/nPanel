@@ -29,20 +29,22 @@ export function LayoutControls(props: LayoutControlsProps) {
   const setThemePreset = usePreferencesStore((s) => s.setThemePreset);
 
   const handleValueChange = (key: string, value: unknown) => {
-    if (key === "theme_mode") {
+    if (typeof value !== "string") return;
+    if (key === "theme_mode" && (value === "light" || value === "dark")) {
       updateThemeMode(value);
-      setThemeMode(value as ThemeMode);
+      setThemeMode(value);
     }
 
     if (key === "theme_preset") {
       updateThemePreset(value);
-      setThemePreset(value as ThemePreset);
+      const preset = THEME_PRESET_OPTIONS.find((option) => option.value === value);
+      if (preset) setThemePreset(preset.value);
     }
 
-    if (key === "content_layout") {
+    if (key === "content_layout" && (value === "full-width" || value === "centered")) {
       updateContentLayout(value);
     }
-    setClientCookie(key, String(value));
+    setClientCookie(key, value);
   };
 
   return (

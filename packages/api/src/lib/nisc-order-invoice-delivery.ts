@@ -44,7 +44,7 @@ export type NiscOrderInvoiceDeliveryResult =
 	  }
 	| { ok: false; skipped: false; reason: string };
 
-function formatInvoiceEmailDate(value: Date | null | undefined): string {
+function formatInvoiceEmailDate(value: Date | string | null | undefined): string {
 	if (!value) return "N/A";
 	return formatInvoiceDate(value) || "N/A";
 }

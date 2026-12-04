@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { router, protectedProcedure, publicProcedure } from '../../trpc';
+// Every procedure in this file is Nisc HQ staff only (see agencyStaffProcedure in trpc.ts).
+import { router, agencyStaffProcedure as protectedProcedure, publicProcedure } from '../../trpc';
 import { submitContactEmailVerification } from '../../lib/openprovider-contact-verification';
 import { createOpenProviderClient, OpenProviderApiError } from '../../lib/openprovider-client';
+import { assertAgencySuperAdmin } from '../../lib/domain-transfer-access';
 // Validation schemas
 const CustomerRequestSchema = z.object({
     name: z.object({
@@ -87,7 +89,8 @@ export const openProviderCustomersRouter = router({
      */
     create: protectedProcedure
         .input(CustomerRequestSchema)
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertAgencySuperAdmin(ctx.session.user.id);
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -239,7 +242,8 @@ export const openProviderCustomersRouter = router({
      */
     update: protectedProcedure
         .input(CustomerUpdateRequestSchema)
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertAgencySuperAdmin(ctx.session.user.id);
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials
@@ -646,7 +650,8 @@ export const openProviderCustomersRouter = router({
      */
     startEmailVerification: protectedProcedure
         .input(EmailVerificationStartSchema)
-        .mutation(async ({ input }) => {
+        .mutation(async ({ ctx, input }) => {
+        await assertAgencySuperAdmin(ctx.session.user.id);
         try {
             const client = createOpenProviderClient();
             // Try to authenticate with environment credentials

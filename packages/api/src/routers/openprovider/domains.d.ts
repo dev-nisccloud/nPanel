@@ -1,7 +1,16 @@
 export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -23,6 +32,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
         };
         output: any;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Register a new domain
@@ -70,6 +89,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Transfer a domain from another registrar
@@ -108,6 +137,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Search domains in your account
@@ -159,6 +198,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * List all domains (Domains Portfolio)
@@ -177,7 +226,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             data: {
                 id: string;
                 domain: string;
-                status: "ACTIVE" | "PENDING" | "EXPIRED" | "SUSPENDED" | "TRANSFERRING";
+                status: "ACTIVE" | "PENDING" | "SUSPENDED" | "EXPIRED" | "TRANSFERRING";
                 registrationDate: string;
                 expiryDate: string;
                 clientName: any;
@@ -228,6 +277,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update domain attributes
@@ -267,6 +326,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Renew a domain
@@ -291,6 +360,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get domain auth code
@@ -310,6 +389,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Reset domain auth code
@@ -330,6 +419,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Delete a domain
@@ -353,6 +452,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Restore a domain
@@ -373,6 +482,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get domain pricing
@@ -383,7 +502,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
                 name: string;
                 extension: string;
             };
-            operation: "create" | "renew" | "transfer" | "restore";
+            operation: "transfer" | "create" | "renew" | "restore";
             period?: number | undefined;
             additional_data?: {
                 idn_script?: string | undefined;
@@ -421,11 +540,21 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             meta: {
                 priced_at: string;
                 domain: string;
-                operation: "create" | "renew" | "transfer" | "restore";
+                operation: "transfer" | "create" | "renew" | "restore";
                 period: number;
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get additional data requirements for a TLD
@@ -450,6 +579,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get additional customer data requirements for a TLD
@@ -476,6 +615,16 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public ICANN FOA transfer confirmation callback (branded confirmation page).
@@ -493,5 +642,100 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Live owner, admin, technical, and billing handles for a domain.
+     */
+    getHandles: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            domainId: number;
+        };
+        output: {
+            owner: string;
+            admin: string;
+            tech: string;
+            billing: string;
+            support: {
+                owner: boolean;
+                admin: boolean;
+                tech: boolean;
+                billing: boolean;
+            };
+            tradeAvailable: boolean | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Agency: update a contact handle, or replace the owner (create handle + update/trade).
+     */
+    updateContact: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            domainId: number;
+            domain: string;
+            intent: "replace" | "update";
+            contact: {
+                first_name: string;
+                last_name: string;
+                email: string;
+                phone: string;
+                street: string;
+                city: string;
+                zipcode: string;
+                country: string;
+                company_name?: string | undefined;
+                fax?: string | undefined;
+                number?: string | undefined;
+                state?: string | undefined;
+            };
+            applyToAll?: boolean | undefined;
+            role?: "owner" | "admin" | "billing" | "tech" | undefined;
+            teamSlug?: string | undefined;
+        };
+        output: {
+            success: boolean;
+            method: "replace";
+            handle: string;
+            usedTrade: boolean;
+            emailVerificationStarted: boolean;
+            split: boolean;
+        } | {
+            success: boolean;
+            method: "update";
+            handle: string;
+            emailVerificationStarted: boolean;
+            split: boolean;
+            usedTrade: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

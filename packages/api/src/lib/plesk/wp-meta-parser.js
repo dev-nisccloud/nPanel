@@ -134,6 +134,49 @@ export function extractTaskFromResponse(data) {
             : undefined,
     };
 }
+function positiveInstallationId(value) {
+    const scalar = readMetaScalar(value);
+    const raw = typeof value === "number" || typeof value === "string" ? value : scalar;
+    const id = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isInteger(id) || id <= 0)
+        return null;
+    return id;
+}
+/** WordPress site ids named on a WP Toolkit background task. Unrelated numbers are ignored. */
+export function installationIdsFromWpTask(data) {
+    const ids = new Set();
+    const visit = (node, depth) => {
+        if (depth > 6 || !node || typeof node !== "object")
+            return;
+        if (Array.isArray(node)) {
+            for (const item of node)
+                visit(item, depth + 1);
+            return;
+        }
+        const rec = node;
+        for (const key of ["installationId", "installation_id"]) {
+            const id = positiveInstallationId(rec[key]);
+            if (id)
+                ids.add(id);
+        }
+        for (const key of ["installationIds", "installationsIds"]) {
+            const list = rec[key];
+            if (!Array.isArray(list))
+                continue;
+            for (const item of list) {
+                const id = positiveInstallationId(item);
+                if (id)
+                    ids.add(id);
+            }
+        }
+        for (const value of Object.values(rec)) {
+            if (value && typeof value === "object")
+                visit(value, depth + 1);
+        }
+    };
+    visit(data, 0);
+    return [...ids];
+}
 const WP_TASK_PATH_REGEX = /^\/v1\/background-tasks\/[a-zA-Z0-9._-]+\/\d+$/;
 /** Normalize Plesk task URLs to `/v1/background-tasks/{code}/{id}` for REST requests. */
 export function normalizeWpToolkitTaskUrl(taskUrl) {

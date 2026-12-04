@@ -1,7 +1,16 @@
 export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -15,7 +24,7 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
             email: string;
             emailVerified: boolean;
             image: string | null;
-            role: "CUSTOMER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | "AGENCY_USER";
+            role: "CUSTOMER" | "AGENCY_USER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             lastLoginAt: Date | null;
             createdAt: Date;
@@ -29,9 +38,43 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
                 state: string | null;
                 country: string | null;
                 postalCode: string | null;
+                customerGuideCompletedAt: Date | null;
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Remember that this user finished or dismissed the customer dashboard tour.
+     * Stored on the user profile, not on a team.
+     */
+    setCustomerGuideCompleted: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            completed: boolean;
+        };
+        output: {
+            success: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update user profile information
@@ -53,6 +96,16 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
             message?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get all active sessions for current user
@@ -70,6 +123,16 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
             isCurrent: boolean;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Revoke a specific session
@@ -83,6 +146,16 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
             message?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Revoke all sessions for the current user, including the current session.
@@ -95,6 +168,16 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
             message?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get user information by ID with optional field selection
@@ -103,10 +186,20 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
     getUserById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             userId: string;
-            fields?: ("id" | "name" | "email" | "emailVerified" | "role" | "status" | "lastLoginAt" | "image" | "createdAt" | "updatedAt" | "profile")[] | undefined;
+            fields?: ("id" | "name" | "createdAt" | "updatedAt" | "email" | "emailVerified" | "role" | "status" | "lastLoginAt" | "image" | "profile")[] | undefined;
         };
         output: Record<string, unknown>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get multiple users by IDs in a single request (batched)
@@ -115,10 +208,20 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
     getUsersByIds: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             userIds: string[];
-            fields?: ("id" | "name" | "email" | "emailVerified" | "role" | "status" | "lastLoginAt" | "image" | "createdAt" | "updatedAt" | "profile")[] | undefined;
+            fields?: ("id" | "name" | "createdAt" | "updatedAt" | "email" | "emailVerified" | "role" | "status" | "lastLoginAt" | "image" | "profile")[] | undefined;
         };
         output: Record<string, any>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Agency: list customer users with profile completeness for domain registrant selection.
@@ -143,5 +246,39 @@ export declare const userProfileRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Agency: organizations a customer belongs to, so checkout can link the order to that team.
+     */
+    listTeamsForCustomer: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            userId: string;
+        };
+        output: {
+            id: string;
+            name: string;
+            slug: string;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

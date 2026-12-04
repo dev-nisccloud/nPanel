@@ -18,7 +18,7 @@ export declare function pickPipelineOwner(database: Database, pipelineId: string
 export declare function findNpanelTeamForEmail(database: Database, email: string): Promise<{
     userId: string;
     teamId: string;
-}>;
+} | null>;
 /** Won or Lost for a stage name; null for open stages. */
 export declare function closeStateForStage(name: string | null | undefined): {
     isWon: boolean;

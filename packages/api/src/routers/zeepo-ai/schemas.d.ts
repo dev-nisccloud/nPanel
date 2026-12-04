@@ -32,9 +32,9 @@ export declare const updateSessionTitleSchema: z.ZodObject<{
 export declare const messageFeedbackSchema: z.ZodObject<{
     messageId: z.ZodString;
     feedback: z.ZodEnum<{
+        clear: "clear";
         like: "like";
         dislike: "dislike";
-        clear: "clear";
     }>;
 }, z.core.$strip>;
 export declare const registerAttachmentSchema: z.ZodObject<{
@@ -66,22 +66,22 @@ export declare const listUsageActivitySchema: z.ZodObject<{
     limit: z.ZodDefault<z.ZodNumber>;
     provider: z.ZodDefault<z.ZodEnum<{
         google: "google";
-        anthropic: "anthropic";
         all: "all";
+        anthropic: "anthropic";
     }>>;
     eventType: z.ZodDefault<z.ZodEnum<{
         generation: "generation";
-        other: "other";
         all: "all";
+        other: "other";
         chat_turn: "chat_turn";
         image_edit: "image_edit";
     }>>;
     status: z.ZodDefault<z.ZodEnum<{
         failed: "failed";
         succeeded: "succeeded";
-        partial: "partial";
-        all: "all";
         cancelled: "cancelled";
+        all: "all";
+        partial: "partial";
     }>>;
     teamId: z.ZodOptional<z.ZodString>;
     groupBy: z.ZodDefault<z.ZodEnum<{
@@ -90,8 +90,8 @@ export declare const listUsageActivitySchema: z.ZodObject<{
     }>>;
     surface: z.ZodDefault<z.ZodEnum<{
         all: "all";
-        support_fab: "support_fab";
         zeepo_ai: "zeepo_ai";
+        support_fab: "support_fab";
     }>>;
 }, z.core.$strip>;
 export declare const getBalanceSchema: z.ZodObject<{

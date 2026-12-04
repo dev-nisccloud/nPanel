@@ -72,6 +72,15 @@ import { DownloadNiscEmReportButton } from "./agency.nisc-email-marketing/campai
 import { useNiscEmailMarketingRoute } from "@/components/nisc-email-marketing/nisc-email-marketing-route-context";
 import { TeamProductUpgradeButton } from "@/routes/agency.subscriptions/_components/subscription-upgrade-button";
 
+function eventTime(value: unknown): Date {
+	if (value instanceof Date) return value;
+	if (typeof value === "string" || typeof value === "number") {
+		const date = new Date(value);
+		if (!Number.isNaN(date.getTime())) return date;
+	}
+	return new Date();
+}
+
 function getEventTypeLabel(type: string): string {
 	const labels: Record<string, string> = {
 		email_delivered: "Delivered",
@@ -179,7 +188,7 @@ function CardEmptyState({
 	description,
 	className,
 }: {
-	icon: React.ElementType;
+	icon: React.ComponentType<{ className?: string }>;
 	title: string;
 	description: string;
 	className?: string;
@@ -239,7 +248,13 @@ export default function CampaignDetailPage() {
 		[eventType, debouncedSearch, eventsPageSize],
 	);
 	type EventsCacheEntry = {
-		events: NonNullable<ReturnType<typeof trpc.niscEmailMarketing.emailEvents.list.useQuery>["data"]>["events"];
+		events: Array<{
+			id: string;
+			type: string;
+			eventCreatedAt?: string | Date;
+			recipientEmail?: string | null;
+			link?: string | null;
+		}>;
 		total: number;
 	};
 	const [eventsPageCache, setEventsPageCache] = React.useState<Record<string, Record<number, EventsCacheEntry>>>({});
@@ -1009,7 +1024,7 @@ export default function CampaignDetailPage() {
 																	);
 																})()}
 																<span className="text-muted-foreground tabular-nums shrink-0">
-																	{format(new Date(ev.eventCreatedAt), "MMM d, h:mm a")}
+																	{format(eventTime(ev.eventCreatedAt), "MMM d, h:mm a")}
 																</span>
 															</div>
 															<p className="text-xs text-muted-foreground mt-0.5 truncate">

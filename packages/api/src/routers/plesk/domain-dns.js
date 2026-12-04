@@ -3,6 +3,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
 /**
  * Build XML to get DNS records for a given site (webspace) ID.
  */
@@ -22,8 +23,15 @@ export const domainDnsRouter = router({
     // Get DNS records for a site
     getBySiteId: protectedProcedure
         .input(z.object({ siteId: z.number() }))
-        .query(async ({ input }) => {
+        .query(async ({ input, ctx }) => {
         const { siteId } = input;
+        await assertCanAccessPleskSite({
+            siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.dns",
+            access: "read",
+        });
         try {
             // Check if required environment variables are set
             if (!process.env.PLESK_XML_ENDPOINT) {

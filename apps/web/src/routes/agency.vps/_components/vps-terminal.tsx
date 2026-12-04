@@ -90,7 +90,7 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
   const utils = trpc.useUtils();
   const deviceId = deviceData.deviceId || deviceData.id;
 
-  const powerStatusQuery = trpc.hivelocity.getDevicePowerStatus.useQuery(
+  const powerStatusQuery = trpc.vps.getDevicePowerStatus.useQuery(
     { deviceId, ...teamTrpc },
     {
       initialData: { success: true, data: { powerStatus: deviceData.powerStatus, pendingAction: null } },
@@ -105,11 +105,11 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
   const isInstanceOff = cachedPowerStatus !== "ON";
   const isPowerTransitioning = Boolean(cachedPendingAction);
 
-  const { mutateAsync: getWsTicket } = trpc.hivelocity.getWsTicket.useMutation();
+  const { mutateAsync: getWsTicket } = trpc.vps.getWsTicket.useMutation();
 
   const ensurePoweredOn = React.useCallback(async (): Promise<boolean> => {
     try {
-      const res = await utils.hivelocity.getDevicePowerStatus.fetch({ deviceId, ...teamTrpc });
+      const res = await utils.vps.getDevicePowerStatus.fetch({ deviceId, ...teamTrpc });
       const data = res?.data as { powerStatus?: unknown; pendingAction?: unknown; status?: unknown } | undefined;
       const pendingAction = data?.pendingAction;
       const powerStatus = resolvePowerStatus(data?.powerStatus ?? data?.status ?? deviceData.powerStatus);
@@ -129,7 +129,7 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
       toast.error("Could not verify instance power status. Please try again.");
       return false;
     }
-  }, [deviceData.powerStatus, deviceId, teamTrpc, utils.hivelocity.getDevicePowerStatus]);
+  }, [deviceData.powerStatus, deviceId, teamTrpc, utils.vps.getDevicePowerStatus]);
 
   const connect = async (usePassword?: string) => {
     if (connState === "connected" || connState === "connecting") return;

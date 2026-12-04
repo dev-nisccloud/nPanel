@@ -5,7 +5,16 @@ export { AI_DOMAIN_SUGGESTION_COUNT };
 export declare const aiDomainSearchRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     generateNameIdeas: import("@trpc/server").TRPCMutationProcedure<{
@@ -21,7 +30,7 @@ export declare const aiDomainSearchRouter: import("@trpc/server").TRPCBuiltRoute
                     tld: string;
                     domain: string;
                     available: boolean;
-                    status: "unknown" | "available" | "taken" | "reserved";
+                    status: "unknown" | "reserved" | "available" | "taken";
                     via: "error" | "kenic" | "openprovider";
                     price?: {
                         amount: number;
@@ -33,5 +42,15 @@ export declare const aiDomainSearchRouter: import("@trpc/server").TRPCBuiltRoute
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

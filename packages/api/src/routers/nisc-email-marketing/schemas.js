@@ -1,5 +1,4 @@
 import { z } from "zod";
-const optStr = () => z.string().optional();
 const optStrNullable = () => z.string().optional().nullable();
 const optJson = () => z.unknown().optional().nullable();
 export const niscEmailDomainStatusSchema = z.enum([
@@ -32,7 +31,7 @@ export const niscEmailDomainSendTestEmailInputSchema = z.object({
 export const niscEmailDomainListFiltersSchema = z.object({
     teamId: optStrNullable(),
     status: niscEmailDomainStatusSchema.optional(),
-    search: optStrNullable().default(undefined),
+    search: optStrNullable(),
     limit: z.number().int().min(1).max(100).optional().default(50),
     offset: z.number().int().min(0).optional().default(0),
 });

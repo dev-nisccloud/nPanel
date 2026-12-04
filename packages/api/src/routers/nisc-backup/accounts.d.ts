@@ -1,8 +1,17 @@
-import { NiscBackupAccount, NiscBackupListResponse, Tag } from "../../types/nisc-backup";
+import { type NiscBackupAccount, type NiscBackupListResponse, type Tag } from "../../types/nisc-backup";
 export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
@@ -15,6 +24,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: NiscBackupListResponse<NiscBackupAccount>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -22,6 +41,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: NiscBackupAccount;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     manage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -34,6 +63,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listTags: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -45,6 +84,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: NiscBackupListResponse<Tag>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     manageTag: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -55,6 +104,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listAssignable: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -62,6 +121,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     reassign: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -70,6 +139,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     reassignMulti: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -78,6 +157,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createOnDemand: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -85,6 +174,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     manageExcludeList: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -94,6 +193,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getExcludeList: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -101,6 +210,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listPackages: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -112,6 +231,16 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteSnapshots: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -121,5 +250,15 @@ export declare const niscBackupAccountsRouter: import("@trpc/server").TRPCBuiltR
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

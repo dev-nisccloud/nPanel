@@ -267,6 +267,115 @@ export declare const teamMember: import("drizzle-orm/pg-core").PgTableWithColumn
     };
     dialect: "pg";
 }>;
+export declare const teamMemberPermission: import("drizzle-orm/pg-core").PgTableWithColumns<{
+    name: "team_member_permission";
+    schema: undefined;
+    columns: {
+        id: import("drizzle-orm/pg-core").PgColumn<{
+            name: "id";
+            tableName: "team_member_permission";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        teamMemberId: import("drizzle-orm/pg-core").PgColumn<{
+            name: "team_member_id";
+            tableName: "team_member_permission";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        permissionKey: import("drizzle-orm/pg-core").PgColumn<{
+            name: "permission_key";
+            tableName: "team_member_permission";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        access: import("drizzle-orm/pg-core").PgColumn<{
+            name: "access";
+            tableName: "team_member_permission";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        createdAt: import("drizzle-orm/pg-core").PgColumn<{
+            name: "created_at";
+            tableName: "team_member_permission";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updatedAt: import("drizzle-orm/pg-core").PgColumn<{
+            name: "updated_at";
+            tableName: "team_member_permission";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
 export declare const teamInvite: import("drizzle-orm/pg-core").PgTableWithColumns<{
     name: "team_invite";
     schema: undefined;
@@ -908,6 +1017,10 @@ export declare const teamRelations: import("drizzle-orm").Relations<"team", {
 export declare const teamMemberRelations: import("drizzle-orm").Relations<"team_member", {
     team: import("drizzle-orm").One<"team", true>;
     user: import("drizzle-orm").One<"user", true>;
+    permissions: import("drizzle-orm").Many<"team_member_permission">;
+}>;
+export declare const teamMemberPermissionRelations: import("drizzle-orm").Relations<"team_member_permission", {
+    member: import("drizzle-orm").One<"team_member", true>;
 }>;
 export declare const teamInviteRelations: import("drizzle-orm").Relations<"team_invite", {
     team: import("drizzle-orm").One<"team", true>;

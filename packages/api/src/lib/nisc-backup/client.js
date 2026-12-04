@@ -125,7 +125,6 @@ async function executeNiscBackupRequest(functionName, params, sessionId, apiUrl)
         body: JSON.stringify(body),
         dispatcher: niscBackupAgent,
         signal: AbortSignal.timeout(60000),
-        maxRedirections: 0,
     });
     const responseText = await response.body.text();
     return {
@@ -195,7 +194,6 @@ export async function fetchNiscBackupDownloadArchive(downloadId) {
                 headers: { Cookie: `PLESKSESSID=${sessionId}` },
                 dispatcher: niscBackupAgent,
                 signal: AbortSignal.timeout(600000),
-                maxRedirections: 0,
             });
         };
         let sessionId = await getPleskSession();

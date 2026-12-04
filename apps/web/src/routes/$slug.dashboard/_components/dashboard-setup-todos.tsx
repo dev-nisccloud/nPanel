@@ -27,7 +27,7 @@ interface StepConfig {
 	id: SetupStepId;
 	title: string;
 	description: string;
-	icon: React.ElementType;
+	icon: React.ComponentType<{ className?: string }>;
 	ctaText: string;
 	href?: string;
 	onAction?: () => void;

@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
 import { MpesaPaymentFields } from "./MpesaPaymentFields.tsx";
 import {
   MpesaPayButton,
@@ -85,6 +86,9 @@ export function StorefrontPaymentDialog({
     "form",
   );
   const [paymentError, setPaymentError] = React.useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = React.useState(0);
+  const captchaRequired = Boolean(TURNSTILE_SITE_KEY);
   const [isPolling, setIsPolling] = React.useState(false);
   const [termsAccepted, setTermsAccepted] = React.useState(false);
   const [termsError, setTermsError] = React.useState(false);
@@ -274,6 +278,10 @@ export function StorefrontPaymentDialog({
       return;
     }
     setPhoneError("");
+    if (captchaRequired && !captchaToken) {
+      setPaymentError("Please complete the security check.");
+      return;
+    }
 
     try {
       const res = await initiateStorefrontStkPush({
@@ -281,6 +289,7 @@ export function StorefrontPaymentDialog({
         phone: formatMpesaPhone(trimmed),
         cart,
         quoteToken,
+        ...(captchaToken ? { captchaToken } : {}),
       });
       toast.message(res.message ?? "Check your phone for the M-Pesa prompt.");
       trackEvent("payment_initiated", { method: "mpesa" });
@@ -289,6 +298,8 @@ export function StorefrontPaymentDialog({
       const msg = err instanceof Error ? err.message : "Failed to initiate payment.";
       setPaymentError(msg);
       toast.error(msg);
+      setCaptchaToken(null);
+      setCaptchaResetKey((key) => key + 1);
       trackEvent("checkout_failure", { method: "mpesa", stage: "initiation" });
     }
   };
@@ -302,6 +313,11 @@ export function StorefrontPaymentDialog({
       return;
     }
 
+    if (captchaRequired && !captchaToken) {
+      setPaymentError("Please complete the security check.");
+      return;
+    }
+
     setPhase("redirecting");
     try {
       const initialized = await initiateStorefrontPaystackCheckout({
@@ -309,6 +325,7 @@ export function StorefrontPaymentDialog({
         cart,
         quoteToken,
         email,
+        ...(captchaToken ? { captchaToken } : {}),
       });
       const { default: PaystackPop } = await import("@paystack/inline-js");
       const popup = new PaystackPop();
@@ -349,6 +366,8 @@ export function StorefrontPaymentDialog({
         error instanceof Error ? error.message : "Could not start secure card checkout.";
       setPaymentError(message);
       toast.error(message);
+      setCaptchaToken(null);
+      setCaptchaResetKey((key) => key + 1);
     }
   };
 
@@ -439,6 +458,8 @@ export function StorefrontPaymentDialog({
             )}
           </div>
 
+          <Turnstile onToken={setCaptchaToken} resetKey={captchaResetKey} className="mb-4" />
+
           <PaymentMethodAccordion value={paymentMethod} onValueChange={setPaymentMethod}>
             {currency === "KES" && (
             <PaymentMethodOption
@@ -517,7 +538,11 @@ export function StorefrontPaymentDialog({
                       accountRefHelperText={`Reference (${accountReference.length}/12)`}
                     />
                     <div className="flex justify-end pt-1">
-                      <MpesaPayButton onClick={handlePay} className="min-h-11 w-full sm:w-auto sm:min-w-[180px]">
+                      <MpesaPayButton
+                        onClick={handlePay}
+                        disabled={captchaRequired && !captchaToken}
+                        className="min-h-11 w-full sm:w-auto sm:min-w-[180px]"
+                      >
                         Pay {formatMoney(totalAmount, currency)} with M-Pesa
                       </MpesaPayButton>
                     </div>
@@ -562,6 +587,7 @@ export function StorefrontPaymentDialog({
                       <div className="flex justify-end">
                         <Button
                           onClick={() => void handlePaystackPay()}
+                          disabled={captchaRequired && !captchaToken}
                           className="min-h-11 w-full sm:w-auto sm:min-w-[180px]"
                         >
                           Pay {formatMoney(totalAmount, currency)}

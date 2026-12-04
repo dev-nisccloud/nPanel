@@ -41,7 +41,7 @@ export default function VerifyContactPage() {
   const [pageState, setPageState] = useState<PageState>("prompt");
   const [resultMessage, setResultMessage] = useState("");
 
-  const verifyMutation = trpc.openProvider.customers.completeContactEmailVerification.useMutation({
+  const verifyMutation = trpc.registrar.customers.completeContactEmailVerification.useMutation({
     onSuccess: (data) => {
       if (data.status === "Ok") {
         setPageState("verified");

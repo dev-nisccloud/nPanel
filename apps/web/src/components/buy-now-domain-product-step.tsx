@@ -35,9 +35,21 @@ const formatPrice = (price?: number, currency?: string) => {
   return `${symbol} ${n}`;
 };
 
+type AddonPlan = { id: string; name: string; price: string | null; currency: string };
+
+function firstAddonPlan(plans: unknown[]): AddonPlan | null {
+  const plan = plans[0];
+  if (!plan || typeof plan !== "object") return null;
+  if (!("id" in plan) || typeof plan.id !== "string") return null;
+  if (!("name" in plan) || typeof plan.name !== "string") return null;
+  const price = "price" in plan && (typeof plan.price === "string" || plan.price === null) ? plan.price : null;
+  const currency = "currency" in plan && typeof plan.currency === "string" ? plan.currency : "KES";
+  return { id: plan.id, name: plan.name, price, currency };
+}
+
 type AddOnProduct = {
   product: { id: string; name: string };
-  plans: Array<{ id: string; name: string; price: string | null; currency: string }>;
+  plans: unknown[];
 };
 
 export type BuyNowDomainProductStepProps = {
@@ -149,7 +161,7 @@ export function BuyNowDomainProductStep({
           <div className="space-y-2 pr-3">
             <p className="text-sm font-medium text-foreground">Optional add-ons</p>
             {addOnsData.map(({ product, plans: addonPlans }) => {
-              const plan = addonPlans[0];
+              const plan = firstAddonPlan(addonPlans);
               const price = plan ? parseFloat(plan.price ?? "0") : 0;
               const currency = plan?.currency ?? "KES";
               const isSelected = selectedAddOns.some((a) => a.productId === product.id);

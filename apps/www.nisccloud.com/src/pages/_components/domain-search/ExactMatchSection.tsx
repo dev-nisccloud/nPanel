@@ -122,7 +122,7 @@ export function ExactMatchSection({
       data?: {
         results: Array<{ domain: string; status: string; reason?: string; price?: DomainSearchResult["price"] }>;
       };
-    }>("openProvider.domains.checkAvailability", {
+    }>("registrar.domains.checkAvailability", {
       name: nameForOpenProvider(parsed.name),
       extensions: [parsed.tld],
       with_price: true,

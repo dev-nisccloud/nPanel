@@ -1,6 +1,6 @@
 import { SES } from "@aws-sdk/client-ses";
 import { randomUUID } from "node:crypto";
-import { and, eq } from "@npanel/db";
+import { and, eq, isNull } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscEmCampaign, niscEmEmail } from "@npanel/db/schema";
 function requireEnv(name) {
@@ -111,7 +111,7 @@ function buildRawMimeEmail(params) {
 async function getOrCreateTransactionalCampaign(params) {
     const name = "Transactional";
     const existing = await db.query.niscEmCampaign.findFirst({
-        where: and(eq(niscEmCampaign.userId, params.userId), params.teamId ? eq(niscEmCampaign.teamId, params.teamId) : eq(niscEmCampaign.teamId, null), eq(niscEmCampaign.name, name)),
+        where: and(eq(niscEmCampaign.userId, params.userId), params.teamId ? eq(niscEmCampaign.teamId, params.teamId) : isNull(niscEmCampaign.teamId), eq(niscEmCampaign.name, name)),
         columns: { id: true },
     });
     if (existing?.id)

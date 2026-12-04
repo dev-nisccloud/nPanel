@@ -97,6 +97,7 @@ export function VulnerabilitiesCard({
       {taskUrl ? (
         <WpTaskProgress
           taskUrl={taskUrl}
+          installationId={installationId}
           onComplete={() => {
             setTaskUrl(null);
             void refetch();

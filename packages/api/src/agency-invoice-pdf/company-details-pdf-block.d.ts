@@ -12,4 +12,4 @@ export type PdfCompanyDetailsBlockProps = PdfCompanyDetailsFields & {
     /** Optional section title (e.g. quotations: “Quoted to”). */
     label?: string;
 };
-export declare function PdfCompanyDetailsBlock(props: PdfCompanyDetailsBlockProps): import("react/jsx-runtime").JSX.Element | null;
+export declare function PdfCompanyDetailsBlock(props: PdfCompanyDetailsBlockProps): import("react").JSX.Element | null;

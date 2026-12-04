@@ -8,6 +8,7 @@ import { TRPCError } from "@trpc/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { redactRequestLog } from "./lib/redact-request-log";
 import { createRouteHandler } from "uploadthing/server";
 import { ourFileRouter } from "./api/uploadthing";
 import { createBunWebSocket } from "hono/bun";
@@ -153,7 +154,9 @@ export function createApp(options: CreateAppOptions = {}) {
     }),
   );
 
-  app.use(logger());
+  app.use(logger((message, ...rest) => {
+    console.log(redactRequestLog(message), ...rest);
+  }));
   app.use("*", async (c, next) => {
     if (!readClientIpFromHeaders(c.req.raw.headers)) {
       try {

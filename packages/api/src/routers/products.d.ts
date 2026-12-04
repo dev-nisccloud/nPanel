@@ -1,7 +1,16 @@
 export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /** List all products with optional filtering (cached via Upstash Redis). Public catalog read. */
@@ -32,6 +41,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get a single product by ID, optionally including its plans (cached via Upstash Redis) */
     getById: import("@trpc/server").TRPCQueryProcedure<{
@@ -61,6 +80,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get add-on products for a base product (cached via Upstash Redis) */
     getAddOnsForProduct: import("@trpc/server").TRPCQueryProcedure<{
@@ -91,6 +120,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             plans: unknown[];
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get products whose name contains "hosting" (cached via Upstash Redis) */
     getHostingProductsForUpsell: import("@trpc/server").TRPCQueryProcedure<{
@@ -119,6 +158,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             plans: unknown[];
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get plans for pricing table from products named "web hosting" or "website hosting" (case-insensitive). Returns product-level feature list (table rows) and plans with per-feature values (enabled + valueOverride exactly as stored, no number conversion). */
     getHostingPlansForPricing: import("@trpc/server").TRPCQueryProcedure<{
@@ -147,6 +196,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get plans for pricing table from products named "email hosting" (case-insensitive). Same shape as getHostingPlansForPricing. */
     getEmailHostingPlansForPricing: import("@trpc/server").TRPCQueryProcedure<{
@@ -175,6 +234,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get plans for pricing table from products named "wordpress hosting" or "wordpress managed" (case-insensitive). Same shape as getHostingPlansForPricing. */
     getWordPressPlansForPricing: import("@trpc/server").TRPCQueryProcedure<{
@@ -203,6 +272,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Digital marketing upsell catalog (category MARKETING) for domain checkout.
@@ -238,8 +317,18 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
-    /** Plans for SEO customer pricing table. Matches products whose name contains "seo" (case-insensitive). Same shape as getHostingPlansForPricing. */
+    /** Plans for the SEO pricing table: active, listed FIXED plans on the SEO product. */
     getSeoPlansForPricing: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
         output: {
@@ -251,6 +340,8 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             plans: {
                 id: string;
                 name: string;
+                description: string | null;
+                highlights: string[];
                 niscPrice: string | null;
                 niscCurrency: string;
                 billingCycle: string;
@@ -265,6 +356,108 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Plans for the social media pricing table: active, listed FIXED plans on the social media product. */
+    getSocialMediaPlansForPricing: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            productFeatures: {
+                key: string;
+                label: string;
+                description?: string | undefined;
+            }[];
+            plans: {
+                id: string;
+                name: string;
+                description: string | null;
+                highlights: string[];
+                niscPrice: string | null;
+                niscCurrency: string;
+                billingCycle: string;
+                isPopular: boolean;
+                isRecommended: boolean;
+                productId: string;
+                productName: string;
+                featureValues: {
+                    available: boolean;
+                    valueOverride: string | null;
+                }[];
+            }[];
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Zepo AI token packs for the website: listed top-up plans with their token grant. */
+    getZeepoAiTokenPacksForPricing: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            welcomeTokenGrant: number;
+            packs: {
+                id: string;
+                name: string;
+                description: string | null;
+                tokens: number;
+                price: string;
+                currency: string;
+                isPopular: boolean;
+            }[];
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Agency-only Enterprise plans, priced per client on the Create subscription screen. */
+    getAgencyEnterprisePlans: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            serviceTypes: string[];
+        };
+        output: {
+            billingCycle: string;
+            currency: string;
+            id: string;
+            name: string;
+            productId: string;
+            productName: string;
+            serviceType: string;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Media buying customer pricing (Meta / Google / LinkedIn). COMMISSION plans only. */
     getMediaBuyingPlansForPricing: import("@trpc/server").TRPCQueryProcedure<{
@@ -296,6 +489,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Creative / design customer pricing (e.g. Creative Assets empty state). Matches products whose name
@@ -327,6 +530,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Plans for the Nisc Email Marketing customer app pricing table. Matches products named
@@ -358,6 +571,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get plans for pricing by marketplace slug. Searches products by name using slug-derived or predefined search terms (e.g. website-hosting → "website hosting", "web hosting"). Same output shape as getHostingPlansForPricing. */
     getPlansForPricingBySlug: import("@trpc/server").TRPCQueryProcedure<{
@@ -386,6 +609,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Create a new product */
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -431,6 +664,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Update an existing product */
     update: import("@trpc/server").TRPCMutationProcedure<{
@@ -477,6 +720,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Deactivate a Nisc product on KRA eTIMS (useYn=N) and clear local eTIMS fields.
@@ -490,6 +743,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Permanently delete a product from the database. Only allowed when product is inactive and has no subscriptions. */
     delete: import("@trpc/server").TRPCMutationProcedure<{
@@ -500,6 +763,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get default (or first) active plan ID for a product. Used when creating orders from payment (e.g. domain registration). */
     getDefaultPlanIdForProduct: import("@trpc/server").TRPCQueryProcedure<{
@@ -508,6 +781,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: string | null;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Get a single plan by ID */
     getPlanById: import("@trpc/server").TRPCQueryProcedure<{
@@ -543,6 +826,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Create a new plan within a product */
     createPlan: import("@trpc/server").TRPCMutationProcedure<{
@@ -604,6 +897,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Update an existing plan */
     updatePlan: import("@trpc/server").TRPCMutationProcedure<{
@@ -666,6 +969,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Soft-delete a plan (set isActive = false) */
     deletePlan: import("@trpc/server").TRPCMutationProcedure<{
@@ -676,6 +989,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listPlanUsages: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -697,6 +1020,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getPlanUsageById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -716,6 +1049,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createPlanUsage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -742,6 +1085,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updatePlanUsage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -767,6 +1120,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deletePlanUsage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -776,6 +1139,16 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get products summary with KRA sync status
@@ -790,5 +1163,15 @@ export declare const productsRouter: import("@trpc/server").TRPCBuiltRouter<{
             inactive: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

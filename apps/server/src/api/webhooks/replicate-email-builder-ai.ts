@@ -11,9 +11,14 @@ import {
     FALLBACK_IMAGE_URL,
     type ImageRequest,
 } from "../ai/email-builder-logic";
+import { readVerifiedReplicateBody } from "./replicate-signature";
 
 export async function handleEmailBuilderAiWebhook(c: Context) {
     try {
+        const verified = await readVerifiedReplicateBody(c.req.raw);
+        if (!verified.ok) {
+            return c.json({ error: verified.error }, 401);
+        }
         const designId = c.req.query("designId");
         const phase = c.req.query("phase"); // 'layout' or 'image'
         const blockId = c.req.query("blockId"); // only for phase='image'
@@ -22,7 +27,7 @@ export async function handleEmailBuilderAiWebhook(c: Context) {
             return c.json({ error: "Missing designId or phase" }, 400);
         }
 
-        const body = await c.req.json();
+        const body = verified.body;
         const status = body.status;
 
         // If not successful, handle failures

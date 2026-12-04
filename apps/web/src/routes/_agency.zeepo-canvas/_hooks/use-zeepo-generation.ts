@@ -18,7 +18,7 @@ export const useZeepoGeneration = ({ nodeId, category, onSuccess, onError }: Use
 
   const startMutation = trpc.zeepoCanvas.generate.start.useMutation();
 
-  const { data: generationStatus, stop } = trpc.zeepoCanvas.generate.getGeneration.useQuery(
+  const { data: generationStatus } = trpc.zeepoCanvas.generate.getGeneration.useQuery(
     { generationId: activeGenerationId! },
     {
       enabled: !!activeGenerationId && isGenerating,

@@ -20,28 +20,28 @@ import {
 } from "./etims-scu-print";
 
 export type EtimsFiscalFields = {
-	rcptSign: string | null;
-	intrlData: string | null;
-	curRcptNo: string | null;
-	totRcptNo: string | null;
-	sdcDateTime: string | null;
+	rcptSign?: string | null;
+	intrlData?: string | null;
+	curRcptNo?: string | null;
+	totRcptNo?: string | null;
+	sdcDateTime?: string | null;
 	/** Human-readable control unit date-time for the PDF footer. */
-	sdcDateTimeDisplay: string | null;
-	verificationUrl: string | null;
-	sdcId: string | null;
-	receiptLabel: string | null;
-	cuInvoiceNo: string | null;
-	intrlDataDashed: string | null;
-	rcptSignDashed: string | null;
-	scuDate: string | null;
-	scuTime: string | null;
-	tisReceiptNumber: string | null;
-	tisDate: string | null;
-	tisTime: string | null;
-	originalCuInvoiceNo: string | null;
-	itemCount: number | null;
+	sdcDateTimeDisplay?: string | null;
+	verificationUrl?: string | null;
+	sdcId?: string | null;
+	receiptLabel?: string | null;
+	cuInvoiceNo?: string | null;
+	intrlDataDashed?: string | null;
+	rcptSignDashed?: string | null;
+	scuDate?: string | null;
+	scuTime?: string | null;
+	tisReceiptNumber?: string | null;
+	tisDate?: string | null;
+	tisTime?: string | null;
+	originalCuInvoiceNo?: string | null;
+	itemCount?: number | null;
 	/** OSCU sales type: N normal, C copy, P proforma, T training. */
-	salesTyCd: string | null;
+	salesTyCd?: string | null;
 };
 
 export type EtimsFiscalExtractExtras = {
@@ -260,19 +260,19 @@ export function buildKraPersistFieldsFromManual(parts: ManualScuParts): {
 	if (!hasManualScuInput(parts)) return null;
 	const fiscal = buildEtimsFiscalFieldsFromManual(parts);
 	return {
-		kraSignature: fiscal.rcptSign,
-		kraReceiptNumber: fiscal.curRcptNo,
-		kraVerificationUrl: fiscal.verificationUrl,
-		kraQrCode: fiscal.verificationUrl,
+		kraSignature: fiscal.rcptSign ?? null,
+		kraReceiptNumber: fiscal.curRcptNo ?? null,
+		kraVerificationUrl: fiscal.verificationUrl ?? null,
+		kraQrCode: fiscal.verificationUrl ?? null,
 		kraVerifiedDate: parseKraSdcDateTime(fiscal.sdcDateTime),
 		...(fiscal.rcptSign ? { kraStatus: "SYNCED" as const } : {}),
 		kraSyncResponse: {
-			sdcId: fiscal.sdcId,
-			sdcDateTime: fiscal.sdcDateTime,
-			intrlData: fiscal.intrlData,
-			curRcptNo: fiscal.curRcptNo,
-			totRcptNo: fiscal.totRcptNo,
-			rcptSign: fiscal.rcptSign,
+			sdcId: fiscal.sdcId ?? null,
+			sdcDateTime: fiscal.sdcDateTime ?? null,
+			intrlData: fiscal.intrlData ?? null,
+			curRcptNo: fiscal.curRcptNo ?? null,
+			totRcptNo: fiscal.totRcptNo ?? null,
+			rcptSign: fiscal.rcptSign ?? null,
 		},
 	};
 }

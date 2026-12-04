@@ -3,6 +3,17 @@
 @import "./styles/twitter.css";
 @import "./styles/zeepo-agent-transitions.css";
 
+@theme {
+  --animate-auth-shake: auth-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+
+  @keyframes auth-shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-8px); }
+    40%, 60% { transform: translateX(8px); }
+  }
+}
+
 @layer utilities {
   .animate-shimmer {
     animation: shimmer 2s infinite;

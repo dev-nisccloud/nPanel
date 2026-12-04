@@ -1,3 +1,4 @@
+import { sealedText } from "./secret-text";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -131,7 +132,7 @@ export const hostingSubscription = pgTable(
     pleskAdminDescription: text("plesk_admin_description"),
 
     pleskFtpLogin: text("plesk_ftp_login"),
-    pleskFtpPassword: text("plesk_ftp_password"),
+    pleskFtpPassword: sealedText("plesk_ftp_password"),
 
     primaryDomain: text("primary_domain"),
     domainId: text("domain_id").references(() => domain.id, { onDelete: "set null" }),

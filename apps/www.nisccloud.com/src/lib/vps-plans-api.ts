@@ -250,7 +250,7 @@ const hasInventory = (res: InventoryPageResponse) => (res.data?.items?.length ??
 
 export async function fetchVpsPlansPublic(cursor: number = 0, limit: number = 24) {
   const res = await catalogQuery<InventoryPageResponse>(
-    "hivelocity.publicGetVpsPlans",
+    "vps.publicGetVpsPlans",
     { limit, cursor, location: "MAIN" },
     PLANS_TTL_MS,
     hasInventory,
@@ -267,7 +267,7 @@ export async function fetchVpsPlansPublic(cursor: number = 0, limit: number = 24
 
 export async function fetchVdsPlansPublic(cursor: number = 0, limit: number = 24) {
   const res = await catalogQuery<InventoryPageResponse>(
-    "hivelocity.publicGetVdsPlans",
+    "vps.publicGetVdsPlans",
     { limit, cursor, location: "MAIN" },
     PLANS_TTL_MS,
     hasInventory,
@@ -284,7 +284,7 @@ export async function fetchVdsPlansPublic(cursor: number = 0, limit: number = 24
 
 export async function fetchDedicatedPlansPublic(cursor: number = 0, limit: number = 24) {
   const res = await catalogQuery<InventoryPageResponse>(
-    "hivelocity.publicGetDedicatedServerPlans",
+    "vps.publicGetDedicatedServerPlans",
     { limit, cursor, location: "MAIN" },
     PLANS_TTL_MS,
     hasInventory,
@@ -308,7 +308,7 @@ export type Facility = {
 export async function fetchFacilitiesPublic(): Promise<Facility[]> {
   try {
     const res = await catalogQuery<{ success: boolean; data: Facility[] }>(
-      "hivelocity.publicGetFacilities",
+      "vps.publicGetFacilities",
       undefined,
       FACILITIES_TTL_MS,
     );
@@ -324,7 +324,7 @@ export async function fetchVpsPricingSettings(
   productType: "VPS" | "VDS" | "DEDICATED_SERVERS" = "VPS",
 ): Promise<PricingSettings | null> {
   const res = await catalogQuery<{ success: boolean; data: RawPricingSettings | null }>(
-    "hivelocityPricingSettings.get",
+    "vpsPricing.get",
     { productType },
     SETTINGS_TTL_MS,
   );
@@ -511,7 +511,7 @@ function normalizeAddonOptions(raw: unknown): Record<string, HivelocityAddonOpti
 
 export async function fetchHivelocityOperatingSystems(productId: number): Promise<HivelocityOsOption[]> {
   const res = await trpcQuery<{ success: boolean; data: unknown }>(
-    "hivelocity.publicGetProductOperatingSystems",
+    "vps.publicGetProductOperatingSystems",
     { productId },
   );
   if (!res.success) return [];
@@ -521,7 +521,7 @@ export async function fetchHivelocityOperatingSystems(productId: number): Promis
 export async function fetchHivelocityProductOptions(
   productId: number,
 ): Promise<Record<string, HivelocityAddonOption[]>> {
-  const res = await trpcQuery<{ success: boolean; data: unknown }>("hivelocity.publicGetProductOptions", {
+  const res = await trpcQuery<{ success: boolean; data: unknown }>("vps.publicGetProductOptions", {
     productId,
     groupBy: "upgrade",
   });

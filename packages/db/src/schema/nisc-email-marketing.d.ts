@@ -1590,6 +1590,23 @@ export declare const niscEmEmail: import("drizzle-orm/pg-core").PgTableWithColum
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        sendAttemptedAt: import("drizzle-orm/pg-core").PgColumn<{
+            name: "send_attempted_at";
+            tableName: "nisc_em_email";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         deliveredAt: import("drizzle-orm/pg-core").PgColumn<{
             name: "delivered_at";
             tableName: "nisc_em_email";

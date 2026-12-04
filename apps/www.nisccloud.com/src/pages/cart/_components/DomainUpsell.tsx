@@ -216,7 +216,7 @@ function DomainUpsellInner({
               price?: DomainSearchResult["price"];
             }>;
           };
-        }>("openProvider.domains.checkAvailability", {
+        }>("registrar.domains.checkAvailability", {
           name: nameForOpenProvider(label),
           extensions,
           with_price: true,

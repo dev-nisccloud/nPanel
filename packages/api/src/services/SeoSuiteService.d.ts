@@ -49,16 +49,16 @@ export declare function getBacklinksHistory(input: {
 }): Promise<BacklinksHistoryPoint[]>;
 export declare function getSavedKeywords(projectId: string): Promise<{
     id: string;
-    status: string;
     createdAt: Date;
     updatedAt: Date;
-    notes: string;
+    status: string;
+    notes: string | null;
     source: string;
     tags: string[];
-    locationCode: number;
-    languageCode: string;
+    locationCode: number | null;
+    languageCode: string | null;
     projectId: string;
-    listId: string;
+    listId: string | null;
     keyword: string;
     metricsCache: unknown;
 }[]>;
@@ -76,19 +76,19 @@ export declare function saveKeyword(input: {
     notes?: string;
 }): Promise<{
     id: string;
-    status: string;
     createdAt: Date;
     updatedAt: Date;
-    notes: string;
+    status: string;
+    notes: string | null;
     source: string;
     tags: string[];
-    locationCode: number;
-    languageCode: string;
+    locationCode: number | null;
+    languageCode: string | null;
     projectId: string;
-    listId: string;
+    listId: string | null;
     keyword: string;
     metricsCache: unknown;
-}>;
+} | undefined>;
 export declare function deleteKeyword(id: string): Promise<void>;
 export declare function getRankTrackers(projectId: string): Promise<{
     id: string;
@@ -102,8 +102,8 @@ export declare function getRankTrackers(projectId: string): Promise<{
     device: string;
     engine: string;
     enabled: boolean;
-    lastRunAt: Date;
-    nextRunAt: Date;
+    lastRunAt: Date | null;
+    nextRunAt: Date | null;
 }[]>;
 export declare function createRankTracker(input: {
     projectId: string;
@@ -123,17 +123,17 @@ export declare function createRankTracker(input: {
     device: string;
     engine: string;
     enabled: boolean;
-    lastRunAt: Date;
-    nextRunAt: Date;
-}>;
+    lastRunAt: Date | null;
+    nextRunAt: Date | null;
+} | undefined>;
 export declare function getRankHistory(trackerId: string, days?: number): Promise<{
+    url: string | null;
     id: string;
     projectId: string;
     rankKeywordId: string;
     checkedAt: Date;
-    rankAbsolute: number;
-    rankGroup: number;
-    url: string;
+    rankAbsolute: number | null;
+    rankGroup: number | null;
     serpFeatures: string[];
     aiOverview: boolean;
     serpSnapshot: unknown;

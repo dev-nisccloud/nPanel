@@ -18,6 +18,9 @@ export declare function sendEmail({ to, subject, html, text, cc, bcc, maxRetries
     maxRetries?: number;
 }): Promise<{
     id: string | undefined;
+    fromEmail: string;
+    fromName: string;
+    replyTo: string | null;
 }>;
 /**
  * Send HTML email with a single PDF attachment via AWS SES raw MIME.
@@ -33,6 +36,9 @@ export declare function sendEmailWithPdf({ to, subject, html, attachmentFilename
     maxRetries?: number;
 }): Promise<{
     id: string | undefined;
+    fromEmail: string;
+    fromName: string;
+    replyTo: string | null;
 }>;
 /**
  * Send multiple emails sequentially (rate-limiting friendly).

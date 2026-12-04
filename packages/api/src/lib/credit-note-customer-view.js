@@ -1,5 +1,5 @@
 import { extractEtimsFiscalFieldsFromCreditNote } from "./etims-fiscal-fields";
-import { resolveInvoiceEtimsVerificationUrl } from "./etims-receipt-url";
+import { resolveInvoiceEtimsVerificationUrl, } from "./etims-receipt-url";
 export function resolveCreditNoteEtimsVerificationUrl(creditNote) {
     return resolveInvoiceEtimsVerificationUrl(creditNote);
 }

@@ -7,6 +7,7 @@ import { and, count, desc, eq, ilike, inArray, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user } from "@npanel/db/schema/auth";
 import { userProfile } from "@npanel/db/schema/auth-extras";
+import { sealSecret, sealTransferCodeMetadata } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { niscOrder, niscOrderItem, niscOrderProcessingLog } from "@npanel/db/schema/nisc-orders";
 import {
@@ -658,7 +659,7 @@ export const niscServiceOrdersRouter = router({
 					itemCurrency: currency,
 					primaryDomain,
 					domainSubscriptionId: item.domainSubscriptionId ?? null,
-					metadata: metadata ?? null,
+					metadata: sealTransferCodeMetadata(metadata) ?? null,
 				});
 			}
 
@@ -1343,7 +1344,7 @@ export const niscServiceOrdersRouter = router({
 							primaryDomain: item.primaryDomain ?? null,
 							domainSubscriptionId: item.domainSubscriptionId ?? null,
 							description: item.description ?? null,
-							metadata: mergedMetadata ?? null,
+							metadata: sealTransferCodeMetadata(mergedMetadata) ?? null,
 						});
 					}
 
@@ -1861,7 +1862,7 @@ export const niscServiceOrdersRouter = router({
 						item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
 							? { ...(item.metadata as Record<string, unknown>) }
 							: {};
-					existing.transferAuthCode = authCode;
+					existing.transferAuthCode = sealSecret(authCode);
 					await tx
 						.update(niscOrderItem)
 						.set({ metadata: existing, updatedAt: now })

@@ -246,6 +246,7 @@ export const metaPagesListRouter = router({
                     id: true,
                     pageId: true,
                     pageName: true,
+                    teamId: true,
                 },
             });
             if (!pageToken) {

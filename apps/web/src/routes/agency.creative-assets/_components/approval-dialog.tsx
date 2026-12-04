@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -54,7 +54,7 @@ export function ApprovalDialog({
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<z.infer<typeof RejectionFormSchema>>({
-    resolver: zodResolver(RejectionFormSchema),
+    resolver: zodFormResolver(RejectionFormSchema),
     defaultValues: {
       reason: "",
     },

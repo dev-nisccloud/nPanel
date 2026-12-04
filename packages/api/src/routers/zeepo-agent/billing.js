@@ -78,11 +78,15 @@ export const zeepoAgentBillingRouter = router({
         const product = await db.query.niscProduct.findFirst({
             where: eq(niscProduct.id, ZEEPO_AI_AGENT_PRODUCT_ID),
         });
-        if (!product?.isActive) {
-            return { data: [] };
+        if (!product?.isActive || product.hidden) {
+            return {
+                data: [],
+                productId: ZEEPO_AI_AGENT_PRODUCT_ID,
+                productName: product?.name ?? "Zeepo AI Agent",
+            };
         }
         const plans = await db.query.niscProductPlan.findMany({
-            where: and(eq(niscProductPlan.productId, ZEEPO_AI_AGENT_PRODUCT_ID), eq(niscProductPlan.isActive, true)),
+            where: and(eq(niscProductPlan.productId, ZEEPO_AI_AGENT_PRODUCT_ID), eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false)),
             orderBy: (p, { asc }) => [asc(p.sortOrder)],
         });
         let kesRate = null;

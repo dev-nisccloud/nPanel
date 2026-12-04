@@ -17,7 +17,16 @@
 export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -31,11 +40,14 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
             storefrontToken: string;
             checkoutRequestId: string;
             productId: string;
+            quoteToken: string;
             planId?: string | undefined;
             billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
             primaryDomain?: string | undefined;
             cart?: {
                 handoff?: string | undefined;
+                currency?: "KES" | "USD" | undefined;
+                billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
                     planId?: string | undefined;
@@ -59,9 +71,13 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
                     provider?: "kenic" | "openprovider" | undefined;
                 } | undefined;
                 upsellHosting?: {
-                    serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                    serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                     planId: string;
                     billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                } | undefined;
+                upsellOutreach?: {
+                    planId: string;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 } | undefined;
                 hivelocity?: {
                     hivelocityProductId: number;
@@ -70,6 +86,8 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
                     selectedOptionIds: number[];
                 } | undefined;
             } | undefined;
+            serverHostname?: string | undefined;
+            transferNameservers?: "nisc" | "keep" | undefined;
         };
         output: {
             orderId: string;
@@ -77,5 +95,15 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
             teamSlug: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

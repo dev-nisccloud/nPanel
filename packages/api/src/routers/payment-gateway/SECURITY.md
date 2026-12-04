@@ -42,6 +42,7 @@ This document outlines security considerations and best practices for the paymen
 - ✅ IP whitelist validation (configurable)
 - ✅ Payload structure validation
 - ✅ Request origin logging
+- ✅ 4 Dec 2026: the merchant callback asks Safaricom before it writes a status. The panel M-Pesa callback already did. A missing check leaves the payment unchanged.
 
 **Additional Recommendations:**
 - **CRITICAL:** Configure IP whitelist at infrastructure level (firewall/load balancer)

@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, ilike, or, sql } from "@npanel/db";
+import { and, count, desc, eq, ilike, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { teamMember } from "@npanel/db/schema/teams";
 import { z } from "zod";
@@ -10,13 +10,26 @@ import { getSesClient, buildEasyDkimDnsRecords } from "../../lib/ses-client";
 import { niscEmailDomainCreateInputSchema, niscEmailDomainDetailSchema, niscEmailDomainListFiltersSchema, niscEmailDomainListResponseSchema, niscEmailDomainSendTestEmailInputSchema, niscEmailDomainSummarySchema, niscEmailDomainVerifyInputSchema, } from "./schemas";
 import { emailDomainCreateInputSchema, emailDomainDetailSchema, emailDomainListFiltersSchema, emailDomainListResponseSchema, emailDomainSummarySchema, } from "../email-marketing/schemas";
 import { sendSesRawEmail } from "../../lib/ses-client";
-async function assertTeamMember(teamId, userId) {
+import { assertTeamModulePermission, assertTeamPermission } from "../../lib/team-permissions/assert";
+import { assertCanLinkNiscEmResource, assertTeamHasNiscEmailMarketingSubscription, } from "../../lib/nisc-email-marketing-billing";
+async function assertTeamMember(teamId, userId, role) {
+    if (isAgencyUserRole(role))
+        return { id: "agency" };
     const [member] = await db
         .select({ id: teamMember.id, role: teamMember.role })
         .from(teamMember)
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
-    return member ?? null;
+    if (!member)
+        return null;
+    await assertTeamModulePermission({
+        teamId,
+        userId,
+        userRole: role,
+        module: "email_marketing",
+        access: "read",
+    });
+    return member;
 }
 function isAgencyUserRole(role) {
     if (!role)
@@ -233,7 +246,9 @@ export const niscEmailMarketingDomainsRouter = router({
             const rows = await db
                 .select({ id: niscEmDomain.id, domainName: niscEmDomain.domainName })
                 .from(niscEmDomain)
-                .where(eq(niscEmDomain.status, "VERIFIED"))
+                .where(input.teamId
+                ? and(eq(niscEmDomain.status, "VERIFIED"), eq(niscEmDomain.teamId, input.teamId))
+                : eq(niscEmDomain.status, "VERIFIED"))
                 .orderBy(desc(niscEmDomain.createdAt))
                 .limit(500);
             return { domains: rows };
@@ -269,9 +284,17 @@ export const niscEmailMarketingDomainsRouter = router({
             });
         }
         if (input.teamId) {
-            const member = await assertTeamMember(input.teamId, userId);
+            const member = await assertTeamMember(input.teamId, userId, userRole);
             if (!member)
                 throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
+            await assertTeamPermission({
+                teamId: input.teamId,
+                userId,
+                userRole,
+                key: "email_marketing.sending_domains",
+                access: "write",
+            });
+            await assertTeamHasNiscEmailMarketingSubscription(input.teamId);
         }
         const teamId = input.teamId ?? null;
         const domainName = input.domainName.trim().toLowerCase();
@@ -432,10 +455,51 @@ export const niscEmailMarketingDomainsRouter = router({
             const member = await assertTeamMember(input.teamId, userId);
             if (!member)
                 throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
+            await assertTeamHasNiscEmailMarketingSubscription(input.teamId);
         }
         const teamId = input.teamId ?? null;
         const domainName = input.domainName.trim().toLowerCase();
         return addDomainCore({ userId, teamId, domainName });
+    }),
+    linkOrganization: protectedProcedure
+        .input(z.object({ id: z.string().min(1), teamId: z.string().min(1) }))
+        .mutation(async ({ ctx, input }) => {
+        const userId = ctx.session?.user?.id;
+        const userRole = ctx.session?.user?.role;
+        if (!userId)
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "User session not found" });
+        const [domain] = await db
+            .select({
+            id: niscEmDomain.id,
+            teamId: niscEmDomain.teamId,
+            domainName: niscEmDomain.domainName,
+        })
+            .from(niscEmDomain)
+            .where(eq(niscEmDomain.id, input.id))
+            .limit(1);
+        if (!domain)
+            throw new TRPCError({ code: "NOT_FOUND", message: "Domain not found" });
+        await assertCanLinkNiscEmResource({
+            role: userRole,
+            currentTeamId: domain.teamId,
+            nextTeamId: input.teamId,
+        });
+        const [conflict] = await db
+            .select({ id: niscEmDomain.id })
+            .from(niscEmDomain)
+            .where(and(eq(niscEmDomain.teamId, input.teamId), eq(niscEmDomain.domainName, domain.domainName)))
+            .limit(1);
+        if (conflict) {
+            throw new TRPCError({
+                code: "CONFLICT",
+                message: "This domain is already linked for that organization",
+            });
+        }
+        await db
+            .update(niscEmDomain)
+            .set({ teamId: input.teamId, updatedAt: new Date() })
+            .where(eq(niscEmDomain.id, domain.id));
+        return { ok: true };
     }),
     verifyCheck: protectedProcedure
         .input(niscEmailDomainVerifyInputSchema)

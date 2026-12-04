@@ -1,20 +1,188 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createWriteStream } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import archiver from "archiver";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { Client, FileInfo, enterPassiveModeIPv4 } from "basic-ftp";
-import archiver from "archiver";
-import AdmZip from "adm-zip";
-import { createWriteStream, createReadStream, unlinkSync, existsSync, mkdirSync, statSync } from "fs";
-import { join, dirname } from "path";
-import { tmpdir } from "os";
+import { assertSharedHostingFtpTarget, FtpTargetRejectedError } from "../../lib/plesk/ftp-target";
+import { resolveOwnedFtpLogin } from "../../lib/plesk/ftp-account";
+import { posix } from "path";
+import { createFtpDownloadUrl, isOptionalFtpSizeError, safeFtpDownloadName, } from "../../lib/plesk/ftp-download";
+import { createFtpExtractUrl, createFtpUploadUrl, FTP_EXTRACT_MAX_BYTES, FTP_UPLOAD_MAX_BYTES, safeRemotePath, } from "../../lib/plesk/ftp-transfer";
 import { protectedProcedure, router } from "../../trpc";
+const ftpActor = new AsyncLocalStorage();
+const ftpProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+    const userId = ctx.session?.user?.id;
+    if (!userId) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Authentication required" });
+    }
+    return ftpActor.run({ userId, role: ctx.session?.user?.role ?? null }, () => next());
+});
+/** Fallback when the failure is unexpected. Known FTP failures get a specific message. */
+const FTP_USER_ERROR_MESSAGE = "An error occurred. Please try again later or contact support.";
+function ftpErrorText(error) {
+    if (!error || typeof error !== "object") {
+        return { text: String(error) };
+    }
+    const record = error;
+    return {
+        code: typeof record.code === "string" ? record.code : undefined,
+        text: error instanceof Error ? error.message : String(record.message ?? error),
+    };
+}
+/**
+ * Map transport and FTP reply failures to client-safe messages.
+ * Codes in the server's expected-error set are not reported to Sentry.
+ */
+function ftpReplyStartsWith(text, replyCode) {
+    return new RegExp(`^\\s*${replyCode}\\b`, "i").test(text);
+}
+function classifyFtpError(error) {
+    const { code, text } = ftpErrorText(error);
+    const normalizedCode = (code ?? "").toUpperCase();
+    const haystack = text.toLowerCase();
+    if (["ECONNREFUSED", "ENOTFOUND", "EHOSTUNREACH", "ENETUNREACH", "EAI_AGAIN"].includes(normalizedCode) ||
+        /\b(econnrefused|enotfound|ehostunreach|enetunreach|eai_again|getaddrinfo)\b/i.test(text)) {
+        return {
+            code: "PRECONDITION_FAILED",
+            message: "Could not reach the hosting server. The file service may be offline. Please try again in a few minutes.",
+        };
+    }
+    if (normalizedCode === "ETIMEDOUT" ||
+        normalizedCode === "ESOCKETTIMEDOUT" ||
+        /^timeout\b/i.test(text) ||
+        /\btimed out\b/i.test(text) ||
+        /\betimedout\b/i.test(text)) {
+        return {
+            code: "TIMEOUT",
+            message: "The hosting server took too long to respond. Please try again.",
+        };
+    }
+    if (normalizedCode === "ECONNRESET" ||
+        normalizedCode === "EPIPE" ||
+        /\b(econnreset|epipe)\b/i.test(text) ||
+        haystack.includes("socket disconnected") ||
+        haystack.includes("client is closed") ||
+        haystack.includes("connection closed") ||
+        haystack.includes("connection reset")) {
+        return {
+            code: "PRECONDITION_FAILED",
+            message: "The connection to the hosting server was interrupted. Please try again.",
+        };
+    }
+    if (haystack.includes("unable to verify") ||
+        haystack.includes("self signed") ||
+        haystack.includes("ssl routines") ||
+        haystack.includes("certificate") ||
+        haystack.includes("secure tls") ||
+        haystack.includes("tls handshake")) {
+        return {
+            code: "PRECONDITION_FAILED",
+            message: "A secure connection to the hosting server could not be established. Please try again later.",
+        };
+    }
+    if (ftpReplyStartsWith(text, "530") ||
+        haystack.includes("login incorrect") ||
+        haystack.includes("login authentication failed") ||
+        haystack.includes("authentication failed") ||
+        haystack.includes("not logged in")) {
+        return {
+            code: "FORBIDDEN",
+            message: "The hosting login was rejected. Check the FTP username and password, then try again.",
+        };
+    }
+    if (haystack.includes("permission denied") ||
+        haystack.includes("access denied") ||
+        haystack.includes("not permitted") ||
+        haystack.includes("operation not permitted")) {
+        return {
+            code: "FORBIDDEN",
+            message: "You don't have permission to access this file or folder.",
+        };
+    }
+    if (haystack.includes("disk quota") ||
+        haystack.includes("quota exceeded") ||
+        haystack.includes("no space left") ||
+        haystack.includes("disk full")) {
+        return {
+            code: "PAYLOAD_TOO_LARGE",
+            message: "The hosting account is out of space, so this change could not be saved.",
+        };
+    }
+    if (haystack.includes("no such file") ||
+        haystack.includes("no such directory") ||
+        haystack.includes("does not exist") ||
+        haystack.includes("not found")) {
+        return {
+            code: "NOT_FOUND",
+            message: "That file or folder could not be found. It may have been moved or deleted.",
+        };
+    }
+    if (["421", "425", "426", "450", "451"].some((replyCode) => ftpReplyStartsWith(text, replyCode)) ||
+        haystack.includes("service not available") ||
+        haystack.includes("can't open data connection") ||
+        haystack.includes("cannot open data connection")) {
+        return {
+            code: "PRECONDITION_FAILED",
+            message: "The hosting server closed the file connection. Please try again.",
+        };
+    }
+    if (ftpReplyStartsWith(text, "553") ||
+        haystack.includes("file name not allowed") ||
+        haystack.includes("invalid filename")) {
+        return {
+            code: "BAD_REQUEST",
+            message: "The file name or path is not allowed on the hosting server.",
+        };
+    }
+    if (ftpReplyStartsWith(text, "550")) {
+        return {
+            code: "NOT_FOUND",
+            message: "The hosting server rejected this file or folder. It may be missing, or you may not have access.",
+        };
+    }
+    return {
+        code: "INTERNAL_SERVER_ERROR",
+        message: FTP_USER_ERROR_MESSAGE,
+    };
+}
+function ftpDetail(error) {
+    const { code, text } = ftpErrorText(error);
+    return [code, text].filter((part) => part && part.trim()).join(": ").replace(/\s+/g, " ").trim().slice(0, 500);
+}
+function ftpUserError(error, role = ftpActor.getStore()?.role) {
+    const reveal = role?.trim().toUpperCase() === "AGENCY_SUPER_ADMIN";
+    console.error("FTP operation failed:", error);
+    if (error instanceof TRPCError) {
+        if (reveal ||
+            error.code === "BAD_REQUEST" ||
+            error.code === "FORBIDDEN" ||
+            error.code === "UNAUTHORIZED") {
+            return error;
+        }
+        return new TRPCError({
+            code: error.code,
+            message: FTP_USER_ERROR_MESSAGE,
+        });
+    }
+    const classified = classifyFtpError(error);
+    const detail = ftpDetail(error);
+    return new TRPCError({
+        code: classified.code,
+        message: reveal && detail ? detail : FTP_USER_ERROR_MESSAGE,
+    });
+}
 // FTP Connection Schema
 const ftpConnectionSchema = z.object({
     host: z.string().min(1, "Host is required"),
     port: z.number().min(1).max(65535).default(21),
-    user: z.string().min(1, "Username is required"),
-    password: z.string().min(1, "Password is required"),
-    secure: z.boolean().default(true), // Default to FTPS
-    timeout: z.number().min(1000).default(300000), // 5 minutes default for large files
+    secure: z.boolean().default(true),
+    timeout: z.number().min(1000).default(300000),
+    /** Plesk webspace id. The server loads that account's FTP login. The browser does not send it. */
+    pleskSubscriptionId: z.string().min(1),
 });
 // File/Directory Info Schema
 const fileInfoSchema = z.object({
@@ -38,9 +206,9 @@ const uploadSchema = z.object({
 });
 const uploadFileSchema = z.object({
     credentials: ftpConnectionSchema,
-    fileData: z.string(), // Base64 encoded file data
     fileName: z.string().min(1, "File name is required"),
     remotePath: z.string().min(1, "Remote path is required"),
+    size: z.number().int().nonnegative().max(FTP_UPLOAD_MAX_BYTES),
 });
 const downloadSchema = z.object({
     credentials: ftpConnectionSchema,
@@ -52,6 +220,45 @@ const renameSchema = z.object({
     oldPath: z.string().min(1, "Old path is required"),
     newPath: z.string().min(1, "New path is required"),
 });
+const chmodSchema = z.object({
+    credentials: ftpConnectionSchema,
+    paths: z
+        .array(z.object({
+        path: z.string().min(1),
+        type: z.enum(["file", "folder"]),
+    }))
+        .min(1)
+        .max(100),
+    mode: z.string().regex(/^[0-7]{3}$/, "Permissions must be a mode like 644 or 755"),
+    recursive: z.boolean().default(false),
+});
+const archiveSchema = z.object({
+    credentials: ftpConnectionSchema,
+    sources: z
+        .array(z.object({
+        path: z.string().min(1),
+        type: z.enum(["file", "folder"]),
+    }))
+        .min(1)
+        .max(100),
+    destinationPath: z.string().min(1, "Destination path is required"),
+    archiveName: z.string().min(1).max(180),
+});
+const ARCHIVE_MAX_BYTES = 500 * 1024 * 1024;
+const ARCHIVE_MAX_FILES = 5000;
+const copySchema = z.object({
+    credentials: ftpConnectionSchema,
+    sources: z
+        .array(z.object({
+        path: z.string().min(1),
+        type: z.enum(["file", "folder"]),
+    }))
+        .min(1)
+        .max(100),
+    destinationPath: z.string().min(1, "Destination path is required"),
+});
+const COPY_OPERATION_TIMEOUT_MS = 600_000;
+const COPY_FILE_MAX_BYTES = 200 * 1024 * 1024;
 const deleteSchema = z.object({
     credentials: ftpConnectionSchema,
     path: z.string().min(1, "Path is required").transform((p) => String(p).trim()),
@@ -77,30 +284,47 @@ const fileInfoRequestSchema = z.object({
     path: z.string().min(1, "Path is required"),
 });
 // Helper function to create FTP client
+function requireSharedHostingFtp(host, port) {
+    try {
+        assertSharedHostingFtpTarget(host, port);
+    }
+    catch (error) {
+        if (error instanceof FtpTargetRejectedError) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        }
+        throw error;
+    }
+}
 async function createFtpClient(credentials) {
-    const client = new Client(credentials.timeout);
+    const owned = await authoritativeFtpCredentials(credentials);
+    requireSharedHostingFtp(owned.host, owned.port);
+    const client = new Client(owned.timeout);
     // Some servers reset TLS data sockets on EPSV/IPv6.
     // Force passive IPv4 mode for more stable transfers.
     client.prepareTransfer = enterPassiveModeIPv4;
     try {
         await client.access({
-            host: credentials.host,
-            port: credentials.port,
-            user: credentials.user,
-            password: credentials.password,
-            secure: credentials.secure,
+            host: owned.host,
+            port: owned.port,
+            user: owned.user,
+            password: owned.password,
+            secure: owned.secure,
         });
         return client;
     }
     catch (error) {
-        console.error("FTP connection failed:", error);
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: `Failed to connect to FTP server: ${error instanceof Error ? error.message : "Unknown error"}`,
-        });
+        try {
+            client.close();
+        }
+        catch {
+            // The socket may already be closed after a refused connection.
+        }
+        throw ftpUserError(error);
     }
 }
 async function reconnectFtpClient(client, credentials) {
+    const owned = await authoritativeFtpCredentials(credentials);
+    requireSharedHostingFtp(owned.host, owned.port);
     try {
         client.close();
     }
@@ -108,20 +332,28 @@ async function reconnectFtpClient(client, credentials) {
         // Ignore close errors during reconnect.
     }
     await client.access({
-        host: credentials.host,
-        port: credentials.port,
-        user: credentials.user,
-        password: credentials.password,
-        secure: credentials.secure,
+        host: owned.host,
+        port: owned.port,
+        user: owned.user,
+        password: owned.password,
+        secure: owned.secure,
     });
 }
 function isRetryableTransferError(error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return (message.includes("ECONNRESET") ||
-        message.includes("Client is closed") ||
-        message.includes("socket disconnected") ||
-        message.includes("secure TLS connection") ||
-        message.includes("Timeout"));
+    const { code, text } = ftpErrorText(error);
+    const haystack = `${code ?? ""} ${text}`;
+    return (code === "ECONNRESET" ||
+        code === "EPIPE" ||
+        code === "ETIMEDOUT" ||
+        haystack.includes("ECONNRESET") ||
+        haystack.includes("EPIPE") ||
+        haystack.includes("ETIMEDOUT") ||
+        haystack.includes("Client is closed") ||
+        haystack.includes("socket disconnected") ||
+        haystack.includes("secure TLS connection") ||
+        haystack.includes("Timeout") ||
+        haystack.includes("connection closed") ||
+        haystack.includes("426"));
 }
 async function uploadWithRetry(client, credentials, localPath, remotePath, maxRetries = 3) {
     let lastError;
@@ -182,13 +414,48 @@ function parseRawListOutput(rawOutput) {
                     size: isDirectory ? undefined : size,
                     user: owner,
                     group,
-                    permissions: permissions || "644",
+                    permissions: formatUnixMode(permissions),
                     date: new Date(), // We'll use current date as fallback
                 });
             }
         }
     }
     return files;
+}
+function formatUnixMode(permissions) {
+    if (permissions && typeof permissions === "object") {
+        const record = permissions;
+        const parts = [record.user, record.group, record.world];
+        if (parts.every((part) => typeof part === "number" && part >= 0 && part <= 7)) {
+            return parts.join("");
+        }
+    }
+    if (typeof permissions === "string") {
+        const trimmed = permissions.trim();
+        if (/^[0-7]{3,4}$/.test(trimmed))
+            return trimmed.slice(-3);
+        const symbolic = trimmed.match(/^[dl-]([r-][w-][xsStT-])([r-][w-][xsStT-])([r-][w-][xsStT-])/);
+        if (symbolic) {
+            const value = (triplet) => {
+                let mode = 0;
+                if (triplet[0] === "r")
+                    mode += 4;
+                if (triplet[1] === "w")
+                    mode += 2;
+                const execute = triplet[2];
+                if (execute === "x" || execute === "s" || execute === "t")
+                    mode += 1;
+                return mode;
+            };
+            const owner = symbolic[1];
+            const group = symbolic[2];
+            const other = symbolic[3];
+            if (!owner || !group || !other)
+                return "644";
+            return `${value(owner)}${value(group)}${value(other)}`;
+        }
+    }
+    return "644";
 }
 // Helper function to transform FileInfo to our schema
 function transformFileInfo(fileInfo) {
@@ -197,7 +464,7 @@ function transformFileInfo(fileInfo) {
         type: fileInfo.isDirectory ? "directory" : "file",
         size: fileInfo.size,
         date: fileInfo.date ? String(fileInfo.date) : undefined,
-        permissions: fileInfo.permissions?.toString(), // Convert UnixPermissions to string
+        permissions: formatUnixMode(fileInfo.permissions),
         owner: fileInfo.user,
         group: fileInfo.group,
     };
@@ -258,57 +525,255 @@ async function removeDirectoryRecursive(client, dirPath, opCount) {
         }
     }
 }
-// Helper function to recursively list all files in a directory
-async function getAllFilesRecursively(client, dirPath) {
-    const allFiles = [];
-    try {
-        const files = await client.list(dirPath);
-        console.log(`Listing directory ${dirPath}, found ${files.length} items:`, files.map(f => ({ name: f.name, isDirectory: f.isDirectory })));
-        for (const file of files) {
-            const fullPath = dirPath === "/" ? `/${file.name}` : `${dirPath}/${file.name}`;
-            const fileInfo = {
-                ...transformFileInfo(file),
-                path: fullPath,
-            };
-            // If it's a directory, recursively get its contents
-            if (file.isDirectory) {
-                console.log(`Recursively processing directory: ${fullPath}`);
-                const subFiles = await getAllFilesRecursively(client, fullPath);
-                allFiles.push(...subFiles);
-            }
-            else {
-                // Only add files, not directories
-                console.log(`Adding file: ${fullPath}`);
-                allFiles.push(fileInfo);
-            }
+async function authoritativeFtpCredentials(credentials) {
+    const actor = ftpActor.getStore();
+    if (!actor?.userId) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Authentication required" });
+    }
+    const owned = await resolveOwnedFtpLogin({
+        pleskSubscriptionId: credentials.pleskSubscriptionId,
+        userId: actor.userId,
+        role: actor.role,
+    });
+    return {
+        host: credentials.host,
+        port: credentials.port,
+        user: owned.user,
+        password: owned.password,
+        secure: credentials.secure,
+        timeout: Math.max(credentials.timeout, 300_000),
+    };
+}
+function normalizeFtpPath(path) {
+    const parts = path.split("/").filter((part) => part && part !== ".");
+    return `/${parts.join("/")}`;
+}
+function ftpParentPath(path) {
+    const normalized = normalizeFtpPath(path);
+    if (normalized === "/")
+        return "/";
+    const parent = normalized.slice(0, normalized.lastIndexOf("/"));
+    return parent || "/";
+}
+function joinFtpPath(directory, name) {
+    const dir = normalizeFtpPath(directory);
+    return dir === "/" ? `/${name}` : `${dir}/${name}`;
+}
+const CHMOD_MAX_ENTRIES = 5000;
+const CHMOD_MAX_DEPTH = 40;
+async function applyFtpMode(client, remotePath, mode, opCount) {
+    await client.send(`SITE CHMOD ${mode} ${remotePath}`);
+    opCount.current += 1;
+    if (opCount.current % KEEPALIVE_EVERY_N_OPS === 0) {
+        await client.sendIgnoringError("NOOP");
+    }
+}
+async function applyFtpModeTree(client, remotePath, mode, opCount, depth) {
+    if (depth > CHMOD_MAX_DEPTH) {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "This folder is nested too deeply to update recursively.",
+        });
+    }
+    if (opCount.current >= CHMOD_MAX_ENTRIES) {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "This folder has too many items to update in one pass.",
+        });
+    }
+    await applyFtpMode(client, remotePath, mode, opCount);
+    const entries = await client.list(remotePath);
+    for (const entry of entries) {
+        if (entry.name === "." || entry.name === ".." || entry.name.includes("/") || entry.isSymbolicLink) {
+            continue;
+        }
+        const child = joinFtpPath(remotePath, entry.name);
+        if (entry.isDirectory) {
+            await applyFtpModeTree(client, child, mode, opCount, depth + 1);
+        }
+        else if (opCount.current >= CHMOD_MAX_ENTRIES) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This folder has too many items to update in one pass.",
+            });
+        }
+        else {
+            await applyFtpMode(client, child, mode, opCount);
         }
     }
-    catch (error) {
-        console.error(`Error listing directory ${dirPath}:`, error);
-        // Continue with other directories even if one fails
+}
+function isSameOrInsideFtpPath(parent, child) {
+    const normalizedParent = normalizeFtpPath(parent);
+    const normalizedChild = normalizeFtpPath(child);
+    if (normalizedParent === "/")
+        return true;
+    return (normalizedChild === normalizedParent ||
+        normalizedChild.startsWith(`${normalizedParent}/`));
+}
+function quoteFtpArgument(path) {
+    if (!/[\s"]/.test(path))
+        return path;
+    return `"${path.replaceAll('"', '""')}"`;
+}
+function uniqueCopyName(existing, name, isFolder) {
+    if (!existing.has(name)) {
+        existing.add(name);
+        return name;
     }
-    return allFiles;
+    const dot = !isFolder ? name.lastIndexOf(".") : -1;
+    const base = dot > 0 ? name.slice(0, dot) : name;
+    const ext = dot > 0 ? name.slice(dot) : "";
+    let candidate = `${base} copy${ext}`;
+    let suffix = 2;
+    while (existing.has(candidate)) {
+        candidate = `${base} copy ${suffix}${ext}`;
+        suffix += 1;
+    }
+    existing.add(candidate);
+    return candidate;
 }
-// Helper function to create a temporary file path
-function createTempFilePath(extension = "tmp") {
-    const timestamp = Date.now();
-    const randomId = Math.random().toString(36).substring(2, 15);
-    return join(tmpdir(), `ftp-download-${timestamp}-${randomId}.${extension}`);
+function uniqueZipName(existing, requested) {
+    const cleaned = requested.split(/[/\\]/).pop()?.replace(/[\r\n"]/g, "").trim() || "archive.zip";
+    const withExt = cleaned.toLowerCase().endsWith(".zip") ? cleaned : `${cleaned}.zip`;
+    if (!existing.has(withExt))
+        return withExt;
+    const base = withExt.slice(0, -4);
+    let suffix = 2;
+    let candidate = `${base} ${suffix}.zip`;
+    while (existing.has(candidate)) {
+        suffix += 1;
+        candidate = `${base} ${suffix}.zip`;
+    }
+    return candidate;
 }
-// Helper function to cleanup temporary files
-function cleanupTempFile(filePath) {
-    try {
-        if (existsSync(filePath)) {
-            unlinkSync(filePath);
+async function collectArchiveEntries(client, remotePath, zipName, isFolder, entries, depth) {
+    if (depth > 40) {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "This folder is nested too deeply to archive.",
+        });
+    }
+    if (!isFolder) {
+        let size = 0;
+        try {
+            size = await client.size(remotePath);
+        }
+        catch (error) {
+            if (!isOptionalFtpSizeError(error))
+                throw error;
+        }
+        entries.push({ remotePath, zipName, size });
+        return size;
+    }
+    const listing = await client.list(remotePath);
+    let total = 0;
+    let children = 0;
+    for (const entry of listing) {
+        if (entry.name === "." || entry.name === ".." || entry.name.includes("/") || entry.isSymbolicLink)
+            continue;
+        children += 1;
+        const childPath = joinFtpPath(remotePath, entry.name);
+        const childZip = `${zipName}/${entry.name}`;
+        if (entry.isDirectory) {
+            total += await collectArchiveEntries(client, childPath, childZip, true, entries, depth + 1);
+        }
+        else {
+            const size = entry.size || 0;
+            entries.push({ remotePath: childPath, zipName: childZip, size });
+            total += size;
+        }
+        if (entries.length > ARCHIVE_MAX_FILES || total > ARCHIVE_MAX_BYTES) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "The selection is too large to archive. The limit is 500MB.",
+            });
         }
     }
-    catch (error) {
-        console.error(`Failed to cleanup temp file ${filePath}:`, error);
+    if (children === 0) {
+        entries.push({ remotePath, zipName: zipName.endsWith("/") ? zipName : `${zipName}/`, size: 0 });
+    }
+    return total;
+}
+function isUnsupportedCopyCommand(error) {
+    const text = ftpErrorText(error).text.toLowerCase();
+    return (text.includes("500") ||
+        text.includes("502") ||
+        text.includes("504") ||
+        text.includes("unknown command") ||
+        text.includes("not implemented") ||
+        text.includes("not understood") ||
+        text.includes("syntax error"));
+}
+async function copyFileThroughTemp(client, credentials, sourcePath, destinationPath) {
+    const directory = await mkdtemp(join(tmpdir(), "npanel-ftp-copy-"));
+    const localPath = join(directory, "payload");
+    try {
+        await downloadWithRetry(client, credentials, localPath, sourcePath);
+        await uploadWithRetry(client, credentials, localPath, destinationPath);
+    }
+    finally {
+        await rm(directory, { recursive: true, force: true });
+    }
+}
+async function copyRemoteFile(client, credentials, sourcePath, destinationPath, support, size) {
+    const rejectIfTooLarge = (bytes) => {
+        if (typeof bytes === "number" && bytes > COPY_FILE_MAX_BYTES) {
+            throw new TRPCError({
+                code: "PAYLOAD_TOO_LARGE",
+                message: `"${sourcePath.split("/").pop()}" is larger than 200 MB, so it could not be copied.`,
+            });
+        }
+    };
+    if (support.siteCopy !== false) {
+        try {
+            await client.send(`SITE CPFR ${quoteFtpArgument(sourcePath)}`);
+            support.siteCopy = true;
+            await client.send(`SITE CPTO ${quoteFtpArgument(destinationPath)}`);
+            return;
+        }
+        catch (error) {
+            if (support.siteCopy === true || !isUnsupportedCopyCommand(error)) {
+                throw error;
+            }
+            support.siteCopy = false;
+        }
+    }
+    let knownSize = size;
+    if (typeof knownSize !== "number") {
+        const parent = ftpParentPath(sourcePath);
+        const name = sourcePath.split("/").pop();
+        const entries = await client.list(parent);
+        knownSize = entries.find((entry) => entry.name === name)?.size;
+    }
+    rejectIfTooLarge(knownSize);
+    await copyFileThroughTemp(client, credentials, sourcePath, destinationPath);
+}
+async function copyRemoteTree(client, credentials, sourcePath, destinationPath, isFolder, support, depth, size) {
+    if (depth > 40) {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "This folder is nested too deeply to copy.",
+        });
+    }
+    if (!isFolder) {
+        await copyRemoteFile(client, credentials, sourcePath, destinationPath, support, size);
+        return;
+    }
+    await client.ensureDir(destinationPath);
+    const entries = await client.list(sourcePath);
+    for (const entry of entries) {
+        if (!entry.name || entry.name === "." || entry.name === "..")
+            continue;
+        if (entry.isSymbolicLink)
+            continue;
+        const childSource = joinFtpPath(sourcePath, entry.name);
+        const childDestination = joinFtpPath(destinationPath, entry.name);
+        await copyRemoteTree(client, credentials, childSource, childDestination, entry.isDirectory, support, depth + 1, entry.size);
     }
 }
 export const ftpRouter = router({
     // Test FTP connection
-    testConnection: protectedProcedure
+    testConnection: ftpProcedure
         .input(ftpConnectionSchema)
         .query(async ({ input }) => {
         const client = await createFtpClient(input);
@@ -321,17 +786,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to test FTP connection: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // List files and directories
-    list: protectedProcedure
+    list: ftpProcedure
         .input(listSchema)
         .query(async ({ input }) => {
         const client = await createFtpClient(input.credentials);
@@ -356,17 +818,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to list directory: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Get current working directory
-    pwd: protectedProcedure
+    pwd: ftpProcedure
         .input(z.object({ credentials: ftpConnectionSchema }))
         .query(async ({ input }) => {
         const client = await createFtpClient(input.credentials);
@@ -378,17 +837,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to get current directory: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Change directory
-    cd: protectedProcedure
+    cd: ftpProcedure
         .input(z.object({
         credentials: ftpConnectionSchema,
         path: z.string().min(1, "Path is required"),
@@ -404,17 +860,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to change directory: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Get file information
-    getFileInfo: protectedProcedure
+    getFileInfo: ftpProcedure
         .input(fileInfoRequestSchema)
         .query(async ({ input }) => {
         const client = await createFtpClient(input.credentials);
@@ -431,100 +884,65 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to get file info: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Upload file (server-side)
-    upload: protectedProcedure
+    upload: ftpProcedure
         .input(uploadSchema)
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        try {
-            await uploadWithRetry(client, input.credentials, input.localPath, input.remotePath);
-            return {
-                success: true,
-                message: `File uploaded successfully to ${input.remotePath}`,
-            };
-        }
-        catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to upload file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            client.close();
-        }
+        .mutation(async () => {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Upload the file from your browser. The server does not read a path on its own disk.",
+        });
     }),
-    // Upload file from browser (base64 data)
-    uploadFile: protectedProcedure
+    // Mint a short-lived upload URL. The browser PUTs the raw file to that URL.
+    uploadFile: ftpProcedure
         .input(uploadFileSchema)
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        let tempFilePath = null;
+        .mutation(async ({ input, ctx }) => {
         try {
-            // Create temporary file path
-            tempFilePath = createTempFilePath();
-            // Convert base64 to buffer and write to temp file
-            const fileBuffer = Buffer.from(input.fileData, 'base64');
-            const fs = require('fs');
-            fs.writeFileSync(tempFilePath, fileBuffer);
-            // Construct remote path
-            const remotePath = input.remotePath.endsWith('/')
-                ? `${input.remotePath}${input.fileName}`
-                : `${input.remotePath}/${input.fileName}`;
-            // Upload file
-            await uploadWithRetry(client, input.credentials, tempFilePath, remotePath);
-            return {
-                success: true,
-                message: `File ${input.fileName} uploaded successfully to ${remotePath}`,
+            const userId = ctx.session?.user?.id;
+            if (!userId) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: "Authentication required",
+                });
+            }
+            const directory = safeRemotePath(input.remotePath.startsWith("/") ? input.remotePath : `/${input.remotePath}`);
+            const fileName = safeFtpDownloadName(input.fileName, "upload");
+            if (!directory || !fileName || fileName === "." || fileName === "..") {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The file name or path is not allowed.",
+                });
+            }
+            const remotePath = directory === "/" ? `/${fileName}` : `${directory}/${fileName}`;
+            const url = createFtpUploadUrl({
+                uid: userId,
                 remotePath,
-            };
+                maxBytes: input.size,
+                credentials: await authoritativeFtpCredentials(input.credentials),
+            });
+            return { success: true, url, remotePath, filename: fileName };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to upload file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            // Cleanup temp file
-            if (tempFilePath) {
-                cleanupTempFile(tempFilePath);
-            }
-            client.close();
+            throw ftpUserError(error);
         }
     }),
     // Download file
-    download: protectedProcedure
+    download: ftpProcedure
         .input(downloadSchema)
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        try {
-            await downloadWithRetry(client, input.credentials, input.localPath, input.remotePath);
-            return {
-                success: true,
-                message: `File downloaded successfully to ${input.localPath}`,
-            };
-        }
-        catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to download file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            client.close();
-        }
+        .mutation(async () => {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Download the file in your browser. The server does not write a path on its own disk.",
+        });
     }),
     // Rename file or directory
-    rename: protectedProcedure
+    rename: ftpProcedure
         .input(renameSchema)
         .mutation(async ({ input }) => {
         const client = await createFtpClient(input.credentials);
@@ -536,17 +954,214 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to rename: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
+    chmod: ftpProcedure
+        .input(chmodSchema)
+        .mutation(async ({ input }) => {
+        const targets = input.paths.map((item) => {
+            const remote = safeRemotePath(item.path.startsWith("/") ? item.path : `/${item.path}`);
+            if (!remote || remote === "/" || /[\u0000-\u001f]/.test(remote)) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The file path is not allowed.",
+                });
+            }
+            return { path: remote, type: item.type };
+        });
+        const credentials = input.recursive
+            ? {
+                ...input.credentials,
+                timeout: Math.max(input.credentials.timeout ?? 30_000, 600_000),
+            }
+            : input.credentials;
+        const client = await createFtpClient(credentials);
+        const opCount = { current: 0 };
+        try {
+            for (const target of targets) {
+                if (input.recursive && target.type === "folder") {
+                    await applyFtpModeTree(client, target.path, input.mode, opCount, 0);
+                }
+                else {
+                    await applyFtpMode(client, target.path, input.mode, opCount);
+                }
+            }
+            return {
+                success: true,
+                mode: input.mode,
+                updated: opCount.current,
+                message: input.recursive
+                    ? `Permissions updated to ${input.mode}, including folder contents`
+                    : targets.length === 1
+                        ? `Permissions updated to ${input.mode}`
+                        : `Permissions updated to ${input.mode} for ${targets.length} items`,
+            };
+        }
+        catch (error) {
+            throw ftpUserError(error);
+        }
+        finally {
+            client.close();
+        }
+    }),
+    copy: ftpProcedure
+        .input(copySchema)
+        .mutation(async ({ input }) => {
+        const destinationPath = normalizeFtpPath(input.destinationPath);
+        for (const source of input.sources) {
+            const sourcePath = normalizeFtpPath(source.path);
+            if (source.type === "folder" && isSameOrInsideFtpPath(sourcePath, destinationPath)) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "A folder cannot be copied into itself.",
+                });
+            }
+        }
+        const credentials = {
+            ...input.credentials,
+            timeout: Math.max(input.credentials.timeout ?? 30_000, COPY_OPERATION_TIMEOUT_MS),
+        };
+        const client = await createFtpClient(credentials);
+        try {
+            let listing;
+            try {
+                listing = await client.list(destinationPath);
+            }
+            catch (error) {
+                if (isNoSuchFileError(error)) {
+                    throw new TRPCError({
+                        code: "NOT_FOUND",
+                        message: "The destination folder could not be found.",
+                    });
+                }
+                throw error;
+            }
+            const existingNames = new Set(listing.map((entry) => entry.name));
+            const support = { siteCopy: null };
+            const copied = [];
+            for (const source of input.sources) {
+                const sourcePath = normalizeFtpPath(source.path);
+                const sourceName = sourcePath.split("/").pop();
+                if (!sourceName)
+                    continue;
+                const destinationName = uniqueCopyName(existingNames, sourceName, source.type === "folder");
+                const destination = joinFtpPath(destinationPath, destinationName);
+                await copyRemoteTree(client, credentials, sourcePath, destination, source.type === "folder", support, 0);
+                copied.push(destination);
+            }
+            return {
+                success: true,
+                copied,
+                message: copied.length === 1
+                    ? `Copied to ${copied[0]}`
+                    : `Copied ${copied.length} items`,
+            };
+        }
+        catch (error) {
+            throw ftpUserError(error);
+        }
+        finally {
+            client.close();
+        }
+    }),
+    archive: ftpProcedure
+        .input(archiveSchema)
+        .mutation(async ({ input }) => {
+        const destinationPath = normalizeFtpPath(input.destinationPath);
+        const sources = input.sources.map((source) => {
+            const remote = safeRemotePath(source.path.startsWith("/") ? source.path : `/${source.path}`);
+            if (!remote || remote === "/") {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The file path is not allowed.",
+                });
+            }
+            return { path: remote, type: source.type, name: remote.split("/").pop() || "item" };
+        });
+        const credentials = {
+            ...input.credentials,
+            timeout: Math.max(input.credentials.timeout ?? 30_000, 600_000),
+        };
+        const client = await createFtpClient(credentials);
+        let workDir = null;
+        try {
+            workDir = await mkdtemp(join(tmpdir(), "ftp-archive-"));
+            let listing = [];
+            try {
+                listing = await client.list(destinationPath);
+            }
+            catch (error) {
+                if (!isNoSuchFileError(error))
+                    throw error;
+            }
+            const existingNames = new Set(listing.map((entry) => entry.name));
+            const archiveName = uniqueZipName(existingNames, input.archiveName);
+            const remoteZip = joinFtpPath(destinationPath, archiveName);
+            const entries = [];
+            for (const source of sources) {
+                await collectArchiveEntries(client, source.path, source.name, source.type === "folder", entries, 0);
+            }
+            const files = entries.filter((entry) => !entry.zipName.endsWith("/"));
+            const totalBytes = entries.reduce((sum, entry) => sum + entry.size, 0);
+            if (files.length === 0 && entries.length === 0) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "There is nothing to archive.",
+                });
+            }
+            if (files.length > ARCHIVE_MAX_FILES || totalBytes > ARCHIVE_MAX_BYTES) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The selection is too large to archive. The limit is 500MB.",
+                });
+            }
+            const downloaded = [];
+            for (const [index, entry] of files.entries()) {
+                const local = join(workDir, `part-${index}`);
+                await client.downloadTo(local, entry.remotePath);
+                downloaded.push({ local, zipName: entry.zipName });
+            }
+            const zipPath = join(workDir, "archive.zip");
+            const output = createWriteStream(zipPath);
+            const zip = archiver("zip", { zlib: { level: 1 } });
+            const finished = new Promise((resolve, reject) => {
+                output.on("close", () => resolve());
+                output.on("error", reject);
+                zip.on("error", reject);
+            });
+            zip.pipe(output);
+            for (const entry of entries) {
+                if (entry.zipName.endsWith("/"))
+                    zip.append("", { name: entry.zipName });
+            }
+            for (const part of downloaded) {
+                zip.file(part.local, { name: part.zipName });
+            }
+            await zip.finalize();
+            await finished;
+            await client.uploadFrom(zipPath, remoteZip);
+            return {
+                success: true,
+                path: remoteZip,
+                message: `Archived to ${remoteZip}`,
+            };
+        }
+        catch (error) {
+            throw ftpUserError(error);
+        }
+        finally {
+            client.close();
+            if (workDir) {
+                await rm(workDir, { recursive: true, force: true }).catch(() => undefined);
+            }
+        }
+    }),
     // Delete file
-    deleteFile: protectedProcedure
+    deleteFile: ftpProcedure
         .input(deleteSchema)
         .mutation(async ({ input }) => {
         const path = typeof input.path === "string" ? input.path.trim() : String(input.path).trim();
@@ -565,17 +1180,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to delete file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Delete directory (recursive: we list, delete contents, then remove empty dir)
-    deleteDirectory: protectedProcedure
+    deleteDirectory: ftpProcedure
         .input(deleteSchema)
         .mutation(async ({ input }) => {
         const path = typeof input.path === "string" ? input.path.trim() : String(input.path).trim();
@@ -598,17 +1210,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to delete directory: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Create directory
-    createDirectory: protectedProcedure
+    createDirectory: ftpProcedure
         .input(createDirSchema)
         .mutation(async ({ input }) => {
         const client = await createFtpClient(input.credentials);
@@ -620,17 +1229,14 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to create directory: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
     // Get FTP server features
-    getFeatures: protectedProcedure
+    getFeatures: ftpProcedure
         .input(z.object({ credentials: ftpConnectionSchema }))
         .query(async ({ input }) => {
         const client = await createFtpClient(input.credentials);
@@ -642,537 +1248,199 @@ export const ftpRouter = router({
             };
         }
         catch (error) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to get FTP features: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
+            throw ftpUserError(error);
         }
         finally {
             client.close();
         }
     }),
-    // Download single file
-    downloadFile: protectedProcedure
+    // Mint a download URL. The browser GET opens FTP once and streams the file.
+    downloadFile: ftpProcedure
         .input(downloadFileSchema)
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        let tempFilePath = null;
+        .mutation(async ({ input, ctx }) => {
         try {
-            console.log(`Downloading file: ${input.remotePath}`);
-            // Create temporary file path
-            tempFilePath = createTempFilePath();
-            // Download file with retry logic
-            let retryCount = 0;
-            const maxRetries = 3;
-            while (retryCount < maxRetries) {
-                try {
-                    await downloadWithRetry(client, input.credentials, tempFilePath, input.remotePath, 1);
-                    break; // Success, exit retry loop
-                }
-                catch (error) {
-                    retryCount++;
-                    if (retryCount >= maxRetries) {
-                        throw error; // Re-throw if max retries reached
-                    }
-                    // Wait before retry (exponential backoff)
-                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-                    // Reconnect if connection was lost
-                    if (error instanceof Error && error.message.includes('connection')) {
-                        await reconnectFtpClient(client, input.credentials);
-                    }
-                }
+            const userId = ctx.session?.user?.id;
+            if (!userId) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: "Authentication required",
+                });
             }
-            // Read the downloaded file
-            const fileBuffer = createReadStream(tempFilePath);
-            const chunks = [];
-            return new Promise((resolve, reject) => {
-                fileBuffer.on('data', (chunk) => {
-                    if (Buffer.isBuffer(chunk)) {
-                        chunks.push(chunk);
-                    }
-                    else {
-                        chunks.push(Buffer.from(chunk));
-                    }
+            const remotePath = safeRemotePath(input.remotePath.startsWith("/") ? input.remotePath : `/${input.remotePath}`);
+            if (!remotePath || remotePath === "/") {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The file path is not allowed.",
                 });
-                fileBuffer.on('end', () => {
-                    const buffer = Buffer.concat(chunks);
-                    const filename = input.remotePath.split('/').pop() || 'download';
-                    // Cleanup temp file
-                    cleanupTempFile(tempFilePath);
-                    resolve({
-                        success: true,
-                        data: buffer,
-                        filename,
-                    });
-                });
-                fileBuffer.on('error', (error) => {
-                    cleanupTempFile(tempFilePath);
-                    reject(new TRPCError({
-                        code: "INTERNAL_SERVER_ERROR",
-                        message: `Failed to read downloaded file: ${error.message}`,
-                    }));
-                });
+            }
+            const filename = safeFtpDownloadName(remotePath.split("/").pop(), "download");
+            const url = createFtpDownloadUrl({
+                uid: userId,
+                kind: "file",
+                filename,
+                remotePath,
+                credentials: await authoritativeFtpCredentials(input.credentials),
             });
+            return { success: true, url, filename };
         }
         catch (error) {
-            // Cleanup temp file on error
-            if (tempFilePath) {
-                cleanupTempFile(tempFilePath);
-            }
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to download file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            client.close();
+            throw ftpUserError(error);
         }
     }),
-    // Download folder as zip
-    downloadFolder: protectedProcedure
+    // Mint a folder-zip URL. The download stream lists and packs the folder on one FTP connection.
+    downloadFolder: ftpProcedure
         .input(downloadFolderSchema)
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        let tempZipPath = null;
+        .mutation(async ({ input, ctx }) => {
         try {
-            // Get all files recursively
-            console.log(`Starting folder download for: ${input.remotePath}`);
-            const allFiles = await getAllFilesRecursively(client, input.remotePath);
-            console.log(`Found ${allFiles.length} files in folder:`, allFiles.map(f => f.path));
-            if (allFiles.length === 0) {
+            const userId = ctx.session?.user?.id;
+            if (!userId) {
                 throw new TRPCError({
-                    code: "NOT_FOUND",
-                    message: "Folder is empty or does not exist",
+                    code: "UNAUTHORIZED",
+                    message: "Authentication required",
                 });
             }
-            // Check total folder size limit (500MB)
-            const maxFolderSize = 500 * 1024 * 1024; // 500MB
-            const totalSize = allFiles.reduce((sum, file) => sum + (file.size || 0), 0);
-            if (totalSize > maxFolderSize) {
+            const remotePath = safeRemotePath(input.remotePath.startsWith("/") ? input.remotePath : `/${input.remotePath}`);
+            if (!remotePath) {
                 throw new TRPCError({
-                    code: "PAYLOAD_TOO_LARGE",
-                    message: `Folder too large (${Math.round(totalSize / 1024 / 1024)}MB). Maximum allowed size is 500MB.`,
+                    code: "BAD_REQUEST",
+                    message: "The folder path is not allowed.",
                 });
             }
-            console.log(`Folder total size: ${Math.round(totalSize / 1024)}KB`);
-            // Create temporary zip file
-            tempZipPath = createTempFilePath("zip");
-            const output = createWriteStream(tempZipPath);
-            const archive = archiver('zip', { zlib: { level: 9 } });
-            // Set up archive
-            archive.pipe(output);
-            // Track progress
-            let processedFiles = 0;
-            // Add files to archive
-            const tempFiles = [];
-            for (const file of allFiles) {
-                try {
-                    console.log(`Processing file: ${file.path}`);
-                    // Create temporary file for each file
-                    const tempFilePath = createTempFilePath();
-                    tempFiles.push(tempFilePath);
-                    console.log(`Created temp file: ${tempFilePath}`);
-                    // Download file with retry logic
-                    let retryCount = 0;
-                    const maxRetries = 3;
-                    while (retryCount < maxRetries) {
-                        try {
-                            console.log(`Downloading file ${file.path} to ${tempFilePath} (attempt ${retryCount + 1})`);
-                            await downloadWithRetry(client, input.credentials, tempFilePath, file.path, 1);
-                            console.log(`Successfully downloaded file: ${file.path}`);
-                            break;
-                        }
-                        catch (error) {
-                            retryCount++;
-                            console.error(`Download attempt ${retryCount} failed for ${file.path}:`, error);
-                            if (retryCount >= maxRetries) {
-                                throw error;
-                            }
-                            await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-                            if (error instanceof Error && error.message.includes('connection')) {
-                                await reconnectFtpClient(client, input.credentials);
-                            }
-                        }
-                    }
-                    // Calculate relative path for archive
-                    const relativePath = file.path.startsWith(input.remotePath)
-                        ? file.path.substring(input.remotePath.length + 1)
-                        : file.path.substring(1); // Remove leading slash if not starting with remotePath
-                    console.log(`DEBUG: File path: ${file.path}, Remote path: ${input.remotePath}, Relative path: ${relativePath}`);
-                    console.log(`Adding file to archive: ${relativePath} (from ${tempFilePath})`);
-                    // Add file to archive
-                    archive.file(tempFilePath, { name: relativePath });
-                    console.log(`File added to archive: ${relativePath}`);
-                    // Check if temp file exists and has content
-                    const fs = require('fs');
-                    if (fs.existsSync(tempFilePath)) {
-                        const stats = fs.statSync(tempFilePath);
-                        console.log(`DEBUG: Temp file ${tempFilePath} exists, size: ${stats.size} bytes`);
-                    }
-                    else {
-                        console.log(`DEBUG: Temp file ${tempFilePath} does not exist!`);
-                    }
-                    processedFiles++;
-                    console.log(`Successfully processed file ${processedFiles}/${allFiles.length}: ${file.path}`);
-                }
-                catch (error) {
-                    console.error(`Failed to process file ${file.path}:`, error);
-                    // Continue with other files
-                }
-            }
-            // Cleanup all temp files after archive is finalized
-            console.log(`Cleaning up ${tempFiles.length} temporary files`);
-            tempFiles.forEach(cleanupTempFile);
-            // Finalize archive
-            console.log(`Finalizing archive with ${processedFiles} files processed`);
-            await archive.finalize();
-            console.log(`Archive finalized successfully`);
-            // Log archive entries for debugging
-            console.log(`DEBUG: Archive entries:`, archive.pointer());
-            // Wait for zip to be written
-            console.log(`Waiting for zip file to be written to ${tempZipPath}`);
-            await new Promise((resolve, reject) => {
-                output.on('close', () => {
-                    console.log(`Zip file written successfully`);
-                    resolve();
-                });
-                output.on('error', reject);
+            const filename = safeFtpDownloadName(`${input.folderName}.zip`, "folder.zip");
+            const url = createFtpDownloadUrl({
+                uid: userId,
+                kind: "folder",
+                filename,
+                remotePath,
+                folderName: input.folderName,
+                credentials: await authoritativeFtpCredentials(input.credentials),
             });
-            // Read the zip file
-            console.log(`Reading zip file from ${tempZipPath}`);
-            const zipBuffer = createReadStream(tempZipPath);
-            const chunks = [];
-            return new Promise((resolve, reject) => {
-                zipBuffer.on('data', (chunk) => {
-                    if (Buffer.isBuffer(chunk)) {
-                        chunks.push(chunk);
-                    }
-                    else {
-                        chunks.push(Buffer.from(chunk));
-                    }
-                });
-                zipBuffer.on('end', () => {
-                    const buffer = Buffer.concat(chunks);
-                    const filename = `${input.folderName}.zip`;
-                    console.log(`Zip file read successfully, size: ${buffer.length} bytes`);
-                    // Cleanup temp zip file
-                    cleanupTempFile(tempZipPath);
-                    resolve({
-                        success: true,
-                        data: buffer,
-                        filename,
-                    });
-                });
-                zipBuffer.on('error', (error) => {
-                    cleanupTempFile(tempZipPath);
-                    reject(new TRPCError({
-                        code: "INTERNAL_SERVER_ERROR",
-                        message: `Failed to read zip file: ${error.message}`,
-                    }));
-                });
-            });
+            return { success: true, url, filename };
         }
         catch (error) {
-            // Cleanup temp zip file on error
-            if (tempZipPath) {
-                cleanupTempFile(tempZipPath);
-            }
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to download folder: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            client.close();
+            throw ftpUserError(error);
         }
     }),
-    // Read file content as text (for file viewer)
-    readFile: protectedProcedure
+    // Mint a text-view URL. The browser GETs the file body from that URL.
+    readFile: ftpProcedure
         .input(z.object({
         credentials: ftpConnectionSchema,
         remotePath: z.string().min(1, "Remote path is required"),
-        maxSize: z.number().optional().default(5 * 1024 * 1024), // Default 5MB limit
+        maxSize: z.number().optional().default(5 * 1024 * 1024),
     }))
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        let tempFilePath = null;
+        .mutation(async ({ input, ctx }) => {
         try {
-            console.log(`Reading file: ${input.remotePath}`);
-            // Check file size before downloading
-            const fileSize = await client.size(input.remotePath);
-            if (fileSize && fileSize > input.maxSize) {
+            const userId = ctx.session?.user?.id;
+            if (!userId) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: "Authentication required",
+                });
+            }
+            const remotePath = safeRemotePath(input.remotePath.startsWith("/") ? input.remotePath : `/${input.remotePath}`);
+            if (!remotePath || remotePath === "/") {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: `File size (${fileSize} bytes) exceeds the maximum viewing limit (${input.maxSize} bytes)`,
+                    message: "The file path is not allowed.",
                 });
             }
-            // Create temporary file path
-            tempFilePath = createTempFilePath();
-            // Download file with retry logic
-            let retryCount = 0;
-            const maxRetries = 3;
-            while (retryCount < maxRetries) {
-                try {
-                    await downloadWithRetry(client, input.credentials, tempFilePath, input.remotePath, 1);
-                    break;
-                }
-                catch (error) {
-                    retryCount++;
-                    if (retryCount >= maxRetries) {
-                        throw error;
-                    }
-                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-                    if (error instanceof Error && error.message.includes('connection')) {
-                        await reconnectFtpClient(client, input.credentials);
-                    }
-                }
-            }
-            // Read the downloaded file as text
-            return new Promise((resolve, reject) => {
-                const fileBuffer = createReadStream(tempFilePath);
-                const chunks = [];
-                fileBuffer.on('data', (chunk) => {
-                    if (Buffer.isBuffer(chunk)) {
-                        chunks.push(chunk);
-                    }
-                    else {
-                        chunks.push(Buffer.from(chunk));
-                    }
-                });
-                fileBuffer.on('end', () => {
-                    const buffer = Buffer.concat(chunks);
-                    const filename = input.remotePath.split('/').pop() || 'file';
-                    // Try UTF-8 first, fallback to latin1
-                    let content = '';
-                    let encoding = 'utf-8';
-                    try {
-                        content = buffer.toString('utf-8');
-                        // Check if the text is valid UTF-8
-                        if (content.includes('\uFFFD')) {
-                            content = buffer.toString('latin1');
-                            encoding = 'latin1';
-                        }
-                    }
-                    catch {
-                        content = buffer.toString('latin1');
-                        encoding = 'latin1';
-                    }
-                    // Cleanup temp file
-                    cleanupTempFile(tempFilePath);
-                    resolve({
-                        success: true,
-                        content,
-                        filename,
-                        encoding,
-                    });
-                });
-                fileBuffer.on('error', (error) => {
-                    cleanupTempFile(tempFilePath);
-                    reject(new TRPCError({
-                        code: "INTERNAL_SERVER_ERROR",
-                        message: `Failed to read file: ${error.message}`,
-                    }));
-                });
+            const maxBytes = Math.min(Math.max(input.maxSize ?? 5 * 1024 * 1024, 1), 5 * 1024 * 1024);
+            const filename = safeFtpDownloadName(remotePath.split("/").pop(), "file");
+            const url = createFtpDownloadUrl({
+                uid: userId,
+                kind: "text",
+                filename,
+                remotePath,
+                maxBytes,
+                credentials: await authoritativeFtpCredentials(input.credentials),
             });
+            return { success: true, url, filename };
         }
         catch (error) {
-            if (tempFilePath) {
-                cleanupTempFile(tempFilePath);
-            }
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to read file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            client.close();
+            throw ftpUserError(error);
         }
     }),
-    // Extract zip file
-    extractZip: protectedProcedure
+    // Mint a preview URL without opening FTP. The image or video tag loads the bytes directly.
+    previewFile: ftpProcedure
+        .input(downloadFileSchema)
+        .mutation(async ({ input, ctx }) => {
+        try {
+            const userId = ctx.session?.user?.id;
+            if (!userId) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: "Authentication required",
+                });
+            }
+            const remotePath = safeRemotePath(input.remotePath.startsWith("/") ? input.remotePath : `/${input.remotePath}`);
+            if (!remotePath || remotePath === "/") {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The file path is not allowed.",
+                });
+            }
+            const filename = safeFtpDownloadName(remotePath.split("/").pop(), "preview");
+            const url = createFtpDownloadUrl({
+                uid: userId,
+                kind: "preview",
+                filename,
+                remotePath,
+                credentials: await authoritativeFtpCredentials(input.credentials),
+            });
+            return { success: true, url, filename };
+        }
+        catch (error) {
+            throw ftpUserError(error);
+        }
+    }),
+    // Mint an extract URL. The browser POSTs that URL and the server unpacks the archive.
+    extractZip: ftpProcedure
         .input(z.object({
         credentials: ftpConnectionSchema,
         zipPath: z.string().min(1, "Zip file path is required"),
-        extractTo: z.string().optional().default(""), // Empty string means extract to same directory as zip
+        extractTo: z.string().optional().default(""),
         overwrite: z.boolean().default(false),
-        maxSize: z.number().optional().default(500 * 1024 * 1024), // Default 500MB limit
+        maxSize: z.number().optional().default(FTP_EXTRACT_MAX_BYTES),
     }))
-        .mutation(async ({ input }) => {
-        const client = await createFtpClient(input.credentials);
-        let tempZipPath = null;
-        let tempExtractPath = null;
+        .mutation(async ({ input, ctx }) => {
         try {
-            // Check if zip file exists and get its size
-            const zipSize = await client.size(input.zipPath);
-            if (!zipSize) {
+            const userId = ctx.session?.user?.id;
+            if (!userId) {
                 throw new TRPCError({
-                    code: "NOT_FOUND",
-                    message: "Zip file not found or is empty",
+                    code: "UNAUTHORIZED",
+                    message: "Authentication required",
                 });
             }
-            // Check size limit
-            if (zipSize > input.maxSize) {
-                throw new TRPCError({
-                    code: "PAYLOAD_TOO_LARGE",
-                    message: `Zip file size (${Math.round(zipSize / 1024 / 1024)}MB) exceeds the maximum allowed size (${Math.round(input.maxSize / 1024 / 1024)}MB)`,
-                });
-            }
-            // Determine extraction directory
-            const zipDir = dirname(input.zipPath);
-            const extractToPath = input.extractTo || zipDir;
-            // Create temporary file paths
-            tempZipPath = createTempFilePath("zip");
-            tempExtractPath = join(tmpdir(), `ftp-extract-${Date.now()}-${Math.random().toString(36).substring(7)}`);
-            mkdirSync(tempExtractPath, { recursive: true });
-            console.log(`Downloading zip file: ${input.zipPath} to ${tempZipPath}`);
-            // Download zip file with retry logic
-            let retryCount = 0;
-            const maxRetries = 3;
-            while (retryCount < maxRetries) {
-                try {
-                    await downloadWithRetry(client, input.credentials, tempZipPath, input.zipPath, 1);
-                    break;
-                }
-                catch (error) {
-                    retryCount++;
-                    if (retryCount >= maxRetries) {
-                        throw error;
-                    }
-                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
-                    if (error instanceof Error && error.message.includes('connection')) {
-                        await reconnectFtpClient(client, input.credentials);
-                    }
-                }
-            }
-            console.log(`Extracting zip file: ${tempZipPath} to ${tempExtractPath}`);
-            // Extract zip file using adm-zip
-            const zip = new AdmZip(tempZipPath);
-            const zipEntries = zip.getEntries();
-            if (zipEntries.length === 0) {
+            const zipPath = safeRemotePath(input.zipPath.startsWith("/") ? input.zipPath : `/${input.zipPath}`);
+            if (!zipPath || zipPath === "/") {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: "Zip file is empty",
+                    message: "The archive path is not allowed.",
                 });
             }
-            // Extract all entries
-            zip.extractAllTo(tempExtractPath, true); // true = overwrite existing files
-            console.log(`Extracted ${zipEntries.length} entries`);
-            // Upload extracted files to FTP
-            const uploadedFiles = [];
-            const failedFiles = [];
-            // Helper function to recursively upload files
-            const uploadFileRecursive = async (localPath, remoteBasePath) => {
-                const fs = require('fs');
-                const stats = statSync(localPath);
-                if (stats.isDirectory()) {
-                    // Create directory on FTP
-                    if (!tempExtractPath) {
-                        throw new Error("Temporary extract path is not set");
-                    }
-                    const relativePath = localPath.replace(tempExtractPath, '').replace(/\\/g, '/');
-                    const remoteDirPath = extractToPath === '/'
-                        ? `/${relativePath}`
-                        : `${extractToPath}${relativePath}`;
-                    try {
-                        // Try to create directory (might already exist)
-                        await client.ensureDir(remoteDirPath);
-                    }
-                    catch (error) {
-                        // Directory might already exist, continue
-                        console.log(`Directory might already exist: ${remoteDirPath}`);
-                    }
-                    // Recursively process directory contents
-                    const entries = fs.readdirSync(localPath);
-                    for (const entry of entries) {
-                        await uploadFileRecursive(join(localPath, entry), remoteBasePath);
-                    }
-                }
-                else if (stats.isFile()) {
-                    // Upload file
-                    if (!tempExtractPath) {
-                        throw new Error("Temporary extract path is not set");
-                    }
-                    const relativePath = localPath.replace(tempExtractPath, '').replace(/\\/g, '/');
-                    const remoteFilePath = extractToPath === '/'
-                        ? `/${relativePath}`
-                        : `${extractToPath}${relativePath}`;
-                    try {
-                        // Check if file exists and overwrite option
-                        if (!input.overwrite) {
-                            try {
-                                const existingSize = await client.size(remoteFilePath);
-                                if (existingSize !== undefined) {
-                                    // File exists, skip
-                                    console.log(`File already exists, skipping: ${remoteFilePath}`);
-                                    failedFiles.push(remoteFilePath);
-                                    return;
-                                }
-                            }
-                            catch {
-                                // File doesn't exist, continue with upload
-                            }
-                        }
-                        await uploadWithRetry(client, input.credentials, localPath, remoteFilePath);
-                        uploadedFiles.push(remoteFilePath);
-                        console.log(`Uploaded: ${remoteFilePath}`);
-                    }
-                    catch (error) {
-                        console.error(`Failed to upload file ${remoteFilePath}:`, error);
-                        failedFiles.push(remoteFilePath);
-                    }
-                }
-            };
-            // Upload all extracted files
-            const fs = require('fs');
-            const entries = fs.readdirSync(tempExtractPath);
-            for (const entry of entries) {
-                await uploadFileRecursive(join(tempExtractPath, entry), extractToPath);
+            const requested = input.extractTo.trim();
+            const extractTo = safeRemotePath(requested
+                ? requested.startsWith("/") ? requested : `/${requested}`
+                : posix.dirname(zipPath));
+            if (!extractTo) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "The extract folder path is not allowed.",
+                });
             }
-            // Cleanup temp files
-            cleanupTempFile(tempZipPath);
-            cleanupTempDirectory(tempExtractPath);
-            return {
-                success: true,
-                extractedCount: uploadedFiles.length,
-                failedCount: failedFiles.length,
-                files: uploadedFiles,
-                failedFiles: failedFiles.length > 0 ? failedFiles : undefined,
-                message: `Successfully extracted ${uploadedFiles.length} file(s)${failedFiles.length > 0 ? `, ${failedFiles.length} file(s) failed` : ''}`,
-            };
+            const maxBytes = Math.min(Math.max(input.maxSize ?? FTP_EXTRACT_MAX_BYTES, 1), FTP_EXTRACT_MAX_BYTES);
+            const url = createFtpExtractUrl({
+                uid: userId,
+                zipPath,
+                extractTo,
+                overwrite: input.overwrite,
+                maxBytes,
+                credentials: await authoritativeFtpCredentials(input.credentials),
+            });
+            return { success: true, url };
         }
         catch (error) {
-            // Cleanup temp files on error
-            if (tempZipPath) {
-                cleanupTempFile(tempZipPath);
-            }
-            if (tempExtractPath) {
-                cleanupTempDirectory(tempExtractPath);
-            }
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: `Failed to extract zip file: ${error instanceof Error ? error.message : "Unknown error"}`,
-            });
-        }
-        finally {
-            client.close();
+            throw ftpUserError(error);
         }
     }),
 });
-// Helper function to cleanup temporary directory
-function cleanupTempDirectory(dirPath) {
-    try {
-        if (existsSync(dirPath)) {
-            const fs = require('fs');
-            fs.rmSync(dirPath, { recursive: true, force: true });
-        }
-    }
-    catch (error) {
-        console.error(`Failed to cleanup temp directory ${dirPath}:`, error);
-    }
-}

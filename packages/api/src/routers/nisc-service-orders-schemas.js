@@ -230,7 +230,15 @@ export const getAllNiscOrdersInputSchema = z.object({
     offset: z.number().min(0).default(0),
 });
 export const getNiscOrderByIdInputSchema = z.object({ id: z.string() });
-export const retryNiscOrderInputSchema = z.object({ niscOrderId: z.string() });
+export const retryNiscOrderInputSchema = z.object({
+    niscOrderId: z.string(),
+    transferAuthCodes: z
+        .array(z.object({
+        orderItemId: z.string().min(1),
+        authCode: z.string().trim().min(1).max(128),
+    }))
+        .optional(),
+});
 // ============================================================================
 // Create from payment (checkout flow)
 // ============================================================================

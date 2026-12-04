@@ -2,6 +2,11 @@ import { z } from "zod";
 import { storefrontCartQuoteInputSchema } from "./storefront-cart-pricing";
 export declare const storefrontCartQuoteRequestSchema: z.ZodObject<{
     handoff: z.ZodOptional<z.ZodString>;
+    currency: z.ZodDefault<z.ZodEnum<{
+        KES: "KES";
+        USD: "USD";
+    }>>;
+    billingCountry: z.ZodOptional<z.ZodString>;
     main: z.ZodOptional<z.ZodObject<{
         serviceType: z.ZodOptional<z.ZodString>;
         planId: z.ZodOptional<z.ZodOptional<z.ZodString>>;
@@ -39,8 +44,8 @@ export declare const storefrontCartQuoteRequestSchema: z.ZodObject<{
     upsellHosting: z.ZodOptional<z.ZodObject<{
         serviceType: z.ZodEnum<{
             web_hosting: "web_hosting";
-            wordpress_hosting: "wordpress_hosting";
             email_hosting: "email_hosting";
+            wordpress_hosting: "wordpress_hosting";
         }>;
         planId: z.ZodString;
         billingCycle: z.ZodEnum<{
@@ -50,6 +55,16 @@ export declare const storefrontCartQuoteRequestSchema: z.ZodObject<{
             TRIENNIALLY: "TRIENNIALLY";
             QUADRENNIALLY: "QUADRENNIALLY";
         }>;
+    }, z.core.$strip>>;
+    upsellOutreach: z.ZodOptional<z.ZodObject<{
+        planId: z.ZodString;
+        billingCycle: z.ZodDefault<z.ZodEnum<{
+            MONTHLY: "MONTHLY";
+            YEARLY: "YEARLY";
+            BIENNIALLY: "BIENNIALLY";
+            TRIENNIALLY: "TRIENNIALLY";
+            QUADRENNIALLY: "QUADRENNIALLY";
+        }>>;
     }, z.core.$strip>>;
     hivelocity: z.ZodOptional<z.ZodObject<{
         hivelocityProductId: z.ZodNumber;

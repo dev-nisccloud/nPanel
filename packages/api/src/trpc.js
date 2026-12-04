@@ -1,7 +1,31 @@
 import { initTRPC, TRPCError } from "@trpc/server";
+import { apiKeyAllowsPath } from "./lib/api-key-policy";
 import { logBuffer } from "./lib/log-buffer";
 import { checkRateLimit, resolveProcedureRateLimit } from "./lib/rate-limit";
-export const t = initTRPC.context().create();
+import { domainProviderAudienceFromContext, sanitizeDomainProviderMessage, } from "./lib/domain-provider-copy";
+import { formatUserFacingErrorMessage, isAgencySuperAdminRole } from "./lib/user-facing-error";
+import { assertAgencyProcedureAccess } from "./lib/agency-permissions/assert";
+import { userIsAgencyStaff } from "./lib/domain-transfer-access";
+export const t = initTRPC.context().create({
+    errorFormatter({ shape, error, ctx }) {
+        const audience = domainProviderAudienceFromContext(ctx);
+        const role = ctx?.session?.user?.role ?? null;
+        const sanitizedProvider = sanitizeDomainProviderMessage(shape.message, audience) ?? shape.message;
+        const message = formatUserFacingErrorMessage({
+            message: sanitizedProvider ?? "",
+            code: shape.data?.code ?? error.code,
+            role,
+        });
+        return {
+            ...shape,
+            message,
+            data: {
+                ...shape.data,
+                stack: isAgencySuperAdminRole(role) ? shape.data?.stack : undefined,
+            },
+        };
+    },
+});
 export const router = t.router;
 /**
  * Redis-backed rate limiting. Skipped when Redis is unavailable.
@@ -34,12 +58,31 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, path }) => {
             message: "Rate limit exceeded. Please try again shortly.",
         });
     }
+    if (limits.hourly) {
+        const hourlyLimit = ctx.session?.user?.id
+            ? limits.hourly.authenticated
+            : ctx.apiKey?.id
+                ? limits.hourly.apiKey
+                : limits.hourly.anonymous;
+        const hourly = await checkRateLimit({
+            key: `${bucketKey}:hour`,
+            limit: hourlyLimit,
+            windowSec: 3600,
+        });
+        if (!hourly.allowed) {
+            throw new TRPCError({
+                code: "TOO_MANY_REQUESTS",
+                message: "Too many requests. Please try again later.",
+            });
+        }
+    }
     return next();
 });
 /**
  * Global logging middleware that captures request details and pushes them to a background buffer.
  */
-const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+    const rawInput = await getRawInput();
     const start = performance.now();
     try {
         const result = await next();
@@ -87,9 +130,7 @@ const apiKeyGuard = t.middleware(async ({ ctx, next, path }) => {
         });
     }
     if (ctx.apiKey) {
-        const { permissions } = ctx.apiKey;
-        const hasAccess = permissions.includes("*") || permissions.includes(path);
-        if (!hasAccess) {
+        if (!apiKeyAllowsPath(ctx.apiKey.permissions, path)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
                 message: `API Key does not have permission to access endpoint: ${path}`,
@@ -102,7 +143,7 @@ export const publicProcedure = t.procedure
     .use(rateLimitMiddleware)
     .use(loggingMiddleware)
     .use(apiKeyGuard);
-export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
+const authenticatedProcedure = publicProcedure.use(async ({ ctx, next }) => {
     if (!ctx.session?.user) {
         throw new TRPCError({
             code: "UNAUTHORIZED",
@@ -147,3 +188,40 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
         },
     });
 });
+/**
+ * Agency staff with a custom role are checked here, before the handler runs.
+ * AGENCY_SUPER_ADMIN is root access and is not checked.
+ * Customer users are unchanged.
+ */
+const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+    const rawInput = await getRawInput();
+    const user = ctx.session?.user;
+    if (user?.id && user.role !== "AGENCY_SUPER_ADMIN") {
+        await assertAgencyProcedureAccess({
+            userId: user.id,
+            userRole: user.role,
+            path,
+            type,
+            ipAddress: ctx.ipAddress,
+            input: rawInput,
+        });
+    }
+    return next();
+});
+export const protectedProcedure = authenticatedProcedure.use(agencyPermissionGuard);
+/**
+ * Nisc HQ staff only. Checked against the database, not the session, so a changed role takes
+ * effect straight away. Use this for anything that spends Nisc Cloud's money or touches data
+ * that belongs to other customers: it is not enough that the caller is signed in.
+ */
+const agencyStaffGuard = t.middleware(async ({ ctx, next }) => {
+    const userId = ctx.session?.user?.id;
+    if (!userId || !(await userIsAgencyStaff(userId))) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Only Nisc HQ staff can perform this action.",
+        });
+    }
+    return next();
+});
+export const agencyStaffProcedure = protectedProcedure.use(agencyStaffGuard);

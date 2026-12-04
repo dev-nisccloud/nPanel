@@ -108,7 +108,7 @@ export function TopLevelSuggestedCards({
 	const [kenicKe, setKenicKe] = React.useState<KenicCardItem | null>(null);
 
 	// OpenProvider: com, net (bundle + suggested .com card); io kept for byDomain consistency if needed
-	const openProviderQuery = trpc.openProvider.domains.checkAvailability.useQuery(
+	const openProviderQuery = trpc.registrar.domains.checkAvailability.useQuery(
 		{
 			name: nameForOpenProvider(name),
 			extensions: ["com", "net", "io"],

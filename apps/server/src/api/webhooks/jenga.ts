@@ -1,3 +1,4 @@
+import * as crypto from "node:crypto";
 import { Context } from "hono";
 import { and, eq } from "@npanel/db";
 import { db } from "@npanel/db";
@@ -16,6 +17,12 @@ import { sendEmail } from "@npanel/api/lib/email";
 import { renderPaymentReceiptEmail } from "@npanel/api/lib/email-templates";
 import { resolveNiscCustomerNotificationRecipient } from "@npanel/api/lib/nisc-order-invoice-billing";
 
+function safeEqual(left: string, right: string): boolean {
+	const a = Buffer.from(left);
+	const b = Buffer.from(right);
+	return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 function verifyJengaIpnBasicAuth(authHeader: string | undefined): boolean {
 	const username = process.env.JENGA_IPN_USERNAME;
 	const password = process.env.JENGA_IPN_PASSWORD;
@@ -32,7 +39,7 @@ function verifyJengaIpnBasicAuth(authHeader: string | undefined): boolean {
 		if (sep < 0) return false;
 		const userPart = decoded.slice(0, sep);
 		const passPart = decoded.slice(sep + 1);
-		return userPart === username && passPart === password;
+		return safeEqual(userPart, username) && safeEqual(passPart, password);
 	} catch {
 		return false;
 	}

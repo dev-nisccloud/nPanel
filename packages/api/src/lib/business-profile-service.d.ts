@@ -25,7 +25,7 @@ export declare function updateBusinessProfile(params: {
 }): Promise<BusinessProfileData>;
 export declare function listBusinessProfileEvents(teamId: string, limit?: number): Promise<{
     id: string;
-    actorId: string;
+    actorId: string | null;
     version: number;
     before: unknown;
     after: unknown;

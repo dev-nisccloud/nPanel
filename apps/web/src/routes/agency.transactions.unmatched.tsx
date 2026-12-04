@@ -114,7 +114,7 @@ export default function UnmatchedPaymentsPage() {
             <p className="text-xs text-muted-foreground">Loading…</p>
           ) : isError ? (
             <p className="text-xs text-destructive">
-              {(error as Error)?.message || "Could not load unmatched payments."}
+              {error?.message || "Could not load unmatched payments."}
             </p>
           ) : rows.length === 0 ? (
             <p className="rounded-md border border-dashed p-6 text-center text-xs text-muted-foreground">

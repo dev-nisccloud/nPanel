@@ -42,6 +42,8 @@ import {
 } from "../payment-gateway/paystack/client";
 import { reconcilePaystackPayment } from "../payment-gateway/paystack/reconcile";
 import { getTrustedCountryCodeSync } from "@npanel/location";
+import { assertStkPhoneAllowed } from "../../lib/rate-limit";
+import { assertTurnstile } from "../../lib/turnstile";
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -60,6 +62,7 @@ const initiateStkPushInputSchema = z.object({
   /** Full cart state  amount is computed server-side from this payload. */
   cart: storefrontCartQuoteRequestSchema,
   quoteToken: z.string().min(1),
+  captchaToken: z.string().max(4096).optional(),
 });
 const pollPaymentStatusInputSchema = z.object({
   storefrontToken: z.string().min(1),
@@ -90,6 +93,7 @@ const initiatePaystackInputSchema = z.object({
   cart: storefrontCartQuoteRequestSchema,
   quoteToken: z.string().min(1),
   email: z.string().email(),
+  captchaToken: z.string().max(4096).optional(),
 });
 const getPaystackPaymentStatusInputSchema = z.object({
   storefrontToken: z.string().min(1),
@@ -131,6 +135,7 @@ export const storefrontPaymentRouter = router({
   initiatePaystackCheckout: publicProcedure
     .input(initiatePaystackInputSchema)
     .mutation(async ({ input, ctx }) => {
+      await assertTurnstile(input.captchaToken, ctx.ipAddress);
       const { userId, teamId, teamSlug } = verifyStorefrontTokenOrThrow(
         input.storefrontToken,
       );
@@ -298,6 +303,7 @@ export const storefrontPaymentRouter = router({
   initiateStkPush: publicProcedure
     .input(initiateStkPushInputSchema)
     .mutation(async ({ input, ctx }) => {
+      await assertTurnstile(input.captchaToken, ctx.ipAddress);
       const { userId, teamId, teamSlug } = verifyStorefrontTokenOrThrow(input.storefrontToken);
 
       const resolved = resolveStorefrontCartQuoteInput(input.cart);
@@ -368,6 +374,7 @@ export const storefrontPaymentRouter = router({
       const planId = resolved.main.planId;
       const billingCycle = resolved.main.billingCycle;
       const now = new Date();
+      await assertStkPhoneAllowed(input.phone);
       const mpesa = createMpesaClientFromEnv();
       const accountRef = `NISC${Date.now().toString().slice(-8)}`;
 

@@ -52,7 +52,7 @@ export function useSectionDomainCheck(
           price?: DomainSearchResult["price"];
         }>;
       };
-    }>("openProvider.domains.checkAvailability", {
+    }>("registrar.domains.checkAvailability", {
       name: nameForOpenProvider(searchQuery),
       extensions,
       with_price: true,

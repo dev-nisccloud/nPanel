@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import {
@@ -74,7 +74,7 @@ export function DealFormSheet({
   const utils = trpc.useUtils();
 
   const form = useForm<DealFormValues>({
-    resolver: zodResolver(dealFormSchema),
+    resolver: zodFormResolver(dealFormSchema),
     defaultValues: {
       name: "",
       pipelineId: "",

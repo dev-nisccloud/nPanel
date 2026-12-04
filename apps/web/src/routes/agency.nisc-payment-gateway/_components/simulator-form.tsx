@@ -202,7 +202,10 @@ export function SimulatorForm({ merchantId, apiKeys }: SimulatorFormProps) {
             toast.warning(message);
           } else {
             finalStatus = "failed";
-            message = data.transaction.message || "Payment failed";
+            message =
+              "message" in data.transaction && typeof data.transaction.message === "string" && data.transaction.message
+                ? data.transaction.message
+                : "Payment failed";
             toast.error(message);
           }
 

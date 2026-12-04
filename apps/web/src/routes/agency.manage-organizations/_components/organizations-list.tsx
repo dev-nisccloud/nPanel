@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/searchable-clean-list";
 import { ViewDetailsButton } from "@/components/ui/list-row-actions";
 import { trpc } from "@/utils/trpc";
+import { asError } from "@/lib/as-error";
 
 function getStatusBadgeClass(isActive: boolean): string {
   return isActive
@@ -107,7 +108,7 @@ export function OrganizationsList({
       totalCount={teams?.length ?? 0}
       isLoading={isLoading}
       isError={isError}
-      error={(error as Error) ?? null}
+      error={asError(error)}
       onRetry={() => refetch()}
       searchPlaceholder="Search by name, currency, or status..."
       errorTitle="Failed to load organizations"

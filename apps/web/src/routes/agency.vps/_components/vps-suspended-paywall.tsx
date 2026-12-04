@@ -76,12 +76,12 @@ export function VpsSuspendedPaywall({
 		(open: boolean) => {
 			setPayOpen(open);
 			if (!open) {
-				void utils.hivelocity.getCustomerSuspendedVpsContext.invalidate({
+				void utils.vps.getCustomerSuspendedVpsContext.invalidate({
 					deviceId,
 					teamSlug,
 					teamResourceCategory: "vps",
 				});
-				void utils.hivelocity.getTeamMyResources.invalidate();
+				void utils.vps.getTeamMyResources.invalidate();
 			}
 		},
 		[utils, deviceId, teamSlug],

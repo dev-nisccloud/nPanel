@@ -5,3 +5,37 @@ export declare function paymentMethodFromDetails(paymentDetails: unknown): Invoi
 export declare function invoicePaymentMethodFromGateway(gateway: string | null | undefined): InvoicePaymentMethod | null;
 /** Prefer transaction method; fall back to invoice payment instructions (agency UI source). */
 export declare function resolveInvoicePaymentMethod(transactionMethod: string | null | undefined, paymentDetails: unknown): InvoicePaymentMethod;
+export type GatewayPaymentForInvoice = {
+    id: string;
+    amount: string;
+    paidAmount?: string | null;
+    currency: string | null;
+    gateway: string | null;
+    receiptNumber?: string | null;
+    checkoutRequestId?: string | null;
+    gatewayTransactionId?: string | null;
+    status: string | null;
+    notes?: string | null;
+    userId?: string | null;
+    processedAt?: Date | null;
+    initiatedAt?: Date | null;
+    createdAt?: Date | null;
+    updatedAt?: Date | null;
+};
+export declare function invoicePaymentStatusFromGateway(status: string | null | undefined): "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
+export declare function mapGatewayPaymentToInvoiceTransaction(invoiceId: string, payment: GatewayPaymentForInvoice): {
+    id: string;
+    invoiceId: string;
+    reference: string | null;
+    providerReference: string;
+    status: "PENDING" | "FAILED" | "COMPLETED" | "REFUNDED";
+    method: InvoicePaymentMethod;
+    amount: string;
+    currency: string;
+    paidAt: Date;
+    notes: string | null;
+    recordedBy: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    activityLogs: unknown[];
+};

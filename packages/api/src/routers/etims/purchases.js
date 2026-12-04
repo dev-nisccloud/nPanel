@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { router } from "../../trpc";
 import { TRPCError } from "@trpc/server";
-import { getEtimsContext } from "../../lib/etims-config";
+import { getEtimsContext, insertTrnsPurchaseOnKra } from "../../lib/etims-config";
 import { etimsProcedure, skipEtimsAuthChecks } from "./_procedure";
 const isAgencyUser = (r) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(r ?? "");
 const isSuperAdmin = (r) => r === "AGENCY_SUPER_ADMIN";
@@ -9,13 +9,13 @@ function assertRead(role) {
     if (skipEtimsAuthChecks())
         return;
     if (!isAgencyUser(role))
-        throw new TRPCError({ code: "FORBIDDEN", message: "Only agency users can access eTIMS purchase data." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only Nisc HQ staff can access eTIMS purchase data." });
 }
 function assertWrite(role) {
     if (skipEtimsAuthChecks())
         return;
     if (!isSuperAdmin(role))
-        throw new TRPCError({ code: "FORBIDDEN", message: "Only agency super admins can submit eTIMS purchases." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only Nisc HQ super admins can submit eTIMS purchases." });
 }
 const purchaseItemSchema = z.object({
     itemSeq: z.number().int().min(1),
@@ -102,9 +102,9 @@ export const etimsPurchasesRouter = router({
         .input(z.object({ purchase: purchaseSchema }))
         .mutation(async ({ ctx, input }) => {
         assertWrite(ctx.session?.user?.role);
-        const { client, oscu } = await getEtimsContext();
+        const { client, oscu, isSandbox } = await getEtimsContext();
         try {
-            const result = await client.insertTrnsPurchase(oscu, input.purchase);
+            const result = await insertTrnsPurchaseOnKra(client, oscu, isSandbox, input.purchase);
             return { success: true, data: result };
         }
         catch (e) {

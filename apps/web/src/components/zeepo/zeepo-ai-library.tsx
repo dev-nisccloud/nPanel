@@ -67,7 +67,7 @@ export function ZeepoAiLibraryPage() {
         kind: row.kind,
         status: row.status,
         provider: row.provider,
-        modelId: row.modelId,
+        modelId: row.modelId ?? "",
         messageId: row.messageId,
         sessionId: row.sessionId,
         prompt: row.prompt,

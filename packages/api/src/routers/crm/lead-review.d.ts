@@ -6,9 +6,18 @@
  * screened again, and a spam sender or domain raises the score of the next lead from it.
  */
 export declare const leadReviewRouter: import("@trpc/server").TRPCBuiltRouter<{
-    ctx: import("../../context").Context;
+    ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     counts: import("@trpc/server").TRPCQueryProcedure<{
@@ -18,31 +27,49 @@ export declare const leadReviewRouter: import("@trpc/server").TRPCBuiltRouter<{
             spam: number;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            status?: "Needs review" | "Spam";
+            status?: "Needs review" | "Spam" | undefined;
         };
         output: {
             id: string;
             fullName: string;
-            email: string;
-            phone: string;
+            email: string | null;
+            phone: string | null;
             receivedAt: Date;
             score: number;
             reasons: import("../../lib/lead-scoring").LeadSignal[];
-            domainAgeDays: number;
+            domainAgeDays: number | null;
             repeatSubmissions: number;
-            company: string;
-            service: string;
-            budget: string;
-            message: string;
-            channel: string;
+            company: string | null;
+            service: string | null;
+            budget: string | null;
+            message: string | null;
+            channel: string | null;
             canApprove: boolean;
         }[];
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Treat a held lead as genuine: create its company and deal and stop screening this sender. */
     approve: import("@trpc/server").TRPCMutationProcedure<{
@@ -53,7 +80,16 @@ export declare const leadReviewRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markSpam: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -63,6 +99,15 @@ export declare const leadReviewRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

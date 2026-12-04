@@ -22,7 +22,7 @@ import {
 import { account } from "@npanel/db/schema/auth";
 import { notification, notificationActivityLog } from "@npanel/db/schema/notifications";
 import { env } from "@npanel/env/server";
-import { createHmac, randomInt, randomUUID } from "node:crypto";
+import { createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { verifyPassword } from "better-auth/crypto";
 import type { Hono } from "hono";
 
@@ -297,36 +297,48 @@ export function registerAuthCustomRoutes(app: Hono) {
       const { session, sessionRecord } = await getActiveAuthSessionParts(
         c.req.raw.headers,
       );
-      const target = await getRootRedirectTargetFromHeaders(
-        c.req.raw.headers,
-        requestedRedirect,
-        session,
-      ).catch((err) => {
-        console.error("[server][redirect-target] getRootRedirectTargetFromHeaders failed:", err);
-        throw err;
-      });
+      const gateSessionId = sessionRecord?.id;
+      const gateUserId = sessionRecord?.userId;
+      const sessionGate =
+        gateSessionId &&
+        gateUserId &&
+        !isImpersonatedSession(sessionRecord as { impersonatedBy?: string | null })
+          ? (async () => {
+              const mfaState = await getMfaStateForUser(gateUserId);
+              if (mfaState.enabled) {
+                const verified = await isSessionMfaVerified(gateSessionId, true);
+                return { mfaPending: !verified, reauthRequired: false };
+              }
+              return {
+                mfaPending: false,
+                reauthRequired: await isSessionReauthRequired(gateSessionId),
+              };
+            })()
+          : Promise.resolve(null);
+
+      const [target, gate] = await Promise.all([
+        getRootRedirectTargetFromHeaders(c.req.raw.headers, requestedRedirect, session).catch(
+          (err) => {
+            console.error("[server][redirect-target] getRootRedirectTargetFromHeaders failed:", err);
+            throw err;
+          },
+        ),
+        sessionGate,
+      ]);
       let redirect = typeof target === "string" && target ? target : FALLBACK_REDIRECT;
-      if (
-        sessionRecord?.id &&
-        sessionRecord.userId &&
-        !isImpersonatedSession(
-          sessionRecord as { impersonatedBy?: string | null },
-        )
-      ) {
-        const mfaState = await getMfaStateForUser(sessionRecord.userId);
-        if (mfaState.enabled) {
-          const verified = await isSessionMfaVerified(sessionRecord.id, true);
-          if (!verified) {
-            const preferredPostMfaTarget =
-              (typeof requestedRedirect === "string" && requestedRedirect.trim()
-                ? requestedRedirect.trim()
-                : target) || "/";
-            const mfaQuery = new URLSearchParams({
-              redirect: preferredPostMfaTarget,
-            }).toString();
-            redirect = `${MFA_VERIFY_REDIRECT}?${mfaQuery}`;
-          }
-        } else if (await isSessionReauthRequired(sessionRecord.id)) {
+      // A signed-out (e.g. suspended) user goes to login or account status, not MFA.
+      const stillSignedIn = !redirect.startsWith(FALLBACK_REDIRECT) && !redirect.startsWith("/account-status");
+      if (gate && stillSignedIn) {
+        if (gate.mfaPending) {
+          const preferredPostMfaTarget =
+            (typeof requestedRedirect === "string" && requestedRedirect.trim()
+              ? requestedRedirect.trim()
+              : target) || "/";
+          const mfaQuery = new URLSearchParams({
+            redirect: preferredPostMfaTarget,
+          }).toString();
+          redirect = `${MFA_VERIFY_REDIRECT}?${mfaQuery}`;
+        } else if (gate.reauthRequired) {
           const preferredPostReauthTarget =
             (typeof requestedRedirect === "string" && requestedRedirect.trim()
               ? requestedRedirect.trim()
@@ -424,13 +436,8 @@ export function registerAuthCustomRoutes(app: Hono) {
         reauthRequired: false,
       });
     } catch (error: unknown) {
-      return c.json(
-        {
-          error:
-            error instanceof Error ? error.message : "Failed to fetch MFA status",
-        },
-        500,
-      );
+      console.error("[auth-custom] MFA status failed:", error);
+      return c.json({ error: "Failed to fetch MFA status" }, 500);
     }
   });
 
@@ -446,13 +453,8 @@ export function registerAuthCustomRoutes(app: Hono) {
       const required = await isSessionReauthRequired(sessionRecord.id);
       return c.json({ required, email: sessionUser.email ?? null });
     } catch (error: unknown) {
-      return c.json(
-        {
-          error:
-            error instanceof Error ? error.message : "Failed to fetch reauth status",
-        },
-        500,
-      );
+      console.error("[auth-custom] Reauth status failed:", error);
+      return c.json({ error: "Failed to fetch reauth status" }, 500);
     }
   });
 
@@ -551,13 +553,7 @@ export function registerAuthCustomRoutes(app: Hono) {
       return c.json({ success: true, message: "Re-authentication successful" });
     } catch (error: unknown) {
       console.error("Reauth API error:", error);
-      return c.json(
-        {
-          error:
-            error instanceof Error ? error.message : "Failed to re-authenticate",
-        },
-        500,
-      );
+      return c.json({ error: "Failed to re-authenticate" }, 500);
     }
   });
 
@@ -577,13 +573,8 @@ export function registerAuthCustomRoutes(app: Hono) {
         403,
       );
     } catch (error: unknown) {
-      return c.json(
-        {
-          error:
-            error instanceof Error ? error.message : "Failed to update MFA settings",
-        },
-        500,
-      );
+      console.error("[auth-custom] MFA settings failed:", error);
+      return c.json({ error: "Failed to update MFA settings" }, 500);
     }
   });
 
@@ -656,13 +647,8 @@ export function registerAuthCustomRoutes(app: Hono) {
 
       return c.json({ success: true, expiresAt: issued.expiresAt });
     } catch (error: unknown) {
-      return c.json(
-        {
-          error:
-            error instanceof Error ? error.message : "Failed to send verification code",
-        },
-        500,
-      );
+      console.error("[auth-custom] MFA challenge failed:", error);
+      return c.json({ error: "Failed to send verification code" }, 500);
     }
   });
 
@@ -728,8 +714,12 @@ export function registerAuthCustomRoutes(app: Hono) {
         return c.json({ error: "Too many attempts. Request a new code." }, 429);
       }
 
-      const submittedHash = hashMfaCode(code, intent);
-      if (submittedHash !== challenge.codeHash) {
+      const submittedHash = Buffer.from(hashMfaCode(code, intent), "hex");
+      const storedHash = Buffer.from(challenge.codeHash, "hex");
+      if (
+        submittedHash.length !== storedHash.length ||
+        !timingSafeEqual(submittedHash, storedHash)
+      ) {
         return c.json({ error: "Invalid verification code." }, 400);
       }
 
@@ -854,13 +844,8 @@ export function registerAuthCustomRoutes(app: Hono) {
 
       return c.json({ success: true });
     } catch (error: unknown) {
-      return c.json(
-        {
-          error:
-            error instanceof Error ? error.message : "Failed to verify code",
-        },
-        500,
-      );
+      console.error("[auth-custom] MFA verify failed:", error);
+      return c.json({ error: "Failed to verify code" }, 500);
     }
   });
 

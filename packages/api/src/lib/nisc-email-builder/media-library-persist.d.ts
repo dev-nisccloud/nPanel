@@ -19,14 +19,14 @@ export { isPersistedStorageAsset };
  */
 export declare function saveToNebMediaLibrary(params: SaveNebMediaLibraryParams): Promise<{
     id: string;
+    description: string | null;
     createdAt: Date;
     userId: string;
     teamId: string | null;
     metadata: unknown;
-    description: string | null;
-    storageKey: string | null;
-    mimeType: string;
     fileName: string;
     fileSize: number;
+    mimeType: string;
     fileUrl: string;
+    storageKey: string | null;
 } | null>;

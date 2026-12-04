@@ -1,7 +1,16 @@
 export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -23,7 +32,7 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             name: string;
             subject: string;
             fromEmail: string;
-            status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "COMPLETED";
+            status: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED";
             recipientCount: number;
             userId: string;
             teamId: string | null;
@@ -47,6 +56,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -57,7 +76,7 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             name: string;
             subject: string;
             fromEmail: string;
-            status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "COMPLETED";
+            status: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED";
             recipientCount: number;
             userId: string;
             teamId: string | null;
@@ -81,11 +100,21 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamId?: string | null | undefined;
-            status?: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "COMPLETED" | undefined;
+            status?: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED" | undefined;
             search?: string | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
@@ -96,7 +125,7 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
                 name: string;
                 subject: string;
                 fromEmail: string;
-                status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "COMPLETED";
+                status: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED";
                 recipientCount: number;
                 userId: string;
                 teamId: string | null;
@@ -108,6 +137,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -128,7 +167,7 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             name: string;
             subject: string;
             fromEmail: string;
-            status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "COMPLETED";
+            status: "DRAFT" | "SCHEDULED" | "FAILED" | "COMPLETED" | "CANCELLED";
             recipientCount: number;
             userId: string;
             teamId: string | null;
@@ -152,6 +191,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -161,6 +210,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     send: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -175,6 +234,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             scheduledFor: number | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     cancel: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -185,6 +254,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             cancelledAt: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     addRecipients: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -195,6 +274,16 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             added: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listRecipients: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -216,5 +305,15 @@ export declare const emailMarketingCampaignsRouter: import("@trpc/server").TRPCB
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

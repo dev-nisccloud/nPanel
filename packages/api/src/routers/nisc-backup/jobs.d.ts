@@ -1,8 +1,17 @@
-import { BackupJob, CloneJob, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type BackupJob, type CloneJob, type NiscBackupListResponse } from "../../types/nisc-backup";
 export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     listBackup: import("@trpc/server").TRPCQueryProcedure<{
@@ -15,6 +24,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: NiscBackupListResponse<BackupJob>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getBackup: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -22,6 +41,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: BackupJob;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     manageBackup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -41,6 +70,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     duplicateBackup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -48,6 +87,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     runBackupManually: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -55,6 +104,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteBackup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -62,6 +121,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listClone: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -73,6 +142,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: NiscBackupListResponse<CloneJob>;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getClone: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -80,6 +159,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: CloneJob;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     manageClone: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -94,6 +183,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     duplicateClone: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -101,6 +200,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     runCloneManually: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -108,6 +217,16 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteClone: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -115,5 +234,15 @@ export declare const niscBackupJobsRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

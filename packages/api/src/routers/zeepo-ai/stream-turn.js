@@ -15,6 +15,7 @@ import { askClarifyingQuestionsArgsSchema, createDocumentArgsSchema, createPrese
 import { executeCreateImagePresentationTool, executeGenerateImagesTool, } from "./image-generation";
 import { executeZeepoAiOpsTool, getZeepoAiOpsTools, getZeepoAiSupportOpsTools, isZeepoAiOpsToolName, stripZeepoAiOpsToolResultForModel, } from "./ops-tools";
 import { maybeAutoTitleZeepoAiSession } from "./title";
+import { getBusinessContext } from "../../lib/business-profile-service";
 function getAnthropicClient() {
     const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
     if (!apiKey) {
@@ -232,7 +233,7 @@ function tryParseClarifyingQuestionsPartial(partialJson) {
                     ...(q.allow_upload === true ? { allow_upload: true } : {}),
                 };
             })
-                .filter((q) => Boolean(q));
+                .flatMap((q) => (q ? [q] : []));
             return mapped.length > 0 ? mapped : null;
         }
     }
@@ -662,6 +663,14 @@ export async function streamZeepoAiTurn(params) {
         if (isSupportFab) {
             systemParts.push(buildZeepoAiSupportOverlayPrompt(isGuestSupport || !teamId ? "guest" : "customer"));
         }
+        if (teamId && !isGuestSupport) {
+            try {
+                systemParts.push((await getBusinessContext(teamId)).text);
+            }
+            catch (e) {
+                console.warn("[zeepo-ai] business profile unavailable", e instanceof Error ? e.message : e);
+            }
+        }
         const assetsBlock = buildZeepoAiSessionAssetsBlock(allSessionAttachments);
         if (assetsBlock)
             systemParts.push(assetsBlock);
@@ -777,7 +786,7 @@ export async function streamZeepoAiTurn(params) {
             const client = getAnthropicClient();
             let loopMessages = [...anthropicMessages];
             let iterations = 0;
-            const maxIterations = 6;
+            const maxIterations = 10;
             while (iterations < maxIterations) {
                 iterations += 1;
                 if (signal?.aborted) {

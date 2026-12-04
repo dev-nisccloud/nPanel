@@ -157,9 +157,9 @@ function crmRequirement(sub: string): AgencyRequirement {
 
 const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	plesk: (rest) => pleskRequirement(rest.split(".")[0] ?? ""),
-	hivelocity: (rest) => hivelocityRequirement(rest),
-	hivelocityPricingSettings: () => key("products.catalog"),
-	openProvider: () => key("domains.search_register"),
+	vps: (rest) => hivelocityRequirement(rest),
+	vpsPricing: () => key("products.catalog"),
+	registrar: () => key("domains.search_register"),
 	kenic: () => key("domains.search_register"),
 	domainTransfer: () => key("domains.transfer"),
 	nameserverGroups: () => key("domains.nameservers"),

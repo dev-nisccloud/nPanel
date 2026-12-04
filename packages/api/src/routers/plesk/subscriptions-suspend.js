@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { syncLocalHostingStatusAfterPlesk } from '../../lib/plesk/sync-hosting-suspend-status';
-import { protectedProcedure, router } from '../../trpc';
+import { agencyStaffProcedure, router } from '../../trpc';
 /**
  * Plesk webspace status values (objectStatus / plesk_common.xsd).
  * @see https://docs.plesk.com/en-US/obsidian/api-rpc/about-xml-api/reference/managing-subscriptions/subscription-settings/general-subscription-information/node-gen_setup-type-setgensetuptype.33860/
@@ -116,7 +116,7 @@ export const subscriptionsSuspendRouter = router({
      * Suspend a subscription (webspace) by setting gen_setup.status.
      * Default: 16 (disabled by Administrator).
      */
-    suspend: protectedProcedure
+    suspend: agencyStaffProcedure
         .input(z.object({
         id: z.number(),
         suspendedBy: suspendBySchema.optional(),
@@ -146,7 +146,7 @@ export const subscriptionsSuspendRouter = router({
     /**
      * Reactivate a suspended subscription (status 0 = active).
      */
-    unsuspend: protectedProcedure
+    unsuspend: agencyStaffProcedure
         .input(z.object({ id: z.number() }))
         .mutation(async ({ ctx, input }) => {
         try {

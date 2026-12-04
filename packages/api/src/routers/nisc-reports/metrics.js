@@ -6,16 +6,18 @@ import { paymentMethodFromDetails, resolveInvoicePaymentMethod, } from "../../li
 import { toNum, monthlyMrr } from "./filters";
 import { buildReportEntityScope } from "./access";
 /** Statuses that represent open accounts receivable (per design doc R-05). */
-export const OPEN_AR_STATUSES = ["SENT", "OVERDUE", "PARTIALLY_PAID"];
+export const OPEN_AR_STATUSES = ["SENT", "UNPAID", "OVERDUE", "PARTIALLY_PAID"];
 /** Invoice statuses used in agency UI (`invoicing` router). */
 export const INVOICE_REPORT_STATUSES = [
     "DRAFT",
     "SENT",
+    "UNPAID",
     "PARTIALLY_PAID",
     "PAID",
     "OVERDUE",
     "CANCELLED",
     "WRITTEN_OFF",
+    "REFUNDED",
 ];
 export { paymentMethodFromDetails, resolveInvoicePaymentMethod };
 export function isGatewayPaymentSuccessful(status) {
@@ -64,13 +66,14 @@ export function invoiceOutstandingAmount(inv, completedPaymentsTotal = 0) {
     if (inv.status === "PAID" ||
         inv.status === "CANCELLED" ||
         inv.status === "CREDITED" ||
-        inv.status === "WRITTEN_OFF") {
+        inv.status === "WRITTEN_OFF" ||
+        inv.status === "REFUNDED") {
         return 0;
     }
     // Draft invoices haven't been sent yet - not part of A/R
     if (inv.status === "DRAFT")
         return 0;
-    // For all open A/R statuses (SENT, OVERDUE, PARTIALLY_PAID):
+    // For all open A/R statuses (SENT, UNPAID, OVERDUE, PARTIALLY_PAID):
     // Calculate outstanding consistently
     if (OPEN_AR_STATUSES.includes(inv.status)) {
         return Math.max(0, total - credited - completedPaymentsTotal);

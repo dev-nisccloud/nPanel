@@ -1,27 +1,36 @@
 export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<{
-    ctx: import("../../context").Context;
+    ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            entityType?: "company" | "contact" | "deal" | "activity" | "task";
-            isActive?: boolean;
+            entityType?: "company" | "contact" | "deal" | "activity" | "task" | undefined;
+            isActive?: boolean | undefined;
         };
         output: {
             data: {
                 id: string;
+                description: string | null;
+                isSystem: boolean;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
-                isSystem: boolean;
                 isActive: boolean;
                 createdById: string;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                 isRequired: boolean;
                 displayOrder: number;
                 fieldConfig: {
@@ -38,43 +47,52 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
                     defaultValue?: any;
                     placeholder?: string;
                     helpText?: string;
-                };
+                } | null;
                 aiConfig: {
                     [key: string]: any;
                     autoEnrich?: boolean;
                     enrichmentSource?: string[];
                     validation?: string;
                     suggestions?: boolean;
-                };
+                } | null;
             }[];
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             fieldName: string;
             fieldLabel: string;
-            fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
-            description?: string;
-            isRequired?: boolean;
-            displayOrder?: number;
-            fieldConfig?: Record<string, any>;
-            aiConfig?: Record<string, any>;
+            fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+            description?: string | null | undefined;
+            isRequired?: boolean | undefined;
+            displayOrder?: number | undefined;
+            fieldConfig?: Record<string, any> | undefined;
+            aiConfig?: Record<string, any> | undefined;
         };
         output: {
             id: string;
+            description: string | null;
+            isSystem: boolean;
             createdAt: Date;
             updatedAt: Date;
-            description: string;
-            isSystem: boolean;
             isActive: boolean;
             createdById: string;
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             fieldName: string;
             fieldLabel: string;
-            fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+            fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
             isRequired: boolean;
             displayOrder: number;
             fieldConfig: {
@@ -91,38 +109,47 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
                 defaultValue?: any;
                 placeholder?: string;
                 helpText?: string;
-            };
+            } | null;
             aiConfig: {
                 [key: string]: any;
                 autoEnrich?: boolean;
                 enrichmentSource?: string[];
                 validation?: string;
                 suggestions?: boolean;
-            };
+            } | null;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            entityType?: "company" | "contact" | "deal" | "activity" | "task";
-            fieldName?: string;
-            fieldLabel?: string;
-            fieldType?: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
-            description?: string;
-            isRequired?: boolean;
-            displayOrder?: number;
-            fieldConfig?: Record<string, any>;
-            aiConfig?: Record<string, any>;
+            entityType?: "company" | "contact" | "deal" | "activity" | "task" | undefined;
+            fieldName?: string | undefined;
+            fieldLabel?: string | undefined;
+            fieldType?: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation" | undefined;
+            description?: string | null | undefined;
+            isRequired?: boolean | undefined;
+            displayOrder?: number | undefined;
+            fieldConfig?: Record<string, any> | undefined;
+            aiConfig?: Record<string, any> | undefined;
         };
         output: {
             id: string;
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             fieldName: string;
             fieldLabel: string;
-            fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
-            description: string;
+            fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+            description: string | null;
             isRequired: boolean;
             isActive: boolean;
             isSystem: boolean;
@@ -141,20 +168,29 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
                 defaultValue?: any;
                 placeholder?: string;
                 helpText?: string;
-            };
+            } | null;
             aiConfig: {
                 [key: string]: any;
                 autoEnrich?: boolean;
                 enrichmentSource?: string[];
                 validation?: string;
                 suggestions?: boolean;
-            };
+            } | null;
             createdById: string;
             createdAt: Date;
             updatedAt: Date;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -164,6 +200,15 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
             success: boolean;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -90,27 +90,39 @@ export function resolveWpTaskProgress(task?: WpTaskLike | null): number | null {
   return null;
 }
 
-function isTaskNotFoundError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-  const data = (error as { data?: { code?: string } }).data;
-  return data?.code === "NOT_FOUND";
+function taskErrorCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  return (error as { data?: { code?: string } }).data?.code;
 }
 
-export function useWpBackgroundTask(taskUrl: string | null, options?: { enabled?: boolean }) {
-  const enabled = Boolean(taskUrl) && (options?.enabled ?? true);
+function isTaskNotFoundError(error: unknown): boolean {
+  return taskErrorCode(error) === "NOT_FOUND";
+}
+
+function isTaskStoppedError(error: unknown): boolean {
+  const code = taskErrorCode(error);
+  return code === "NOT_FOUND" || code === "FORBIDDEN" || code === "UNAUTHORIZED";
+}
+
+export function useWpBackgroundTask(
+  taskUrl: string | null,
+  installationId: number | null,
+  options?: { enabled?: boolean },
+) {
+  const enabled = Boolean(taskUrl) && installationId != null && installationId > 0 && (options?.enabled ?? true);
 
   const query = trpc.plesk.wpBackgroundTasks.getByUrl.useQuery(
-    { taskUrl: taskUrl! },
+    { taskUrl: taskUrl!, installationId: installationId ?? 0 },
     {
       enabled,
       refetchInterval: (q) => {
-        if (isTaskNotFoundError(q.state.error)) return false;
+        if (isTaskStoppedError(q.state.error)) return false;
         const status = q.state.data?.task?.status;
         if (!status || isWpTaskTerminal(status)) return false;
         return 2000;
       },
       retry: (failureCount, error) => {
-        if (isTaskNotFoundError(error)) return false;
+        if (isTaskStoppedError(error)) return false;
         return failureCount < 3;
       },
     },
@@ -119,9 +131,9 @@ export function useWpBackgroundTask(taskUrl: string | null, options?: { enabled?
   const cancelMutation = trpc.plesk.wpBackgroundTasks.cancelByUrl.useMutation();
 
   const cancel = React.useCallback(async () => {
-    if (!taskUrl) return;
-    return cancelMutation.mutateAsync({ taskUrl });
-  }, [taskUrl, cancelMutation]);
+    if (!taskUrl || installationId == null || installationId <= 0) return;
+    return cancelMutation.mutateAsync({ taskUrl, installationId });
+  }, [taskUrl, installationId, cancelMutation]);
 
   const taskGone = isTaskNotFoundError(query.error);
   const task = query.data?.task;

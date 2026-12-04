@@ -78,10 +78,10 @@ export const zeepoAgentGenerateRouter = router({
                 message: "Generation not found",
             });
         }
-        const safe = redactZeepoAgentGenerationRow({
-            ...generation,
-            outputs: redactReplicateHostedUrlsDeep(generation.outputs),
-        });
+        const safe = {
+            ...redactZeepoAgentGenerationRow(generation),
+            outputs: redactReplicateHostedUrlsDeep("outputs" in generation ? generation.outputs : undefined),
+        };
         return { data: safe };
     }),
     listBySession: zeepoAgentProcedure

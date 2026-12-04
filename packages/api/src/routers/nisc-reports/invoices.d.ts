@@ -1,7 +1,16 @@
 export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     statusSummary: import("@trpc/server").TRPCQueryProcedure<{
@@ -31,6 +40,16 @@ export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<
             currency: string;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     statusSummaryWithKra: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -63,6 +82,16 @@ export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<
             kraFailed: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -103,6 +132,16 @@ export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     cycleTime: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -132,6 +171,16 @@ export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<
             currentlyInDraftAmount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     creditNotes: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -171,6 +220,16 @@ export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<
             totalPending: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     kraCompliance: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -214,5 +273,15 @@ export declare const niscInvoicesRouter: import("@trpc/server").TRPCBuiltRouter<
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

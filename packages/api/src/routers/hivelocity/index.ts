@@ -1180,8 +1180,7 @@ export const hivelocityRouter = router({
 				const parsed = hivelocityDeviceDumpSchema.safeParse(raw);
 				if (!parsed.success) {
 					console.error("Hivelocity device schema mismatch:", parsed.error);
-					// Return raw data as fallback if schema fails but we have an object
-					return { success: true, data: (raw && typeof raw === 'object') ? raw : null };
+					return { success: true, data: null };
 				}
 				return { success: true, data: parsed.data };
 			} catch (err) {
@@ -1202,7 +1201,7 @@ export const hivelocityRouter = router({
 				const parsed = hivelocityVpsSchema.safeParse(raw);
 				if (!parsed.success) {
 					console.error("Hivelocity VPS schema mismatch:", parsed.error);
-					return { success: true, data: (raw && typeof raw === 'object') ? raw : null };
+					return { success: true, data: null };
 				}
 				return { success: true, data: normalizeHivelocityVps(parsed.data) };
 			} catch (err) {

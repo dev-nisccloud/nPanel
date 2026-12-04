@@ -1,7 +1,27 @@
+import { type PleskServerStatSnapshot } from "../lib/plesk/server-stats";
+type ServerMetricsHistoryPoint = {
+    capturedAt: Date;
+    load1: number | null;
+    load5: number | null;
+    load15: number | null;
+    memUsed: number | null;
+    memTotal: number | null;
+    swapUsed: number | null;
+    swapTotal: number | null;
+};
 export declare const agencyDashboardRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -24,6 +44,16 @@ export declare const agencyDashboardRouter: import("@trpc/server").TRPCBuiltRout
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get media buying platforms connection status
@@ -40,6 +70,16 @@ export declare const agencyDashboardRouter: import("@trpc/server").TRPCBuiltRout
             totalConnected: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get hosting subscriptions summary from Plesk
@@ -56,5 +96,63 @@ export declare const agencyDashboardRouter: import("@trpc/server").TRPCBuiltRout
             inactive: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Live Plesk server snapshot plus stored history for dashboard charts.
+     * Persists a row at most every 5 minutes and drops readings older than 14 days.
+     */
+    getServerMetrics: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            persist?: boolean | undefined;
+        } | undefined;
+        output: {
+            latest: PleskServerStatSnapshot | null;
+            history: ServerMetricsHistoryPoint[];
+            unavailable: boolean;
+            reason: "auth" | "unreachable" | "empty" | "parse" | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Pull a fresh Plesk reading, always persist it, and return the updated series. */
+    refreshServerMetrics: import("@trpc/server").TRPCMutationProcedure<{
+        input: void;
+        output: {
+            latest: PleskServerStatSnapshot | null;
+            history: ServerMetricsHistoryPoint[];
+            unavailable: boolean;
+            reason: "auth" | "unreachable" | "empty" | "parse" | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;
+export {};

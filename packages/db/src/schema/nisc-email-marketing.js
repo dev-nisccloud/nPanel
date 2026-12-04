@@ -253,6 +253,7 @@ export const niscEmEmail = pgTable("nisc_em_email", {
     // MUST be unique   SNS sends exactly one messageId per email sent.
     sesMessageId: text("ses_message_id").unique(),
     // QUEUED | SENDING | SENT | DELIVERED | OPENED | CLICKED | BOUNCED | COMPLAINED | FAILED
+    // | UNCERTAIN (SES may have accepted it; never resent automatically) | SUPPRESSED (skipped at send time)
     // Follows the highest-severity event received (CLICKED > OPENED > DELIVERED > SENT)
     status: text("status").default("QUEUED").notNull(),
     // --- Denormalized analytics counters -----------------------------------
@@ -264,6 +265,10 @@ export const niscEmEmail = pgTable("nisc_em_email", {
     // Each maps directly to a field in the SNS notification JSON.
     // Set when SendRawEmail call succeeds (no SES event, local timestamp)
     sentAt: timestamp("sent_at"),
+    // Written before SendRawEmail is called. A SENDING row with this set and no
+    // ses_message_id may already be with SES, so it is marked UNCERTAIN instead
+    // of being reclaimed and sent again.
+    sendAttemptedAt: timestamp("send_attempted_at"),
     // From SNS Delivery event: body.delivery.timestamp
     deliveredAt: timestamp("delivered_at"),
     // From SNS Open event: body.open.timestamp   FIRST open only

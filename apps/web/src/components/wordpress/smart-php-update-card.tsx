@@ -109,6 +109,7 @@ export function SmartPhpUpdateCard({
         {taskUrl ? (
           <WpTaskProgress
             taskUrl={taskUrl}
+            installationId={installationId}
             onComplete={() => {
               setTaskUrl(null);
               refetch();

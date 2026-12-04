@@ -4,7 +4,7 @@ import { captureEvent } from "@/lib/posthog";
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Phone } from "lucide-react";
 import {
@@ -73,7 +73,7 @@ export function WebDesignContactDialog({
   });
 
   const form = useForm<WebDesignQuoteFormValues>({
-    resolver: zodResolver(webDesignQuoteFormSchema),
+    resolver: zodFormResolver(webDesignQuoteFormSchema),
     defaultValues: {
       name: "",
       email: "",

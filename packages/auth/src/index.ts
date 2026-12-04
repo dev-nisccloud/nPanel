@@ -51,6 +51,7 @@ import {
   rollbackSignupWithoutTerms,
   signupRequestAcceptsTerms,
 } from "./signup-terms";
+import { PASSWORD_MAX_LENGTH, passwordQualityMessage, type PasswordContext } from "./password-policy";
 import { STANDARD_SESSION_MAX_AGE_SEC, SESSION_TOUCH_THROTTLE_MS, resolveClientIp } from "./session-policy";
 import {
   getRequestBrowserOrigin,
@@ -60,7 +61,7 @@ import {
 } from "./landing-page-origins";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { admin, captcha } from "better-auth/plugins";
 import { eq } from "@npanel/db";
 import {
@@ -83,6 +84,69 @@ function isStopImpersonatingPath(path: string): boolean {
   return (
     path === "/admin/stop-impersonating" || path.endsWith("/admin/stop-impersonating")
   );
+}
+
+type NewPasswordCtx = {
+  path: string;
+  body?: unknown;
+  query?: unknown;
+  context: {
+    internalAdapter: {
+      findVerificationValue: (identifier: string) => Promise<{ value: string } | null | undefined>;
+      findUserById: (userId: string) => Promise<{ name?: string | null; email?: string | null } | null | undefined>;
+    };
+  };
+};
+
+async function findPasswordOwner(
+  ctx: NewPasswordCtx,
+  record: Record<string, unknown>,
+): Promise<PasswordContext> {
+  try {
+    let userId: string | null = null;
+    if (ctx.path.endsWith("/reset-password")) {
+      const query = (ctx.query ?? {}) as Record<string, unknown>;
+      const token = typeof record.token === "string" ? record.token : typeof query.token === "string" ? query.token : null;
+      if (token) {
+        const verification = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`);
+        userId = verification?.value ?? null;
+      }
+    } else if (ctx.path.endsWith("/admin/set-user-password")) {
+      userId = typeof record.userId === "string" ? record.userId : null;
+    } else if (ctx.path.endsWith("/change-password")) {
+      const current = await getSessionFromCtx(ctx as unknown as Parameters<typeof getSessionFromCtx>[0]);
+      return { name: current?.user.name, email: current?.user.email };
+    }
+    if (!userId) return {};
+    const owner = await ctx.context.internalAdapter.findUserById(userId);
+    return { name: owner?.name, email: owner?.email };
+  } catch {
+    return {};
+  }
+}
+
+/** Sign-up, reset, change and staff-set passwords. Sign-in is left alone. */
+async function rejectWeakNewPassword(ctx: NewPasswordCtx): Promise<void> {
+  const { path, body } = ctx;
+  if (!body || typeof body !== "object") return;
+  const record = body as Record<string, unknown>;
+  const isSignUp = path.startsWith("/sign-up");
+  const isNewPasswordPath =
+    path.endsWith("/reset-password") ||
+    path.endsWith("/change-password") ||
+    path.endsWith("/admin/set-user-password");
+  const candidate = isSignUp ? record.password : isNewPasswordPath ? record.newPassword : undefined;
+  if (typeof candidate !== "string" || candidate.length === 0) return;
+  const owner: PasswordContext = isSignUp
+    ? {
+        name: typeof record.name === "string" ? record.name : null,
+        email: typeof record.email === "string" ? record.email : null,
+      }
+    : await findPasswordOwner(ctx, record);
+  const message = passwordQualityMessage(candidate, owner);
+  if (message) {
+    throw new APIError("BAD_REQUEST", { message });
+  }
 }
 
 type AdminSessionCookieCtx = {
@@ -363,6 +427,8 @@ export const auth = betterAuth<BetterAuthOptions>({
   ],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      await rejectWeakNewPassword(ctx);
+
       if (ctx.path.startsWith("/sign-up")) {
         if (!signupRequestAcceptsTerms(ctx.body)) {
           throw new APIError("BAD_REQUEST", {
@@ -853,7 +919,8 @@ export const auth = betterAuth<BetterAuthOptions>({
             .catch((error) => console.error("Failed to update login-related data:", error));
 
           if (loginSessionId) {
-            void ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) =>
+            // Awaited: the API treats a session with no pending MFA row as verified.
+            await ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) =>
               console.error("Failed to ensure MFA session on login:", error),
             );
             void maybeNotifyNewSignIn({
@@ -1215,6 +1282,7 @@ export const auth = betterAuth<BetterAuthOptions>({
   },
   emailAndPassword: {
     enabled: true,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
     // No session until the address is confirmed, for customers and staff alike.
     requireEmailVerification: true,
     sendResetPassword: async ({ user: u, token }) => {

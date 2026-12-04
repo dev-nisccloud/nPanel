@@ -17,7 +17,7 @@ function isLoopbackUrl(url) {
         return false;
     }
 }
-export async function enqueueZeepoAgentGeneration(generationId) {
+export async function enqueueZeepoAgentGeneration(generationId, options) {
     const url = getWorkerEndpoint();
     if (!url) {
         throw new Error("Zeepo Agent worker URL not configured. Set QSTASH_ZEEPO_AGENT_WORKER_ENDPOINT.");
@@ -34,10 +34,14 @@ export async function enqueueZeepoAgentGeneration(generationId) {
     const retries = process.env.QSTASH_ZEEPO_AGENT_RETRIES !== undefined
         ? Number(process.env.QSTASH_ZEEPO_AGENT_RETRIES) || 0
         : undefined;
+    const delay = options?.delaySeconds != null && options.delaySeconds > 0
+        ? Math.floor(options.delaySeconds)
+        : undefined;
     const result = await client.publishJSON({
         url,
         body: payload,
         timeout,
+        ...(delay !== undefined ? { delay } : {}),
         ...(retries !== undefined ? { retries } : {}),
     });
     const messageId = "messageId" in result && typeof result.messageId === "string"

@@ -2563,7 +2563,7 @@ export const invoicingRouter = router({
 				return `${currency} ${formatted}`;
 			};
 
-			const formatDate = (date: Date | null | undefined): string => {
+			const formatDate = (date: Date | string | null | undefined): string => {
 				if (!date) return "N/A";
 				return formatInvoiceDate(date) || "N/A";
 			};

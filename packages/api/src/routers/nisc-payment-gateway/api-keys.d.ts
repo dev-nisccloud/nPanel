@@ -6,7 +6,16 @@
 export declare const apiKeysRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -28,11 +37,11 @@ export declare const apiKeysRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id: string;
                 name: string;
                 createdAt: Date;
+                permissions: string[];
+                expiresAt: Date | null;
                 isActive: boolean;
                 createdById: string;
                 metadata: unknown;
-                expiresAt: Date | null;
-                permissions: string[];
                 keyHash: string;
                 lastUsedAt: Date | null;
                 merchantId: string;
@@ -46,6 +55,16 @@ export declare const apiKeysRouter: import("@trpc/server").TRPCBuiltRouter<{
             key: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * List API keys for merchant
@@ -72,6 +91,16 @@ export declare const apiKeysRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Revoke API key
@@ -84,5 +113,15 @@ export declare const apiKeysRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

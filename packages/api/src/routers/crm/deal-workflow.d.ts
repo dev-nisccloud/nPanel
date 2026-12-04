@@ -10,14 +10,23 @@ type DealAttribution = {
     firstSource?: string;
 };
 export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<{
-    ctx: import("../../context").Context;
+    ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     inbox: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            view?: "needs_reply" | "overdue" | "mine" | "open";
+            view?: "open" | "overdue" | "needs_reply" | "mine" | undefined;
         };
         output: {
             counts: {
@@ -29,28 +38,37 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
             rows: {
                 id: string;
                 name: string;
-                contactName: string;
-                companyName: string;
+                contactName: string | null;
+                companyName: string | null;
                 pipelineName: string;
                 stageName: string;
                 ownerId: string;
-                ownerName: string;
+                ownerName: string | null;
                 isMine: boolean;
-                service: string;
-                budget: string;
-                amount: string;
+                service: string | null;
+                budget: string | null;
+                amount: string | null;
                 currency: string;
                 receivedAt: Date;
                 needsReply: boolean;
-                replyDueAt: Date;
+                replyDueAt: Date | null;
                 overdue: boolean;
-                waitingBusinessMinutes: number;
+                waitingBusinessMinutes: number | null;
                 existingCustomer: boolean;
-                channel: string;
+                channel: string | null;
             }[];
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     detail: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -59,26 +77,26 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
         output: {
             id: string;
             name: string;
-            description: string;
-            amount: string;
+            description: string | null;
+            amount: string | null;
             currency: string;
             isClosed: boolean;
             isWon: boolean;
-            lostReason: string;
+            lostReason: string | null;
             createdAt: Date;
-            service: string;
-            budget: string;
-            plan: string;
-            message: string;
-            form: string;
-            attribution: DealAttribution;
+            service: string | null;
+            budget: string | null;
+            plan: string | null;
+            message: string | null;
+            form: string | null;
+            attribution: DealAttribution | null;
             pipeline: {
                 id: string;
                 name: string;
                 stages: {
                     id: string;
                     name: string;
-                    color: string;
+                    color: string | null;
                 }[];
             };
             stageId: string;
@@ -90,34 +108,34 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
             contact: {
                 id: string;
                 fullName: string;
-                email: string;
-                phone: string;
-            };
+                email: string | null;
+                phone: string | null;
+            } | null;
             company: {
                 id: string;
                 name: string;
-            };
+            } | null;
             npanelTeam: {
                 id: string;
                 name: string;
                 slug: string;
-            };
+            } | null;
             tasks: {
                 id: string;
                 title: string;
                 status: "completed" | "todo" | "in_progress" | "cancelled";
                 priority: "low" | "medium" | "high" | "urgent";
-                dueDate: Date;
-                completedAt: Date;
+                dueDate: Date | null;
+                completedAt: Date | null;
                 assignedToId: string;
-                assignedToName: string;
-                kind: string;
+                assignedToName: string | null;
+                kind: string | null;
             }[];
             notes: {
                 id: string;
                 content: string;
                 createdAt: Date;
-                authorName: string;
+                authorName: string | null;
             }[];
             assist: {
                 summary: string;
@@ -125,10 +143,19 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
                 questions: string[];
                 replyDraft: string;
                 generatedAt: string;
-            };
+            } | null;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Live payment and delivery status from nPanel for the deal's customer. */
     npanelStatus: import("@trpc/server").TRPCQueryProcedure<{
@@ -140,33 +167,71 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
                 id: string;
                 name: string;
                 slug: string;
-            };
-            suggestedTeam: any;
+            } | null;
+            suggestedTeam: {
+                id: string;
+                name: string;
+            } | null;
             subscriptions: {
-                id: any;
-                name: any;
-                domain: any;
-                status: any;
-                progressStatus: any;
-                progressPercent: any;
-                nextRenewalDate: any;
+                id: string;
+                name: string;
+                domain: string | null;
+                status: string;
+                progressStatus: string | null;
+                progressPercent: number | null;
+                nextRenewalDate: Date | null;
             }[];
-            invoices: any[];
-            quotations: any[];
+            invoices: never[] | {
+                id: string;
+                invoiceNumber: string | null;
+                status: string;
+                amount: string | null;
+                amountPaid: string | null;
+                amountRemaining: string | null;
+                currency: string;
+                dueDate: Date | null;
+                paidAt: Date | null;
+            }[];
+            quotations: never[] | {
+                id: string;
+                quotationNumber: string | null;
+                status: string;
+                amount: string | null;
+                currency: string;
+                createdAt: Date;
+            }[];
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     linkTeam: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            teamId?: string;
+            teamId: string | null;
         };
         output: {
             ok: true;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Hand the deal and its open tasks to another staff member. */
     reassign: import("@trpc/server").TRPCMutationProcedure<{
@@ -178,7 +243,16 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
             ok: true;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Record that the first reply went out without moving the stage. */
     markReplied: import("@trpc/server").TRPCMutationProcedure<{
@@ -189,7 +263,16 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
             ok: true;
         };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Staff who can own leads, for owner pickers. */
     staff: import("@trpc/server").TRPCQueryProcedure<{
@@ -200,16 +283,40 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
             email: string;
         }[];
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Zepo summary, qualifying questions and a reply draft. Saved on the deal. */
     summarize: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
         };
-        output: any;
+        output: {
+            generatedAt: string;
+            summary: string;
+            nextStep: string;
+            questions: string[];
+            replyDraft: string;
+        };
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;
 export {};

@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import { auth } from "@npanel/auth";
+import { getVerifiedSession } from "../lib/verified-session";
 import {
 	streamTurnBodySchema,
 	streamZeepoAiTurn,
@@ -30,7 +30,7 @@ function sseEncode(event: ZeepoAiStreamEvent): string {
  * leave a recoverable cancelled/partial message.
  */
 export async function handleZeepoAiChatStream(c: Context) {
-	const session = await auth.api.getSession({ headers: c.req.raw.headers });
+	const session = await getVerifiedSession(c.req.raw.headers);
 	if (!session?.user?.id) {
 		return c.json({ error: "Unauthorized" }, 401);
 	}

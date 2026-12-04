@@ -106,10 +106,21 @@ export function SessionLifetimeGuard() {
     };
   }, []);
 
-  const { data, isPending } = authClient.useSession({
-    refetchInterval: SESSION_POLL_MS,
-    refetchOnWindowFocus: true,
-  });
+  const { data, isPending, refetch } = authClient.useSession();
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void refetch();
+    }, SESSION_POLL_MS);
+    const onFocus = () => {
+      void refetch();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refetch]);
 
   useEffect(() => {
     if (isPending) return;

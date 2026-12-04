@@ -69,7 +69,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
   const createReport = trpc.seoSuite.createReportRun.useMutation({
     onSuccess: () => {
       captureEvent("seo_report_generated", {
-        domain: project.primaryDomain,
+        domain: projectId,
         report_type: reportType,
       });
       toast.success("Report generated");

@@ -22,6 +22,7 @@ import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { postFtpExtract } from "@/components/hosting/ftp-transfer";
 import { useFtpErrorMessage } from "@/components/hosting/ftp-error-message";
 import { trpc } from "@/utils/trpc";
+import { hostingFtpTarget } from "@/components/hosting/ftp-target";
 import { hostingDetailSchema } from "@/components/hosting/hosting-detail-schema";
 import { captureEvent } from "@/lib/posthog";
 
@@ -41,28 +42,7 @@ interface ExtractZipSheetProps {
 }
 
 function ftpCredentials(hostingData: z.infer<typeof hostingDetailSchema>) {
-	const ftpLogin = hostingData.hosting?.vrt_hst?.property?.find(
-		(prop) => prop.name === "ftp_login",
-	)?.value;
-	const ftpPassword = hostingData.hosting?.vrt_hst?.property?.find(
-		(prop) => prop.name === "ftp_password",
-	)?.value;
-
-	if (!ftpLogin || !ftpPassword) {
-		throw new Error("FTP credentials not found in hosting data");
-	}
-
-	const port = Number.parseInt(import.meta.env.VITE_PUBLIC_FTP_PORT || "21", 10);
-
-	return {
-		host: import.meta.env.VITE_PUBLIC_FTP_HOST || "orion.nisccloud.com",
-		port: Number.isFinite(port) ? port : 21,
-		user: String(ftpLogin),
-		password: String(ftpPassword),
-		secure: true,
-		timeout: 300000,
-		pleskSubscriptionId: String(hostingData.id),
-	};
+	return { ...hostingFtpTarget(hostingData.id), timeout: 300000 };
 }
 
 export function ExtractZipSheet({

@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View } from "@react-pdf/renderer";
-import type { Style } from "@react-pdf/types";
+
+type Style = React.ComponentProps<typeof View>["style"];
 import { currencyList } from "@/lib/currency";
 import { pdfTypography, pdfUtils } from "@/lib/pdfStyles";
 import type { InvoiceItemDetails, Item } from "@/routes/agency.invoicing/types";

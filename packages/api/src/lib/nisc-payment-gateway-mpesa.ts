@@ -174,3 +174,51 @@ export async function initiateGatewayMpesaStkPush(
   }
   return payload as GatewayMpesaStkResponse;
 }
+
+export type GatewayMpesaQueryResult = {
+  resultCode: string;
+  resultDesc: string;
+};
+
+/**
+ * Ask Daraja for the checkout result. Returns null when Safaricom cannot be
+ * reached or the reply has no result code. Callers must not invent a status.
+ */
+export async function queryGatewayMpesaStkPush(
+  credentials: MpesaCredentials,
+  environment: "SANDBOX" | "PRODUCTION",
+  checkoutRequestId: string,
+): Promise<GatewayMpesaQueryResult | null> {
+  const mpesaUrls = getMpesaUrls(environment);
+  const { accessToken } = await getGatewayMpesaAccessToken(credentials, environment);
+  const timestamp = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
+  const password = Buffer.from(
+    `${credentials.shortCode}${credentials.passkey}${timestamp}`,
+  ).toString("base64");
+
+  const response = await fetch(`${mpesaUrls.baseUrl}/mpesa/stkpushquery/v1/query`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      BusinessShortCode: credentials.shortCode,
+      Password: password,
+      Timestamp: timestamp,
+      CheckoutRequestID: checkoutRequestId,
+    }),
+  });
+  if (!response.ok) return null;
+
+  const payload: unknown = await response.json();
+  if (!payload || typeof payload !== "object") return null;
+  const record = payload as Record<string, unknown>;
+  const code = record.ResultCode;
+  if (typeof code !== "string" && typeof code !== "number") return null;
+  const desc = record.ResultDesc ?? record.ResponseDescription;
+  return {
+    resultCode: String(code),
+    resultDesc: typeof desc === "string" ? desc : "",
+  };
+}

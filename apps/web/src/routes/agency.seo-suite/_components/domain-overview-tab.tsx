@@ -27,31 +27,66 @@ interface DomainOverviewTabProps {
   project: SeoProject;
 }
 
-interface TransformedData {
-  target: string;
+interface OverviewView {
   metrics: {
     organicTraffic: number | null;
     organicKeywords: number | null;
-    pos1Count: number | null;
-    pos2_3Count: number | null;
-    pos4_10Count: number | null;
-    pos11_20Count: number | null;
+    pos1: number | null;
+    pos2_3: number | null;
   };
   rankedKeywords: Array<{
     keyword: string;
     position: number | null;
     searchVolume: number | null;
-    traffic: number | null;
-    cpc: number | null;
-    keywordDifficulty: number | null;
-    url: string | null;
   }>;
   pages: Array<{
     pageAddress: string;
     keywordCount: number | null;
     traffic: number | null;
   }>;
-  capturedAt: Date;
+}
+
+function readNumber(value: unknown): number | null {
+  return typeof value === "number" ? value : null;
+}
+
+function readRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as unknown as Record<string, unknown>;
+}
+
+function readOverview(value: unknown): OverviewView | null {
+  const root = readRecord(value);
+  const metrics = readRecord(root?.metrics);
+  if (!metrics) return null;
+  const keywords = Array.isArray(root?.rankedKeywords) ? root.rankedKeywords : [];
+  const pages = Array.isArray(root?.pages) ? root.pages : [];
+  return {
+    metrics: {
+      organicTraffic: readNumber(metrics.organicTraffic),
+      organicKeywords: readNumber(metrics.organicKeywords),
+      pos1: readNumber(metrics.pos1Keywords ?? metrics.pos1Count),
+      pos2_3: readNumber(metrics.pos2_3Keywords ?? metrics.pos2_3Count),
+    },
+    rankedKeywords: keywords.flatMap((item) => {
+      const row = readRecord(item);
+      if (!row) return [];
+      return [{
+        keyword: typeof row.keyword === "string" ? row.keyword : "",
+        position: readNumber(row.position),
+        searchVolume: readNumber(row.searchVolume),
+      }];
+    }),
+    pages: pages.flatMap((item) => {
+      const row = readRecord(item);
+      if (!row) return [];
+      return [{
+        pageAddress: typeof row.pageAddress === "string" ? row.pageAddress : "",
+        keywordCount: readNumber(row.keywordCount),
+        traffic: readNumber(row.traffic),
+      }];
+    }),
+  };
 }
 
 function Kpi({ label, value }: { label: string; value: string }) {
@@ -66,7 +101,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
 export function DomainOverviewTab({ projectId, project }: DomainOverviewTabProps) {
   const { configured } = useCredentialsConfigured();
   const utils = trpc.useUtils();
-  const [liveData, setLiveData] = React.useState<TransformedData | null>(null);
+  const [liveData, setLiveData] = React.useState<OverviewView | null>(null);
 
   const snapshot = trpc.seoSuite.latestDomainSnapshot.useQuery(
     { projectId },
@@ -75,7 +110,7 @@ export function DomainOverviewTab({ projectId, project }: DomainOverviewTabProps
 
   const refresh = trpc.seoSuite.domainOverview.useMutation({
     onSuccess: (data) => {
-      setLiveData(data as TransformedData);
+      setLiveData(readOverview(data));
       utils.seoSuite.latestDomainSnapshot.invalidate({ projectId });
       toast.success("Domain overview updated");
     },
@@ -83,7 +118,7 @@ export function DomainOverviewTab({ projectId, project }: DomainOverviewTabProps
   });
 
   // Use live data if available, otherwise use snapshot's transformed data
-  const data = liveData ?? (snapshot.data?.transformed as TransformedData | undefined);
+  const data = liveData ?? readOverview(snapshot.data);
   const metrics = data?.metrics;
   const rankedKeywords = data?.rankedKeywords ?? [];
   const pages = data?.pages ?? [];
@@ -179,7 +214,7 @@ export function DomainOverviewTab({ projectId, project }: DomainOverviewTabProps
         <Kpi
           label="Pos. 1–3"
           value={formatNumber(
-            (metrics?.pos1Count ?? 0) + (metrics?.pos2_3Count ?? 0),
+            (metrics?.pos1 ?? 0) + (metrics?.pos2_3 ?? 0),
           )}
         />
       </div>

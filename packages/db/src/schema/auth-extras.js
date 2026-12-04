@@ -72,6 +72,7 @@ export const userProfile = pgTable("user_profile", {
     state: text("state"),
     country: text("country"),
     postalCode: text("postal_code"),
+    customerGuideCompletedAt: timestamp("customer_guide_completed_at"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
 }, (table) => [index("user_profile_userId_idx").on(table.userId)]);

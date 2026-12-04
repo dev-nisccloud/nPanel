@@ -145,9 +145,14 @@ export function receiptTypeLabel(code?: string | null) {
     return code ?? "";
 }
 
-export function sumLineItems(itemList: Array<Record<string, unknown>> | undefined) {
+export function sumLineItems(itemList: Array<Record<string, unknown>> | undefined): {
+    qty: number;
+    taxbl: number;
+    tax: number;
+    total: number;
+} {
     const lines = itemList ?? [];
-    return lines.reduce(
+    return lines.reduce<{ qty: number; taxbl: number; tax: number; total: number }>(
         (acc, line) => ({
             qty: acc.qty + Number(line.qty ?? 0),
             taxbl: acc.taxbl + lineTaxableAmount(line),

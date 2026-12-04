@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { asError } from "@/lib/as-error";
 import { useSeoProjects } from "./use-seo-projects";
 import { CreateProjectSheet } from "./create-project-sheet";
 import { CredentialsBanner } from "./credentials-banner";
@@ -89,7 +90,7 @@ export function SeoProjectsTable() {
   }
 
   if (isError) {
-    return <ProjectsTableError error={error as Error} onRetry={() => refetch()} />;
+    return <ProjectsTableError error={asError(error) ?? new Error("Request failed")} onRetry={() => refetch()} />;
   }
 
   return (

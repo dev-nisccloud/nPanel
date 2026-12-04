@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from "../../lib/plesk/rest-client";
-import { extractTaskFromResponse, normalizeWpToolkitTaskUrl, } from "../../lib/plesk/wp-meta-parser";
+import { extractTaskFromResponse, installationIdsFromWpTask, normalizeWpToolkitTaskUrl, } from "../../lib/plesk/wp-meta-parser";
 import { protectedProcedure, router } from "../../trpc";
+import { assertCanAccessWpInstallation } from "../../lib/plesk/wp-access";
+import { isAgencyUserRole } from "../../lib/plesk/hosting-access";
 function assertSafeTaskUrl(taskUrl) {
     try {
         return normalizeWpToolkitTaskUrl(taskUrl);
@@ -29,35 +31,61 @@ function mapPleskError(statusCode, message) {
         message: message || `WP Toolkit returned ${statusCode}`,
     });
 }
+const taskInput = z.object({
+    taskUrl: z.string().min(1),
+    installationId: z.number().int().positive(),
+});
+async function readTaskForInstallation(taskUrl, installationId, actor, access) {
+    await assertCanAccessWpInstallation({
+        installationId,
+        userId: actor.userId,
+        role: actor.role,
+        access,
+    });
+    const path = assertSafeTaskUrl(taskUrl);
+    const { data, statusCode, isAuthError, isHostUnreachable } = await sendPleskRestRequest(path, "GET");
+    if (isHostUnreachable) {
+        throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Plesk host is unreachable" });
+    }
+    if (isAuthError) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid Plesk credentials" });
+    }
+    if (statusCode < 200 || statusCode >= 300) {
+        mapPleskError(statusCode, "Failed to fetch background task");
+    }
+    if (!isAgencyUserRole(actor.role)) {
+        const ids = installationIdsFromWpTask(data);
+        if (!ids.includes(installationId)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "You do not have access to this WordPress task.",
+            });
+        }
+    }
+    return data;
+}
 export const wpBackgroundTasksRouter = router({
     /** Poll task status from a WP Toolkit task URL (relative path only). */
     getByUrl: protectedProcedure
-        .input(z.object({ taskUrl: z.string().min(1) }))
-        .query(async ({ input }) => {
-        const path = assertSafeTaskUrl(input.taskUrl);
-        const { data, statusCode, isAuthError, isHostUnreachable } = await sendPleskRestRequest(path, "GET");
-        if (isHostUnreachable) {
-            throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Plesk host is unreachable" });
-        }
-        if (isAuthError) {
-            throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid Plesk credentials" });
-        }
-        if (statusCode < 200 || statusCode >= 300) {
-            mapPleskError(statusCode, "Failed to fetch background task");
-        }
-        const task = extractTaskFromResponse(data);
-        return { task, raw: data };
+        .input(taskInput)
+        .query(async ({ ctx, input }) => {
+        const data = await readTaskForInstallation(input.taskUrl, input.installationId, {
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+        }, "read");
+        return { task: extractTaskFromResponse(data) };
     }),
     /**
-  
      * Attempt to cancel a running task. WP Toolkit may not support cancel on all task types;
-  
      * returns cancelSupported: false when the server rejects the request.
-  
      */
     cancelByUrl: protectedProcedure
-        .input(z.object({ taskUrl: z.string().min(1) }))
-        .mutation(async ({ input }) => {
+        .input(taskInput)
+        .mutation(async ({ ctx, input }) => {
+        await readTaskForInstallation(input.taskUrl, input.installationId, {
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+        }, "write");
         const path = assertSafeTaskUrl(input.taskUrl);
         for (const body of [{ cancel: true }, { delete: true }]) {
             const { statusCode, isAuthError, isHostUnreachable } = await sendPleskRestRequest(path, "DELETE", body);

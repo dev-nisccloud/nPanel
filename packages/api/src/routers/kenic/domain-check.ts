@@ -16,6 +16,10 @@ import {
 	type DomainCheckNormalized,
 } from "../../lib/epp/domain-check-types";
 import { validateKenicDomains } from "../../lib/epp/kenic-tlds";
+import {
+	KENIC_CHECK_UNAVAILABLE_MESSAGE,
+	toPublicKenicCheckResult,
+} from "../../lib/epp/public-check-result";
 
 const parser = new XMLParser({ ignoreAttributes: false });
 let kenicDomainCheckQueue: Promise<void> = Promise.resolve();
@@ -465,9 +469,10 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 			if (error instanceof TRPCError) throw error;
 			const message = error instanceof Error ? error.message : String(error);
 			if (message.includes("KENIC_EPP_USERNAME") || message.includes("KENIC_EPP_PASSWORD")) {
+				// Setup problem on our side (already logged above); the visitor gets a plain message.
 				throw new TRPCError({
-					code: "BAD_REQUEST",
-					message: "KENIC_EPP_USERNAME and KENIC_EPP_PASSWORD must be set for domain check",
+					code: "SERVICE_UNAVAILABLE",
+					message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
 				});
 			}
 			const retryable = isRetryableEppError(error);
@@ -488,7 +493,8 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 							: isRefused || isTlsError
 								? "SERVICE_UNAVAILABLE"
 								: "INTERNAL_SERVER_ERROR",
-					message: `EPP domain check failed${isLastAttempt && retryable ? ` after ${maxRetries} attempts` : ""}: ${message}`,
+					// The technical reason was already logged above; the visitor only gets a plain message.
+					message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
 					cause: error,
 				});
 			}
@@ -501,21 +507,22 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 
 	throw new TRPCError({
 		code: "INTERNAL_SERVER_ERROR",
-		message: "EPP domain check failed after retries",
+		message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
 		cause: lastError,
 	});
 }
 
 /**
  * KENIC EPP domain check router.
- * Connects, login, sends domain:check, returns raw and parsed response for type discovery.
+ * Connects, logs in, sends domain:check and returns only the cleaned-up availability rows.
+ * The registry's raw reply never leaves the server (this check is public).
  */
 export const kenicDomainCheckRouter = router({
 	/**
 	 * Check availability of one or more .ke domains.
 	 * Optionally request pricing via EPP fee extension (RFC 8748); server may return fee:chkData in response.extension.
 	 * Input: { domains, withFee?, currency?, periodYears? }.
-	 * Returns raw and parsed EPP domain:check response (and fee data when withFee and server supports it).
+	 * Returns `{ normalized }`: one row per domain (and fee data when withFee and the server supports it).
 	 */
 	check: publicProcedure
 		.input(
@@ -548,9 +555,9 @@ export const kenicDomainCheckRouter = router({
 
 			const key = checkCacheKey(input);
 			const cached = checkResultCache.get(key);
-			if (cached && cached.expiresAt > Date.now()) return cached.value;
+			if (cached && cached.expiresAt > Date.now()) return toPublicKenicCheckResult(cached.value);
 			const pending = inFlightChecks.get(key);
-			if (pending) return pending;
+			if (pending) return toPublicKenicCheckResult(await pending);
 
 			const run = withKenicDomainCheckLock(() => runKenicDomainCheck(input)).then((value) => {
 				if (value.loginSuccess && value.checkResultCode === "1000") {
@@ -560,7 +567,7 @@ export const kenicDomainCheckRouter = router({
 			});
 			inFlightChecks.set(key, run);
 			try {
-				return await run;
+				return toPublicKenicCheckResult(await run);
 			} finally {
 				inFlightChecks.delete(key);
 			}

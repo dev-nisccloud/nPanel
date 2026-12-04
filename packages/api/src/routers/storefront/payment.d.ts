@@ -15,20 +15,44 @@
 export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
-    /**
-     * Initiate an M-Pesa STK Push for a storefront checkout session.
-     *
-     * The payable amount is always computed server-side from the cart payload.
-     */
-    initiateStkPush: import("@trpc/server").TRPCMutationProcedure<{
+    getPaystackAvailability: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            enabled: boolean;
+            usdEnabled: boolean;
+            kesEnabled: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    initiatePaystackCheckout: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             storefrontToken: string;
-            phone: string;
             cart: {
                 handoff?: string | undefined;
+                currency?: "KES" | "USD" | undefined;
+                billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
                     planId?: string | undefined;
@@ -52,9 +76,13 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                     provider?: "kenic" | "openprovider" | undefined;
                 } | undefined;
                 upsellHosting?: {
-                    serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                    serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                     planId: string;
                     billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                } | undefined;
+                upsellOutreach?: {
+                    planId: string;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 } | undefined;
                 hivelocity?: {
                     hivelocityProductId: number;
@@ -63,12 +91,116 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                     selectedOptionIds: number[];
                 } | undefined;
             };
+            quoteToken: string;
+            email: string;
+        };
+        output: {
+            reference: string;
+            accessCode: string;
+            amount: number;
+            currency: "KES" | "USD";
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    getPaystackPaymentStatus: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            storefrontToken: string;
+            reference: string;
+        };
+        output: {
+            status: string;
+            reference: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Initiate an M-Pesa STK Push for a storefront checkout session.
+     *
+     * The payable amount is always computed server-side from the cart payload.
+     */
+    initiateStkPush: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            storefrontToken: string;
+            phone: string;
+            cart: {
+                handoff?: string | undefined;
+                currency?: "KES" | "USD" | undefined;
+                billingCountry?: string | undefined;
+                main?: {
+                    serviceType?: string | undefined;
+                    planId?: string | undefined;
+                    productId?: string | undefined;
+                    planName?: string | undefined;
+                    productName?: string | undefined;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
+                    locationName?: string | undefined;
+                    bundleDomains?: string[] | undefined;
+                    transferProvider?: "kenic" | "openprovider" | undefined;
+                    providerPriceAmount?: number | undefined;
+                    providerPriceCurrency?: string | undefined;
+                    customerPriceAmount?: number | undefined;
+                    customerPriceCurrency?: string | undefined;
+                } | undefined;
+                transferAuthCode?: string | undefined;
+                upsellDomain?: {
+                    domain: string;
+                    isExisting?: boolean | undefined;
+                    isTransfer?: boolean | undefined;
+                    provider?: "kenic" | "openprovider" | undefined;
+                } | undefined;
+                upsellHosting?: {
+                    serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
+                    planId: string;
+                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                } | undefined;
+                upsellOutreach?: {
+                    planId: string;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
+                } | undefined;
+                hivelocity?: {
+                    hivelocityProductId: number;
+                    locationName: string;
+                    selectedOsId: string;
+                    selectedOptionIds: number[];
+                } | undefined;
+            };
+            quoteToken: string;
         };
         output: {
             checkoutRequestId: string;
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Query STK push status via Daraja first (instant feedback), same as dashboard buy-now.
@@ -81,6 +213,16 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
         };
         output: import("../payment-gateway/mpesa/query-stk-push-status").StkPushQueryResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Poll payment status  Daraja-first for instant terminal feedback (wrong PIN, cancelled, etc.).
@@ -106,6 +248,16 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             failureReason: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Initiate Jenga hosted card checkout for storefront cart.
@@ -116,6 +268,8 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             storefrontToken: string;
             cart: {
                 handoff?: string | undefined;
+                currency?: "KES" | "USD" | undefined;
+                billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
                     planId?: string | undefined;
@@ -139,9 +293,13 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                     provider?: "kenic" | "openprovider" | undefined;
                 } | undefined;
                 upsellHosting?: {
-                    serviceType: "web_hosting" | "wordpress_hosting" | "email_hosting";
+                    serviceType: "web_hosting" | "email_hosting" | "wordpress_hosting";
                     planId: string;
                     billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY";
+                } | undefined;
+                upsellOutreach?: {
+                    planId: string;
+                    billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 } | undefined;
                 hivelocity?: {
                     hivelocityProductId: number;
@@ -150,6 +308,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                     selectedOptionIds: number[];
                 } | undefined;
             };
+            quoteToken: string;
             customer: {
                 customerFirstName: string;
                 customerLastName: string;
@@ -162,13 +321,18 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             returnOrigin: string;
             returnPath?: string | undefined;
         };
-        output: {
-            orderReference: string;
-            checkoutUrl: string;
-            paymentData: Record<string, string>;
-            message: string;
-        };
+        output: never;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Poll Jenga payment status (DB only; updated by callback/IPN).
@@ -191,8 +355,19 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                 productId: string | undefined;
                 billingCycle: string | undefined;
                 primaryDomain: string | undefined;
+                quoteToken: string | undefined;
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

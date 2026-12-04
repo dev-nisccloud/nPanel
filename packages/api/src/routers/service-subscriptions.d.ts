@@ -1,7 +1,16 @@
 export declare const serviceSubscriptionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     linkToSubscription: import("@trpc/server").TRPCMutationProcedure<{
@@ -16,7 +25,7 @@ export declare const serviceSubscriptionsRouter: import("@trpc/server").TRPCBuil
             subscriptionDate?: unknown;
             expiryDate?: unknown;
             primaryDomain?: string | undefined;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "FAILED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "SUSPENDED" | "CANCELLED" | "EXPIRED" | undefined;
             autoRenew?: boolean | undefined;
             notes?: string | undefined;
         };
@@ -28,16 +37,26 @@ export declare const serviceSubscriptionsRouter: import("@trpc/server").TRPCBuil
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM";
             nextRenewalDate: Date | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "FAILED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "SUSPENDED" | "CANCELLED" | "EXPIRED";
             autoRenew: boolean;
             hostingSubscriptionId: string | null;
             notes: string | null;
             createdAt: Date;
             updatedAt: Date;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getByHostingSubscriptionId: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -52,24 +71,34 @@ export declare const serviceSubscriptionsRouter: import("@trpc/server").TRPCBuil
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM";
             nextRenewalDate: Date | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "FAILED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "SUSPENDED" | "CANCELLED" | "EXPIRED";
             autoRenew: boolean;
             hostingSubscriptionId: string | null;
             notes: string | null;
             createdAt: Date;
             updatedAt: Date;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
             planName: string;
         } | null;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamId?: string | undefined;
-            planType?: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING" | undefined;
+            planType?: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING" | undefined;
             hostingSubType?: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | undefined;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "FAILED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "SUSPENDED" | "CANCELLED" | "EXPIRED" | undefined;
         } | undefined;
         output: {
             id: string;
@@ -80,16 +109,26 @@ export declare const serviceSubscriptionsRouter: import("@trpc/server").TRPCBuil
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM";
             nextRenewalDate: Date | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "FAILED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "SUSPENDED" | "CANCELLED" | "EXPIRED";
             autoRenew: boolean;
             hostingSubscriptionId: string | null;
             notes: string | null;
             createdAt: Date;
             updatedAt: Date;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
             planName: string;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

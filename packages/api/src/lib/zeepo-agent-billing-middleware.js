@@ -88,7 +88,8 @@ export async function assertZeepoBillableRequestAllowed(params) {
  * Runs before every Zeepo agent procedure: for customer billable mutations,
  * enforce team access + minimum token balance before handler executes.
  */
-export const zeepoAgentBillingMiddleware = t.middleware(async ({ ctx, next, path, rawInput }) => {
+export const zeepoAgentBillingMiddleware = t.middleware(async ({ ctx, next, path, getRawInput }) => {
+    const rawInput = await getRawInput();
     const userId = ctx.session?.user?.id;
     if (!userId) {
         throw new TRPCError({ code: "UNAUTHORIZED" });

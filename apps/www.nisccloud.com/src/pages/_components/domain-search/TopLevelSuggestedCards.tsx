@@ -141,7 +141,7 @@ export function TopLevelSuggestedCards({
       data?: {
         results: Array<{ domain: string; status: string; reason?: string; price?: DomainSearchResult["price"] }>;
       };
-    }>("openProvider.domains.checkAvailability", {
+    }>("registrar.domains.checkAvailability", {
       name: nameForOpenProvider(name),
       extensions: ["com", "net", "io"],
       with_price: true,

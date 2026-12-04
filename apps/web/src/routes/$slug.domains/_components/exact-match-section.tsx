@@ -98,7 +98,7 @@ export function ExactMatchSection({
 	const [kenicCard, setKenicCard] = React.useState<KenicCardItem | null>(null);
 
 	// OpenProvider path: name + single extension (name must be single label ? no dots, or API 303)
-	const openProviderQuery = trpc.openProvider.domains.checkAvailability.useQuery(
+	const openProviderQuery = trpc.registrar.domains.checkAvailability.useQuery(
 		{
 			name: nameForOpenProvider(parsed?.name ?? ""),
 			extensions: parsed && !isKenic && !isUnavailable ? [parsed.tld] : [],

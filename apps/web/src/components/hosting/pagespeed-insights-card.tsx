@@ -286,6 +286,18 @@ type PageSpeedSiteResult = {
   cached?: boolean;
 };
 
+function pageSpeedErrorInput(error: {
+  message: string;
+  data?: unknown;
+} | null | undefined) {
+  if (!error) return error;
+  const code =
+    error.data && typeof error.data === "object" && "code" in error.data && typeof error.data.code === "string"
+      ? error.data.code
+      : undefined;
+  return { message: error.message, data: code ? { code } : undefined };
+}
+
 function toastPageSpeedError(
   error: {
     data?: { code?: string };
@@ -350,13 +362,13 @@ export function PageSpeedInsightsCard({ domainName }: PageSpeedInsightsCardProps
       }
     },
     onError: (error) => {
-      toastPageSpeedError(error, isSuperAdminRef.current);
+      toastPageSpeedError(pageSpeedErrorInput(error), isSuperAdminRef.current);
     },
   });
 
   React.useEffect(() => {
     if (sessionPending) return;
-    toastPageSpeedError(pageSpeedQuery.error, isSuperAdmin);
+    toastPageSpeedError(pageSpeedErrorInput(pageSpeedQuery.error), isSuperAdmin);
   }, [pageSpeedQuery.error, isSuperAdmin, sessionPending]);
 
   const handleRunBoth = React.useCallback(() => {

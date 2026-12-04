@@ -33,6 +33,8 @@ export declare function parseHotlinkSettingsFlat(data: unknown): {
     fileExtensions: string[];
 };
 export declare function extractTaskFromResponse(data: unknown): WpTaskPayload | null;
+/** WordPress site ids named on a WP Toolkit background task. Unrelated numbers are ignored. */
+export declare function installationIdsFromWpTask(data: unknown): number[];
 /** Normalize Plesk task URLs to `/v1/background-tasks/{code}/{id}` for REST requests. */
 export declare function normalizeWpToolkitTaskUrl(taskUrl: string): string;
 export declare function tryNormalizeWpToolkitTaskUrl(taskUrl: string): string | null;

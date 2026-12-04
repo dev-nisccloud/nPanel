@@ -1,4 +1,4 @@
-import { cn } from "@npanel/ui/components/cn";
+import { cn } from "@npanel/ui/lib/utils/cn";
 import { QuantityInput as BaseQuantityInput } from "@npanel/ui/components/quantity-input";
 import { useState } from "react";
 import { useController, useFormContext } from "react-hook-form";

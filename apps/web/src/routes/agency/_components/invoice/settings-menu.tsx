@@ -109,10 +109,8 @@ export function SettingsMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button">
-          <Icons.MoreVertical className="size-5" />
-        </button>
+      <DropdownMenuTrigger render={<button type="button" />}>
+        <Icons.MoreVertical className="size-5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         {menuItems.map((item, index) => {
@@ -168,7 +166,7 @@ export function SettingsMenu() {
                         });
                       }
                     }}
-                    onSelect={(event: Event) => event.preventDefault()}
+                    onSelect={(event) => event.preventDefault()}
                   >
                     {option.label}
                   </DropdownMenuCheckboxItem>

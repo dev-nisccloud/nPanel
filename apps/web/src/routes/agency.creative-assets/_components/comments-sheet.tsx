@@ -366,7 +366,7 @@ export function CommentsSheet({ open, onOpenChange, version }: CommentsSheetProp
 			</Sheet>
 
 			<Dialog open={replyDialogOpen} onOpenChange={setReplyDialogOpen}>
-				<DialogContent className="max-w-lg w-[90vw] sm:w-full p-6" hideClose>
+				<DialogContent className="max-w-lg w-[90vw] sm:w-full p-6" showCloseButton={false}>
 					<DialogHeader className="mb-4">
 						<DialogTitle className="mb-0">Reply to Comment</DialogTitle>
 						<DialogDescription className="mt-1.5">Write your reply below.</DialogDescription>
@@ -416,7 +416,7 @@ export function CommentsSheet({ open, onOpenChange, version }: CommentsSheetProp
 			</Dialog>
 
 			<Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-				<DialogContent className="max-w-lg w-[90vw] sm:w-full p-6" hideClose>
+				<DialogContent className="max-w-lg w-[90vw] sm:w-full p-6" showCloseButton={false}>
 					<DialogHeader className="mb-4">
 						<DialogTitle className="text-lg mb-0 leading-none">Edit Comment</DialogTitle>
 						<DialogDescription className="mt-1.5">Make your changes below.</DialogDescription>

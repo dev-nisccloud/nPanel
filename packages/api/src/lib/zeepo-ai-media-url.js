@@ -1,9 +1,10 @@
 /**
- * Allowlist for Zeepo AI attachment / reference / edit image URLs (SSRF guard).
+ * Allowlist for Zeepo AI attachment / reference / edit image URLs.
+ * The server fetches these, so only our public image host is accepted.
+ * A data URL is allowed for an in-browser mask; it is not a remote request.
  */
 import { TRPCError } from "@trpc/server";
-import { isDurablePublicMediaUrl } from "./object-storage/persist";
-import { getObjectStorageConfig, isObjectStorageConfigured } from "./object-storage/config";
+const ZEEPO_AI_IMAGE_HOST = "storage.nisccloud.com";
 /** data: URLs are allowed for in-browser masks (base64), not for remote SSRF. */
 export function isZeepoAiDataImageUrl(url) {
     return /^data:image\/[a-z0-9.+-]+;base64,/i.test(url.trim());
@@ -14,23 +15,21 @@ export function isAllowedZeepoAiMediaUrl(url) {
         return false;
     if (isZeepoAiDataImageUrl(trimmed))
         return true;
-    if (isDurablePublicMediaUrl(trimmed))
-        return true;
-    if (isObjectStorageConfigured()) {
-        try {
-            const { publicBaseUrl } = getObjectStorageConfig();
-            const base = new URL(publicBaseUrl);
-            const target = new URL(trimmed);
-            if (target.protocol !== "http:" && target.protocol !== "https:")
-                return false;
-            if (target.hostname.toLowerCase() === base.hostname.toLowerCase())
-                return true;
-        }
-        catch {
-            /* ignore */
-        }
+    let target;
+    try {
+        target = new URL(trimmed);
     }
-    return false;
+    catch {
+        return false;
+    }
+    if (target.protocol !== "https:")
+        return false;
+    if (target.username || target.password)
+        return false;
+    if (target.port && target.port !== "443")
+        return false;
+    const host = target.hostname.toLowerCase().replace(/\.$/, "");
+    return host === ZEEPO_AI_IMAGE_HOST;
 }
 export function assertAllowedZeepoAiMediaUrl(url, label = "Image URL") {
     if (!isAllowedZeepoAiMediaUrl(url)) {

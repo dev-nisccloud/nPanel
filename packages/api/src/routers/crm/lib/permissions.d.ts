@@ -42,8 +42,8 @@ export declare function assertAuthenticated(ctx: Context): asserts ctx is Contex
  */
 export declare function getAuthenticatedUser(ctx: Context): {
     id: string;
-    email: string;
-    name: string;
+    email: string | null | undefined;
+    name: string | null | undefined;
     role: string;
 };
 /**

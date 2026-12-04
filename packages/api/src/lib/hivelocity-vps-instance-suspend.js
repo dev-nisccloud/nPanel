@@ -83,7 +83,7 @@ export async function suspendHivelocityVpsInstance(params) {
     if (!isAgencyUserRole(params.role)) {
         throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Only agency staff can suspend VPS instances",
+            message: "Only Nisc HQ staff can suspend VPS instances",
         });
     }
     const subscription = await loadLinkedSubscription(params.subscriptionId, params.deviceId);
@@ -151,7 +151,7 @@ export async function reactivateHivelocityVpsInstance(params) {
     if (!isAgencyUserRole(params.role)) {
         throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Only agency staff can reactivate VPS instances",
+            message: "Only Nisc HQ staff can reactivate VPS instances",
         });
     }
     return applyHivelocityVpsReactivation({

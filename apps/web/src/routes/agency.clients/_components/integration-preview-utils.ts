@@ -35,14 +35,20 @@ export interface OpenProviderPreviewData {
   email: string;
 }
 
+function textField(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
 export function getPleskPreviewData(userInfo: UserInfo, profileInfo: ProfileInfo | null | undefined): PleskPreviewData | null {
-  if (!userInfo || !userInfo.name || !userInfo.email) {
+  const name = textField(userInfo?.name);
+  const email = textField(userInfo?.email);
+  if (!userInfo || !name || !email) {
     return null;
   }
 
   return {
-    personName: userInfo.name,
-    email: userInfo.email,
+    personName: name,
+    email,
     phone: profileInfo?.phone || undefined,
     address: profileInfo?.address || undefined,
     city: profileInfo?.city || undefined,
@@ -114,7 +120,7 @@ export function getOpenProviderPreviewData(userInfo: UserInfo, profileInfo: Prof
       area_code: areaCode,
       subscriber_number: subscriberNumber,
     },
-    email: userInfo.email,
+    email: textField(userInfo.email),
   };
 }
 

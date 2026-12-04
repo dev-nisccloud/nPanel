@@ -89,7 +89,7 @@ type AppProcedures = {
 	healthCheck: typeof healthCheck;
 	privateData: typeof privateData;
 	plesk: typeof pleskRouter;
-	openProvider: typeof openProviderRouter;
+	registrar: typeof openProviderRouter;
 	kenic: typeof kenicRouter;
 	domainTransfer: typeof domainTransferRouter;
 	nameserverGroups: typeof nameserverGroupsRouter;
@@ -146,8 +146,8 @@ type AppProcedures = {
 	publicPricing: typeof publicPricingRouter;
 	agencyRbac: typeof agencyRbacRouter;
 	agencyDashboard: typeof agencyDashboardRouter;
-	hivelocity: typeof hivelocityRouter;
-	hivelocityPricingSettings: typeof hivelocityPricingSettingsRouter;
+	vps: typeof hivelocityRouter;
+	vpsPricing: typeof hivelocityPricingSettingsRouter;
 	cronWorkflowRun: typeof cronWorkflowRunRouter;
 	apiKeys: typeof apiKeysRouter;
 	mailMcp: typeof mailMcpRouter;
@@ -176,7 +176,7 @@ export const appRouter: AppRouter = router({
 	healthCheck,
 	privateData,
 	plesk: pleskRouter,
-	openProvider: openProviderRouter,
+	registrar: openProviderRouter,
 	kenic: kenicRouter,
 	domainTransfer: domainTransferRouter,
 	nameserverGroups: nameserverGroupsRouter,
@@ -233,8 +233,8 @@ export const appRouter: AppRouter = router({
 	publicPricing: publicPricingRouter,
 	agencyRbac: agencyRbacRouter,
 	agencyDashboard: agencyDashboardRouter,
-	hivelocity: hivelocityRouter,
-	hivelocityPricingSettings: hivelocityPricingSettingsRouter,
+	vps: hivelocityRouter,
+	vpsPricing: hivelocityPricingSettingsRouter,
 	cronWorkflowRun: cronWorkflowRunRouter,
 	apiKeys: apiKeysRouter,
 	mailMcp: mailMcpRouter,

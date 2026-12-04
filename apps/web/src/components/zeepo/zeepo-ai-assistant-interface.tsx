@@ -100,13 +100,14 @@ export function ZeepoAiAssistantInterface() {
     if (welcomeClaimedRef.current) return;
     if (sessionStorage.getItem("zeepo-ai-welcome-shown") === "true") return;
 
+    const teamId = route.teamId;
     welcomeClaimedRef.current = true;
     void claimWelcomeGrant
-      .mutateAsync({ teamId: route.teamId })
+      .mutateAsync({ teamId })
       .then((result) => {
         sessionStorage.setItem("zeepo-ai-welcome-shown", "true");
         if (result.granted) {
-          applyZeepoAiWelcomeGrantToCache(utils, route.teamId, result);
+          applyZeepoAiWelcomeGrantToCache(utils, teamId, result);
           toast.success(
             `Welcome to Zeepo AI  ${result.tokensGranted} free credits are on your team wallet to try it out.`,
             { duration: 7000 },

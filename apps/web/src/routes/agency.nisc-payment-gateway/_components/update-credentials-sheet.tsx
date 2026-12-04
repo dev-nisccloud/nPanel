@@ -3,7 +3,7 @@
 import { captureEvent } from "@/lib/posthog";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2, Eye, EyeOff, Info, CheckCircle2, XCircle } from "lucide-react";
@@ -78,7 +78,7 @@ export function UpdateCredentialsSheet({
   );
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodFormResolver(formSchema),
     defaultValues: {
       environment: "SANDBOX",
       consumerKey: "",
@@ -91,12 +91,18 @@ export function UpdateCredentialsSheet({
   // Populate form when data loads
   React.useEffect(() => {
     if (credData?.credentials) {
+      const credentials = credData.credentials;
+      const field = (key: string) => {
+        if (!(key in credentials)) return "";
+        const value = credentials[key as keyof typeof credentials];
+        return typeof value === "string" ? value : "";
+      };
       form.reset({
         environment: credData.environment as "SANDBOX" | "PRODUCTION",
-        consumerKey: credData.credentials.consumerKey || "",
-        consumerSecret: credData.credentials.consumerSecret || "",
-        shortCode: credData.credentials.shortCode || "",
-        passkey: credData.credentials.passkey || "",
+        consumerKey: field("consumerKey"),
+        consumerSecret: field("consumerSecret"),
+        shortCode: field("shortCode"),
+        passkey: field("passkey"),
       });
     }
   }, [credData, form]);

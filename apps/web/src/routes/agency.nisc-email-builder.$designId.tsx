@@ -24,7 +24,7 @@ import {
 	NEB_EMAIL_AUDIENCES,
 	NEB_EMAIL_GOALS,
 } from "@npanel/api/lib/nisc-email-builder/brief-options";
-import { ChatPanel } from "./agency.nisc-email-builder/_components/chat-panel";
+import { ChatPanel, type NebChatMessage } from "./agency.nisc-email-builder/_components/chat-panel";
 import {
 	ChatBootstrapPanel,
 	NebSpinner,
@@ -247,7 +247,7 @@ export default function NiscEmailBuilderEditorPage() {
 	const sendMessage = trpc.niscEmailBuilder.chat.sendMessage.useMutation({
 		onSuccess: (data) => {
 			setChatInput("");
-			if (data.intent === "full_revamp") {
+			if ("intent" in data && data.intent === "full_revamp") {
 				toast.message("Rebuilding your email from the brief…");
 			}
 			void utils.niscEmailBuilder.design.get.invalidate({ designId });
@@ -271,7 +271,17 @@ export default function NiscEmailBuilderEditorPage() {
 
 	const design = designQuery.data;
 	const messages = design?.session?.messages ?? [];
-	const safeMessages = Array.isArray(messages) ? messages : [];
+	const safeMessages: NebChatMessage[] = (Array.isArray(messages) ? messages : []).map((message) => ({
+		id: message.id,
+		sessionId: message.sessionId,
+		role: message.role,
+		content: message.content,
+		createdAt: typeof message.createdAt === "string" ? message.createdAt : String(message.createdAt),
+		metadata:
+			message.metadata && typeof message.metadata === "object" && !Array.isArray(message.metadata)
+				? (message.metadata as unknown as Record<string, unknown>)
+				: null,
+	}));
 	const isBusy =
 		design?.aiStatus === "GENERATING" || design?.aiStatus === "HYDRATING_IMAGES";
 	const phase = design?.workflowPhase ?? "BRIEF";
@@ -380,11 +390,12 @@ export default function NiscEmailBuilderEditorPage() {
 								"string"
 						? ((design.metadata as Record<string, unknown>).companyContext as string)
 						: prev.companyContext,
-			webSearchFound:
+			webSearchFound: Boolean(
 				b.webSearchFound === true ||
-				(design.metadata &&
-					typeof design.metadata === "object" &&
-					(design.metadata as Record<string, unknown>).webSearchFound === true),
+					(typeof design.metadata === "object" &&
+						design.metadata !== null &&
+						(design.metadata as Record<string, unknown>).webSearchFound === true),
+			),
 		}));
 	}, [design?.brief, design?.metadata, showBrief]);
 

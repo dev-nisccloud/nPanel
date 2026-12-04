@@ -1,9 +1,10 @@
 /**
  * Resolve billing details for Nisc order invoices.
- * Orders with a team: company billing settings first, then team owners (role OWNER),
- * then order user profile fallback. Orders without a team: user profile only.
+ * Orders with a team: company billing settings first. If those are incomplete and the
+ * order user is a customer, use that customer's profile. Team owners are only used when
+ * there is no customer profile to bill. Orders without a team: user profile only.
  */
-import { and, db, eq } from "@npanel/db";
+import { and, asc, db, eq } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { userProfile } from "@npanel/db/schema/auth-extras";
 import { team, teamBillingSettings, teamMember } from "@npanel/db/schema/teams";
@@ -52,20 +53,99 @@ function profileToBillingSettings(user, profile) {
         taxId: null,
     };
 }
-async function getTeamOwnerUsers(teamId) {
+/** Deduped emails, preserving first-seen (earliest owner) order. */
+export function uniqueOwnerEmails(emails) {
+    const seen = new Set();
+    const out = [];
+    for (const raw of emails) {
+        const email = raw?.trim();
+        if (!email)
+            continue;
+        const key = email.toLowerCase();
+        if (seen.has(key))
+            continue;
+        seen.add(key);
+        out.push(email);
+    }
+    return out;
+}
+/**
+ * Team owners, earliest membership first. If nobody has role OWNER, falls back
+ * to the team creator (`createdById`) so the original owner is still used.
+ */
+export async function listTeamOwnerUsers(teamId) {
     const rows = await db
         .select({
         userId: teamMember.userId,
         email: userTable.email,
         name: userTable.name,
+        createdAt: teamMember.createdAt,
     })
         .from(teamMember)
         .innerJoin(userTable, eq(teamMember.userId, userTable.id))
-        .where(and(eq(teamMember.teamId, teamId), eq(teamMember.role, "OWNER")));
-    return rows.filter((r) => r.email?.trim());
+        .where(and(eq(teamMember.teamId, teamId), eq(teamMember.role, "OWNER")))
+        .orderBy(asc(teamMember.createdAt), asc(teamMember.id));
+    if (rows.length > 0)
+        return rows;
+    const teamRow = await db.query.team.findFirst({
+        where: eq(team.id, teamId),
+        columns: { createdById: true },
+    });
+    if (!teamRow?.createdById)
+        return [];
+    const creator = await db.query.user.findFirst({
+        where: eq(userTable.id, teamRow.createdById),
+        columns: { id: true, email: true, name: true, createdAt: true },
+    });
+    if (!creator)
+        return [];
+    return [
+        {
+            userId: creator.id,
+            email: creator.email,
+            name: creator.name,
+            createdAt: creator.createdAt,
+        },
+    ];
+}
+async function billingFromFirstOwner(owner, teamId) {
+    const userRow = await db.query.user.findFirst({
+        where: eq(userTable.id, owner.userId),
+        columns: { name: true, email: true },
+    });
+    const profile = await db.query.userProfile.findFirst({
+        where: eq(userProfile.userId, owner.userId),
+    });
+    const fromProfile = profileToBillingSettings({
+        name: userRow?.name || owner.name || "",
+        email: userRow?.email?.trim() || owner.email?.trim() || "",
+    }, profile ?? null);
+    if (isTeamBillingComplete(fromProfile))
+        return fromProfile;
+    const teamRow = await db.query.team.findFirst({
+        where: eq(team.id, teamId),
+        columns: { name: true },
+    });
+    const profileName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ").trim();
+    return {
+        legalName: fromProfile.legalName?.trim() ||
+            profileName ||
+            owner.name?.trim() ||
+            teamRow?.name?.trim() ||
+            "Customer",
+        billingEmail: fromProfile.billingEmail?.trim() || owner.email?.trim() || "",
+        billingPhone: fromProfile.billingPhone ?? null,
+        addressLine1: fromProfile.addressLine1?.trim() || "Not provided",
+        addressLine2: fromProfile.addressLine2 ?? null,
+        city: fromProfile.city?.trim() || "Not provided",
+        state: fromProfile.state ?? null,
+        country: fromProfile.country?.trim() || "KE",
+        postalCode: fromProfile.postalCode ?? null,
+        taxId: fromProfile.taxId ?? null,
+    };
 }
 async function resolveTeamOwnerBilling(teamId) {
-    const owners = await getTeamOwnerUsers(teamId);
+    const owners = await listTeamOwnerUsers(teamId);
     if (owners.length === 0) {
         return {
             ok: false,
@@ -73,44 +153,16 @@ async function resolveTeamOwnerBilling(teamId) {
             reasonMessage: "No invoice was created: team billing settings are not configured and no team owners were found.",
         };
     }
-    const recipientEmails = [
-        ...new Set(owners.map((o) => o.email.trim()).filter(Boolean)),
-    ];
-    for (const owner of owners) {
-        const profileResult = await resolveUserProfileBilling(owner.userId);
-        if (profileResult.ok) {
-            return {
-                ok: true,
-                resolved: {
-                    billing: profileResult.resolved.billing,
-                    source: "team_owners",
-                    recipientEmails,
-                },
-            };
-        }
-    }
-    const teamRow = await db.query.team.findFirst({
-        where: eq(team.id, teamId),
-        columns: { name: true },
-    });
+    const recipientEmails = uniqueOwnerEmails(owners.map((o) => o.email));
     const primary = owners[0];
-    const profileName = primary.name?.trim() || "Customer";
-    const minimalBilling = {
-        legalName: teamRow?.name?.trim() || profileName,
-        billingEmail: primary.email.trim(),
-        billingPhone: null,
-        addressLine1: "Not provided",
-        addressLine2: null,
-        city: "Not provided",
-        state: null,
-        country: "KE",
-        postalCode: null,
-        taxId: null,
-    };
+    let billing = await billingFromFirstOwner(primary, teamId);
+    if (!billing.billingEmail?.trim() && recipientEmails[0]) {
+        billing = { ...billing, billingEmail: recipientEmails[0] };
+    }
     return {
         ok: true,
         resolved: {
-            billing: minimalBilling,
+            billing,
             source: "team_owners",
             recipientEmails,
         },
@@ -179,6 +231,18 @@ export async function resolveNiscOrderInvoiceBilling(params) {
     if (teamRow && isTeamBillingComplete(teamRow)) {
         return { ok: true, resolved: { billing: teamRow, source: "team_billing" } };
     }
+    if (userId) {
+        const orderUser = await db.query.user.findFirst({
+            where: eq(userTable.id, userId),
+            columns: { role: true },
+        });
+        if (orderUser?.role === "CUSTOMER") {
+            const profileResult = await resolveUserProfileBilling(userId);
+            if (profileResult.ok) {
+                return profileResult;
+            }
+        }
+    }
     const ownerBilling = await resolveTeamOwnerBilling(teamId);
     if (ownerBilling.ok) {
         return ownerBilling;
@@ -206,4 +270,35 @@ export async function resolveNiscOrderInvoiceBilling(params) {
         };
     }
     return profileResult;
+}
+/**
+ * Address for customer-facing order and payment emails.
+ * Team billing email when it is set, otherwise the order user's email.
+ */
+export async function resolveNiscCustomerNotificationRecipient(params) {
+    const teamId = params.teamId?.trim() || null;
+    const userId = params.userId?.trim() || null;
+    if (teamId) {
+        const billing = await db.query.teamBillingSettings.findFirst({
+            where: eq(teamBillingSettings.teamId, teamId),
+            columns: { billingEmail: true, legalName: true },
+        });
+        const billingEmail = billing?.billingEmail?.trim();
+        if (billingEmail) {
+            return {
+                email: billingEmail,
+                name: billing?.legalName?.trim() || "Customer",
+            };
+        }
+    }
+    if (!userId)
+        return null;
+    const userRow = await db.query.user.findFirst({
+        where: eq(userTable.id, userId),
+        columns: { email: true, name: true },
+    });
+    const email = userRow?.email?.trim();
+    if (!email)
+        return null;
+    return { email, name: userRow?.name?.trim() || "Customer" };
 }

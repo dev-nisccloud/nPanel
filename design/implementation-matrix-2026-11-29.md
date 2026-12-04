@@ -19,7 +19,7 @@ Status key: **Done** (works end to end in code) · **Partial** (pieces exist, ga
 Other workflows (system stack, WordPress plugin check and release) are manual only.
 
 **Gaps to close before relying on CI:**
-- The CI type check cannot fail: api, server and web set `noCheck: true`, and server `check-types` is `tsc -b || true` (re-checked 2 Dec 2026). A real check (`scripts/typecheck-ratchet.ts`) is 0 API errors, 0 server errors and 0 database-package errors. The baseline records that. The count used to be 779 API errors and 26 database errors.
+- Type checking is on (4 Dec 2026). The API, server, panel and database packages set `noCheck` to false, and their check scripts no longer ignore a failed check. A new type error fails the check.
 - The staging DB secret falls back to `DATABASE_URL`.
 - Production migrations target the VM's Postgres, while the production services use `DATABASE_URL_PRODUCTION`. Whether those are the same database is unconfirmed.
 - Migrations run on every push to `production`, so a merge is a migration.

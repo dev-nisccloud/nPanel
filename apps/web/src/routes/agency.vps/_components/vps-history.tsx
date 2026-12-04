@@ -17,7 +17,7 @@ interface VpsHistoryProps {
 
 export function VpsHistory({ deviceId }: VpsHistoryProps) {
   const teamTrpc = useHivelocityTeamTrpcInput();
-  const eventsQuery = trpc.hivelocity.getVpsEvents.useQuery({ deviceId, ...teamTrpc });
+  const eventsQuery = trpc.vps.getVpsEvents.useQuery({ deviceId, ...teamTrpc });
   const [search, setSearch] = React.useState("");
 
   const isLoading = eventsQuery.isLoading;

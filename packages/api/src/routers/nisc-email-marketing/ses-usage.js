@@ -7,6 +7,7 @@ import { db, eq, inArray } from "@npanel/db";
 import { and } from "@npanel/db";
 import { niscEmDomain, team, teamMember } from "@npanel/db/schema";
 import { randomUUID } from "node:crypto";
+import { assertTeamHasNiscEmailMarketingSubscription } from "../../lib/nisc-email-marketing-billing";
 function isAgencyUserRole(role) {
     return ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 }
@@ -17,7 +18,7 @@ function assertAgencyReadAccess(role) {
     if (!isAgencyUserRole(role)) {
         throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Only agency users can access SES usage data",
+            message: "Only Nisc HQ staff can access SES usage data",
         });
     }
 }
@@ -39,7 +40,7 @@ export const niscEmailMarketingSesUsageRouter = router({
         .object({
         limit: z.number().int().min(1).max(200).optional().default(100),
     })
-        .default({}))
+        .default({ limit: 100 }))
         .query(async ({ ctx, input }) => {
         assertAgencyReadAccess(ctx.session?.user?.role);
         const ses = getSesClient();
@@ -178,6 +179,7 @@ export const niscEmailMarketingSesUsageRouter = router({
                     });
                 }
             }
+            await assertTeamHasNiscEmailMarketingSubscription(teamId);
         }
         const dkimStatus = entry.DkimVerificationStatus ?? "NotStarted";
         const dkimTokens = entry.DkimTokens ?? [];

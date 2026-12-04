@@ -1,9 +1,133 @@
 export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+    permissions: import("@trpc/server").TRPCBuiltRouter<{
+        ctx: import("..").Context;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+        transformer: false;
+    }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+        catalog: import("@trpc/server").TRPCQueryProcedure<{
+            input: void;
+            output: {
+                entries: {
+                    key: string;
+                    module: string;
+                    moduleLabel: string;
+                    label: string;
+                    description: string;
+                }[];
+                modules: {
+                    id: string;
+                    label: string;
+                    keys: string[];
+                }[];
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        myPermissions: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                teamId: string;
+            };
+            output: {
+                teamId: string;
+                memberId: string;
+                role: string;
+                isOwner: boolean;
+                permissions: Record<string, "write" | "read">;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        getMemberPermissions: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                teamId: string;
+                memberId: string;
+            };
+            output: {
+                memberId: string;
+                userId: string;
+                role: string;
+                isOwner: boolean;
+                permissions: Record<string, "write" | "read">;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        setMemberPermissions: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                teamId: string;
+                memberId: string;
+                permissions: {
+                    key: string;
+                    access: "write" | "none" | "read";
+                }[];
+            };
+            output: {
+                success: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+    }>>;
     /**
      * Create a new team
      * Also creates the first team member with OWNER role
@@ -25,6 +149,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getInviteByCode: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -36,7 +170,7 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id: string;
                 email: string;
                 role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
-                status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "CANCELLED";
+                status: "PENDING" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
                 expiresAt: Date;
                 team: {
                     id: string;
@@ -47,6 +181,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     acceptInvite: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -59,6 +203,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             error?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getUserTeams: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -74,6 +228,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             memberCount: number;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     checkSlugAvailable: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -83,6 +247,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             available: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateLastAccessedTeam: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -92,6 +266,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -109,6 +293,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             subscriptionCount: number;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getTeamIdBySlug: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -120,6 +314,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             slug: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getMembersAsMember: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -135,6 +339,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             userEmail: string | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getInvitesAsMember: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -144,7 +358,7 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             email: string;
             role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
-            status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "CANCELLED";
+            status: "PENDING" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             invitedById: string;
             expiresAt: Date;
             acceptedAt: Date | null;
@@ -152,6 +366,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -171,6 +395,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdByEmail: string | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getMembers: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -186,6 +420,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             userEmail: string | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getInvites: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -195,7 +439,7 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             email: string;
             role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
-            status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "CANCELLED";
+            status: "PENDING" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             invitedById: string;
             invitedByName: string | null;
             invitedByEmail: string | null;
@@ -205,6 +449,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getHostingSubscriptions: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -223,6 +477,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -244,6 +508,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -253,6 +527,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Agency-only: add an existing user to a team immediately (no invite email).
@@ -268,6 +552,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             memberId: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     inviteMember: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -280,6 +574,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             inviteId: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     removeMember: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -290,6 +594,16 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteInvite: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -299,5 +613,15 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

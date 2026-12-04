@@ -160,6 +160,14 @@ export async function loadTransferableRegistrarDomains(userId: string): Promise<
 	return owned;
 }
 
+export type TransferAccessPurpose = "view" | "change" | "lock";
+
+const TRANSFER_ACCESS_MESSAGE: Record<TransferAccessPurpose, string> = {
+	view: "Only the account owner can see this transfer code. Ask the account owner to open it.",
+	change: "Only the account owner can change this transfer code. Ask the account owner if you need a new one.",
+	lock: "Only the account owner can lock or unlock this domain. Ask the account owner to change it.",
+};
+
 /**
  * Hostinger lets a shared admin manage DNS, and only the account owner can unlock a domain
  * or see its transfer code. The same rule applies to KeNIC and OpenProvider.
@@ -168,6 +176,7 @@ export async function loadTransferableRegistrarDomains(userId: string): Promise<
 export async function assertCanTransferRegistrarDomain(
 	userId: string,
 	ref: { openProviderId?: number | null; domainName?: string | null },
+	purpose: TransferAccessPurpose,
 ): Promise<void> {
 	if (await userIsAgencyStaff(userId)) return;
 	await assertCanManageRegistrarDomain(userId, ref);
@@ -176,7 +185,7 @@ export async function assertCanTransferRegistrarDomain(
 	if (!ownsDomain(transferable, ref)) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
-			message: "Only the account owner can transfer or unlock this domain.",
+			message: TRANSFER_ACCESS_MESSAGE[purpose],
 		});
 	}
 }

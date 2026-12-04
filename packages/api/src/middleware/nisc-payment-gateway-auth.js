@@ -17,9 +17,9 @@
  *
  * ISOLATION: Separate from main API auth - no session, no cookies, no user context
  */
-import { db, eq, and } from "@npanel/db";
+import { db, eq } from "@npanel/db";
 import { niscPaymentGatewayApiKey, niscPaymentGatewayMerchant, } from "@npanel/db/schema/nisc-payment-gateway";
-import { validateApiKeyFormat, verifyApiKey, ApiKeyError, maskApiKeyPartial, } from "../lib/nisc-payment-gateway-api-key";
+import { validateApiKeyFormat, verifyApiKey, maskApiKeyPartial, } from "../lib/nisc-payment-gateway-api-key";
 // =============================================================================
 // HELPER FUNCTIONS
 // =============================================================================
@@ -38,7 +38,7 @@ function extractApiKey(req) {
     const parts = authHeader.split(" ");
     if (parts.length !== 2 || parts[0] !== "Bearer")
         return null;
-    return parts[1];
+    return parts[1] ?? null;
 }
 /**
  * Extract client IP address (handles proxies)
@@ -51,12 +51,16 @@ function extractIpAddress(req) {
     const forwarded = req.headers["x-forwarded-for"];
     if (forwarded) {
         const ips = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-        return ips.split(",")[0].trim();
+        if (!ips)
+            return "unknown";
+        return (ips.split(",")[0] ?? "").trim();
     }
     // Check X-Real-IP header (nginx)
     const realIp = req.headers["x-real-ip"];
     if (realIp) {
-        return Array.isArray(realIp) ? realIp[0] : realIp;
+        const resolved = Array.isArray(realIp) ? realIp[0] : realIp;
+        if (resolved)
+            return resolved;
     }
     // Fallback to direct connection
     return req.socket.remoteAddress || "unknown";

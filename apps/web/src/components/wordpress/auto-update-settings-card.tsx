@@ -19,7 +19,7 @@ import { RefreshCw } from "lucide-react";
 import { trpc } from "@/utils/trpc";
 
 const defaultSettings = {
-  core: "minor" as const,
+  core: "minor" as "none" | "major" | "minor",
   safeUpdate: true,
   plugins: {
     forceUpdates: false,

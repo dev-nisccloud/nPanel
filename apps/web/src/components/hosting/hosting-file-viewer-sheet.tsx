@@ -55,8 +55,6 @@ export type HostingFileViewerFile = {
 export type HostingFtpCredentials = {
   host: string;
   port: number;
-  user: string;
-  password: string;
   secure: boolean;
   timeout: number;
   pleskSubscriptionId: string;

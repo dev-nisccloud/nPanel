@@ -24,6 +24,8 @@ import { OpenProviderApiError } from "./openprovider-client";
 import { resolveDomainBillingCycle, resolveDomainRegistrationPeriodYears, resolveDomainTransferSubscriptionStartDate, resolveSubscriptionPeriodDates, } from "./nisc-subscription-dates";
 import { processHivelocityOrderItem } from "./hivelocity-nisc-processor";
 import { HIVELOCITY_SERVICE_TYPES } from "../routers/nisc-service-orders-schemas";
+import { isRenewalOrderItem, processNiscOrderRenewalItem } from "./nisc-order-renewal";
+import { isUpgradeOrderItem, processNiscOrderUpgradeItem } from "./nisc-order-upgrade";
 /** Build a serializable error-details object for provisioningErrorDetails (exact provider response for debugging). */
 function buildProvisioningErrorDetails(err) {
     if (err instanceof OpenProviderApiError) {
@@ -155,7 +157,8 @@ export async function processNiscOrder(niscOrderId) {
     let hasSuccess = false;
     let hasPendingVerification = false;
     const failureReasons = [];
-    for (const item of order.orderItems) {
+    for (const rawItem of order.orderItems) {
+        const item = rawItem;
         const rawServiceType = item.product.serviceType;
         const serviceType = resolveItemServiceType(rawServiceType, item);
         if (rawServiceType !== serviceType) {
@@ -218,6 +221,91 @@ export async function processNiscOrder(niscOrderId) {
             primaryDomain: item.primaryDomain ?? null,
         });
         try {
+            if (isRenewalOrderItem(item)) {
+                await niscLog("processor_item_branch", {
+                    niscOrderId,
+                    orderItemId: item.id,
+                    branch: "renewal",
+                    serviceType,
+                });
+                const result = await processNiscOrderRenewalItem({
+                    order,
+                    item,
+                    serviceType,
+                });
+                await db
+                    .update(niscOrderItem)
+                    .set({
+                    status: "PROVISIONED",
+                    niscClientSubscriptionId: result.subscriptionId,
+                    updatedAt: now,
+                })
+                    .where(eq(niscOrderItem.id, item.id));
+                await niscLog("processor_item_success", {
+                    niscOrderId,
+                    orderItemId: item.id,
+                    branch: "renewal",
+                    subscriptionId: result.subscriptionId,
+                    rawResponse: result.rawResponse,
+                });
+                hasSuccess = true;
+                continue;
+            }
+            if (isUpgradeOrderItem(item)) {
+                await niscLog("processor_item_branch", {
+                    niscOrderId,
+                    orderItemId: item.id,
+                    branch: "upgrade",
+                    serviceType,
+                });
+                try {
+                    const result = await processNiscOrderUpgradeItem({
+                        order,
+                        item,
+                        serviceType,
+                    });
+                    await db
+                        .update(niscOrderItem)
+                        .set({
+                        status: "PROVISIONED",
+                        niscClientSubscriptionId: result.subscriptionId,
+                        updatedAt: now,
+                    })
+                        .where(eq(niscOrderItem.id, item.id));
+                    await niscLog("processor_item_success", {
+                        niscOrderId,
+                        orderItemId: item.id,
+                        branch: "upgrade",
+                        subscriptionId: result.subscriptionId,
+                        pleskSwitched: result.pleskSwitched,
+                        rawResponse: result.rawResponse,
+                    });
+                    hasSuccess = true;
+                }
+                catch (err) {
+                    const message = err instanceof Error ? err.message : String(err);
+                    const errorDetails = buildProvisioningErrorDetails(err);
+                    await db
+                        .update(niscOrderItem)
+                        .set({
+                        status: "FAILED",
+                        provisioningError: message,
+                        provisioningErrorDetails: errorDetails,
+                        updatedAt: now,
+                    })
+                        .where(eq(niscOrderItem.id, item.id));
+                    await niscLog("processor_item_failed", {
+                        niscOrderId,
+                        orderItemId: item.id,
+                        branch: "upgrade",
+                        error: message,
+                        errorDetails,
+                    });
+                    hasFailure = true;
+                    failureReasons.push(`Item ${item.product.name}: ${message}`);
+                }
+                continue;
+            }
             if (PLESK_SERVICE_TYPES.includes(serviceType)) {
                 await niscLog("processor_item_branch", {
                     niscOrderId,
@@ -705,7 +793,14 @@ export async function processNiscOrder(niscOrderId) {
 }
 async function createSubscriptionForOrderItem(order, item) {
     const plan = item.productPlan;
-    const name = plan ? `${item.product.name} - ${plan.name}` : item.product.name;
+    const itemMeta = item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
+        ? item.metadata
+        : {};
+    const customName = typeof itemMeta.subscriptionName === "string" ? itemMeta.subscriptionName.trim() : "";
+    const isOneTime = (item.billingCycle ?? "").toUpperCase() === "ONE_TIME";
+    const name = customName ||
+        item.description?.trim() ||
+        (plan ? `${item.product.name} - ${plan.name}` : item.product.name);
     const pricingModel = plan?.pricingModel ?? "FIXED";
     const now = new Date();
     const periodDates = resolveSubscriptionPeriodDates(now, item.billingCycle);
@@ -734,6 +829,7 @@ async function createSubscriptionForOrderItem(order, item) {
         status: "ACTIVE",
         subscriptionDate: now,
         billingCycle: item.billingCycle ?? null,
+        autoRenew: false,
         pricingModel,
         agreedPrice: agreedPriceIncVatFromOrderLine(item),
         agreedCurrency: order.currency,
@@ -745,6 +841,8 @@ async function createSubscriptionForOrderItem(order, item) {
         agreedCommissionBase: null,
         expiryDate: periodDates.expiryDate,
         nextRenewalDate: periodDates.nextRenewalDate,
+        progressPercent: isOneTime ? 0 : null,
+        progressStatus: isOneTime ? "NOT_STARTED" : null,
         metadata: { niscOrderItemId: item.id },
     })
         .returning();
@@ -902,6 +1000,23 @@ async function processPleskOrderItem(order, item) {
             errorDetails: buildProvisioningErrorDetails(err),
         };
     }
+}
+/**
+ * Nameservers to send with a transfer. "keep" reads the live delegation from RDAP so the
+ * customer's website and email stay up; if that lookup fails nothing is sent and the
+ * registry keeps the existing delegation.
+ */
+async function resolveTransferNameservers(domain, metadata) {
+    if (metadata?.nameServers?.length)
+        return metadata.nameServers;
+    if (metadata?.nameserverMode === "keep") {
+        const { rdapLookup } = await import("./whois/rdap-client");
+        const whois = await rdapLookup(domain).catch(() => null);
+        const current = whois?.nameservers ?? [];
+        return current.length > 0 ? current.map((name) => ({ name })) : undefined;
+    }
+    const { resolveNameserversForDomain } = await import("./tld-resolution");
+    return resolveNameserversForDomain(domain);
 }
 function billingCycleToYears(billingCycle, metadata) {
     return resolveDomainRegistrationPeriodYears(billingCycle, metadata);
@@ -1073,15 +1188,12 @@ async function processKenicTransferOrderItem(order, item) {
     }
     try {
         const metadata = item.metadata;
-        let nameServers = metadata?.nameServers;
-        if (!nameServers || nameServers.length === 0) {
-            try {
-                const { resolveNameserversForDomain } = await import("./tld-resolution");
-                nameServers = await resolveNameserversForDomain(domain);
-            }
-            catch (err) {
-                return { ok: false, error: err instanceof Error ? err.message : "Failed to resolve nameservers for domain" };
-            }
+        let nameServers;
+        try {
+            nameServers = await resolveTransferNameservers(domain, metadata);
+        }
+        catch (err) {
+            return { ok: false, error: err instanceof Error ? err.message : "Failed to resolve nameservers for domain" };
         }
         const { executeKenicTransferRequest } = await import("./kenic-transfer-request");
         const transferPeriod = resolveDomainRegistrationPeriodYears(item.billingCycle, item.metadata);
@@ -1202,15 +1314,12 @@ async function processOpenProviderTransferOrderItem(order, item) {
     }
     try {
         const metadata = item.metadata;
-        let nameServers = metadata?.nameServers;
-        if (!nameServers || nameServers.length === 0) {
-            try {
-                const { resolveNameserversForDomain } = await import("./tld-resolution");
-                nameServers = await resolveNameserversForDomain(domainName);
-            }
-            catch (err) {
-                return { ok: false, error: err instanceof Error ? err.message : "Failed to resolve nameservers for domain" };
-            }
+        let nameServers;
+        try {
+            nameServers = await resolveTransferNameservers(domainName, metadata);
+        }
+        catch (err) {
+            return { ok: false, error: err instanceof Error ? err.message : "Failed to resolve nameservers for domain" };
         }
         const openProvider = await import("@npanel/api/lib/openprovider-nisc");
         const result = await openProvider.ensureOpenProviderAndTransferDomain({

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import {
@@ -65,7 +65,7 @@ export function CompanyFormSheet({
   const utils = trpc.useUtils();
 
   const form = useForm<CompanyFormValues>({
-    resolver: zodResolver(companyFormSchema),
+    resolver: zodFormResolver(companyFormSchema),
     defaultValues: {
       name: "",
       industry: "",

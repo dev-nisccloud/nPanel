@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import {
 	Dialog,
@@ -80,7 +80,7 @@ export function RefundInvoiceDialog({
 	const utils = trpc.useUtils();
 
 	const form = useForm<RefundFormValues>({
-		resolver: zodResolver(refundFormSchema),
+		resolver: zodFormResolver(refundFormSchema),
 		defaultValues: {
 			reason: "",
 			note: "",

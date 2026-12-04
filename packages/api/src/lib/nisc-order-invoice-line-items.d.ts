@@ -1,10 +1,5 @@
-/**
- * Invoice line item titles and subscription periods for Nisc order auto-invoices.
- * Format: "(identifier) Service - Action" with subscription dates from billing cycle.
- * Domains use Transfer / Registration / Renewal; subscription services use Subscription (or Renewal).
- */
 import type { NiscOrderItemForInvoice } from "../schemas/nisc-order-invoice";
-export type InvoiceLineItemAction = "Transfer" | "Registration" | "Renewal" | "Subscription";
+export type InvoiceLineItemAction = "Transfer" | "Registration" | "Renewal" | "Upgrade" | "Subscription";
 export type NiscOrderInvoiceLineItemCopy = {
     name: string;
     description: string;
@@ -32,10 +27,20 @@ export declare function isHostingOrderItem(item: {
 }): boolean;
 export declare function resolveEmailMarketingServiceLabel(serviceType: string | null | undefined, productName: string): string;
 export declare function resolveHostingServiceLabel(serviceType: string | null | undefined, productName: string): string;
+export declare function formatInvoiceSubscriptionPeriod(subscriptionStart: Date, billingCycle: string | null | undefined, action?: InvoiceLineItemAction): string;
+/** Renewal cron line copy: `{product name} - {subscription name}` plus renewal period dates. */
+export declare function buildRenewalReminderInvoiceLineCopy(input: {
+    productName: string;
+    subscriptionName?: string | null;
+    periodStart: Date;
+    billingCycle: string | null | undefined;
+}): NiscOrderInvoiceLineItemCopy;
 /**
  * Builds invoice line `name` (main line) and `description` (subscription period) for one order item.
  */
-export declare function buildNiscOrderInvoiceLineItemCopy(item: NiscOrderItemForInvoice & {
+export declare function buildNiscOrderInvoiceLineItemCopy(item: Omit<NiscOrderItemForInvoice, "productId" | "metadata"> & {
+    productId?: string | null;
+    metadata?: unknown;
     product: {
         name: string;
         serviceType?: string | null;

@@ -21,6 +21,7 @@ import { z } from "zod";
 import { and, eq } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscOrder, niscOrderItem } from "@npanel/db/schema/nisc-orders";
+import { sealSecret, sealTransferCodeMetadata } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
 import { publicProcedure, router } from "../../trpc";
@@ -309,10 +310,10 @@ export const storefrontOrdersRouter = router({
             const metadata =
               transferRequest != null
                 ? {
-                    transferAuthCode: transferRequest.authCode,
+                    transferAuthCode: sealSecret(transferRequest.authCode),
                     domainTransferRequestId: transferRequest.id,
                   }
-                : line.metadata;
+                : sealTransferCodeMetadata(line.metadata);
 
             await trx.insert(niscOrderItem).values({
               id: crypto.randomUUID(),

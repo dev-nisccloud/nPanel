@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Link } from "react-router";
+import { asError } from "@/lib/as-error";
 import {
   ArrowLeft,
   LayoutDashboard,
@@ -157,7 +158,7 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
 
   if (isLoading) return <DetailSkeleton />;
   if (isError || !project) {
-    return <DetailError error={(error as Error) ?? new Error("Project not found")} onRetry={() => refetch()} />;
+    return <DetailError error={asError(error) ?? new Error("Project not found")} onRetry={() => refetch()} />;
   }
 
   const seoProject = project as SeoProject;

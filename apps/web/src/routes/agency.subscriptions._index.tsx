@@ -4,6 +4,7 @@ import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { Loader2, Mail, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { asError } from "@/lib/as-error";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -189,7 +190,7 @@ export default function SubscriptionsIndexPage() {
 						itemLabel="subscription"
 						isLoading={isLoading}
 						isError={isError}
-						error={(error as Error) ?? null}
+						error={asError(error)}
 						onRetry={() => refetch()}
 						onOpenGroup={(group) =>
 							navigate(`/hq/subscriptions/organizations/${group.routeId}`)

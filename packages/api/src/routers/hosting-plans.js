@@ -216,7 +216,7 @@ export const hostingPlansRouter = router({
         if (!isAgencySuperAdminRole(session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can create service plans",
+                message: "Only Nisc HQ super admins can create service plans",
             });
         }
         // Validate hostingSubType is provided for HOSTING plans
@@ -341,7 +341,7 @@ export const hostingPlansRouter = router({
         if (!isAgencySuperAdminRole(session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can update service plans",
+                message: "Only Nisc HQ super admins can update service plans",
             });
         }
         const userId = session.user.id;
@@ -633,7 +633,7 @@ export const hostingPlansRouter = router({
         if (!isAgencySuperAdminRole(session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency super admins can delete service plans",
+                message: "Only Nisc HQ super admins can delete service plans",
             });
         }
         const userId = session.user.id;

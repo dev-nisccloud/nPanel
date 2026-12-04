@@ -1,4 +1,3 @@
-import { XMLParser } from 'fast-xml-parser';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "@npanel/db";
@@ -8,6 +7,7 @@ import { niscClientSubscription } from "@npanel/db/schema/products";
 import { serviceSubscription } from "@npanel/db/schema/service-subscriptions";
 import { team, teamMember } from "@npanel/db/schema/teams";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
+import { asArray, parsePleskXml } from '../../lib/plesk/xml-utils';
 import { protectedProcedure, router } from '../../trpc';
 const isAgencyUserRole = (role) => role === "AGENCY_USER" || role === "AGENCY_ADMIN" || role === "AGENCY_SUPER_ADMIN";
 async function ensureTeamReadAccess(params) {
@@ -83,7 +83,7 @@ export const subscriptionsRouter = router({
         if (!isAgencyUserRole(ctx.session.user.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can access all Plesk subscriptions",
+                message: "Only Nisc HQ staff can access all Plesk subscriptions",
             });
         }
         try {
@@ -115,10 +115,9 @@ export const subscriptionsRouter = router({
                     message: "Empty response from Plesk server",
                 });
             }
-            const parser = new XMLParser({ ignoreAttributes: false });
             let parsed;
             try {
-                parsed = parser.parse(xml);
+                parsed = parsePleskXml(xml);
             }
             catch (parseError) {
                 throw new TRPCError({
@@ -143,6 +142,12 @@ export const subscriptionsRouter = router({
                     code: "BAD_REQUEST",
                     message: `Plesk API Error ${errorCode}: ${errorText}`,
                 });
+            }
+            const packet = parsed.packet;
+            const webspace = packet.webspace;
+            const getNode = webspace?.get;
+            if (getNode && "result" in getNode) {
+                getNode.result = asArray(getNode.result);
             }
             return {
                 raw: xml,
@@ -174,7 +179,7 @@ export const subscriptionsRouter = router({
             if (!teamId) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "teamId is required for non-agency users",
+                    message: "teamId is required for customer accounts",
                 });
             }
             await ensureTeamReadAccess({
@@ -225,10 +230,9 @@ export const subscriptionsRouter = router({
                     message: "Empty response from Plesk server",
                 });
             }
-            const parser = new XMLParser({ ignoreAttributes: false });
             let parsed;
             try {
-                parsed = parser.parse(xml);
+                parsed = parsePleskXml(xml);
             }
             catch (parseError) {
                 throw new TRPCError({
@@ -393,10 +397,9 @@ export const subscriptionsRouter = router({
                     message: "Empty response from Plesk server",
                 });
             }
-            const parser = new XMLParser({ ignoreAttributes: false });
             let parsed;
             try {
-                parsed = parser.parse(xml);
+                parsed = parsePleskXml(xml);
             }
             catch (parseError) {
                 throw new TRPCError({
@@ -420,35 +423,36 @@ export const subscriptionsRouter = router({
                     message: `Plesk API Error ${errorCode}: ${errorText}`,
                 });
             }
-            // Filter subscriptions by matching filter-id with our pleskFilterIds
-            // Use pre-built Sets for O(1) lookup performance
-            const allResults = parsed?.packet?.webspace?.get?.result || [];
-            // Optimized filtering: single pass with Set lookup (O(1) instead of O(n))
+            const packet = (parsed.packet ?? {});
+            const webspace = packet.webspace && typeof packet.webspace === "object" && !Array.isArray(packet.webspace)
+                ? packet.webspace
+                : {};
+            const getNode = webspace.get && typeof webspace.get === "object" && !Array.isArray(webspace.get)
+                ? webspace.get
+                : {};
+            const allResults = asArray(getNode.result);
             const filteredResults = allResults.filter((subscription) => {
                 const filterId = subscription["filter-id"];
                 if (filterId === undefined || filterId === null) {
                     return false;
                 }
-                // Try number lookup first (most common case, fastest)
                 const filterIdNum = typeof filterId === "number" ? filterId : Number(filterId);
                 if (!isNaN(filterIdNum) && pleskFilterIdSet.has(filterIdNum)) {
                     return true;
                 }
-                // Fallback: string comparison for edge cases
                 return pleskFilterIdStringSet.has(String(filterId));
             });
-            // Return filtered results with flag
             return {
                 hasServiceSubscriptions: true,
                 raw: xml,
                 parsed: {
                     ...parsed,
                     packet: {
-                        ...parsed.packet,
+                        ...packet,
                         webspace: {
-                            ...parsed.packet.webspace,
+                            ...webspace,
                             get: {
-                                ...parsed.packet.webspace.get,
+                                ...getNode,
                                 result: filteredResults,
                             },
                         },

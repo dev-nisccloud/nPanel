@@ -98,6 +98,7 @@ export function SecurityMeasuresCard({
         {taskUrl ? (
           <WpTaskProgress
             taskUrl={taskUrl}
+            installationId={installationId}
             onComplete={() => {
               setTaskUrl(null);
               void refetchStatus();

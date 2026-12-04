@@ -88,7 +88,8 @@ function initials(firstName?: string, lastName?: string) {
 }
 
 function groupContacts(data: any[], groupBy: Exclude<ContactGroupBy, "none">) {
-  const groups = new Map<string, { id: string; label: string; contacts: any[] }>();
+  type ContactGroup = { id: string; label: string; contacts: typeof data };
+  const groups = new Map<string, ContactGroup>();
   for (const contact of data) {
     const id =
       groupBy === "company" ? contact.company?.id ?? NONE : contact.leadStatus || NONE;
@@ -96,7 +97,7 @@ function groupContacts(data: any[], groupBy: Exclude<ContactGroupBy, "none">) {
       groupBy === "company"
         ? contact.company?.name ?? "No company"
         : contact.leadStatus || "No lead status";
-    const group = groups.get(id) ?? { id, label, contacts: [] };
+    const group: ContactGroup = groups.get(id) ?? { id, label, contacts: [] };
     group.contacts.push(contact);
     groups.set(id, group);
   }

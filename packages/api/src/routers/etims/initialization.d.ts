@@ -1,16 +1,24 @@
 export declare const etimsInitializationRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
      * Initialize the OSCU device with KRA and obtain the cmcKey.
      *
-     * Correct endpoint: POST /selectInitOsdcInfo
-     * Headers:  Authorization: Bearer <token>  (NO tin/bhfId/cmcKey yet)
+     * Gava Connect sandbox: POST https://sbx.kra.go.ke/etims-oscu/api/v1/initialize
+     * Headers:  Authorization + apigee_app_id + tin + bhfId (no cmcKey yet)
      * Body:     { tin, bhfId, dvcSrlNo }
-     * Response: { resultCd: "000", data: { info: { cmcKey, ... } } }
      */
     initializeDevice: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -22,6 +30,7 @@ export declare const etimsInitializationRouter: import("@trpc/server").TRPCBuilt
         output: {
             success: boolean;
             cmcKey: string;
+            kraInitUrl: string;
             configId: string;
             info: {
                 cmcKey?: string;
@@ -33,5 +42,15 @@ export declare const etimsInitializationRouter: import("@trpc/server").TRPCBuilt
             reusedExistingCmcKey: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

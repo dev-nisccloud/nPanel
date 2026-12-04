@@ -49,3 +49,32 @@ export function resolveInvoicePaymentMethod(transactionMethod, paymentDetails) {
     }
     return paymentMethodFromDetails(paymentDetails) ?? "OTHER";
 }
+export function invoicePaymentStatusFromGateway(status) {
+    const s = (status ?? "").trim().toUpperCase();
+    if (s === "SUCCESS")
+        return "COMPLETED";
+    if (s === "REFUNDED" || s === "PARTIALLY_REFUNDED")
+        return "REFUNDED";
+    if (s === "FAILED" || s === "CANCELLED")
+        return "FAILED";
+    return "PENDING";
+}
+export function mapGatewayPaymentToInvoiceTransaction(invoiceId, payment) {
+    const now = new Date();
+    return {
+        id: payment.id,
+        invoiceId,
+        reference: payment.receiptNumber || payment.checkoutRequestId || null,
+        providerReference: payment.gatewayTransactionId || payment.checkoutRequestId || payment.id,
+        status: invoicePaymentStatusFromGateway(payment.status),
+        method: invoicePaymentMethodFromGateway(payment.gateway) ?? "OTHER",
+        amount: payment.paidAmount || payment.amount,
+        currency: payment.currency || "KES",
+        paidAt: payment.processedAt ?? payment.initiatedAt ?? now,
+        notes: payment.notes ?? null,
+        recordedBy: payment.userId ?? null,
+        createdAt: payment.createdAt ?? now,
+        updatedAt: payment.updatedAt ?? now,
+        activityLogs: [],
+    };
+}

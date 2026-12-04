@@ -74,7 +74,7 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
     );
   }
 
-  if (!teamId) {
+  if (!teamData?.id) {
     return (
       <div className="@container/main flex flex-col px-4 py-4 md:px-6 md:py-6 lg:px-8">
         <SettingsPageShell
@@ -113,11 +113,11 @@ export function TeamSettingsTab({ teamSlug }: TeamSettingsTabProps) {
             </p>
           </div>
         ) : null}
-        {resolvedTab === "billing" && <BillingSettingsSection teamId={teamId} />}
+        {resolvedTab === "billing" && <BillingSettingsSection teamId={teamData.id} />}
         {resolvedTab === "business-profile" && <BusinessProfileSection teamSlug={teamSlug} />}
-        {resolvedTab === "invitations" && <ActiveInvitationsSection teamId={teamId} />}
-        {resolvedTab === "members" && <MembersSection teamId={teamId} />}
-        {resolvedTab === "user-permissions" && <UserPermissionsSection teamId={teamId} />}
+        {resolvedTab === "invitations" && <ActiveInvitationsSection teamId={teamData.id} />}
+        {resolvedTab === "members" && <MembersSection teamId={teamData.id} />}
+        {resolvedTab === "user-permissions" && <UserPermissionsSection teamId={teamData.id} />}
       </SettingsPageShell>
     </div>
   );

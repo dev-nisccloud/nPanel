@@ -316,10 +316,6 @@ export const wordpressInstallationSchema = z.object({
     debug: z.object({
       status: z.boolean().optional(),
     }).optional(),
-    virtualPatches: z.object({
-      status: z.boolean().nullable().optional(),
-      available: z.boolean().optional(),
-    }).optional(),
     credentials: z.object({
       available: z.boolean().optional(),
     }).optional(),

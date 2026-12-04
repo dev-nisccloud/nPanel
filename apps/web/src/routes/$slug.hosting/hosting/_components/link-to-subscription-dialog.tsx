@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Link2 } from "lucide-react";
@@ -77,7 +77,7 @@ export function LinkToSubscriptionDialog({
 	onSuccess,
 }: LinkToSubscriptionDialogProps) {
 	const form = useForm<FormData>({
-		resolver: zodResolver(formSchema),
+		resolver: zodFormResolver(formSchema),
 		defaultValues: {
 			autoRenew: false,
 			billingCycle: "MONTHLY",
@@ -295,7 +295,7 @@ export function LinkToSubscriptionDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6" hideClose>
+			<DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6" showCloseButton={false}>
 				<DialogHeader className="pb-4">
 					<DialogTitle>Link to Subscription</DialogTitle>
 					<DialogDescription>

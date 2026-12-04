@@ -40,6 +40,7 @@ export declare const jengaCustomerFieldsSchema: z.ZodObject<{
 export declare const jengaOrderReferenceSchema: z.ZodString;
 export declare const jengaOrderIntentSchema: z.ZodObject<{
     source: z.ZodEnum<{
+        invoice: "invoice";
         buy_now: "buy_now";
         global_buy_now: "global_buy_now";
         storefront: "storefront";
@@ -56,6 +57,8 @@ export declare const jengaOrderIntentSchema: z.ZodObject<{
     productId: z.ZodOptional<z.ZodString>;
     billingCycle: z.ZodOptional<z.ZodString>;
     primaryDomain: z.ZodOptional<z.ZodString>;
+    invoiceId: z.ZodOptional<z.ZodString>;
+    invoiceReturnPath: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 export declare const initiateCardPaymentInputSchema: z.ZodObject<{
     customerFirstName: z.ZodString;
@@ -75,14 +78,15 @@ export declare const initiateCardPaymentInputSchema: z.ZodObject<{
         UGX: "UGX";
     }>>;
     productType: z.ZodDefault<z.ZodEnum<{
-        Product: "Product";
         Service: "Service";
+        Product: "Product";
     }>>;
     productDescription: z.ZodString;
     paymentTimeLimit: z.ZodOptional<z.ZodString>;
     teamId: z.ZodOptional<z.ZodString>;
     orderIntent: z.ZodOptional<z.ZodObject<{
         source: z.ZodEnum<{
+            invoice: "invoice";
             buy_now: "buy_now";
             global_buy_now: "global_buy_now";
             storefront: "storefront";
@@ -99,6 +103,8 @@ export declare const initiateCardPaymentInputSchema: z.ZodObject<{
         productId: z.ZodOptional<z.ZodString>;
         billingCycle: z.ZodOptional<z.ZodString>;
         primaryDomain: z.ZodOptional<z.ZodString>;
+        invoiceId: z.ZodOptional<z.ZodString>;
+        invoiceReturnPath: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 export type InitiateCardPaymentInput = z.infer<typeof initiateCardPaymentInputSchema>;
@@ -162,8 +168,8 @@ export declare const jengaIpnPayloadSchema: z.ZodObject<{
         serviceCharge: z.ZodOptional<z.ZodUnion<readonly [z.ZodNumber, z.ZodString]>>;
         orderCurrency: z.ZodOptional<z.ZodString>;
         status: z.ZodEnum<{
-            SUCCESS: "SUCCESS";
             FAILED: "FAILED";
+            SUCCESS: "SUCCESS";
         }>;
         remarks: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>;
@@ -175,7 +181,7 @@ export declare const jengaIpnPayloadSchema: z.ZodObject<{
 }, z.core.$strip>;
 export type JengaIpnPayload = z.infer<typeof jengaIpnPayloadSchema>;
 export type JengaPaymentMetadata = {
-    source?: "buy_now" | "global_buy_now" | "storefront";
+    source?: "buy_now" | "global_buy_now" | "storefront" | "invoice";
     returnPath?: string;
     /** Origin of the app that started checkout  used for post-Jenga redirect */
     returnOrigin?: string;
@@ -192,6 +198,7 @@ export type JengaPaymentMetadata = {
     items?: unknown[];
     currency?: string;
     teamId?: string;
+    teamSlug?: string;
     billedForUserId?: string;
     skipInvoice?: boolean;
     cart?: unknown;
@@ -199,4 +206,8 @@ export type JengaPaymentMetadata = {
     productId?: string;
     billingCycle?: string;
     primaryDomain?: string;
+    quoteToken?: string;
+    quote?: Record<string, unknown>;
+    invoiceId?: string;
+    invoiceReturnPath?: string;
 };

@@ -193,7 +193,26 @@ function addMetrics(totals: Totals, metrics: Record<string, unknown> | undefined
   totals.conversions += Number(metrics?.conversions || 0);
 }
 
-function insightView(totals: Totals | undefined) {
+type GoogleAdView = {
+  id: string;
+  name: string;
+  status: string;
+  type: string | null;
+  finalUrl: string | null;
+  media: { kind: "image" | "video"; url: string; previewUrl: string } | null;
+  insights: {
+    impressions: number;
+    clicks: number;
+    spend: number;
+    ctr: string;
+    cpc: number | null;
+    conversions: number;
+    results: number;
+    costPerResult: number | null;
+  };
+};
+
+function insightView(totals: Totals | undefined): GoogleAdView["insights"] | null {
   if (!totals) return null;
   const spend = totals.spendMicros / 1_000_000;
   const ctr = totals.impressions > 0 ? (totals.clicks / totals.impressions) * 100 : 0;
@@ -911,7 +930,7 @@ export const customerOAuthGoogleRouter = router({
           locationNames.length ? { label: "Locations", values: [...new Set(locationNames)].join(", ") } : null,
         ].filter((section): section is { label: string; values: string } => section != null);
 
-        const adsByGroup = new Map<string, Array<Record<string, unknown>>>();
+        const adsByGroup = new Map<string, GoogleAdView[]>();
         for (const row of adRows) {
           const groupId = digits(row.ad_group?.id);
           const adId = digits(row.ad_group_ad?.ad?.id);
@@ -919,19 +938,22 @@ export const customerOAuthGoogleRouter = router({
           const urls = row.ad_group_ad?.ad?.final_urls;
           const finalUrl = Array.isArray(urls) ? urls.find((url) => typeof url === "string") : null;
           const list = adsByGroup.get(groupId) ?? [];
+          const adInsights = insightView(adInsight.get(`${groupId}:${adId}`) ?? emptyTotals());
+          if (!adInsights) continue;
+          const adName = row.ad_group_ad?.ad?.name;
           list.push({
             id: adId,
-            name: row.ad_group_ad?.ad?.name || `Ad ${adId}`,
+            name: typeof adName === "string" && adName ? adName : `Ad ${adId}`,
             status: mapped(CAMPAIGN_STATUS, row.ad_group_ad?.status),
             type: row.ad_group_ad?.ad?.type ? String(row.ad_group_ad.ad.type) : null,
             finalUrl: typeof finalUrl === "string" ? finalUrl : null,
             media: null,
-            insights: insightView(adInsight.get(`${groupId}:${adId}`) ?? emptyTotals()),
+            insights: adInsights,
           });
           adsByGroup.set(groupId, list);
         }
 
-        const assetsByGroup = new Map<string, Array<Record<string, unknown>>>();
+        const assetsByGroup = new Map<string, GoogleAdView[]>();
         for (const row of assetRows) {
           const groupId = digits(row.asset_group?.id);
           const assetId = digits(row.asset?.id);
@@ -943,6 +965,8 @@ export const customerOAuthGoogleRouter = router({
             : "";
           const assetName = typeof row.asset?.name === "string" ? row.asset.name : "";
           const list = assetsByGroup.get(groupId) ?? [];
+          const assetInsights = insightView(assetInsight.get(`${groupId}:${assetId}`) ?? emptyTotals());
+          if (!assetInsights) continue;
           list.push({
             id: assetId,
             name: text || videoTitle || assetName || fieldType || `Asset ${assetId}`,
@@ -950,7 +974,7 @@ export const customerOAuthGoogleRouter = router({
             type: fieldType || (row.asset?.type ? plainLabel(row.asset.type) : null),
             finalUrl: null,
             media: assetMedia(row),
-            insights: insightView(assetInsight.get(`${groupId}:${assetId}`) ?? emptyTotals()),
+            insights: assetInsights,
           });
           assetsByGroup.set(groupId, list);
         }

@@ -4,6 +4,7 @@ import { db } from "@npanel/db";
 import { paymentTransaction, paymentTransactionActivityLog, } from "@npanel/db/schema/payment-transactions";
 import { createMpesaClientFromEnv, MpesaApiError } from "./client";
 import { isProcessingResultCode, isTerminalResultCode, } from "./error-codes";
+import { completeStorefrontOrderFromVerifiedPayment } from "../../../lib/storefront-order-completion";
 const terminalFields = {
     status: true,
     gatewayStatus: true,
@@ -147,6 +148,14 @@ export async function queryStkPushForUser(checkoutRequestId, userId) {
                 userAgent: null,
                 createdAt: now,
             });
+            if (isSuccess) {
+                await completeStorefrontOrderFromVerifiedPayment({
+                    checkoutRequestId,
+                    userId: dbTransaction.userId,
+                    teamId: dbTransaction.teamId,
+                    metadata: dbTransaction.metadata,
+                });
+            }
         }
         if (isProcessingResultCode(resultCode)) {
             const tx = await getTransactionForTerminalCheck();

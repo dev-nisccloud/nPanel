@@ -27,10 +27,10 @@ export declare function normalizeCompanyName(name: string): string;
 export declare function ingestWebsiteLead(input: WebsiteLeadInput): Promise<{
     ok: true;
     contactId: string;
-    dealId: string;
+    dealId: string | null;
     serviceLabel: string;
-    budgetLabel: string;
-    companyName: string;
+    budgetLabel: string | null;
+    companyName: string | null;
     ownerId: string;
     existingCustomer: boolean;
 }>;

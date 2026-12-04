@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useFieldArray, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { Plus, Receipt } from "lucide-react";
 import {
@@ -97,7 +97,7 @@ export function CreateSubscriptionSheet({ open, onOpenChange, defaultTeamId }: C
 	});
 
 	const form = useForm<CreateFormData>({
-		resolver: zodResolver(createFormSchema),
+		resolver: zodFormResolver(createFormSchema),
 		mode: "onBlur",
 		reValidateMode: "onChange",
 		defaultValues: {
@@ -170,7 +170,7 @@ export function CreateSubscriptionSheet({ open, onOpenChange, defaultTeamId }: C
 		{ teamId: watchedTeamId },
 		{ enabled: open && Boolean(watchedTeamId) },
 	);
-	const { data: opDomainsData, isLoading: loadingOpDomains } = trpc.openProvider.domains.list.useQuery(
+	const { data: opDomainsData, isLoading: loadingOpDomains } = trpc.registrar.domains.list.useQuery(
 		{ limit: 1000, offset: 0, with_customer_info: false },
 		{ enabled: open && needsDomains, refetchOnWindowFocus: false },
 	);

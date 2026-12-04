@@ -6,6 +6,13 @@ export interface PleskDatabase {
     status?: string;
     webspaceId?: number;
     dbServerId?: number;
+    /** From get-db `default-user-id`. Not the database server administrator. */
+    defaultUserId: number | null;
+    /**
+     * Per-database size in bytes when get-db includes one.
+     * The documented get-db response has no size node, so this stays null.
+     */
+    sizeBytes: number | null;
 }
 export interface PleskDatabaseUser {
     id: number;
@@ -37,6 +44,65 @@ export declare function setPleskDatabaseUser(params: {
     xml: string;
     parsed: Record<string, unknown>;
 }>;
+/**
+ * Customer-facing engine. Plesk XML API has no `mariadb` type: MariaDB is
+ * created and listed as `mysql` (Creating Databases, Obsidian XML API).
+ * A version string that names MySQL and not MariaDB is labeled MySQL.
+ */
+export declare function databaseEnginePresentation(pleskType: string | undefined, version: string | null): {
+    engine: "mariadb" | "postgresql" | "mysql";
+    engineLabel: string;
+    pleskType: "mysql" | "postgresql";
+} | null;
+export interface PleskDatabaseEngineOption {
+    id: "mariadb" | "postgresql" | "mysql";
+    /** Value sent in add-db `<type>`. MariaDB uses `mysql`. */
+    pleskType: "mysql" | "postgresql";
+    label: string;
+    serverId: number;
+    port: number;
+    /** Null when db_server/get does not include a version node. */
+    version: string | null;
+}
+export interface PleskDatabaseUserSummary {
+    id: number;
+    login: string;
+}
+export interface PleskDatabaseCatalogEntry {
+    id: number;
+    name: string;
+    type: string;
+    status?: string;
+    webspaceId?: number;
+    dbServerId?: number;
+    engine: "mariadb" | "postgresql" | "mysql" | "other";
+    engineLabel: string;
+    version: string | null;
+    sizeBytes: number | null;
+    port: number;
+    localHost: string;
+    remoteHost: string;
+    users: PleskDatabaseUserSummary[];
+    defaultUserId: number | null;
+}
+export interface PleskDatabaseCatalog {
+    engines: PleskDatabaseEngineOption[];
+    databases: PleskDatabaseCatalogEntry[];
+    /**
+     * Combined database disk usage for the subscription, from webspace disk_usage.
+     * This is not a per-database size.
+     */
+    subscriptionDatabaseBytes: number | null;
+}
+export declare function listProvisionableDatabaseEngines(siteId: number): Promise<PleskDatabaseEngineOption[]>;
+export declare function fetchPleskDatabaseUsersForDatabases(databaseIds: number[]): Promise<PleskDatabaseUser[]>;
+export declare function listPleskDatabaseCatalog(siteId: number): Promise<PleskDatabaseCatalog>;
+export declare function assertDatabaseEngineAllowed(params: {
+    siteId: number;
+    engine?: "mariadb" | "postgresql" | "mysql";
+    type?: "mysql" | "postgresql" | "mssql";
+}): Promise<PleskDatabaseEngineOption>;
+export declare function deletePleskDatabase(databaseId: number): Promise<void>;
 export declare function getPleskDatabaseConnectionInfo(params: {
     siteId: number;
     databaseId: number;
@@ -44,13 +110,14 @@ export declare function getPleskDatabaseConnectionInfo(params: {
     databaseId: number;
     name: string;
     type: string;
+    engine: "mysql" | "other" | "mariadb" | "postgresql";
+    engineLabel: string;
+    version: string | null;
+    sizeBytes: number | null;
     localHost: string;
     remoteHost: string;
     port: number;
-    users: {
-        id: number;
-        login: string;
-    }[];
+    users: PleskDatabaseUserSummary[];
     defaultUserId: number | null;
     defaultUserLogin: string | null;
 }>;

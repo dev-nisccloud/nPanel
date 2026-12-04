@@ -5,7 +5,8 @@ import { db } from "@npanel/db";
 import { nameserver, nameserverGroup, tldSettings, tldSettingsActivityLog, } from "@npanel/db/schema/nameservers";
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
-import { findDefaultMargin, findOverrideByExtension, loadMarginMap, normalizeTldExtension, } from "../lib/tld-margin";
+import { findDefaultMargin, findOverrideByExtension, loadMarginMap, NEUTRAL_MARGIN_CONFIG, NEUTRAL_MARGIN_MAP, normalizeTldExtension, } from "../lib/tld-margin";
+import { domainProviderAudienceFromContext } from "../lib/domain-provider-copy";
 // ============================================================================
 // VALIDATION SCHEMAS
 // ============================================================================
@@ -201,6 +202,24 @@ function isAgencyUserRole(role) {
 function isAgencySuperAdminRole(role) {
     return role === "AGENCY_SUPER_ADMIN";
 }
+/**
+ * Margins and the platform default are Nisc HQ business settings. A customer may keep their own
+ * rows (for example a nameserver preference) but cannot set margins or make a row the default.
+ */
+function assertMarginWriteAllowed(actor, fields) {
+    if (isAgencyUserRole(actor.role))
+        return;
+    const touchesMargin = fields.marginType !== undefined ||
+        fields.percentageMargin !== undefined ||
+        fields.fixedMargin !== undefined ||
+        fields.roundOff !== undefined;
+    if (touchesMargin) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Only Nisc HQ staff can set margins",
+        });
+    }
+}
 function ensureOwnerOrSuperAdmin(params) {
     if (isAgencySuperAdminRole(params.actorRole))
         return;
@@ -251,6 +270,7 @@ export const tldSettingsRouter = router({
         const actor = getActor(ctx);
         const userId = actor.userId;
         try {
+            assertMarginWriteAllowed(actor, input);
             // Validate margin fields based on margin type
             if (input.marginType === "PERCENTAGE" && !input.percentageMargin) {
                 throw new TRPCError({
@@ -396,7 +416,11 @@ export const tldSettingsRouter = router({
         success: z.boolean(),
         data: tldSettingResponseSchema.nullable(),
     }))
-        .query(async ({ ctx: _ctx }) => {
+        .query(async ({ ctx }) => {
+        // The real margin is a Nisc HQ business setting; customers get prices with it already applied.
+        if (domainProviderAudienceFromContext(ctx) !== "agency") {
+            return { success: true, data: null };
+        }
         try {
             // Platform default margin for domain retail pricing: any row with isDefault=true.
             // End customers do not own TLD setting rows; the same global default is used for
@@ -436,7 +460,19 @@ export const tldSettingsRouter = router({
             default: compactMarginConfigSchema.nullable(),
         }),
     }))
-        .query(async ({ input }) => {
+        .query(async ({ ctx, input }) => {
+        if (domainProviderAudienceFromContext(ctx) !== "agency") {
+            return {
+                success: true,
+                data: {
+                    extension: normalizeTldExtension(input.extension),
+                    isOverride: false,
+                    resolved: NEUTRAL_MARGIN_CONFIG,
+                    override: null,
+                    default: NEUTRAL_MARGIN_CONFIG,
+                },
+            };
+        }
         try {
             const extension = normalizeTldExtension(input.extension);
             const [override, defaultConfig] = await Promise.all([
@@ -473,7 +509,11 @@ export const tldSettingsRouter = router({
             overrides: z.record(z.string(), compactMarginConfigSchema),
         }),
     }))
-        .query(async () => {
+        .query(async ({ ctx }) => {
+        // Customers get a zero margin: prices they see already include the real one.
+        if (domainProviderAudienceFromContext(ctx) !== "agency") {
+            return { success: true, data: NEUTRAL_MARGIN_MAP };
+        }
         try {
             const map = await loadMarginMap();
             return {
@@ -508,7 +548,7 @@ export const tldSettingsRouter = router({
             if (!isAgencyUserRole(actor.role)) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "Only agency users can set per-TLD margins",
+                    message: "Only Nisc HQ staff can set per-TLD margins",
                 });
             }
             if (input.marginType === "PERCENTAGE" && !input.percentageMargin) {
@@ -638,7 +678,7 @@ export const tldSettingsRouter = router({
             if (!isAgencyUserRole(actor.role)) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "Only agency users can clear per-TLD margins",
+                    message: "Only Nisc HQ staff can clear per-TLD margins",
                 });
             }
             const extension = normalizeTldExtension(input.extension);
@@ -756,6 +796,7 @@ export const tldSettingsRouter = router({
         const actor = getActor(ctx);
         const userId = actor.userId;
         try {
+            assertMarginWriteAllowed(actor, input);
             // Check if TLD setting exists and actor can mutate it
             const [existingTld] = await db
                 .select()
@@ -1078,6 +1119,13 @@ export const tldSettingsRouter = router({
         const actor = getActor(ctx);
         const userId = actor.userId;
         try {
+            // The default row sets platform margins and the nameservers new domains are given.
+            if (!isAgencyUserRole(actor.role)) {
+                throw new TRPCError({
+                    code: "FORBIDDEN",
+                    message: "Only Nisc HQ staff can change the default TLD setting",
+                });
+            }
             // Check if TLD setting exists and actor can mutate it
             const [existingTldSetting] = await db
                 .select({ id: tldSettings.id, name: tldSettings.name, userId: tldSettings.userId })

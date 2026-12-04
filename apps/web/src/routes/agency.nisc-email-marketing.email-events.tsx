@@ -11,7 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { trpc } from "@/utils/trpc";
+import { trpc, type RouterOutputs } from "@/utils/trpc";
 
 function getEventTypeLabel(type: string): string {
 	const labels: Record<string, string> = {
@@ -112,10 +112,7 @@ export default function AgencyNiscEmailMarketingEmailEventsPage() {
 		[eventType, debouncedSearch, eventsPageSize],
 	);
 
-	type EventsCacheEntry = {
-		events: NonNullable<ReturnType<typeof trpc.niscEmailMarketing.emailEvents.list.useQuery>["data"]>["events"];
-		total: number;
-	};
+	type EventsCacheEntry = RouterOutputs["niscEmailMarketing"]["emailEvents"]["list"];
 
 	const [eventsPageCache, setEventsPageCache] = React.useState<Record<string, Record<number, EventsCacheEntry>>>({});
 	const cachedCurrentPage = eventsPageCache[eventsFilterKey]?.[eventsPage];

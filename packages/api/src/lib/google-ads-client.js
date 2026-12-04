@@ -24,11 +24,14 @@ export function createGoogleAdsClient(config) {
 /**
  * Get customer instance for making API calls
  */
-export function getCustomerInstance(client, customerId, refreshToken) {
+export function getCustomerInstance(client, customerId, refreshToken, loginCustomerId) {
     try {
         const customer = client.Customer({
-            customer_id: customerId,
+            customer_id: customerId.replace(/-/g, ""),
             refresh_token: refreshToken,
+            ...(loginCustomerId
+                ? { login_customer_id: loginCustomerId.replace(/-/g, "") }
+                : {}),
         });
         return customer;
     }

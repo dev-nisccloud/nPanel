@@ -56,8 +56,8 @@ export function TeamsDataTable({ data: initialData }: TeamsDataTableProps) {
   };
 
   const columns = createTeamColumns({
-    onEditOrganization: handleEditTeam,
-    onDeleteOrganization: handleDeleteTeam,
+    onEditTeam: handleEditTeam,
+    onDeleteTeam: handleDeleteTeam,
   });
 
   const table = useDataTableInstance({ 
@@ -86,7 +86,7 @@ export function TeamsDataTable({ data: initialData }: TeamsDataTableProps) {
 
   const handleUpdateTeam = (teamId: number, updatedOrganization: Partial<z.infer<typeof teamSchema>>) => {
     setData(prev => prev.map(team => 
-      team.id === teamId ? { ...team, ...updatedTeam } : team
+      team.id === teamId ? { ...team, ...updatedOrganization } : team
     ));
   };
 

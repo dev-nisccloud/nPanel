@@ -61,8 +61,8 @@ function VpsPlansSection({ slug }: { slug: string }) {
   const [dialogIntent, setDialogIntent] = React.useState<"buy_now" | "add_to_cart">("buy_now");
   const [filter, setFilter]           = React.useState<VpsPlanFilterType>(DEFAULT_VPS_FILTER);
 
-  const facilitiesQuery = trpc.hivelocity.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
-  const plansQuery = trpc.hivelocity.getVpsPlans.useInfiniteQuery(
+  const facilitiesQuery = trpc.vps.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
+  const plansQuery = trpc.vps.getVpsPlans.useInfiniteQuery(
     { location: "MAIN", include_custom: false, limit, cursor: 0 },
     { ...HIVELOCITY_PLANS_QUERY_OPTIONS, getNextPageParam: (p) => p.data?.nextCursor ?? undefined },
   );
@@ -156,8 +156,8 @@ function VdsPlansSection({ slug }: { slug: string }) {
   const [dialogIntent, setDialogIntent] = React.useState<"buy_now" | "add_to_cart">("buy_now");
   const [filter, setFilter]           = React.useState<VpsPlanFilterType>(DEFAULT_VPS_FILTER);
 
-  const facilitiesQuery = trpc.hivelocity.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
-  const plansQuery = trpc.hivelocity.getVdsPlans.useInfiniteQuery(
+  const facilitiesQuery = trpc.vps.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
+  const plansQuery = trpc.vps.getVdsPlans.useInfiniteQuery(
     { location: "MAIN", include_custom: false, limit, cursor: 0 },
     { ...HIVELOCITY_PLANS_QUERY_OPTIONS, getNextPageParam: (p) => p.data?.nextCursor ?? undefined },
   );
@@ -256,8 +256,8 @@ function DedicatedPlansSection({ slug }: { slug: string }) {
   const [searchDraft, setSearchDraft] = React.useState("");
   const [search, setSearch]           = React.useState("");
 
-  const facilitiesQuery = trpc.hivelocity.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
-  const plansQuery = trpc.hivelocity.getDedicatedServerPlans.useInfiniteQuery(
+  const facilitiesQuery = trpc.vps.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
+  const plansQuery = trpc.vps.getDedicatedServerPlans.useInfiniteQuery(
     { location, include_custom: includeCustom === "true", facility_code: facilityCode === "all" ? undefined : facilityCode, search: search.length > 0 ? search : undefined, limit, cursor: 0 },
     { ...HIVELOCITY_PLANS_QUERY_OPTIONS, getNextPageParam: (p) => p.data?.nextCursor ?? undefined },
   );

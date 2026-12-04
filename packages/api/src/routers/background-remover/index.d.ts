@@ -1,7 +1,16 @@
 export declare const backgroundRemoverRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     startBackgroundRemoval: import("@trpc/server").TRPCMutationProcedure<{
@@ -18,6 +27,16 @@ export declare const backgroundRemoverRouter: import("@trpc/server").TRPCBuiltRo
             status: "QUEUED" | "PROCESSING" | "FAILED" | "COMPLETED";
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     removeBackground: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -29,6 +48,16 @@ export declare const backgroundRemoverRouter: import("@trpc/server").TRPCBuiltRo
             generationId: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateGenerationAfterUpload: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -50,6 +79,16 @@ export declare const backgroundRemoverRouter: import("@trpc/server").TRPCBuiltRo
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getGenerations: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -92,6 +131,16 @@ export declare const backgroundRemoverRouter: import("@trpc/server").TRPCBuiltRo
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteGeneration: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -103,5 +152,15 @@ export declare const backgroundRemoverRouter: import("@trpc/server").TRPCBuiltRo
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

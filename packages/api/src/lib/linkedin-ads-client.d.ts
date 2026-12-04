@@ -7,24 +7,18 @@ import { type LinkedInApiConfig } from "./linkedin-client";
 export declare class LinkedInAdsClient {
     private config;
     private debugEnabled;
-    private static unsupportedStrategyCache;
     constructor(config: LinkedInApiConfig);
     private extractAccountId;
     private normalizeElements;
     private isUnsupportedCreativePreviewError;
-    private toLinkedInList;
     private toLinkedInListEncoded;
     private toQueryValue;
     private buildAdAnalyticsQuery;
     private formatAnalyticsDateRange;
-    private flattenAnalyticsDateRange;
     private ensureUrn;
     private maskAccessToken;
     private safeSerialize;
     private debugLog;
-    private makeStrategyCacheKey;
-    private isStrategyUnsupported;
-    private markStrategyUnsupported;
     /**
      * Make HTTP request to LinkedIn Marketing API
      */
@@ -62,7 +56,7 @@ export declare class LinkedInAdsClient {
      * Get ad account details
      * GET /rest/adAccountsV2/{id}
      */
-    getAdAccountDetails(accountId: string, fields?: string[]): Promise<{
+    getAdAccountDetails(accountId: string, _fields?: string[]): Promise<{
         id: string;
         name?: string;
         currency?: string;
@@ -93,13 +87,13 @@ export declare class LinkedInAdsClient {
         };
     }>;
     /**
-     * Get campaign group details
-     * GET /rest/adCampaignGroupsV2/{id}
+     * Get a campaign group.
+     * GET /rest/adAccounts/{adAccountId}/adCampaignGroups/{adCampaignGroupsId}
      */
     getCampaignGroupDetails(campaignGroupId: string, accountIdOrUrn: string): Promise<any>;
     /**
-     * List campaigns (ad sets) for a campaign group
-     * GET /rest/adCampaignsV2
+     * List campaigns for a campaign group.
+     * GET /rest/adAccounts/{adAccountId}/adCampaigns?q=search
      */
     getCampaigns(campaignGroupUrn: string, accountIdOrUrn: string, options?: {
         fields?: string[];
@@ -117,8 +111,8 @@ export declare class LinkedInAdsClient {
         };
     }>;
     /**
-     * Get campaign details
-     * GET /rest/adCampaignsV2/{id}
+     * Get a campaign.
+     * GET /rest/adAccounts/{adAccountId}/adCampaigns/{campaignId}
      */
     getCampaignDetails(campaignId: string, accountIdOrUrn: string): Promise<any>;
     /**
@@ -177,8 +171,8 @@ export declare class LinkedInAdsClient {
         notImplemented?: boolean;
     }>;
     /**
-     * Get creative details
-     * GET /rest/adCreativesV2/{id}
+     * Get a creative. The creative id in the path is the URL-encoded URN.
+     * GET /rest/adAccounts/{adAccountId}/creatives/urn%3Ali%3AsponsoredCreative%3A{id}
      */
     getCreativeDetails(creativeId: string, accountIdOrUrn: string): Promise<any>;
     /**
@@ -243,4 +237,9 @@ export declare class LinkedInAdsClient {
             [key: string]: any;
         }>;
     }>;
+    /**
+     * Resolve targeting URNs to display names.
+     * GET /rest/adTargetingEntities?q=urns&queryVersion=QUERY_USES_URNS&urns=List(encoded URNs)
+     */
+    resolveTargetingNames(urns: string[]): Promise<Map<string, string>>;
 }

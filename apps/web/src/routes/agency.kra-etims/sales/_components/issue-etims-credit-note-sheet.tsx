@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
@@ -79,13 +79,19 @@ export function creditNoteReasonLabel(code?: string | null) {
     return CREDIT_NOTE_REASONS.find((r) => r.code === code)?.label ?? code ?? "";
 }
 
+function kraTaxBand(value: unknown): "A" | "B" | "C" | "D" | "E" {
+    const code = typeof value === "string" ? value.toUpperCase() : "B";
+    if (code === "A" || code === "B" || code === "C" || code === "D" || code === "E") return code;
+    return "B";
+}
+
 function qtyUnitForKra(code?: unknown) {
     const raw = String(code ?? "NO").trim() || "NO";
     return raw === "U" ? "NO" : raw;
 }
 
 function mapCreditLine(line: Record<string, unknown>, idx: number) {
-    const taxTyCd = String(line.taxTyCd ?? "B");
+    const taxTyCd = kraTaxBand(line.taxTyCd);
     const qty = Number(line.qty ?? 1) > 0 ? Number(line.qty ?? 1) : 1;
     const copiedTaxbl = round2(Number(line.taxblAmt ?? 0));
     const copiedTax = round2(Number(line.taxAmt ?? 0));
@@ -104,7 +110,7 @@ function mapCreditLine(line: Record<string, unknown>, idx: number) {
     return {
         itemSeq: idx + 1,
         itemCd: String(line.itemCd ?? ""),
-        itemClsCd: line.itemClsCd ? String(line.itemClsCd) : undefined,
+        itemClsCd: line.itemClsCd ? String(line.itemClsCd) : "",
         itemNm: String(line.itemNm ?? "Item"),
         pkgUnitCd: String(line.pkgUnitCd ?? "OU"),
         pkg: 1,
@@ -136,6 +142,7 @@ export function buildCreditNotePayload(
         : [{
             itemSeq: 1,
             itemCd: "KE3OUNO0000001",
+            itemClsCd: "",
             itemNm: "Credit adjustment",
             pkgUnitCd: "OU",
             pkg: 1,
@@ -156,8 +163,8 @@ export function buildCreditNotePayload(
         trdInvcNo: `CN${invcNo}`,
         invcNo,
         orgInvcNo: sale.invcNo,
-        custTin: sale.custTin ?? null,
-        custNm: sale.custNm ?? null,
+        custTin: typeof sale.custTin === "string" ? sale.custTin : null,
+        custNm: typeof sale.custNm === "string" ? sale.custNm : null,
         salesTyCd: "N",
         rcptTyCd: "R" as const,
         pmtTyCd: sale.pmtTyCd ?? "01",
@@ -173,7 +180,7 @@ export function buildCreditNotePayload(
         remark: remark?.trim() || null,
         ...AUDITOR,
         receipt: {
-            custTin: sale.custTin ?? null,
+            custTin: typeof sale.custTin === "string" ? sale.custTin : null,
             rcptPbctDt: dt14,
             prchrAcptcYn: "N" as const,
         },
@@ -202,7 +209,7 @@ export function IssueETimsCreditNoteSheet({
     const [pendingSubmit, setPendingSubmit] = React.useState<FormData | null>(null);
 
     const form = useForm<FormData>({
-        resolver: zodResolver(formSchema),
+        resolver: zodFormResolver(formSchema),
         defaultValues: { orgInvcNo: "", rfdRsnCd: "06", remark: "" },
     });
 
@@ -250,7 +257,9 @@ export function IssueETimsCreditNoteSheet({
                     transaction: buildCreditNotePayload(resolved, values.rfdRsnCd, values.remark, invcNo),
                 });
                 const err = res?.success === false
-                    ? (res.errorMessage ?? "Failed to issue credit note")
+                    ? ("errorMessage" in res && typeof res.errorMessage === "string"
+                        ? res.errorMessage
+                        : "Failed to issue credit note")
                     : kraResultError(res);
                 if (!err) {
                     toast.success("Credit note issued");

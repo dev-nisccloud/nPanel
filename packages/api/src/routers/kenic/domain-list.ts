@@ -289,8 +289,8 @@ export const kenicDomainListRouter = router({
 								return true;
 							})(),
 						),
-						raw: infoResXml,
-						parsed: infoData,
+						// The registry's raw reply is not sent to the browser: it holds the stored
+						// authorization value, which only the owner may see through getAuthCode.
 					},
 				};
 			} catch (error) {
@@ -406,7 +406,7 @@ export const kenicDomainListRouter = router({
 			locked: z.boolean(),
 		}))
 		.mutation(async ({ ctx, input }) => {
-			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "lock");
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -461,7 +461,7 @@ export const kenicDomainListRouter = router({
 	getAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
 		.query(async ({ ctx, input }) => {
-			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "view");
 			const domain = input.domain.trim();
 			const rows = await db
 				.select({
@@ -516,7 +516,7 @@ export const kenicDomainListRouter = router({
 	regenerateAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
 		.mutation(async ({ ctx, input }) => {
-			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "change");
 			try {
 				const domain = input.domain.trim();
 				const authCode = await setKenicDomainAuthCode(domain);
@@ -559,7 +559,7 @@ export const kenicDomainListRouter = router({
 			authCode: z.string().min(1).max(128),
 		}))
 		.mutation(async ({ ctx, input }) => {
-			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "change");
 			try {
 				const domain = input.domain.trim();
 				const trimmed = input.authCode.trim();

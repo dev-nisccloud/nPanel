@@ -111,7 +111,7 @@ async function fetchBatchResults(params: {
                 price?: DomainSearchResult["price"];
               }>;
             };
-          }>("openProvider.domains.checkAvailability", {
+          }>("registrar.domains.checkAvailability", {
             name: nameForOpenProvider(name),
             extensions: open,
             with_price: true,

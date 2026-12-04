@@ -18,7 +18,16 @@ export type HivelocityResourcesFetchTiming = {
 export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -37,6 +46,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             configured: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get all facilities (inventory locations).
@@ -63,6 +82,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public: Get all facilities (inventory locations) without auth.
@@ -89,6 +118,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get product operating systems.
@@ -106,6 +145,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get product options/add-ons.
@@ -124,6 +173,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Public storefront: operating systems for a Hivelocity product (no auth). */
     publicGetProductOperatingSystems: import("@trpc/server").TRPCQueryProcedure<{
@@ -135,6 +194,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Public storefront: add-on options for a Hivelocity product (no auth). */
     publicGetProductOptions: import("@trpc/server").TRPCQueryProcedure<{
@@ -147,6 +216,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Provision an instant compute device (recommended endpoint).
@@ -177,6 +256,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Provision an instant bare metal device (legacy endpoint).
@@ -205,6 +294,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get order by id (used to poll provisioning status).
@@ -219,6 +318,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get compute device by id.
@@ -229,13 +338,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get all compute devices.
@@ -248,6 +367,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get all devices (Device API).
@@ -268,6 +397,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get device IP assignments.
@@ -278,13 +417,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get all device services.
@@ -297,13 +446,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             type_code?: string | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public (TEMP for development): Get available upgrade options for a VPS product.
@@ -314,13 +473,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get all products.
@@ -338,6 +507,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: HivelocityInventoryResponse;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Dedicated server plans (paginated).
@@ -364,7 +543,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "available" | "limited" | "unavailable";
+                    stock: "unavailable" | "available" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -407,6 +586,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: VPS plans (paginated).
@@ -428,7 +617,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "available" | "limited" | "unavailable";
+                    stock: "unavailable" | "available" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -471,6 +660,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public: VPS plans (paginated)  no auth required.
@@ -493,7 +692,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "available" | "limited" | "unavailable";
+                    stock: "unavailable" | "available" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -536,6 +735,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public: Dedicated server plans (paginated)  no auth required.
@@ -558,7 +767,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "available" | "limited" | "unavailable";
+                    stock: "unavailable" | "available" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -601,6 +810,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Public: VDS plans (paginated)  no auth required.
@@ -623,7 +842,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "available" | "limited" | "unavailable";
+                    stock: "unavailable" | "available" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -666,6 +885,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: VDS plans (paginated).
@@ -687,7 +916,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                     [x: string]: unknown;
                     product_id: number;
                     product_name: string;
-                    stock: "available" | "limited" | "unavailable";
+                    stock: "unavailable" | "available" | "limited";
                     data_center: string;
                     location_option_id: number;
                     edge: boolean;
@@ -730,6 +959,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get product by productId.
@@ -745,7 +984,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 [x: string]: unknown;
                 product_id: number;
                 product_name: string;
-                stock: "available" | "limited" | "unavailable";
+                stock: "unavailable" | "available" | "limited";
                 data_center: string;
                 location_option_id: number;
                 edge: boolean;
@@ -786,7 +1025,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 [x: string]: unknown;
                 product_id: number;
                 product_name: string;
-                stock: "available" | "limited" | "unavailable";
+                stock: "unavailable" | "available" | "limited";
                 data_center: string;
                 location_option_id: number;
                 edge: boolean;
@@ -826,6 +1065,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get all bare-metal / VDS devices in the account (paginated + filtered).
@@ -887,6 +1136,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get all VPS instances in the account (paginated + filtered).
@@ -910,6 +1169,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get ALL account resources in a single unified call (dedicated + VPS + VDS).
@@ -919,7 +1188,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
      */
     getMyAllResources: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            type?: "vps" | "vds" | "dedicated" | "all" | undefined;
+            type?: "all" | "dedicated" | "vds" | "vps" | undefined;
             search?: string | undefined;
             facilityCode?: string | undefined;
             limit?: number | undefined;
@@ -932,7 +1201,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 totalMs: number;
                 filteredCount: number;
                 returnedCount: number;
-                typeFilter: "vps" | "vds" | "dedicated" | "all";
+                typeFilter: "all" | "dedicated" | "vds" | "vps";
                 hivelocity: {
                     device: HivelocityRequestTiming;
                     /** Not used for list views; kept for dev timing UI compatibility. */
@@ -961,6 +1230,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Team-scoped server list: only Hivelocity devices linked to the team's NiscClientSubscription
@@ -969,7 +1248,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
     getTeamMyResources: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             teamSlug: string;
-            type: "vps" | "vds" | "dedicated";
+            type: "dedicated" | "vds" | "vps";
             search?: string | undefined;
             facilityCode?: string | undefined;
             limit?: number | undefined;
@@ -989,7 +1268,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
                 allowedDeviceCount: number;
                 filteredCount: number;
                 returnedCount: number;
-                typeFilter: "vps" | "vds" | "dedicated";
+                typeFilter: "dedicated" | "vds" | "vps";
                 hivelocity: {
                     device: HivelocityRequestTiming;
                     /** Not used for list views; kept for dev timing UI compatibility. */
@@ -1006,7 +1285,18 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
             success: boolean;
             data: {
-                items: HivelocityAnyResource[];
+                items: (HivelocityAnyResource | {
+                    deviceId: number;
+                    id: number;
+                    resourceType: import("./team-hivelocity-access").TeamHivelocityResourceCategory;
+                    panelSuspended: true;
+                    subscriptionId: string;
+                    serviceLabel: string;
+                    reactivationAmount: number;
+                    reactivationCurrency: string;
+                    billingCycle: string | null;
+                    productId: string;
+                })[];
                 total: number;
                 nextCursor: number | null;
                 counts: {
@@ -1018,6 +1308,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Customer: payment context for a suspended VPS - no upstream device details.
@@ -1026,7 +1326,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             deviceId: number;
             teamSlug: string;
-            teamResourceCategory: "vps" | "vds" | "dedicated";
+            teamResourceCategory: "dedicated" | "vds" | "vps";
         };
         output: {
             suspended: false;
@@ -1046,6 +1346,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             productId: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get device details (standard /device/{id}).
@@ -1055,13 +1365,57 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
-            data: object | null;
+            data: null;
+        } | {
+            success: boolean;
+            data: {
+                [x: string]: unknown;
+                name: string;
+                tags: string[];
+                deviceId?: number | undefined;
+                hostname?: string | undefined;
+                primaryIp?: string | undefined;
+                status?: string | undefined;
+                deviceType?: string | undefined;
+                deviceTypeGroup?: string | undefined;
+                powerStatus?: unknown;
+                location?: unknown;
+                billingInfo?: {
+                    period?: string | undefined;
+                    price?: number | undefined;
+                } | undefined;
+                displayedTags?: {
+                    key: string;
+                    value: any;
+                }[] | undefined;
+                isManaged?: boolean | null | undefined;
+                ipmiEnabled?: boolean | null | undefined;
+                hasCancellation?: boolean | null | undefined;
+                isReload?: boolean | null | undefined;
+                spsStatus?: string | undefined;
+                monitorsUp?: number | undefined;
+                monitorsTotal?: number | undefined;
+                servicePlan?: number | undefined;
+                productId?: number | undefined;
+                lastInvoiceId?: number | undefined;
+                createdDate?: string | undefined;
+            };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get VPS-specific details (/vps/{id}).
@@ -1071,13 +1425,58 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
-            data: object | null;
+            data: null;
+        } | {
+            success: boolean;
+            data: {
+                [x: string]: unknown;
+                deviceId?: number | undefined;
+                id?: string | undefined;
+                hostname?: string | undefined;
+                status?: string | undefined;
+                primaryIp?: string | undefined;
+                vcpu?: number | undefined;
+                cpus?: number | undefined;
+                memory?: number | undefined;
+                disk?: number | undefined;
+                templateId?: string | undefined;
+                isoId?: string | null | undefined;
+                cloudInit?: string | null | undefined;
+                sshKeyIds?: number[] | undefined;
+                nics?: {
+                    [x: string]: unknown;
+                    ipAddress?: string | undefined;
+                    gateway?: string | undefined;
+                    netmask?: string | undefined;
+                    macAddress?: string | undefined;
+                    networkId?: string | undefined;
+                    networkName?: string | undefined;
+                    nicId?: string | undefined;
+                    nicName?: string | undefined;
+                }[] | undefined;
+                osName?: string | undefined;
+                facilityCode?: string | undefined;
+                networkId?: string | null | undefined;
+                hostId?: string | null | undefined;
+                storageId?: string | null | undefined;
+                createdAt?: string | null | undefined;
+            };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get VPS event log.
@@ -1087,13 +1486,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get VPS metrics charts (Base64).
@@ -1108,13 +1517,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             imageHeight?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get VPS volumes.
@@ -1124,13 +1543,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     devicePowerAction: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -1138,13 +1567,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             action: "on" | "off" | "reboot" | "boot" | "shutdown";
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: any;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get device power status (ON/OFF).
@@ -1154,13 +1593,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: any;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get device switch ports and IP assignments.
@@ -1170,13 +1619,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get initial SSH credentials (user, password, port).
@@ -1186,13 +1645,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get initial SSH password.
@@ -1202,13 +1671,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Check if facility supports IPMI whitelist.
@@ -1218,13 +1697,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get all VPS Snapshot Schedules for a device/facility.
@@ -1236,13 +1725,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             clientId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Create a VPS Snapshot Schedule.
@@ -1263,13 +1762,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Create a new VPS Volume.
@@ -1280,13 +1789,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             size: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Resize a VPS Volume.
@@ -1298,13 +1817,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Delete a VPS Volume.
@@ -1315,13 +1844,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId?: number | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get a volume's list of upgradable sizes.
@@ -1335,6 +1874,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Restore a VPS Volume Snapshot.
@@ -1350,6 +1899,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Delete a VPS Volume Snapshot.
@@ -1365,6 +1924,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get all VPS Volume Snapshots available.
@@ -1379,6 +1948,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Create a manual VPS Volume Snapshot.
@@ -1395,6 +1974,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Delete a VPS Snapshot Schedule.
@@ -1409,6 +1998,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Initiate an OS reload.
@@ -1421,13 +2020,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             script?: string | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Update device metadata (name, hostname).
@@ -1439,13 +2048,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             hostname?: string | undefined;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Request token to reset root password for VPS.
@@ -1456,13 +2075,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: import("../../lib/hivelocity-vps-password-reset").VpsPasswordResetRequestResult;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Reset VPS root password (requires token and device to be powered off).
@@ -1473,13 +2102,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             token: string;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: List VPS ISOs available in a facility (GET /vps/iso).
@@ -1493,6 +2132,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get OS reload options for a device (GET /device/{deviceId}/reload).
@@ -1502,13 +2151,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Attach ISO to VPS.
@@ -1519,13 +2178,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             isoId: string;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Detach ISO from VPS.
@@ -1535,13 +2204,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Get one-time browser console URL for VPS.
@@ -1551,13 +2230,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             deviceId: number;
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: List account SSH public keys (GET /ssh_key/).
@@ -1569,6 +2258,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: import("../../lib/hivelocity-vps-ssh-keys").HivelocitySshKey[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Add an SSH public key to the account (POST /ssh_key/).
@@ -1583,6 +2282,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: import("../../lib/hivelocity-vps-ssh-keys").HivelocitySshKey;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Remove an SSH public key from the account (DELETE /ssh_key/{id}).
@@ -1595,6 +2304,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Private: Replace SSH keys deployed on a VPS (PUT /vps/{deviceId}).
@@ -1606,13 +2325,23 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             sshKeyIds: number[];
         } & {
             teamSlug?: string | undefined;
-            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
         };
         output: {
             success: boolean;
             data: unknown;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Agency: suspend customer panel access and power off the VPS upstream.
@@ -1629,6 +2358,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Agency: restore customer panel access and boot the VPS if we powered it off on suspend.
@@ -1645,15 +2384,41 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
-     * Private: Get a short-lived ticket for authenticating cross-origin WebSockets.
+     * Short-lived ticket for the VPS SSH websocket.
+     * The ticket is bound to one device the caller is allowed to open.
      */
     getWsTicket: import("@trpc/server").TRPCMutationProcedure<{
-        input: void;
+        input: {
+            deviceId: number;
+        } & {
+            teamSlug?: string | undefined;
+            teamResourceCategory?: "dedicated" | "vds" | "vps" | undefined;
+        };
         output: {
             ticket: `${string}-${string}-${string}-${string}-${string}`;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -4,7 +4,16 @@
 export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -22,11 +31,11 @@ export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
             amount: number;
             productDescription: string;
             currency?: "KES" | "USD" | "EUR" | "GBP" | "TZS" | "UGX" | undefined;
-            productType?: "Product" | "Service" | undefined;
+            productType?: "Service" | "Product" | undefined;
             paymentTimeLimit?: string | undefined;
             teamId?: string | undefined;
             orderIntent?: {
-                source: "buy_now" | "global_buy_now" | "storefront";
+                source: "invoice" | "buy_now" | "global_buy_now" | "storefront";
                 returnOrigin: string;
                 returnPath?: string | undefined;
                 items?: unknown[] | undefined;
@@ -39,6 +48,8 @@ export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
                 productId?: string | undefined;
                 billingCycle?: string | undefined;
                 primaryDomain?: string | undefined;
+                invoiceId?: string | undefined;
+                invoiceReturnPath?: string | undefined;
             } | undefined;
         };
         output: {
@@ -51,6 +62,16 @@ export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * DB-only payment status by order reference (after callback/IPN).
@@ -72,7 +93,9 @@ export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
                 gatewayTransactionId: string | null;
                 receiptNumber: string | null;
                 gatewayMessage: string | null;
-                source: "buy_now" | "global_buy_now" | "storefront" | undefined;
+                source: "invoice" | "buy_now" | "global_buy_now" | "storefront" | undefined;
+                invoiceId: string | null;
+                invoiceReturnPath: string | null;
                 orderIntent: {
                     items: unknown[] | undefined;
                     currency: string | undefined;
@@ -88,5 +111,15 @@ export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

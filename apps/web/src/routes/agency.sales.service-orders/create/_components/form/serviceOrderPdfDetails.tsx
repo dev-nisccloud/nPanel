@@ -93,7 +93,11 @@ export const ServiceOrderPdfDetails = ({
 					currency={orderDetails.currency}
 					items={orderDetails.items.map((item) => ({
 						...item,
-						itemDescription: [item.serviceCategory, item.itemDescription, item.primaryDomain]
+						itemDescription: [
+							"serviceCategory" in item ? item.serviceCategory : "",
+							item.itemDescription,
+							"primaryDomain" in item ? item.primaryDomain : "",
+						]
 							.filter(Boolean)
 							.join("\n"),
 					}))}

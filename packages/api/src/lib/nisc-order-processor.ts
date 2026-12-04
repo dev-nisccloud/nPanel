@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@npanel/db";
 import { niscOrder, niscOrderItem } from "@npanel/db/schema/nisc-orders";
 import type { niscProduct, niscProductPlan } from "@npanel/db/schema/products";
+import { openSecret } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { niscClientSubscription } from "@npanel/db/schema/products";
 import { team } from "@npanel/db/schema/teams";
@@ -1412,7 +1413,8 @@ async function processKenicTransferOrderItem(
 		return { ok: false, error: "Primary domain is required for KENIC domain transfer." };
 	}
 	const meta = item.metadata as DomainTransferItemMetadata;
-	const authCode = meta?.transferAuthCode?.trim();
+	const storedAuthCode = meta?.transferAuthCode?.trim();
+	const authCode = storedAuthCode ? openSecret(storedAuthCode) : "";
 	if (!authCode) {
 		return { ok: false, error: "Transfer auth code is required. Provide it in the order item metadata (transferAuthCode)." };
 	}
@@ -1576,7 +1578,8 @@ async function processOpenProviderTransferOrderItem(
 		return { ok: false, error: "Primary domain is required for domain transfer." };
 	}
 	const meta = item.metadata as DomainTransferItemMetadata;
-	const authCode = meta?.transferAuthCode?.trim();
+	const storedAuthCode = meta?.transferAuthCode?.trim();
+	const authCode = storedAuthCode ? openSecret(storedAuthCode) : "";
 	if (!authCode) {
 		return { ok: false, error: "Transfer auth code is required. Provide it in the order item metadata (transferAuthCode)." };
 	}

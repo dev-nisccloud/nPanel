@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { TRPCError } from "@trpc/server";
-import { auth } from "@npanel/auth";
+import { getVerifiedSession } from "../lib/verified-session";
 import { assertAgencyProcedureAccess } from "@npanel/api/lib/agency-permissions/assert";
 import { readCareerApplicationFile, submitCareerApplication } from "@npanel/api/lib/careers/applications";
 import { assertTurnstile } from "@npanel/api/lib/turnstile";
@@ -85,7 +85,7 @@ export async function handleCareerApply(c: Context) {
 }
 
 export async function handleCareerCvDownload(c: Context) {
-	const session = await auth.api.getSession({ headers: c.req.raw.headers });
+	const session = await getVerifiedSession(c.req.raw.headers);
 	const user = session?.user as { id: string; role?: string | null } | undefined;
 	if (!user) return c.json({ error: "Sign in required." }, 401);
 	try {

@@ -14,6 +14,17 @@ import { cn } from "@/lib/utils";
 import { copyTextToClipboard } from "@/lib/copy-to-clipboard";
 import { captureEvent } from "@/lib/posthog";
 
+function showDomainActionError(
+  error: { message: string; data?: { code?: string } | null },
+  fallbackTitle: string,
+) {
+  if (error.data?.code === "FORBIDDEN") {
+    toast.error(error.message);
+    return;
+  }
+  toast.error(fallbackTitle, { description: error.message });
+}
+
 export type DomainTransferSecuritySectionProps = {
   source: "openprovider" | "kenic";
   domainName: string;
@@ -56,7 +67,7 @@ export function DomainTransferSecuritySection({
     setIsEditingEpp(false);
   }, [domainName, source]);
 
-  const updateOpLockMutation = trpc.openProvider.domains.update.useMutation({
+  const updateOpLockMutation = trpc.registrar.domains.update.useMutation({
     onSuccess: async (_data, variables) => {
       captureEvent(variables.is_locked ? "domain_locked" : "domain_unlocked");
       toast.success(
@@ -64,7 +75,7 @@ export function DomainTransferSecuritySection({
           ? "Domain locked for transfer"
           : "Domain unlocked for transfer"
       );
-      await utils.openProvider.domains.list.invalidate();
+      await utils.registrar.domains.list.invalidate();
     },
   });
 
@@ -83,7 +94,7 @@ export function DomainTransferSecuritySection({
   const {
     refetch: fetchOpAuthCode,
     isFetching: isFetchingOpAuthCode,
-  } = trpc.openProvider.domains.getAuthCode.useQuery(
+  } = trpc.registrar.domains.getAuthCode.useQuery(
     { domainId: openProviderId! },
     { enabled: false, retry: false }
   );
@@ -96,7 +107,7 @@ export function DomainTransferSecuritySection({
     { enabled: false, retry: false }
   );
 
-  const resetAuthCodeMutation = trpc.openProvider.domains.resetAuthCode.useMutation({
+  const resetAuthCodeMutation = trpc.registrar.domains.resetAuthCode.useMutation({
     onSuccess: (result) => {
       const code = result.data?.auth_code;
       if (code) {
@@ -106,7 +117,7 @@ export function DomainTransferSecuritySection({
       toast.success("Authorization code regenerated");
     },
     onError: (error) => {
-      toast.error("Failed to regenerate authorization code", { description: error.message });
+      showDomainActionError(error, "Failed to regenerate authorization code");
     },
   });
 
@@ -121,7 +132,7 @@ export function DomainTransferSecuritySection({
       onKenicAuthCodeUpdated?.();
     },
     onError: (error) => {
-      toast.error("Failed to regenerate authorization code", { description: error.message });
+      showDomainActionError(error, "Failed to regenerate authorization code");
     },
   });
 
@@ -133,7 +144,7 @@ export function DomainTransferSecuritySection({
       onKenicAuthCodeUpdated?.();
     },
     onError: (error) => {
-      toast.error("Failed to update authorization code", { description: error.message });
+      showDomainActionError(error, "Failed to update authorization code");
     },
   });
 
@@ -174,7 +185,7 @@ export function DomainTransferSecuritySection({
         {
           onError: (error) => {
             setIsLocked(previous);
-            toast.error("Failed to update transfer lock", { description: error.message });
+            showDomainActionError(error, "Failed to update transfer lock");
           },
         }
       );
@@ -187,7 +198,7 @@ export function DomainTransferSecuritySection({
       {
         onError: (error) => {
           setIsLocked(previous);
-          toast.error("Failed to update transfer lock", { description: error.message });
+          showDomainActionError(error, "Failed to update transfer lock");
         },
       }
     );
@@ -231,9 +242,7 @@ export function DomainTransferSecuritySection({
         return;
       }
       if (result.error) {
-        toast.error("Failed to retrieve authorization code", {
-          description: result.error.message,
-        });
+        showDomainActionError(result.error, "Failed to retrieve authorization code");
       }
       return;
     }
@@ -249,9 +258,7 @@ export function DomainTransferSecuritySection({
       setEppCode(code);
       setEppVisible(true);
     } else if (result.error) {
-      toast.error("Failed to retrieve authorization code", {
-        description: result.error.message,
-      });
+      showDomainActionError(result.error, "Failed to retrieve authorization code");
     }
   };
 
@@ -280,7 +287,7 @@ export function DomainTransferSecuritySection({
 
   const handleCopyEpp = async () => {
     if (!eppCode) return;
-    const ok = await copyTextToClipboard(eppCode, { sourceElement: eppInputRef.current });
+    const ok = await copyTextToClipboard(eppCode);
     if (ok) {
       setCopied(true);
       toast.success("Authorization code copied to clipboard");

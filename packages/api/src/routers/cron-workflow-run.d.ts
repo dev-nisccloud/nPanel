@@ -1,7 +1,16 @@
 export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
@@ -21,6 +30,16 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -34,24 +53,71 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             version: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             id: string;
         };
         output: {
-            createdById?: string;
-        } & {
-            graphStateJson: unknown;
+            id: string;
+            jobKey: string;
+            name: string;
+            status: string;
             version: number;
+            graphStateJson: unknown;
+            lastError: string | null;
+            teamId: string | null;
+            createdAt: string;
+            updatedAt: string;
+            createdById: string;
+            invoices: {
+                platform: string;
+                invoiceId: string;
+            }[];
+        } | {
+            id: string;
+            jobKey: string;
+            name: string;
+            status: string;
+            version: number;
+            graphStateJson: Record<string, unknown> | null;
+            lastError: string | null;
+            teamId: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+            createdById: string;
+            invoices: {
+                platform: string;
+                invoiceId: string;
+            }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     patch: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
             name?: string | undefined;
-            status?: "failed" | "completed" | "running" | "cancelled" | "paused" | undefined;
+            status?: "completed" | "running" | "failed" | "cancelled" | "paused" | undefined;
             lastError?: string | null | undefined;
         };
         output: {
@@ -62,6 +128,16 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     saveGraph: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -73,6 +149,16 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             version: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     recordEdgeSnapshot: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -90,6 +176,16 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             skipped: false;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     linkInvoice: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -101,5 +197,15 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             ok: true;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

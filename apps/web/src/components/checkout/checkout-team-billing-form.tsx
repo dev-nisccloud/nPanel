@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
 import {
@@ -69,7 +69,7 @@ export function CheckoutTeamBillingForm({
 	const utils = trpc.useUtils();
 
 	const form = useForm<CheckoutTeamBillingFormValues>({
-		resolver: zodResolver(billingSchema),
+		resolver: zodFormResolver(billingSchema),
 		defaultValues: {
 			legalName: "",
 			billingEmail: "",

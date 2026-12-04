@@ -109,34 +109,41 @@ describe.skipIf(!enabled)("domain transfer code stays with the account owner", (
 	});
 
 	test("the account owner can unlock the domain by name or registrar id", async () => {
-		await assertCanTransferRegistrarDomain(ownerId, { domainName: domain });
-		await assertCanTransferRegistrarDomain(ownerId, { openProviderId });
+		await assertCanTransferRegistrarDomain(ownerId, { domainName: domain }, "view");
+		await assertCanTransferRegistrarDomain(ownerId, { openProviderId }, "lock");
 	});
 
 	test("a teammate can open the domain but cannot unlock it or read the transfer code", async () => {
 		await assertCanManageRegistrarDomain(mateId, { domainName: domain });
 		await assertCanManageRegistrarDomain(mateId, { openProviderId });
-		const error = await assertCanTransferRegistrarDomain(mateId, { domainName: domain }).catch(
+		const error = await assertCanTransferRegistrarDomain(mateId, { domainName: domain }, "view").catch(
 			(caught: unknown) => caught,
 		);
-		const byId = await assertCanTransferRegistrarDomain(mateId, { openProviderId }).catch(
+		const byId = await assertCanTransferRegistrarDomain(mateId, { openProviderId }, "lock").catch(
 			(caught: unknown) => caught,
 		);
 		expect(byId).toBeInstanceOf(TRPCError);
 		expect((byId as TRPCError).code).toBe("FORBIDDEN");
+		expect((byId as TRPCError).message).toBe(
+			"Only the account owner can lock or unlock this domain. Ask the account owner to change it.",
+		);
 		expect(error).toBeInstanceOf(TRPCError);
 		expect((error as TRPCError).code).toBe("FORBIDDEN");
+		expect((error as TRPCError).message).toBe(
+			"Only the account owner can see this transfer code. Ask the account owner to open it.",
+		);
 	});
 
 	test("another customer is refused", async () => {
-		const error = await assertCanTransferRegistrarDomain(strangerId, { domainName: domain }).catch(
+		const error = await assertCanTransferRegistrarDomain(strangerId, { domainName: domain }, "view").catch(
 			(caught: unknown) => caught,
 		);
 		expect(error).toBeInstanceOf(TRPCError);
 		expect((error as TRPCError).code).toBe("FORBIDDEN");
+		expect((error as TRPCError).message).toBe("You do not have access to this domain.");
 	});
 
 	test("HQ staff can unlock a domain they do not own", async () => {
-		await assertCanTransferRegistrarDomain(staffId, { domainName: domain });
+		await assertCanTransferRegistrarDomain(staffId, { domainName: domain }, "change");
 	});
 });

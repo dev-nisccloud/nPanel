@@ -76,3 +76,19 @@ export declare function ensureOpenProviderAndTransferDomain(params: {
     domainTransferRequestId?: string | null;
     orderCreatedAt?: Date | null;
 }): Promise<EnsureOpenProviderTransferResult>;
+/**
+ * Renew an existing domain at OpenProvider (POST /domains/{id}/renew).
+ * @see https://docs.openprovider.com/doc — period is years unless the TLD specifies otherwise.
+ */
+export declare function renewOpenProviderDomain(params: {
+    openProviderId: number | null;
+    domainName: string | null;
+    periodYears: number;
+    orderId: string;
+    orderItemId: string;
+}): Promise<{
+    openProviderId: number;
+    expirationDate: string | null;
+    renewalDate: string | null;
+    rawResponse: unknown;
+}>;

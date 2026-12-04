@@ -18,8 +18,8 @@ export type WorkflowRunRow = {
   jobKey: string;
   name: string;
   status: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: Date | string;
+  updatedAt: Date | string;
 };
 
 export function workflowRunStatusBadgeVariant(

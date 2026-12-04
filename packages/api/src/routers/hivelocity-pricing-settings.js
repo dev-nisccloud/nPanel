@@ -76,25 +76,6 @@ const settingsResponseSchema = z.object({
         activityLogs: z.number(),
     }),
 });
-async function fetchByUserAndType(userId, productType) {
-    const [row] = await db
-        .select()
-        .from(hivelocityPricingSettings)
-        .where(and(eq(hivelocityPricingSettings.userId, userId), eq(hivelocityPricingSettings.productType, productType)))
-        .limit(1);
-    if (!row)
-        return null;
-    const logsCountRes = await db
-        .select({ value: count() })
-        .from(hivelocityPricingSettingsActivityLog)
-        .where(eq(hivelocityPricingSettingsActivityLog.hivelocityPricingSettingsId, row.id));
-    return {
-        ...row,
-        _count: {
-            activityLogs: Number(logsCountRes[0]?.value ?? 0),
-        },
-    };
-}
 async function fetchDefaultByType(productType) {
     const [row] = await db
         .select()

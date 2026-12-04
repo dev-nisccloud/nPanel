@@ -1,7 +1,7 @@
 "use client";
 
 import { useInvoiceParams } from "@/hooks/use-invoice-params";
-import { cn } from "@npanel/ui/components/cn";
+import { cn } from "@npanel/ui/lib/utils/cn";
 import {
   Tooltip,
   TooltipContent,
@@ -61,13 +61,12 @@ export function InvoiceNo() {
         </span>
       </div>
 
-      <TooltipProvider delayDuration={100}>
+      <TooltipProvider delay={100}>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="relative">
+          <TooltipTrigger render={<div className="relative" />}>
               {isLoadingNextNumber && type === "create" ? (
                 <div className="flex items-center gap-1.5 w-28 h-4.5">
-                  <Spinner variant="ellipsis" size={12} className="text-muted-foreground" />
+                  <Spinner size={12} />
                   <span className="text-[11px] text-muted-foreground">Loading...</span>
                 </div>
               ) : (
@@ -79,7 +78,6 @@ export function InvoiceNo() {
                   )}
                 />
               )}
-            </div>
           </TooltipTrigger>
           {errors.invoiceNumber && (
             <TooltipContent className="text-xs px-3 py-1.5">

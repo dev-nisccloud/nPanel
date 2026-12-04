@@ -10,7 +10,7 @@ import MultiStylePropertyPanel from '../helpers/style-inputs/MultiStylePropertyP
 import { Button } from '@/components/ui/button';
 import { useUploadEmailBuilderImage } from '../../../_api/use-upload-email-builder-image';
 import { trpc } from '@/utils/trpc';
-import { EmailBuilderSpinner, EmailBuilderUploadProgress } from '../../../email-builder-loading';
+import { EmailBuilderSpinner, EmailBuilderUploadProgress } from '../../email-builder-loading';
 import { Textarea } from '@/components/ui/textarea';
 
 type ImageSidebarPanelProps = {

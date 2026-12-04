@@ -104,6 +104,23 @@ export declare const niscProduct: import("drizzle-orm/pg-core").PgTableWithColum
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        hidden: import("drizzle-orm/pg-core").PgColumn<{
+            name: "hidden";
+            tableName: "nisc_product";
+            dataType: "boolean";
+            columnType: "PgBoolean";
+            data: boolean;
+            driverParam: boolean;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         sortOrder: import("drizzle-orm/pg-core").PgColumn<{
             name: "sort_order";
             tableName: "nisc_product";
@@ -764,6 +781,23 @@ export declare const niscProductPlan: import("drizzle-orm/pg-core").PgTableWithC
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        hidden: import("drizzle-orm/pg-core").PgColumn<{
+            name: "hidden";
+            tableName: "nisc_product_plan";
+            dataType: "boolean";
+            columnType: "PgBoolean";
+            data: boolean;
+            driverParam: boolean;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         isDefault: import("drizzle-orm/pg-core").PgColumn<{
             name: "is_default";
             tableName: "nisc_product_plan";
@@ -1256,6 +1290,23 @@ export declare const niscClientSubscription: import("drizzle-orm/pg-core").PgTab
         }, {}, {}>;
         niscOrderId: import("drizzle-orm/pg-core").PgColumn<{
             name: "nisc_order_id";
+            tableName: "nisc_client_subscription";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        invoiceId: import("drizzle-orm/pg-core").PgColumn<{
+            name: "invoice_id";
             tableName: "nisc_client_subscription";
             dataType: "string";
             columnType: "PgText";
@@ -1866,6 +1917,40 @@ export declare const niscClientSubscription: import("drizzle-orm/pg-core").PgTab
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        progressPercent: import("drizzle-orm/pg-core").PgColumn<{
+            name: "progress_percent";
+            tableName: "nisc_client_subscription";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        progressStatus: import("drizzle-orm/pg-core").PgColumn<{
+            name: "progress_status";
+            tableName: "nisc_client_subscription";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         createdAt: import("drizzle-orm/pg-core").PgColumn<{
             name: "created_at";
             tableName: "nisc_client_subscription";
@@ -2468,6 +2553,115 @@ export declare const niscClientSubscriptionRenewal: import("drizzle-orm/pg-core"
         updatedAt: import("drizzle-orm/pg-core").PgColumn<{
             name: "updated_at";
             tableName: "nisc_client_subscription_renewal";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
+export declare const niscClientSubscriptionNote: import("drizzle-orm/pg-core").PgTableWithColumns<{
+    name: "nisc_client_subscription_note";
+    schema: undefined;
+    columns: {
+        id: import("drizzle-orm/pg-core").PgColumn<{
+            name: "id";
+            tableName: "nisc_client_subscription_note";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        subscriptionId: import("drizzle-orm/pg-core").PgColumn<{
+            name: "subscription_id";
+            tableName: "nisc_client_subscription_note";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        userId: import("drizzle-orm/pg-core").PgColumn<{
+            name: "user_id";
+            tableName: "nisc_client_subscription_note";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        content: import("drizzle-orm/pg-core").PgColumn<{
+            name: "content";
+            tableName: "nisc_client_subscription_note";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        createdAt: import("drizzle-orm/pg-core").PgColumn<{
+            name: "created_at";
+            tableName: "nisc_client_subscription_note";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updatedAt: import("drizzle-orm/pg-core").PgColumn<{
+            name: "updated_at";
+            tableName: "nisc_client_subscription_note";
             dataType: "date";
             columnType: "PgTimestamp";
             data: Date;
@@ -3660,9 +3854,14 @@ export declare const niscClientSubscriptionRelations: import("drizzle-orm").Rela
     downgradedFrom: import("drizzle-orm").Many<"nisc_client_subscription">;
     usageRecords: import("drizzle-orm").Many<"nisc_client_subscription_usage">;
     renewals: import("drizzle-orm").Many<"nisc_client_subscription_renewal">;
+    notesEntries: import("drizzle-orm").Many<"nisc_client_subscription_note">;
     activityLogs: import("drizzle-orm").Many<"nisc_client_subscription_activity_log">;
     promoRedeems: import("drizzle-orm").Many<"nisc_product_promo_redeem">;
     commissionEntries: import("drizzle-orm").Many<"nisc_commission_entry">;
+}>;
+export declare const niscClientSubscriptionNoteRelations: import("drizzle-orm").Relations<"nisc_client_subscription_note", {
+    subscription: import("drizzle-orm").One<"nisc_client_subscription", true>;
+    author: import("drizzle-orm").One<"user", true>;
 }>;
 export declare const niscClientSubscriptionUsageRelations: import("drizzle-orm").Relations<"nisc_client_subscription_usage", {
     subscription: import("drizzle-orm").One<"nisc_client_subscription", true>;

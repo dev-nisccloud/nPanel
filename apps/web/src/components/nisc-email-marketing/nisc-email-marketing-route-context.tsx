@@ -43,10 +43,10 @@ export function useNiscEmailMarketingRoute(): NiscEmailMarketingRouteConfig {
 }
 
 /** Scope list/create inputs to the active team on customer routes. */
-export function niscEmTeamScopedInput<T extends { teamId?: string | null | undefined }>(
+export function niscEmTeamScopedInput<T extends object>(
 	config: NiscEmailMarketingRouteConfig,
 	input: T,
-): T {
+): T & { teamId?: string | null } {
 	if (!config.isCustomer || !config.teamId) return input;
 	return { ...input, teamId: config.teamId };
 }

@@ -73,7 +73,7 @@ export function OrderViewSheet({ open, onOpenChange, orderId }: OrderViewSheetPr
             PARTIAL: "secondary",
         };
 
-        const icons: Record<string, React.ElementType> = {
+        const icons: Record<string, React.ComponentType<{ className?: string }>> = {
             PENDING: Clock,
             PROCESSING: AlertCircle,
             COMPLETED: CheckCircle2,

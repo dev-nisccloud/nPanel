@@ -4,12 +4,6 @@ import { eTimsItemClassification } from "@npanel/db/schema/etims";
 const SYNC_START = "20180101000000";
 const KRA_PAGE_SIZE = 1000;
 const INSERT_CHUNK_SIZE = 100;
-function optionalText(value) {
-    if (value == null)
-        return null;
-    const text = String(value).trim();
-    return text.length > 0 ? text : null;
-}
 function tokenizeClassificationSearch(raw) {
     const compact = raw.replace(/[%_\\]/g, " ").replace(/\s+/g, " ").trim();
     if (!compact)
@@ -26,6 +20,7 @@ function tokenizeClassificationSearch(raw) {
 function tokenMatch(token) {
     return or(ilike(eTimsItemClassification.itemClsNm, `%${token}%`), ilike(eTimsItemClassification.itemClsCd, `%${token}%`));
 }
+/** Each token must appear (partial) in name or code. Order does not matter. */
 function classificationListWhere(level, search) {
     const raw = search?.trim() ?? "";
     if (!raw)
@@ -41,6 +36,12 @@ function classificationListWhere(level, search) {
     if (clauses.length === 1)
         return clauses[0];
     return and(...clauses);
+}
+function optionalText(value) {
+    if (value == null)
+        return null;
+    const text = String(value).trim();
+    return text.length > 0 ? text : null;
 }
 function dedupeRows(rows) {
     const byCode = new Map();
@@ -85,10 +86,11 @@ function normalizeRow(raw) {
 function findItemClsList(root, depth = 0) {
     if (depth > 6 || !root || typeof root !== "object")
         return [];
-    if (Array.isArray(root.itemClsList))
-        return root.itemClsList;
+    const rec = root;
+    if (Array.isArray(rec.itemClsList))
+        return rec.itemClsList;
     for (const key of ["data", "responseBody"]) {
-        const nested = findItemClsList(root[key], depth + 1);
+        const nested = findItemClsList(rec[key], depth + 1);
         if (nested.length)
             return nested;
     }
@@ -97,21 +99,22 @@ function findItemClsList(root, depth = 0) {
 function extractKraPage(result) {
     if (!result || typeof result !== "object")
         return { rows: [] };
-    const nested = (result.data && typeof result.data === "object") ? result.data : null;
-    const list = findItemClsList(result);
+    const root = result;
+    const nested = (root.data && typeof root.data === "object" ? root.data : null);
+    const list = findItemClsList(root);
     const rows = list
         .map((row) => (row && typeof row === "object" ? normalizeRow(row) : null))
         .filter((row) => row != null);
-    const resultDt = typeof result.resultDt === "string"
-        ? result.resultDt
+    const resultDt = typeof root.resultDt === "string"
+        ? root.resultDt
         : typeof nested?.resultDt === "string"
             ? nested.resultDt
             : undefined;
     return {
         rows,
         resultDt,
-        resultCd: typeof result.resultCd === "string" ? result.resultCd : undefined,
-        resultMsg: typeof result.resultMsg === "string" ? result.resultMsg : undefined,
+        resultCd: typeof root.resultCd === "string" ? root.resultCd : undefined,
+        resultMsg: typeof root.resultMsg === "string" ? root.resultMsg : undefined,
     };
 }
 async function clearAllClassifications() {
@@ -325,10 +328,11 @@ function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 export async function syncAllEtimsItemClassifications(client, oscu, input = {}) {
+    let lastReqDt = input.lastReqDt;
     let reset = input.reset ?? false;
     let pagesFetched = 0;
     let rowsFetched = 0;
-    let nextLastReqDt = input.lastReqDt ?? SYNC_START;
+    let nextLastReqDt = lastReqDt ?? SYNC_START;
     let hasMore = true;
     let meta = await buildMeta();
     while (hasMore) {

@@ -19,6 +19,19 @@ export declare const NISC_INVOICE_SKIP_REASON_CODES: {
 };
 export type NiscInvoiceSkipReasonCode = (typeof NISC_INVOICE_SKIP_REASON_CODES)[keyof typeof NISC_INVOICE_SKIP_REASON_CODES];
 export declare const NISC_INVOICE_SKIP_REASON_MESSAGES: Record<NiscInvoiceSkipReasonCode, string>;
+export type TeamOwnerUser = {
+    userId: string;
+    email: string | null;
+    name: string | null;
+    createdAt: Date;
+};
+/** Deduped emails, preserving first-seen (earliest owner) order. */
+export declare function uniqueOwnerEmails(emails: Array<string | null | undefined>): string[];
+/**
+ * Team owners, earliest membership first. If nobody has role OWNER, falls back
+ * to the team creator (`createdById`) so the original owner is still used.
+ */
+export declare function listTeamOwnerUsers(teamId: string): Promise<TeamOwnerUser[]>;
 /**
  * Team orders: company billing first, then user profile.
  * User-only orders (no teamId): user profile only.
@@ -34,3 +47,14 @@ export declare function resolveNiscOrderInvoiceBilling(params: {
     reasonCode: NiscInvoiceSkipReasonCode;
     reasonMessage: string;
 }>;
+/**
+ * Address for customer-facing order and payment emails.
+ * Team billing email when it is set, otherwise the order user's email.
+ */
+export declare function resolveNiscCustomerNotificationRecipient(params: {
+    teamId: string | null | undefined;
+    userId: string | null | undefined;
+}): Promise<{
+    email: string;
+    name: string;
+} | null>;

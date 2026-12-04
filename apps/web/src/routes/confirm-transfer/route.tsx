@@ -76,7 +76,7 @@ export default function ConfirmTransferPage() {
   const [resultStatus, setResultStatus] = useState<string>("");
   const [resultMessage, setResultMessage] = useState("");
 
-  const confirmMutation = trpc.openProvider.domains.completeTransferFoaConfirmation.useMutation({
+  const confirmMutation = trpc.registrar.domains.completeTransferFoaConfirmation.useMutation({
     onSuccess: (data) => {
       setResultStatus(data.status);
       setResultMessage(data.message);

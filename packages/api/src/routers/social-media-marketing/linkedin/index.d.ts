@@ -1,7 +1,16 @@
 export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -10,7 +19,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
     auth: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         generateToken: import("@trpc/server").TRPCMutationProcedure<{
@@ -34,6 +52,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         refreshToken: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -50,6 +78,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         generateAuthUrl: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -66,6 +104,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getStoredCredentials: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -95,6 +143,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -103,7 +161,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
     pages: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getOrganizations: import("@trpc/server").TRPCQueryProcedure<{
@@ -136,6 +203,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getPageTokenId: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -150,6 +227,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getOrganization: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -182,6 +269,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -190,7 +287,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
     content: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getContent: import("@trpc/server").TRPCQueryProcedure<{
@@ -233,6 +339,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         publishPost: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -275,6 +391,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     /**
@@ -283,7 +409,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
     contentCalendar: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         create: import("@trpc/server").TRPCMutationProcedure<{
@@ -307,7 +442,7 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pageName: string | null;
                 message: string | null;
                 scheduledPublishTime: Date;
-                status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+                status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
                 published: boolean;
                 publishedAt: Date | null;
                 publishedPostId: string | null;
@@ -340,11 +475,21 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[] | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getAll: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 pageTokenId?: string | undefined;
-                status?: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED" | undefined;
+                status?: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED" | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;
             };
@@ -355,7 +500,7 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                     pageName: string | null;
                     message: string | null;
                     scheduledPublishTime: Date;
-                    status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+                    status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
                     published: boolean;
                     publishedAt: Date | null;
                     publishedPostId: string | null;
@@ -390,6 +535,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 total: number;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -401,7 +556,7 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pageName: string | null;
                 message: string | null;
                 scheduledPublishTime: Date;
-                status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+                status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
                 published: boolean;
                 publishedAt: Date | null;
                 publishedPostId: string | null;
@@ -434,13 +589,23 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[] | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
                 message?: string | undefined;
                 scheduledPublishTime?: unknown;
-                status?: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED" | undefined;
+                status?: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED" | undefined;
                 mediaItems?: {
                     mediaType: "PHOTO" | "VIDEO";
                     url: string;
@@ -457,7 +622,7 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pageName: string | null;
                 message: string | null;
                 scheduledPublishTime: Date;
-                status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+                status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
                 published: boolean;
                 publishedAt: Date | null;
                 publishedPostId: string | null;
@@ -490,6 +655,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[] | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -500,6 +675,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getActivityLogs: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -517,6 +702,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdAt: Date;
             }[];
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateMediaItem: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -538,6 +733,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 updatedAt: Date;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         deleteMediaItem: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -548,6 +753,16 @@ export declare const linkedinRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

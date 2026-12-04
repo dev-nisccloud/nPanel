@@ -8,39 +8,27 @@ export default function Layout() {
   return (
     <main>
       <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.92fr)]">
-        <div className="relative order-1 flex min-h-dvh flex-col px-6 py-6 sm:px-12">
-          <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col">
-            <div className="flex flex-1 flex-col justify-center gap-8">
-              <img
-                src="/nisclogooriginal.png"
-                alt="Nisc Cloud"
-                width={148}
-                height={40}
-                className="h-8 w-auto max-w-full self-start"
-              />
-              <Outlet />
-            </div>
-            <p className="pt-8 text-left text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Nisc Cloud Limited. All rights reserved.{" "}
-            <a
-              href="https://nisccloud.com/privacy"
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              Privacy Policy
+        <div className="relative order-1 flex min-h-dvh flex-col bg-[radial-gradient(70%_50%_at_50%_45%,color-mix(in_oklch,var(--primary)_7%,transparent),transparent_75%)] px-6 py-2 sm:px-10">
+          <header className="flex items-center">
+            <a href="https://nisccloud.com" aria-label="Nisc Cloud home" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <img src="/nisclogooriginal.png" alt="Nisc Cloud" width={148} height={40} className="h-7 w-auto" />
             </a>
-            {" and "}
-            <a
-              href="https://nisccloud.com/terms"
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              Terms of Service
-            </a>
-            </p>
+          </header>
+          <div className="mx-auto my-auto w-full max-w-[420px] py-1">
+            <Outlet />
           </div>
+          <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>© {new Date().getFullYear()} Nisc Cloud. All rights reserved.</span>
+            <nav aria-label="Legal" className="flex items-center gap-3">
+              <a href="https://nisccloud.com/privacy" target="_blank" rel="noreferrer" className="hover:text-foreground">
+                Privacy Policy
+              </a>
+              <span aria-hidden>·</span>
+              <a href="https://nisccloud.com/terms" target="_blank" rel="noreferrer" className="hover:text-foreground">
+                Terms and Conditions
+              </a>
+            </nav>
+          </footer>
         </div>
         <div className="relative order-2 hidden min-h-dvh p-3 lg:block">
           <AuthRightPanelCarousel />

@@ -1,12 +1,13 @@
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { publicProcedure, protectedProcedure, router } from "../../trpc";
+import { publicProcedure, router } from "../../trpc";
 import { createConnection, readFrame, sendFrame } from "../../lib/epp/epp-client";
 import { buildLoginXml, buildLogoutXml, buildDomainCheckXml, buildDomainCheckWithFeeXml, } from "../../lib/epp/epp-xml";
 import { getKenicEppConfig } from "../../lib/epp/kenic-config";
 import { normalizeDomainCheckResponse, } from "../../lib/epp/domain-check-types";
 import { validateKenicDomains } from "../../lib/epp/kenic-tlds";
+import { KENIC_CHECK_UNAVAILABLE_MESSAGE, toPublicKenicCheckResult, } from "../../lib/epp/public-check-result";
 const parser = new XMLParser({ ignoreAttributes: false });
 let kenicDomainCheckQueue = Promise.resolve();
 /** Max domains per EPP check (with or without fee). 2400 was caused by .go.ke in the request; .go.ke is no longer offered. */
@@ -27,7 +28,7 @@ function isRetryableEppError(error) {
 }
 async function withKenicDomainCheckLock(operation) {
     const previous = kenicDomainCheckQueue;
-    let release = null;
+    let release = () => { };
     kenicDomainCheckQueue = new Promise((resolve) => {
         release = resolve;
     });
@@ -36,7 +37,7 @@ async function withKenicDomainCheckLock(operation) {
         return await operation();
     }
     finally {
-        release?.();
+        release();
     }
 }
 /** Merge multiple EPP domain check responses into one parsed structure (resData + extension). */
@@ -133,16 +134,324 @@ function getEppResult(parsed) {
     }
     return { code, msg, extValue };
 }
+// Availability barely changes within a minute; repeat searches (homepage, domains page, cart) reuse the answer.
+const CHECK_CACHE_TTL_MS = 60_000;
+const CHECK_CACHE_MAX_ENTRIES = 500;
+const checkResultCache = new Map();
+const inFlightChecks = new Map();
+function checkCacheKey(input) {
+    return JSON.stringify([
+        [...input.domains].map((d) => d.trim().toLowerCase()).sort(),
+        input.withFee,
+        input.currency ?? null,
+        input.periodYears,
+        input.phase ?? null,
+        input.subphase ?? null,
+        input.includeRestoreFee,
+    ]);
+}
+function rememberCheckResult(key, value) {
+    if (checkResultCache.size >= CHECK_CACHE_MAX_ENTRIES) {
+        const now = Date.now();
+        for (const [k, entry] of checkResultCache) {
+            if (entry.expiresAt <= now)
+                checkResultCache.delete(k);
+        }
+        if (checkResultCache.size >= CHECK_CACHE_MAX_ENTRIES) {
+            const oldest = checkResultCache.keys().next().value;
+            if (oldest !== undefined)
+                checkResultCache.delete(oldest);
+        }
+    }
+    checkResultCache.set(key, { value, expiresAt: Date.now() + CHECK_CACHE_TTL_MS });
+}
+/**
+ * One logged-in EPP session kept open between searches so bursts skip the TLS handshake and login.
+ * Closed with a logout after a few idle minutes; any failure drops it and falls back to a fresh connection.
+ */
+const WARM_SESSION_IDLE_MS = 4 * 60_000;
+let warmSession = null;
+function ignoreParkedSocketError() {
+    // Registry closed the idle connection; the close listener clears the session.
+}
+const socketsWithCloseListener = new WeakSet();
+function parkWarmSession(socket) {
+    closeWarmSession();
+    socket.setTimeout(0);
+    socket.on("error", ignoreParkedSocketError);
+    if (!socketsWithCloseListener.has(socket)) {
+        socketsWithCloseListener.add(socket);
+        socket.once("close", () => {
+            if (warmSession?.socket === socket) {
+                clearTimeout(warmSession.idleTimer);
+                warmSession = null;
+            }
+        });
+    }
+    const idleTimer = setTimeout(() => {
+        if (warmSession?.socket !== socket)
+            return;
+        warmSession = null;
+        void withKenicDomainCheckLock(async () => {
+            try {
+                sendFrame(socket, buildLogoutXml());
+            }
+            catch {
+                // already closed
+            }
+            socket.destroy();
+        });
+    }, WARM_SESSION_IDLE_MS);
+    idleTimer.unref?.();
+    warmSession = { socket, idleTimer };
+}
+function takeWarmSession(timeoutMs) {
+    const session = warmSession;
+    warmSession = null;
+    if (!session)
+        return null;
+    clearTimeout(session.idleTimer);
+    const { socket } = session;
+    if (socket.destroyed || !socket.writable) {
+        socket.destroy();
+        return null;
+    }
+    socket.removeListener("error", ignoreParkedSocketError);
+    socket.setTimeout(timeoutMs);
+    return socket;
+}
+function closeWarmSession() {
+    const session = warmSession;
+    warmSession = null;
+    if (!session)
+        return;
+    clearTimeout(session.idleTimer);
+    session.socket.destroy();
+}
+/** Runs domain:check commands on a logged-in socket. `keepSession` is false when the session must be closed. */
+async function checkOnSession(socket, input, config) {
+    const feeOptions = {
+        currency: input.currency,
+        periodYears: input.periodYears,
+        phase: input.phase,
+        subphase: input.subphase,
+        includeRestoreFee: input.includeRestoreFee,
+    };
+    const chunks = [];
+    for (let i = 0; i < input.domains.length; i += MAX_DOMAINS_PER_EPP_CHECK) {
+        chunks.push(input.domains.slice(i, i + MAX_DOMAINS_PER_EPP_CHECK));
+    }
+    const allRaws = [];
+    const allParsed = [];
+    let lastCode = "1000";
+    let lastMsg = "Command completed successfully";
+    for (const chunk of chunks) {
+        const checkXml = input.withFee
+            ? buildDomainCheckWithFeeXml(chunk, feeOptions)
+            : buildDomainCheckXml(chunk);
+        sendFrame(socket, checkXml);
+        const checkResponseBuffer = await readFrame(socket);
+        socket.setTimeout(config.timeoutMs ?? 30_000);
+        const checkResponseXml = checkResponseBuffer.toString("utf8");
+        allRaws.push(checkResponseXml);
+        let chunkParsed;
+        try {
+            chunkParsed = parser.parse(checkResponseXml);
+        }
+        catch (parseError) {
+            return {
+                keepSession: false,
+                value: {
+                    loginSuccess: true,
+                    raw: checkResponseXml,
+                    parsed: null,
+                    parseError: parseError instanceof Error ? parseError.message : String(parseError),
+                    checkResultCode: null,
+                    checkResultMsg: null,
+                },
+            };
+        }
+        const chunkResult = getEppResult(chunkParsed);
+        lastCode = chunkResult.code;
+        lastMsg = chunkResult.msg;
+        if (chunkResult.code !== "1000") {
+            return {
+                keepSession: false,
+                value: {
+                    loginSuccess: true,
+                    raw: checkResponseXml,
+                    parsed: chunkParsed,
+                    normalized: null,
+                    checkResultCode: chunkResult.code,
+                    checkResultMsg: chunkResult.msg,
+                    ...(chunkResult.extValue && { checkResultExtValue: chunkResult.extValue }),
+                },
+            };
+        }
+        allParsed.push(chunkParsed);
+    }
+    const parsed = (allParsed.length === 1 ? allParsed[0] : mergeCheckResponses(allParsed)) ?? null;
+    const raw = allRaws.join("\n\n");
+    let normalized = null;
+    if (input.withFee && parsed) {
+        try {
+            normalized = normalizeDomainCheckResponse(parsed);
+        }
+        catch {
+            normalized = [];
+        }
+    }
+    return {
+        keepSession: true,
+        value: {
+            loginSuccess: true,
+            raw,
+            parsed,
+            normalized,
+            checkResultCode: lastCode,
+            checkResultMsg: lastMsg,
+            ...(chunks.length > 1 && { batched: true, batchCount: chunks.length }),
+        },
+    };
+}
+async function logoutAndClose(socket) {
+    try {
+        sendFrame(socket, buildLogoutXml());
+        await readFrame(socket);
+    }
+    catch {
+        // closing anyway
+    }
+    finally {
+        socket.destroy();
+    }
+}
+async function runKenicDomainCheck(input) {
+    const config = getKenicEppConfig(true);
+    const timeoutMs = config.timeoutMs ?? 30_000;
+    const warm = takeWarmSession(timeoutMs);
+    if (warm) {
+        try {
+            const { value, keepSession } = await checkOnSession(warm, input, config);
+            if (keepSession)
+                parkWarmSession(warm);
+            else
+                await logoutAndClose(warm);
+            return value;
+        }
+        catch (error) {
+            warm.destroy();
+            console.warn("[KENIC EPP domainCheck] warm session failed, reconnecting", {
+                error: error instanceof Error ? error.message : String(error),
+            });
+        }
+    }
+    const requestedRetries = Number.isNaN(Number(process.env.KENIC_EPP_MAX_RETRIES))
+        ? DEFAULT_MAX_RETRIES
+        : Number(process.env.KENIC_EPP_MAX_RETRIES ?? DEFAULT_MAX_RETRIES);
+    // Gentler, fewer retries: clamp between 1 and 2 (default 2).
+    const maxRetries = Math.min(Math.max(1, requestedRetries), 2);
+    let lastError = null;
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+        let socket;
+        let parked = false;
+        try {
+            socket = await createConnection(config);
+            await readFrame(socket);
+            socket.setTimeout(timeoutMs);
+            sendFrame(socket, buildLoginXml(config.username, config.password));
+            const loginResponseBuffer = await readFrame(socket);
+            socket.setTimeout(timeoutMs);
+            const loginResponseXml = loginResponseBuffer.toString("utf8");
+            const loginParsed = parser.parse(loginResponseXml);
+            const loginResult = getEppResult(loginParsed);
+            if (loginResult.code !== "1000") {
+                return {
+                    loginSuccess: false,
+                    loginResultCode: loginResult.code,
+                    loginResultMsg: loginResult.msg,
+                    ...(loginResult.extValue && { loginResultExtValue: loginResult.extValue }),
+                    raw: loginResponseXml,
+                    parsed: null,
+                    checkResultCode: null,
+                    checkResultMsg: null,
+                };
+            }
+            const { value, keepSession } = await checkOnSession(socket, input, config);
+            if (keepSession) {
+                parkWarmSession(socket);
+                parked = true;
+            }
+            else {
+                sendFrame(socket, buildLogoutXml());
+                await readFrame(socket);
+            }
+            return value;
+        }
+        catch (error) {
+            lastError = error;
+            console.error("[KENIC EPP domainCheck] attempt failed", {
+                attempt: attempt + 1,
+                maxRetries,
+                domainCount: input.domains.length,
+                withFee: input.withFee,
+                error: error instanceof Error ? error.message : String(error),
+            });
+            if (error instanceof TRPCError)
+                throw error;
+            const message = error instanceof Error ? error.message : String(error);
+            if (message.includes("KENIC_EPP_USERNAME") || message.includes("KENIC_EPP_PASSWORD")) {
+                // Setup problem on our side (already logged above); the visitor gets a plain message.
+                throw new TRPCError({
+                    code: "SERVICE_UNAVAILABLE",
+                    message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
+                });
+            }
+            const retryable = isRetryableEppError(error);
+            const isLastAttempt = attempt === maxRetries - 1;
+            if (!retryable || isLastAttempt) {
+                const isTimeout = message.toLowerCase().includes("timeout");
+                const isRefused = message.toLowerCase().includes("econnrefused") ||
+                    message.toLowerCase().includes("connection refused");
+                const isTlsError = message.toLowerCase().includes("certificate") ||
+                    message.toLowerCase().includes("tls") ||
+                    message.toLowerCase().includes("ssl");
+                throw new TRPCError({
+                    code: isTimeout
+                        ? "TIMEOUT"
+                        : isRefused || isTlsError
+                            ? "SERVICE_UNAVAILABLE"
+                            : "INTERNAL_SERVER_ERROR",
+                    // The technical reason was already logged above; the visitor only gets a plain message.
+                    message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
+                    cause: error,
+                });
+            }
+            // Gentler backoff: fixed small delay between retries (e.g. 700ms)
+            await new Promise((r) => setTimeout(r, 700));
+        }
+        finally {
+            if (!parked)
+                socket?.destroy();
+        }
+    }
+    throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
+        cause: lastError,
+    });
+}
 /**
  * KENIC EPP domain check router.
- * Connects, login, sends domain:check, returns raw and parsed response for type discovery.
+ * Connects, logs in, sends domain:check and returns only the cleaned-up availability rows.
+ * The registry's raw reply never leaves the server (this check is public).
  */
 export const kenicDomainCheckRouter = router({
     /**
      * Check availability of one or more .ke domains.
      * Optionally request pricing via EPP fee extension (RFC 8748); server may return fee:chkData in response.extension.
      * Input: { domains, withFee?, currency?, periodYears? }.
-     * Returns raw and parsed EPP domain:check response (and fee data when withFee and server supports it).
+     * Returns `{ normalized }`: one row per domain (and fee data when withFee and the server supports it).
      */
     check: publicProcedure
         .input(z.object({
@@ -160,7 +469,7 @@ export const kenicDomainCheckRouter = router({
         /** Request restore/redemption fee in fee response (RGP). */
         includeRestoreFee: z.boolean().optional().default(false),
     }))
-        .mutation(async ({ input }) => withKenicDomainCheckLock(async () => {
+        .mutation(async ({ input }) => {
         const validation = validateKenicDomains(input.domains);
         if (!validation.valid) {
             const invalidDomains = "invalidDomains" in validation ? validation.invalidDomains : [];
@@ -170,167 +479,25 @@ export const kenicDomainCheckRouter = router({
                 cause: { invalidDomains },
             });
         }
-        const requestedRetries = Number.isNaN(Number(process.env.KENIC_EPP_MAX_RETRIES))
-            ? DEFAULT_MAX_RETRIES
-            : Number(process.env.KENIC_EPP_MAX_RETRIES ?? DEFAULT_MAX_RETRIES);
-        // Gentler, fewer retries: clamp between 1 and 2 (default 2).
-        const maxRetries = Math.min(Math.max(1, requestedRetries), 2);
-        let lastError = null;
-        for (let attempt = 0; attempt < maxRetries; attempt++) {
-            let socket;
-            try {
-                const config = getKenicEppConfig(true);
-                socket = await createConnection(config);
-                await readFrame(socket);
-                socket.setTimeout(config.timeoutMs ?? 30_000);
-                sendFrame(socket, buildLoginXml(config.username, config.password));
-                const loginResponseBuffer = await readFrame(socket);
-                socket.setTimeout(config.timeoutMs ?? 30_000);
-                const loginResponseXml = loginResponseBuffer.toString("utf8");
-                const loginParsed = parser.parse(loginResponseXml);
-                const loginResult = getEppResult(loginParsed);
-                if (loginResult.code !== "1000") {
-                    return {
-                        loginSuccess: false,
-                        loginResultCode: loginResult.code,
-                        loginResultMsg: loginResult.msg,
-                        ...(loginResult.extValue && { loginResultExtValue: loginResult.extValue }),
-                        raw: loginResponseXml,
-                        parsed: null,
-                        checkResultCode: null,
-                        checkResultMsg: null,
-                    };
-                }
-                const feeOptions = {
-                    currency: input.currency,
-                    periodYears: input.periodYears,
-                    phase: input.phase,
-                    subphase: input.subphase,
-                    includeRestoreFee: input.includeRestoreFee,
-                };
-                const maxPerCheck = MAX_DOMAINS_PER_EPP_CHECK;
-                const chunks = [];
-                for (let i = 0; i < input.domains.length; i += maxPerCheck) {
-                    chunks.push(input.domains.slice(i, i + maxPerCheck));
-                }
-                const allRaws = [];
-                const allParsed = [];
-                let lastCode = "1000";
-                let lastMsg = "Command completed successfully";
-                for (const chunk of chunks) {
-                    const checkXml = input.withFee
-                        ? buildDomainCheckWithFeeXml(chunk, feeOptions)
-                        : buildDomainCheckXml(chunk);
-                    sendFrame(socket, checkXml);
-                    const checkResponseBuffer = await readFrame(socket);
-                    socket.setTimeout(config.timeoutMs ?? 30_000);
-                    const checkResponseXml = checkResponseBuffer.toString("utf8");
-                    allRaws.push(checkResponseXml);
-                    let chunkParsed;
-                    try {
-                        chunkParsed = parser.parse(checkResponseXml);
-                    }
-                    catch (parseError) {
-                        sendFrame(socket, buildLogoutXml());
-                        await readFrame(socket);
-                        return {
-                            loginSuccess: true,
-                            raw: checkResponseXml,
-                            parsed: null,
-                            parseError: parseError instanceof Error ? parseError.message : String(parseError),
-                            checkResultCode: null,
-                            checkResultMsg: null,
-                        };
-                    }
-                    const chunkResult = getEppResult(chunkParsed);
-                    lastCode = chunkResult.code;
-                    lastMsg = chunkResult.msg;
-                    if (chunkResult.code !== "1000") {
-                        sendFrame(socket, buildLogoutXml());
-                        await readFrame(socket);
-                        return {
-                            loginSuccess: true,
-                            raw: checkResponseXml,
-                            parsed: chunkParsed,
-                            normalized: null,
-                            checkResultCode: chunkResult.code,
-                            checkResultMsg: chunkResult.msg,
-                            ...(chunkResult.extValue && { checkResultExtValue: chunkResult.extValue }),
-                        };
-                    }
-                    allParsed.push(chunkParsed);
-                }
-                const parsed = allParsed.length === 1 ? allParsed[0] : mergeCheckResponses(allParsed);
-                const raw = allRaws.length === 1 ? allRaws[0] : allRaws.join("\n\n");
-                let normalized = null;
-                if (input.withFee && parsed) {
-                    try {
-                        normalized = normalizeDomainCheckResponse(parsed);
-                    }
-                    catch {
-                        normalized = [];
-                    }
-                }
-                sendFrame(socket, buildLogoutXml());
-                await readFrame(socket);
-                return {
-                    loginSuccess: true,
-                    raw,
-                    parsed,
-                    normalized,
-                    checkResultCode: lastCode,
-                    checkResultMsg: lastMsg,
-                    ...(chunks.length > 1 && { batched: true, batchCount: chunks.length }),
-                };
+        const key = checkCacheKey(input);
+        const cached = checkResultCache.get(key);
+        if (cached && cached.expiresAt > Date.now())
+            return toPublicKenicCheckResult(cached.value);
+        const pending = inFlightChecks.get(key);
+        if (pending)
+            return toPublicKenicCheckResult(await pending);
+        const run = withKenicDomainCheckLock(() => runKenicDomainCheck(input)).then((value) => {
+            if (value.loginSuccess && value.checkResultCode === "1000") {
+                rememberCheckResult(key, value);
             }
-            catch (error) {
-                lastError = error;
-                console.error("[KENIC EPP domainCheck] attempt failed", {
-                    attempt: attempt + 1,
-                    maxRetries,
-                    domainCount: input.domains.length,
-                    withFee: input.withFee,
-                    error: error instanceof Error ? error.message : String(error),
-                });
-                if (error instanceof TRPCError)
-                    throw error;
-                const message = error instanceof Error ? error.message : String(error);
-                if (message.includes("KENIC_EPP_USERNAME") || message.includes("KENIC_EPP_PASSWORD")) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: "KENIC_EPP_USERNAME and KENIC_EPP_PASSWORD must be set for domain check",
-                    });
-                }
-                const retryable = isRetryableEppError(error);
-                const isLastAttempt = attempt === maxRetries - 1;
-                if (!retryable || isLastAttempt) {
-                    const isTimeout = message.toLowerCase().includes("timeout");
-                    const isRefused = message.toLowerCase().includes("econnrefused") ||
-                        message.toLowerCase().includes("connection refused");
-                    const isTlsError = message.toLowerCase().includes("certificate") ||
-                        message.toLowerCase().includes("tls") ||
-                        message.toLowerCase().includes("ssl");
-                    throw new TRPCError({
-                        code: isTimeout
-                            ? "TIMEOUT"
-                            : isRefused || isTlsError
-                                ? "SERVICE_UNAVAILABLE"
-                                : "INTERNAL_SERVER_ERROR",
-                        message: `EPP domain check failed${isLastAttempt && retryable ? ` after ${maxRetries} attempts` : ""}: ${message}`,
-                        cause: error,
-                    });
-                }
-                // Gentler backoff: fixed small delay between retries (e.g. 700ms)
-                await new Promise((r) => setTimeout(r, 700));
-            }
-            finally {
-                socket?.destroy();
-            }
-        }
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "EPP domain check failed after retries",
-            cause: lastError,
+            return value;
         });
-    })),
+        inFlightChecks.set(key, run);
+        try {
+            return toPublicKenicCheckResult(await run);
+        }
+        finally {
+            inFlightChecks.delete(key);
+        }
+    }),
 });

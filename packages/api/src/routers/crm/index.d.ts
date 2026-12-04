@@ -4,54 +4,72 @@
  * Aggregates all CRM sub-routers with proper security and access control
  */
 export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
-    ctx: import("../../context").Context;
+    ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     companies: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                industry?: string;
-                size?: string;
-                ownerId?: string;
-                isActive?: boolean;
-                tags?: string[];
-                page?: number;
-                limit?: number;
-                search?: string;
+                industry?: string | undefined;
+                size?: string | undefined;
+                ownerId?: string | undefined;
+                isActive?: boolean | undefined;
+                tags?: string[] | undefined;
+                page?: number | undefined;
+                limit?: number | undefined;
+                search?: string | undefined;
             };
             output: {
                 data: {
                     id: string;
                     name: string;
-                    email: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    phone: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
-                    size: string;
-                    industry: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    website: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
-                    annualRevenue: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    phone: string | null;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
+                    size: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    industry: string | null;
+                    website: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
+                    annualRevenue: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -61,10 +79,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
                     createdBy: {
                         id: string;
@@ -78,15 +96,15 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         tag: {
                             id: string;
                             name: string;
+                            description: string | null;
                             createdAt: Date;
-                            description: string;
                             createdById: string;
-                            color: string;
+                            color: string | null;
                         };
                     }[];
                     contacts: {
                         id: string;
-                        email: string;
+                        email: string | null;
                         fullName: string;
                     }[];
                     owner: {
@@ -97,7 +115,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     deals: {
                         id: string;
                         name: string;
-                        amount: string;
+                        amount: string | null;
                     }[];
                 }[];
                 pagination: {
@@ -110,7 +128,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -119,28 +146,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                email: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
+                email: string | null;
                 isActive: boolean;
                 createdById: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                phone: string;
-                linkedinUrl: string;
-                lastSyncedAt: Date;
-                size: string;
-                industry: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                website: string;
-                twitterUrl: string;
-                facebookUrl: string;
-                annualRevenue: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                phone: string | null;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                size: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                industry: string | null;
+                website: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                annualRevenue: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -150,10 +177,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
                 createdBy: {
                     id: string;
@@ -165,7 +192,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     updatedAt: Date;
                     createdById: string;
                     content: string;
-                    contactId: string;
+                    contactId: string | null;
                     aiInsights: {
                         [key: string]: any;
                         summary?: string;
@@ -173,9 +200,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         actionItems?: string[];
                         sentiment?: "positive" | "neutral" | "negative";
                         topics?: string[];
-                    };
-                    companyId: string;
-                    dealId: string;
+                    } | null;
+                    companyId: string | null;
+                    dealId: string | null;
                     isPinned: boolean;
                     createdBy: {
                         id: string;
@@ -190,36 +217,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     tag: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
-                        description: string;
                         createdById: string;
-                        color: string;
+                        color: string | null;
                     };
                 }[];
                 contacts: {
                     id: string;
-                    email: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    title: string;
-                    phone: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    title: string | null;
+                    phone: string | null;
                     fullName: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
                     firstName: string;
                     lastName: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    whatsapp: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    whatsapp: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -231,17 +258,17 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
-                    mobilePhone: string;
-                    department: string;
-                    seniority: string;
-                    leadSource: string;
-                    leadStatus: string;
+                    companyId: string | null;
+                    mobilePhone: string | null;
+                    department: string | null;
+                    seniority: string | null;
+                    leadSource: string | null;
+                    leadStatus: string | null;
                     tags: {
                         id: string;
                         createdAt: Date;
@@ -250,10 +277,10 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         tag: {
                             id: string;
                             name: string;
+                            description: string | null;
                             createdAt: Date;
-                            description: string;
                             createdById: string;
-                            color: string;
+                            color: string | null;
                         };
                     }[];
                 }[];
@@ -266,15 +293,15 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deals: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -286,29 +313,29 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
+                    lostReason: string | null;
                     pipeline: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
                         createdById: string;
                         isDefault: boolean;
@@ -318,41 +345,41 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     primaryContact: {
                         id: string;
                         fullName: string;
-                    };
+                    } | null;
                     stage: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
-                        color: string;
+                        color: string | null;
                         displayOrder: number;
                         aiConfig: {
                             [key: string]: any;
                             autoActions?: string[];
                             requiredFields?: string[];
                             suggestions?: string[];
-                        };
+                        } | null;
                         pipelineId: string;
                         probability: number;
                     };
                 }[];
                 activities: {
-                    duration: number;
+                    duration: number | null;
                     id: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     createdById: string;
                     subject: string;
-                    location: string;
-                    lastSyncedAt: Date;
-                    completedAt: Date;
-                    scheduledAt: Date;
-                    contactId: string;
-                    outcome: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    location: string | null;
+                    lastSyncedAt: Date | null;
+                    completedAt: Date | null;
+                    scheduledAt: Date | null;
+                    contactId: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    outcome: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -364,19 +391,19 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         topics?: string[];
                         nextSteps?: string[];
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
-                    companyId: string;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
+                    companyId: string | null;
                     activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
-                    dealId: string;
+                    dealId: string | null;
                     participants: {
                         userId?: string;
                         email?: string;
                         name?: string;
                         role?: string;
-                    }[];
+                    }[] | null;
                     isCompleted: boolean;
                     createdBy: {
                         id: string;
@@ -385,26 +412,26 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
                 tasks: {
                     id: string;
-                    status: "completed" | "todo" | "in_progress" | "cancelled";
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    status: "completed" | "todo" | "in_progress" | "cancelled";
                     createdById: string;
                     title: string;
-                    dueDate: Date;
+                    dueDate: Date | null;
                     priority: "low" | "medium" | "high" | "urgent";
                     assignedToId: string;
-                    lastSyncedAt: Date;
-                    completedAt: Date;
-                    contactId: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    completedAt: Date | null;
+                    contactId: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
-                    companyId: string;
-                    dealId: string;
-                    reminderAt: Date;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
+                    companyId: string | null;
+                    dealId: string | null;
+                    reminderAt: Date | null;
                     reminderSent: boolean;
                     aiSuggestions: {
                         [key: string]: any;
@@ -412,7 +439,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         suggestedPriority?: string;
                         suggestedAssignee?: string;
                         reasoning?: string;
-                    };
+                    } | null;
                     assignedTo: {
                         id: string;
                         name: string;
@@ -420,55 +447,64 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 name: string;
-                website?: string;
-                industry?: string;
-                size?: string;
-                description?: string;
-                email?: string;
-                phone?: string;
-                addressLine1?: string;
-                addressLine2?: string;
-                city?: string;
-                state?: string;
-                country?: string;
-                postalCode?: string;
-                linkedinUrl?: string;
-                twitterUrl?: string;
-                facebookUrl?: string;
-                annualRevenue?: string;
-                customFields?: Record<string, any>;
-                ownerId?: string;
+                website?: string | null | undefined;
+                industry?: string | null | undefined;
+                size?: string | null | undefined;
+                description?: string | null | undefined;
+                email?: string | null | undefined;
+                phone?: string | null | undefined;
+                addressLine1?: string | null | undefined;
+                addressLine2?: string | null | undefined;
+                city?: string | null | undefined;
+                state?: string | null | undefined;
+                country?: string | null | undefined;
+                postalCode?: string | null | undefined;
+                linkedinUrl?: string | null | undefined;
+                twitterUrl?: string | null | undefined;
+                facebookUrl?: string | null | undefined;
+                annualRevenue?: string | null | undefined;
+                customFields?: Record<string, any> | undefined;
+                ownerId?: string | undefined;
             };
             output: {
                 id: string;
                 name: string;
-                email: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
+                email: string | null;
                 isActive: boolean;
                 createdById: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                phone: string;
-                linkedinUrl: string;
-                lastSyncedAt: Date;
-                size: string;
-                industry: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                website: string;
-                twitterUrl: string;
-                facebookUrl: string;
-                annualRevenue: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                phone: string | null;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                size: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                industry: string | null;
+                website: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                annualRevenue: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -478,57 +514,66 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                name?: string;
-                website?: string;
-                industry?: string;
-                size?: string;
-                description?: string;
-                email?: string;
-                phone?: string;
-                addressLine1?: string;
-                addressLine2?: string;
-                city?: string;
-                state?: string;
-                country?: string;
-                postalCode?: string;
-                linkedinUrl?: string;
-                twitterUrl?: string;
-                facebookUrl?: string;
-                annualRevenue?: string;
-                customFields?: Record<string, any>;
-                ownerId?: string;
+                name?: string | undefined;
+                website?: string | null | undefined;
+                industry?: string | null | undefined;
+                size?: string | null | undefined;
+                description?: string | null | undefined;
+                email?: string | null | undefined;
+                phone?: string | null | undefined;
+                addressLine1?: string | null | undefined;
+                addressLine2?: string | null | undefined;
+                city?: string | null | undefined;
+                state?: string | null | undefined;
+                country?: string | null | undefined;
+                postalCode?: string | null | undefined;
+                linkedinUrl?: string | null | undefined;
+                twitterUrl?: string | null | undefined;
+                facebookUrl?: string | null | undefined;
+                annualRevenue?: string | null | undefined;
+                customFields?: Record<string, any> | undefined;
+                ownerId?: string | undefined;
             };
             output: {
                 id: string;
                 name: string;
-                website: string;
-                industry: string;
-                size: string;
-                description: string;
-                email: string;
-                phone: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                linkedinUrl: string;
-                twitterUrl: string;
-                facebookUrl: string;
-                annualRevenue: string;
+                website: string | null;
+                industry: string | null;
+                size: string | null;
+                description: string | null;
+                email: string | null;
+                phone: string | null;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                linkedinUrl: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                annualRevenue: string | null;
                 isActive: boolean;
                 customFields: Record<string, any>;
                 aiInsights: {
@@ -539,19 +584,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -561,7 +615,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         restore: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -570,22 +633,22 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                website: string;
-                industry: string;
-                size: string;
-                description: string;
-                email: string;
-                phone: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                linkedinUrl: string;
-                twitterUrl: string;
-                facebookUrl: string;
-                annualRevenue: string;
+                website: string | null;
+                industry: string | null;
+                size: string | null;
+                description: string | null;
+                email: string | null;
+                phone: string | null;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                linkedinUrl: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                annualRevenue: string | null;
                 isActive: boolean;
                 customFields: Record<string, any>;
                 aiInsights: {
@@ -596,43 +659,52 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getActivityTimeline: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 id: string;
-                page?: number;
-                limit?: number;
+                page?: number | undefined;
+                limit?: number | undefined;
             };
             output: {
                 data: {
                     id: string;
+                    description: string | null;
                     createdAt: Date;
-                    ipAddress: string;
-                    userAgent: string;
-                    description: string;
+                    ipAddress: string | null;
+                    userAgent: string | null;
                     createdById: string;
                     action: string;
-                    metadata: Record<string, any>;
+                    metadata: Record<string, any> | null;
                     entityType: "company" | "contact" | "deal" | "activity" | "task";
                     entityId: string;
                     changes: {
                         field: string;
                         oldValue: any;
                         newValue: any;
-                    }[];
+                    }[] | null;
                     createdBy: {
                         id: string;
                         name: string;
@@ -649,65 +721,101 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getIndustries: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
-            output: string[];
+            output: (string | null)[];
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getSizes: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
-            output: string[];
+            output: (string | null)[];
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     contacts: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                companyId?: string;
-                withoutCompany?: boolean;
-                ownerId?: string;
-                leadStatus?: string;
-                leadSource?: string;
-                isActive?: boolean;
-                tags?: string[];
-                page?: number;
-                limit?: number;
-                search?: string;
+                companyId?: string | undefined;
+                withoutCompany?: boolean | undefined;
+                ownerId?: string | undefined;
+                leadStatus?: string | undefined;
+                leadSource?: string | undefined;
+                isActive?: boolean | undefined;
+                tags?: string[] | undefined;
+                page?: number | undefined;
+                limit?: number | undefined;
+                search?: string | undefined;
             };
             output: {
                 data: {
                     id: string;
-                    email: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    title: string;
-                    phone: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    title: string | null;
+                    phone: string | null;
                     fullName: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
                     firstName: string;
                     lastName: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    whatsapp: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    whatsapp: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -719,17 +827,17 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
-                    mobilePhone: string;
-                    department: string;
-                    seniority: string;
-                    leadSource: string;
-                    leadStatus: string;
+                    companyId: string | null;
+                    mobilePhone: string | null;
+                    department: string | null;
+                    seniority: string | null;
+                    leadSource: string | null;
+                    leadStatus: string | null;
                     tags: {
                         id: string;
                         createdAt: Date;
@@ -738,17 +846,17 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         tag: {
                             id: string;
                             name: string;
-                            color: string;
+                            color: string | null;
                         };
                     }[];
                     company: {
                         id: string;
                         name: string;
-                    };
+                    } | null;
                     deals: {
                         id: string;
                         name: string;
-                        amount: string;
+                        amount: string | null;
                     }[];
                 }[];
                 pagination: {
@@ -761,7 +869,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -769,28 +886,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                email: string;
                 createdAt: Date;
                 updatedAt: Date;
+                email: string | null;
                 isActive: boolean;
                 createdById: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                title: string;
-                phone: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                title: string | null;
+                phone: string | null;
                 fullName: string;
-                linkedinUrl: string;
-                lastSyncedAt: Date;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
                 firstName: string;
                 lastName: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                whatsapp: string;
-                twitterUrl: string;
-                facebookUrl: string;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                whatsapp: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -802,17 +919,17 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
-                companyId: string;
-                mobilePhone: string;
-                department: string;
-                seniority: string;
-                leadSource: string;
-                leadStatus: string;
+                companyId: string | null;
+                mobilePhone: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
                 tags: {
                     id: string;
                     createdAt: Date;
@@ -821,37 +938,37 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     tag: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
-                        description: string;
                         createdById: string;
-                        color: string;
+                        color: string | null;
                     };
                 }[];
                 company: {
                     id: string;
                     name: string;
-                    email: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    phone: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
-                    size: string;
-                    industry: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    website: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
-                    annualRevenue: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    phone: string | null;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
+                    size: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    industry: string | null;
+                    website: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
+                    annualRevenue: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -861,12 +978,12 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                };
+                } | null;
                 owner: {
                     id: string;
                     name: string;
@@ -875,15 +992,15 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deals: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -895,29 +1012,29 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
+                    lostReason: string | null;
                     pipeline: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
                         createdById: string;
                         isDefault: boolean;
@@ -927,76 +1044,85 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stage: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
-                        color: string;
+                        color: string | null;
                         displayOrder: number;
                         aiConfig: {
                             [key: string]: any;
                             autoActions?: string[];
                             requiredFields?: string[];
                             suggestions?: string[];
-                        };
+                        } | null;
                         pipelineId: string;
                         probability: number;
                     };
                 }[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 firstName: string;
                 lastName: string;
-                title?: string;
-                companyId?: string;
-                email?: string;
-                phone?: string;
-                mobilePhone?: string;
-                whatsapp?: string;
-                addressLine1?: string;
-                addressLine2?: string;
-                city?: string;
-                state?: string;
-                country?: string;
-                postalCode?: string;
-                linkedinUrl?: string;
-                twitterUrl?: string;
-                facebookUrl?: string;
-                department?: string;
-                seniority?: string;
-                leadSource?: string;
-                leadStatus?: string;
-                customFields?: Record<string, any>;
-                ownerId?: string;
+                title?: string | null | undefined;
+                companyId?: string | null | undefined;
+                email?: string | null | undefined;
+                phone?: string | null | undefined;
+                mobilePhone?: string | null | undefined;
+                whatsapp?: string | null | undefined;
+                addressLine1?: string | null | undefined;
+                addressLine2?: string | null | undefined;
+                city?: string | null | undefined;
+                state?: string | null | undefined;
+                country?: string | null | undefined;
+                postalCode?: string | null | undefined;
+                linkedinUrl?: string | null | undefined;
+                twitterUrl?: string | null | undefined;
+                facebookUrl?: string | null | undefined;
+                department?: string | null | undefined;
+                seniority?: string | null | undefined;
+                leadSource?: string | null | undefined;
+                leadStatus?: string | null | undefined;
+                customFields?: Record<string, any> | undefined;
+                ownerId?: string | undefined;
             };
             output: {
                 id: string;
-                email: string;
                 createdAt: Date;
                 updatedAt: Date;
+                email: string | null;
                 isActive: boolean;
                 createdById: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                title: string;
-                phone: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                title: string | null;
+                phone: string | null;
                 fullName: string;
-                linkedinUrl: string;
-                lastSyncedAt: Date;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
                 firstName: string;
                 lastName: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                whatsapp: string;
-                twitterUrl: string;
-                facebookUrl: string;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                whatsapp: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1008,42 +1134,42 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
-                companyId: string;
-                mobilePhone: string;
-                department: string;
-                seniority: string;
-                leadSource: string;
-                leadStatus: string;
+                companyId: string | null;
+                mobilePhone: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
             } | {
                 reused: boolean;
                 id: string;
-                email: string;
                 createdAt: Date;
                 updatedAt: Date;
+                email: string | null;
                 isActive: boolean;
                 createdById: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                title: string;
-                phone: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                title: string | null;
+                phone: string | null;
                 fullName: string;
-                linkedinUrl: string;
-                lastSyncedAt: Date;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
                 firstName: string;
                 lastName: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                whatsapp: string;
-                twitterUrl: string;
-                facebookUrl: string;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                whatsapp: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1055,72 +1181,81 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
-                companyId: string;
-                mobilePhone: string;
-                department: string;
-                seniority: string;
-                leadSource: string;
-                leadStatus: string;
+                companyId: string | null;
+                mobilePhone: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                firstName?: string;
-                lastName?: string;
-                title?: string;
-                companyId?: string;
-                email?: string;
-                phone?: string;
-                mobilePhone?: string;
-                whatsapp?: string;
-                addressLine1?: string;
-                addressLine2?: string;
-                city?: string;
-                state?: string;
-                country?: string;
-                postalCode?: string;
-                linkedinUrl?: string;
-                twitterUrl?: string;
-                facebookUrl?: string;
-                department?: string;
-                seniority?: string;
-                leadSource?: string;
-                leadStatus?: string;
-                customFields?: Record<string, any>;
-                ownerId?: string;
+                firstName?: string | undefined;
+                lastName?: string | undefined;
+                title?: string | null | undefined;
+                companyId?: string | null | undefined;
+                email?: string | null | undefined;
+                phone?: string | null | undefined;
+                mobilePhone?: string | null | undefined;
+                whatsapp?: string | null | undefined;
+                addressLine1?: string | null | undefined;
+                addressLine2?: string | null | undefined;
+                city?: string | null | undefined;
+                state?: string | null | undefined;
+                country?: string | null | undefined;
+                postalCode?: string | null | undefined;
+                linkedinUrl?: string | null | undefined;
+                twitterUrl?: string | null | undefined;
+                facebookUrl?: string | null | undefined;
+                department?: string | null | undefined;
+                seniority?: string | null | undefined;
+                leadSource?: string | null | undefined;
+                leadStatus?: string | null | undefined;
+                customFields?: Record<string, any> | undefined;
+                ownerId?: string | undefined;
             };
             output: {
                 id: string;
                 firstName: string;
                 lastName: string;
                 fullName: string;
-                title: string;
-                companyId: string;
-                email: string;
-                phone: string;
-                mobilePhone: string;
-                whatsapp: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                linkedinUrl: string;
-                twitterUrl: string;
-                facebookUrl: string;
-                department: string;
-                seniority: string;
-                leadSource: string;
-                leadStatus: string;
+                title: string | null;
+                companyId: string | null;
+                email: string | null;
+                phone: string | null;
+                mobilePhone: string | null;
+                whatsapp: string | null;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                linkedinUrl: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
                 isActive: boolean;
                 customFields: Record<string, any>;
                 aiInsights: {
@@ -1133,19 +1268,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1155,7 +1299,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         restore: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1166,25 +1319,25 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 firstName: string;
                 lastName: string;
                 fullName: string;
-                title: string;
-                companyId: string;
-                email: string;
-                phone: string;
-                mobilePhone: string;
-                whatsapp: string;
-                addressLine1: string;
-                addressLine2: string;
-                city: string;
-                state: string;
-                country: string;
-                postalCode: string;
-                linkedinUrl: string;
-                twitterUrl: string;
-                facebookUrl: string;
-                department: string;
-                seniority: string;
-                leadSource: string;
-                leadStatus: string;
+                title: string | null;
+                companyId: string | null;
+                email: string | null;
+                phone: string | null;
+                mobilePhone: string | null;
+                whatsapp: string | null;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                linkedinUrl: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
                 isActive: boolean;
                 customFields: Record<string, any>;
                 aiInsights: {
@@ -1197,19 +1350,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     nextBestAction?: string;
                     enrichedData?: Record<string, any>;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getActivityTimeline: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -1217,67 +1379,85 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
+                description: string | null;
                 createdAt: Date;
-                ipAddress: string;
-                userAgent: string;
-                description: string;
+                ipAddress: string | null;
+                userAgent: string | null;
                 createdById: string;
                 action: string;
-                metadata: Record<string, any>;
+                metadata: Record<string, any> | null;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 entityId: string;
                 changes: {
                     field: string;
                     oldValue: any;
                     newValue: any;
-                }[];
+                }[] | null;
                 createdBy: {
                     id: string;
                     name: string;
                 };
             }[];
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     deals: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                companyId?: string;
-                contactId?: string;
-                pipelineId?: string;
-                stageId?: string;
-                ownerId?: string;
-                isActive?: boolean;
-                isClosed?: boolean;
-                isWon?: boolean;
+                companyId?: string | undefined;
+                contactId?: string | undefined;
+                pipelineId?: string | undefined;
+                stageId?: string | undefined;
+                ownerId?: string | undefined;
+                isActive?: boolean | undefined;
+                isClosed?: boolean | undefined;
+                isWon?: boolean | undefined;
                 expectedCloseDateFrom?: unknown;
                 expectedCloseDateTo?: unknown;
-                amountMin?: number;
-                amountMax?: number;
-                tags?: string[];
-                page?: number;
-                limit?: number;
-                search?: string;
+                amountMin?: number | undefined;
+                amountMax?: number | undefined;
+                tags?: string[] | undefined;
+                page?: number | undefined;
+                limit?: number | undefined;
+                search?: string | undefined;
             };
             output: {
                 data: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -1289,23 +1469,23 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
+                    lostReason: string | null;
                     tags: {
                         id: string;
                         createdAt: Date;
@@ -1314,19 +1494,19 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         tag: {
                             id: string;
                             name: string;
-                            color: string;
+                            color: string | null;
                         };
                     }[];
                     company: {
                         id: string;
                         name: string;
-                    };
+                    } | null;
                     pipeline: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
                         createdById: string;
                         isDefault: boolean;
@@ -1338,22 +1518,22 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         fullName: string;
                         firstName: string;
                         lastName: string;
-                    };
+                    } | null;
                     stage: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
-                        color: string;
+                        color: string | null;
                         displayOrder: number;
                         aiConfig: {
                             [key: string]: any;
                             autoActions?: string[];
                             requiredFields?: string[];
                             suggestions?: string[];
-                        };
+                        } | null;
                         pipelineId: string;
                         probability: number;
                     };
@@ -1368,7 +1548,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -1377,15 +1566,15 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 isActive: boolean;
                 createdById: string;
-                amount: string;
+                amount: string | null;
                 currency: string;
-                lastSyncedAt: Date;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
+                lastSyncedAt: Date | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1397,23 +1586,23 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     dealScore?: number;
                     recommendedStage?: string;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
-                companyId: string;
+                companyId: string | null;
                 pipelineId: string;
-                probability: number;
-                primaryContactId: string;
-                npanelTeamId: string;
+                probability: number | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
                 stageId: string;
-                expectedRevenue: string;
-                expectedCloseDate: Date;
-                actualCloseDate: Date;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
                 isClosed: boolean;
                 isWon: boolean;
-                lostReason: string;
+                lostReason: string | null;
                 tags: {
                     id: string;
                     createdAt: Date;
@@ -1422,37 +1611,37 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     tag: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
-                        description: string;
                         createdById: string;
-                        color: string;
+                        color: string | null;
                     };
                 }[];
                 company: {
                     id: string;
                     name: string;
-                    email: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    phone: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
-                    size: string;
-                    industry: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    website: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
-                    annualRevenue: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    phone: string | null;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
+                    size: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    industry: string | null;
+                    website: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
+                    annualRevenue: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -1462,12 +1651,12 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                };
+                } | null;
                 owner: {
                     id: string;
                     name: string;
@@ -1476,9 +1665,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pipeline: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
                     isDefault: boolean;
@@ -1487,28 +1676,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
                 primaryContact: {
                     id: string;
-                    email: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    title: string;
-                    phone: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    title: string | null;
+                    phone: string | null;
                     fullName: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
                     firstName: string;
                     lastName: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    whatsapp: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    whatsapp: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -1520,67 +1709,76 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
-                    mobilePhone: string;
-                    department: string;
-                    seniority: string;
-                    leadSource: string;
-                    leadStatus: string;
-                };
+                    companyId: string | null;
+                    mobilePhone: string | null;
+                    department: string | null;
+                    seniority: string | null;
+                    leadSource: string | null;
+                    leadStatus: string | null;
+                } | null;
                 stage: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
-                    color: string;
+                    color: string | null;
                     displayOrder: number;
                     aiConfig: {
                         [key: string]: any;
                         autoActions?: string[];
                         requiredFields?: string[];
                         suggestions?: string[];
-                    };
+                    } | null;
                     pipelineId: string;
                     probability: number;
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 name: string;
                 pipelineId: string;
                 stageId: string;
-                description?: string;
-                companyId?: string;
-                primaryContactId?: string;
-                amount?: string;
-                currency?: string;
-                probability?: number;
+                description?: string | null | undefined;
+                companyId?: string | null | undefined;
+                primaryContactId?: string | null | undefined;
+                amount?: string | null | undefined;
+                currency?: string | undefined;
+                probability?: number | null | undefined;
                 expectedCloseDate?: unknown;
-                customFields?: Record<string, any>;
-                ownerId?: string;
+                customFields?: Record<string, any> | undefined;
+                ownerId?: string | undefined;
             };
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 isActive: boolean;
                 createdById: string;
-                amount: string;
+                amount: string | null;
                 currency: string;
-                lastSyncedAt: Date;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
+                lastSyncedAt: Date | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1592,62 +1790,71 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     dealScore?: number;
                     recommendedStage?: string;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
                 ownerId: string;
-                companyId: string;
+                companyId: string | null;
                 pipelineId: string;
-                probability: number;
-                primaryContactId: string;
-                npanelTeamId: string;
+                probability: number | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
                 stageId: string;
-                expectedRevenue: string;
-                expectedCloseDate: Date;
-                actualCloseDate: Date;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
                 isClosed: boolean;
                 isWon: boolean;
-                lostReason: string;
+                lostReason: string | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                name?: string;
-                description?: string;
-                companyId?: string;
-                primaryContactId?: string;
-                pipelineId?: string;
-                stageId?: string;
-                amount?: string;
-                currency?: string;
-                probability?: number;
+                name?: string | undefined;
+                description?: string | null | undefined;
+                companyId?: string | null | undefined;
+                primaryContactId?: string | null | undefined;
+                pipelineId?: string | undefined;
+                stageId?: string | undefined;
+                amount?: string | null | undefined;
+                currency?: string | undefined;
+                probability?: number | null | undefined;
                 expectedCloseDate?: unknown;
-                customFields?: Record<string, any>;
-                ownerId?: string;
+                customFields?: Record<string, any> | undefined;
+                ownerId?: string | undefined;
             };
             output: {
                 id: string;
                 name: string;
-                description: string;
-                companyId: string;
-                primaryContactId: string;
-                npanelTeamId: string;
+                description: string | null;
+                companyId: string | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
                 pipelineId: string;
                 stageId: string;
-                amount: string;
+                amount: string | null;
                 currency: string;
-                probability: number;
-                expectedRevenue: string;
-                expectedCloseDate: Date;
-                actualCloseDate: Date;
+                probability: number | null;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
                 isActive: boolean;
                 isClosed: boolean;
                 isWon: boolean;
-                lostReason: string;
+                lostReason: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1659,19 +1866,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     dealScore?: number;
                     recommendedStage?: string;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1681,7 +1897,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         restore: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -1690,22 +1915,22 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string;
-                companyId: string;
-                primaryContactId: string;
-                npanelTeamId: string;
+                description: string | null;
+                companyId: string | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
                 pipelineId: string;
                 stageId: string;
-                amount: string;
+                amount: string | null;
                 currency: string;
-                probability: number;
-                expectedRevenue: string;
-                expectedCloseDate: Date;
-                actualCloseDate: Date;
+                probability: number | null;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
                 isActive: boolean;
                 isClosed: boolean;
                 isWon: boolean;
-                lostReason: string;
+                lostReason: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1717,46 +1942,55 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     dealScore?: number;
                     recommendedStage?: string;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         close: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
                 isWon: boolean;
-                lostReason?: string;
+                lostReason?: string | undefined;
                 actualCloseDate?: unknown;
             };
             output: {
                 id: string;
                 name: string;
-                description: string;
-                companyId: string;
-                primaryContactId: string;
-                npanelTeamId: string;
+                description: string | null;
+                companyId: string | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
                 pipelineId: string;
                 stageId: string;
-                amount: string;
+                amount: string | null;
                 currency: string;
-                probability: number;
-                expectedRevenue: string;
-                expectedCloseDate: Date;
-                actualCloseDate: Date;
+                probability: number | null;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
                 isActive: boolean;
                 isClosed: boolean;
                 isWon: boolean;
-                lostReason: string;
+                lostReason: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -1768,19 +2002,28 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     dealScore?: number;
                     recommendedStage?: string;
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 ownerId: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getActivityTimeline: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -1788,61 +2031,79 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
+                description: string | null;
                 createdAt: Date;
-                ipAddress: string;
-                userAgent: string;
-                description: string;
+                ipAddress: string | null;
+                userAgent: string | null;
                 createdById: string;
                 action: string;
-                metadata: Record<string, any>;
+                metadata: Record<string, any> | null;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 entityId: string;
                 changes: {
                     field: string;
                     oldValue: any;
                     newValue: any;
-                }[];
+                }[] | null;
             }[];
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     activities: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                activityType?: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
-                isCompleted?: boolean;
+                contactId?: string | undefined;
+                companyId?: string | undefined;
+                dealId?: string | undefined;
+                activityType?: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms" | undefined;
+                isCompleted?: boolean | undefined;
                 scheduledFrom?: unknown;
                 scheduledTo?: unknown;
-                createdById?: string;
-                page?: number;
-                limit?: number;
-                search?: string;
+                createdById?: string | undefined;
+                page?: number | undefined;
+                limit?: number | undefined;
+                search?: string | undefined;
             };
             output: {
                 data: {
-                    duration: number;
+                    duration: number | null;
                     id: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     createdById: string;
                     subject: string;
-                    location: string;
-                    lastSyncedAt: Date;
-                    completedAt: Date;
-                    scheduledAt: Date;
-                    contactId: string;
-                    outcome: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    location: string | null;
+                    lastSyncedAt: Date | null;
+                    completedAt: Date | null;
+                    scheduledAt: Date | null;
+                    contactId: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    outcome: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -1854,45 +2115,45 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         topics?: string[];
                         nextSteps?: string[];
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
-                    companyId: string;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
+                    companyId: string | null;
                     activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
-                    dealId: string;
+                    dealId: string | null;
                     participants: {
                         userId?: string;
                         email?: string;
                         name?: string;
                         role?: string;
-                    }[];
+                    }[] | null;
                     isCompleted: boolean;
                     company: {
                         id: string;
                         name: string;
-                        email: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
+                        email: string | null;
                         isActive: boolean;
                         createdById: string;
-                        addressLine1: string;
-                        addressLine2: string;
-                        city: string;
-                        state: string;
-                        country: string;
-                        postalCode: string;
-                        phone: string;
-                        linkedinUrl: string;
-                        lastSyncedAt: Date;
-                        size: string;
-                        industry: string;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled";
-                        website: string;
-                        twitterUrl: string;
-                        facebookUrl: string;
-                        annualRevenue: string;
+                        addressLine1: string | null;
+                        addressLine2: string | null;
+                        city: string | null;
+                        state: string | null;
+                        country: string | null;
+                        postalCode: string | null;
+                        phone: string | null;
+                        linkedinUrl: string | null;
+                        lastSyncedAt: Date | null;
+                        size: string | null;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                        industry: string | null;
+                        website: string | null;
+                        twitterUrl: string | null;
+                        facebookUrl: string | null;
+                        annualRevenue: string | null;
                         customFields: Record<string, any>;
                         aiInsights: {
                             [key: string]: any;
@@ -1902,36 +2163,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                             nextBestAction?: string;
                             enrichedData?: Record<string, any>;
                             lastAnalyzedAt?: string;
-                        };
-                        externalId: string;
-                        externalSystem: string;
-                        externalData: Record<string, any>;
+                        } | null;
+                        externalId: string | null;
+                        externalSystem: string | null;
+                        externalData: Record<string, any> | null;
                         ownerId: string;
-                    };
+                    } | null;
                     contact: {
                         id: string;
-                        email: string;
                         createdAt: Date;
                         updatedAt: Date;
+                        email: string | null;
                         isActive: boolean;
                         createdById: string;
-                        addressLine1: string;
-                        addressLine2: string;
-                        city: string;
-                        state: string;
-                        country: string;
-                        postalCode: string;
-                        title: string;
-                        phone: string;
+                        addressLine1: string | null;
+                        addressLine2: string | null;
+                        city: string | null;
+                        state: string | null;
+                        country: string | null;
+                        postalCode: string | null;
+                        title: string | null;
+                        phone: string | null;
                         fullName: string;
-                        linkedinUrl: string;
-                        lastSyncedAt: Date;
+                        linkedinUrl: string | null;
+                        lastSyncedAt: Date | null;
                         firstName: string;
                         lastName: string;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled";
-                        whatsapp: string;
-                        twitterUrl: string;
-                        facebookUrl: string;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                        whatsapp: string | null;
+                        twitterUrl: string | null;
+                        facebookUrl: string | null;
                         customFields: Record<string, any>;
                         aiInsights: {
                             [key: string]: any;
@@ -1943,30 +2204,30 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                             nextBestAction?: string;
                             enrichedData?: Record<string, any>;
                             lastAnalyzedAt?: string;
-                        };
-                        externalId: string;
-                        externalSystem: string;
-                        externalData: Record<string, any>;
+                        } | null;
+                        externalId: string | null;
+                        externalSystem: string | null;
+                        externalData: Record<string, any> | null;
                         ownerId: string;
-                        companyId: string;
-                        mobilePhone: string;
-                        department: string;
-                        seniority: string;
-                        leadSource: string;
-                        leadStatus: string;
-                    };
+                        companyId: string | null;
+                        mobilePhone: string | null;
+                        department: string | null;
+                        seniority: string | null;
+                        leadSource: string | null;
+                        leadStatus: string | null;
+                    } | null;
                     deal: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
                         createdById: string;
-                        amount: string;
+                        amount: string | null;
                         currency: string;
-                        lastSyncedAt: Date;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled";
+                        lastSyncedAt: Date | null;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                         customFields: Record<string, any>;
                         aiInsights: {
                             [key: string]: any;
@@ -1978,24 +2239,24 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                             dealScore?: number;
                             recommendedStage?: string;
                             lastAnalyzedAt?: string;
-                        };
-                        externalId: string;
-                        externalSystem: string;
-                        externalData: Record<string, any>;
+                        } | null;
+                        externalId: string | null;
+                        externalSystem: string | null;
+                        externalData: Record<string, any> | null;
                         ownerId: string;
-                        companyId: string;
+                        companyId: string | null;
                         pipelineId: string;
-                        probability: number;
-                        primaryContactId: string;
-                        npanelTeamId: string;
+                        probability: number | null;
+                        primaryContactId: string | null;
+                        npanelTeamId: string | null;
                         stageId: string;
-                        expectedRevenue: string;
-                        expectedCloseDate: Date;
-                        actualCloseDate: Date;
+                        expectedRevenue: string | null;
+                        expectedCloseDate: Date | null;
+                        actualCloseDate: Date | null;
                         isClosed: boolean;
                         isWon: boolean;
-                        lostReason: string;
-                    };
+                        lostReason: string | null;
+                    } | null;
                 }[];
                 pagination: {
                     page: number;
@@ -2007,27 +2268,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 id: string;
             };
             output: {
-                duration: number;
+                duration: number | null;
                 id: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 createdById: string;
                 subject: string;
-                location: string;
-                lastSyncedAt: Date;
-                completedAt: Date;
-                scheduledAt: Date;
-                contactId: string;
-                outcome: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
+                location: string | null;
+                lastSyncedAt: Date | null;
+                completedAt: Date | null;
+                scheduledAt: Date | null;
+                contactId: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                outcome: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -2039,45 +2309,45 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     topics?: string[];
                     nextSteps?: string[];
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                companyId: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                companyId: string | null;
                 activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
-                dealId: string;
+                dealId: string | null;
                 participants: {
                     userId?: string;
                     email?: string;
                     name?: string;
                     role?: string;
-                }[];
+                }[] | null;
                 isCompleted: boolean;
                 company: {
                     id: string;
                     name: string;
-                    email: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    phone: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
-                    size: string;
-                    industry: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    website: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
-                    annualRevenue: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    phone: string | null;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
+                    size: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    industry: string | null;
+                    website: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
+                    annualRevenue: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2087,36 +2357,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                };
+                } | null;
                 contact: {
                     id: string;
-                    email: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    title: string;
-                    phone: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    title: string | null;
+                    phone: string | null;
                     fullName: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
                     firstName: string;
                     lastName: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    whatsapp: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    whatsapp: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2128,30 +2398,30 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
-                    mobilePhone: string;
-                    department: string;
-                    seniority: string;
-                    leadSource: string;
-                    leadStatus: string;
-                };
+                    companyId: string | null;
+                    mobilePhone: string | null;
+                    department: string | null;
+                    seniority: string | null;
+                    leadSource: string | null;
+                    leadStatus: string | null;
+                } | null;
                 deal: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2163,63 +2433,72 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
-                };
+                    lostReason: string | null;
+                } | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
                 subject: string;
-                description?: string;
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                duration?: number;
-                location?: string;
+                description?: string | null | undefined;
+                contactId?: string | null | undefined;
+                companyId?: string | null | undefined;
+                dealId?: string | null | undefined;
+                duration?: number | null | undefined;
+                location?: string | null | undefined;
                 scheduledAt?: unknown;
                 participants?: {
-                    userId?: string;
-                    email?: string;
-                    name?: string;
-                    role?: string;
-                }[];
-                outcome?: string;
-                customFields?: Record<string, any>;
+                    userId?: string | undefined;
+                    email?: string | undefined;
+                    name?: string | undefined;
+                    role?: string | undefined;
+                }[] | undefined;
+                outcome?: string | null | undefined;
+                customFields?: Record<string, any> | undefined;
             };
             output: {
-                duration: number;
+                duration: number | null;
                 id: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 createdById: string;
                 subject: string;
-                location: string;
-                lastSyncedAt: Date;
-                completedAt: Date;
-                scheduledAt: Date;
-                contactId: string;
-                outcome: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
+                location: string | null;
+                lastSyncedAt: Date | null;
+                completedAt: Date | null;
+                scheduledAt: Date | null;
+                contactId: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                outcome: string | null;
                 customFields: Record<string, any>;
                 aiInsights: {
                     [key: string]: any;
@@ -2231,64 +2510,73 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     topics?: string[];
                     nextSteps?: string[];
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                companyId: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                companyId: string | null;
                 activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
-                dealId: string;
+                dealId: string | null;
                 participants: {
                     userId?: string;
                     email?: string;
                     name?: string;
                     role?: string;
-                }[];
+                }[] | null;
                 isCompleted: boolean;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                activityType?: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
-                subject?: string;
-                description?: string;
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                duration?: number;
-                location?: string;
+                activityType?: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms" | undefined;
+                subject?: string | undefined;
+                description?: string | null | undefined;
+                contactId?: string | null | undefined;
+                companyId?: string | null | undefined;
+                dealId?: string | null | undefined;
+                duration?: number | null | undefined;
+                location?: string | null | undefined;
                 scheduledAt?: unknown;
                 participants?: {
-                    userId?: string;
-                    email?: string;
-                    name?: string;
-                    role?: string;
-                }[];
-                outcome?: string;
-                customFields?: Record<string, any>;
+                    userId?: string | undefined;
+                    email?: string | undefined;
+                    name?: string | undefined;
+                    role?: string | undefined;
+                }[] | undefined;
+                outcome?: string | null | undefined;
+                customFields?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
                 activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
                 subject: string;
-                description: string;
-                contactId: string;
-                companyId: string;
-                dealId: string;
-                duration: number;
-                location: string;
-                scheduledAt: Date;
-                completedAt: Date;
+                description: string | null;
+                contactId: string | null;
+                companyId: string | null;
+                dealId: string | null;
+                duration: number | null;
+                location: string | null;
+                scheduledAt: Date | null;
+                completedAt: Date | null;
                 participants: {
                     userId?: string;
                     email?: string;
                     name?: string;
                     role?: string;
-                }[];
-                outcome: string;
+                }[] | null;
+                outcome: string | null;
                 isCompleted: boolean;
                 customFields: Record<string, any>;
                 aiInsights: {
@@ -2301,18 +2589,27 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     topics?: string[];
                     nextSteps?: string[];
                     lastAnalyzedAt?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -2322,53 +2619,71 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     tasks: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                assignedToId?: string;
-                status?: "completed" | "todo" | "in_progress" | "cancelled";
-                priority?: "low" | "medium" | "high" | "urgent";
+                contactId?: string | undefined;
+                companyId?: string | undefined;
+                dealId?: string | undefined;
+                assignedToId?: string | undefined;
+                status?: "completed" | "todo" | "in_progress" | "cancelled" | undefined;
+                priority?: "low" | "medium" | "high" | "urgent" | undefined;
                 dueDateFrom?: unknown;
                 dueDateTo?: unknown;
-                createdById?: string;
-                page?: number;
-                limit?: number;
-                search?: string;
+                createdById?: string | undefined;
+                page?: number | undefined;
+                limit?: number | undefined;
+                search?: string | undefined;
             };
             output: {
                 data: {
                     id: string;
-                    status: "completed" | "todo" | "in_progress" | "cancelled";
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    status: "completed" | "todo" | "in_progress" | "cancelled";
                     createdById: string;
                     title: string;
-                    dueDate: Date;
+                    dueDate: Date | null;
                     priority: "low" | "medium" | "high" | "urgent";
                     assignedToId: string;
-                    lastSyncedAt: Date;
-                    completedAt: Date;
-                    contactId: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    completedAt: Date | null;
+                    contactId: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
-                    companyId: string;
-                    dealId: string;
-                    reminderAt: Date;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
+                    companyId: string | null;
+                    dealId: string | null;
+                    reminderAt: Date | null;
                     reminderSent: boolean;
                     aiSuggestions: {
                         [key: string]: any;
@@ -2376,7 +2691,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         suggestedPriority?: string;
                         suggestedAssignee?: string;
                         reasoning?: string;
-                    };
+                    } | null;
                     assignedTo: {
                         id: string;
                         name: string;
@@ -2392,7 +2707,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -2400,26 +2724,26 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                status: "completed" | "todo" | "in_progress" | "cancelled";
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
+                status: "completed" | "todo" | "in_progress" | "cancelled";
                 createdById: string;
                 title: string;
-                dueDate: Date;
+                dueDate: Date | null;
                 priority: "low" | "medium" | "high" | "urgent";
                 assignedToId: string;
-                lastSyncedAt: Date;
-                completedAt: Date;
-                contactId: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
+                lastSyncedAt: Date | null;
+                completedAt: Date | null;
+                contactId: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 customFields: Record<string, any>;
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                companyId: string;
-                dealId: string;
-                reminderAt: Date;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                companyId: string | null;
+                dealId: string | null;
+                reminderAt: Date | null;
                 reminderSent: boolean;
                 aiSuggestions: {
                     [key: string]: any;
@@ -2427,32 +2751,32 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     suggestedPriority?: string;
                     suggestedAssignee?: string;
                     reasoning?: string;
-                };
+                } | null;
                 company: {
                     id: string;
                     name: string;
-                    email: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    phone: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
-                    size: string;
-                    industry: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    website: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
-                    annualRevenue: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    phone: string | null;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
+                    size: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    industry: string | null;
+                    website: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
+                    annualRevenue: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2462,36 +2786,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                };
+                } | null;
                 contact: {
                     id: string;
-                    email: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    title: string;
-                    phone: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    title: string | null;
+                    phone: string | null;
                     fullName: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
                     firstName: string;
                     lastName: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    whatsapp: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    whatsapp: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2503,30 +2827,30 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
-                    mobilePhone: string;
-                    department: string;
-                    seniority: string;
-                    leadSource: string;
-                    leadStatus: string;
-                };
+                    companyId: string | null;
+                    mobilePhone: string | null;
+                    department: string | null;
+                    seniority: string | null;
+                    leadSource: string | null;
+                    leadStatus: string | null;
+                } | null;
                 deal: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2538,64 +2862,73 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
-                };
+                    lostReason: string | null;
+                } | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 title: string;
                 assignedToId: string;
-                description?: string;
-                status?: "completed" | "todo" | "in_progress" | "cancelled";
-                priority?: "low" | "medium" | "high" | "urgent";
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
+                description?: string | null | undefined;
+                status?: "completed" | "todo" | "in_progress" | "cancelled" | undefined;
+                priority?: "low" | "medium" | "high" | "urgent" | undefined;
+                contactId?: string | null | undefined;
+                companyId?: string | null | undefined;
+                dealId?: string | null | undefined;
                 dueDate?: unknown;
                 reminderAt?: unknown;
-                customFields?: Record<string, any>;
+                customFields?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
-                status: "completed" | "todo" | "in_progress" | "cancelled";
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
+                status: "completed" | "todo" | "in_progress" | "cancelled";
                 createdById: string;
                 title: string;
-                dueDate: Date;
+                dueDate: Date | null;
                 priority: "low" | "medium" | "high" | "urgent";
                 assignedToId: string;
-                lastSyncedAt: Date;
-                completedAt: Date;
-                contactId: string;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
+                lastSyncedAt: Date | null;
+                completedAt: Date | null;
+                contactId: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                 customFields: Record<string, any>;
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                companyId: string;
-                dealId: string;
-                reminderAt: Date;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                companyId: string | null;
+                dealId: string | null;
+                reminderAt: Date | null;
                 reminderSent: boolean;
                 aiSuggestions: {
                     [key: string]: any;
@@ -2603,39 +2936,48 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     suggestedPriority?: string;
                     suggestedAssignee?: string;
                     reasoning?: string;
-                };
-            };
+                } | null;
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                title?: string;
-                description?: string;
-                status?: "completed" | "todo" | "in_progress" | "cancelled";
-                priority?: "low" | "medium" | "high" | "urgent";
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                assignedToId?: string;
+                title?: string | undefined;
+                description?: string | null | undefined;
+                status?: "completed" | "todo" | "in_progress" | "cancelled" | undefined;
+                priority?: "low" | "medium" | "high" | "urgent" | undefined;
+                contactId?: string | null | undefined;
+                companyId?: string | null | undefined;
+                dealId?: string | null | undefined;
+                assignedToId?: string | undefined;
                 dueDate?: unknown;
                 reminderAt?: unknown;
-                customFields?: Record<string, any>;
+                customFields?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
                 title: string;
-                description: string;
+                description: string | null;
                 status: "completed" | "todo" | "in_progress" | "cancelled";
                 priority: "low" | "medium" | "high" | "urgent";
-                contactId: string;
-                companyId: string;
-                dealId: string;
+                contactId: string | null;
+                companyId: string | null;
+                dealId: string | null;
                 assignedToId: string;
-                dueDate: Date;
-                completedAt: Date;
-                reminderAt: Date;
+                dueDate: Date | null;
+                completedAt: Date | null;
+                reminderAt: Date | null;
                 reminderSent: boolean;
                 customFields: Record<string, any>;
                 aiSuggestions: {
@@ -2644,18 +2986,27 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     suggestedPriority?: string;
                     suggestedAssignee?: string;
                     reasoning?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -2665,7 +3016,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         complete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -2674,16 +3034,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 title: string;
-                description: string;
+                description: string | null;
                 status: "completed" | "todo" | "in_progress" | "cancelled";
                 priority: "low" | "medium" | "high" | "urgent";
-                contactId: string;
-                companyId: string;
-                dealId: string;
+                contactId: string | null;
+                companyId: string | null;
+                dealId: string | null;
                 assignedToId: string;
-                dueDate: Date;
-                completedAt: Date;
-                reminderAt: Date;
+                dueDate: Date | null;
+                completedAt: Date | null;
+                reminderAt: Date | null;
                 reminderSent: boolean;
                 customFields: Record<string, any>;
                 aiSuggestions: {
@@ -2692,35 +3052,53 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     suggestedPriority?: string;
                     suggestedAssignee?: string;
                     reasoning?: string;
-                };
-                externalId: string;
-                externalSystem: string;
-                externalData: Record<string, any>;
-                syncStatus: "pending" | "failed" | "synced" | "disabled";
-                lastSyncedAt: Date;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                lastSyncedAt: Date | null;
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     notes: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                isPinned?: boolean;
-                createdById?: string;
-                page?: number;
-                limit?: number;
+                contactId?: string | undefined;
+                companyId?: string | undefined;
+                dealId?: string | undefined;
+                isPinned?: boolean | undefined;
+                createdById?: string | undefined;
+                page?: number | undefined;
+                limit?: number | undefined;
             };
             output: {
                 data: {
@@ -2729,7 +3107,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     updatedAt: Date;
                     createdById: string;
                     content: string;
-                    contactId: string;
+                    contactId: string | null;
                     aiInsights: {
                         [key: string]: any;
                         summary?: string;
@@ -2737,9 +3115,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         actionItems?: string[];
                         sentiment?: "positive" | "neutral" | "negative";
                         topics?: string[];
-                    };
-                    companyId: string;
-                    dealId: string;
+                    } | null;
+                    companyId: string | null;
+                    dealId: string | null;
                     isPinned: boolean;
                     createdBy: {
                         id: string;
@@ -2756,7 +3134,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -2768,7 +3155,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 updatedAt: Date;
                 createdById: string;
                 content: string;
-                contactId: string;
+                contactId: string | null;
                 aiInsights: {
                     [key: string]: any;
                     summary?: string;
@@ -2776,35 +3163,35 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     actionItems?: string[];
                     sentiment?: "positive" | "neutral" | "negative";
                     topics?: string[];
-                };
-                companyId: string;
-                dealId: string;
+                } | null;
+                companyId: string | null;
+                dealId: string | null;
                 isPinned: boolean;
                 company: {
                     id: string;
                     name: string;
-                    email: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    phone: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
-                    size: string;
-                    industry: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    website: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
-                    annualRevenue: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    phone: string | null;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
+                    size: string | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    industry: string | null;
+                    website: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
+                    annualRevenue: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2814,36 +3201,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                };
+                } | null;
                 contact: {
                     id: string;
-                    email: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    email: string | null;
                     isActive: boolean;
                     createdById: string;
-                    addressLine1: string;
-                    addressLine2: string;
-                    city: string;
-                    state: string;
-                    country: string;
-                    postalCode: string;
-                    title: string;
-                    phone: string;
+                    addressLine1: string | null;
+                    addressLine2: string | null;
+                    city: string | null;
+                    state: string | null;
+                    country: string | null;
+                    postalCode: string | null;
+                    title: string | null;
+                    phone: string | null;
                     fullName: string;
-                    linkedinUrl: string;
-                    lastSyncedAt: Date;
+                    linkedinUrl: string | null;
+                    lastSyncedAt: Date | null;
                     firstName: string;
                     lastName: string;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
-                    whatsapp: string;
-                    twitterUrl: string;
-                    facebookUrl: string;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                    whatsapp: string | null;
+                    twitterUrl: string | null;
+                    facebookUrl: string | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2855,30 +3242,30 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         nextBestAction?: string;
                         enrichedData?: Record<string, any>;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
-                    mobilePhone: string;
-                    department: string;
-                    seniority: string;
-                    leadSource: string;
-                    leadStatus: string;
-                };
+                    companyId: string | null;
+                    mobilePhone: string | null;
+                    department: string | null;
+                    seniority: string | null;
+                    leadSource: string | null;
+                    leadStatus: string | null;
+                } | null;
                 deal: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -2890,35 +3277,44 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
-                };
+                    lostReason: string | null;
+                } | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 content: string;
-                contactId?: string;
-                companyId?: string;
-                dealId?: string;
-                isPinned?: boolean;
+                contactId?: string | null | undefined;
+                companyId?: string | null | undefined;
+                dealId?: string | null | undefined;
+                isPinned?: boolean | undefined;
             };
             output: {
                 id: string;
@@ -2926,7 +3322,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 updatedAt: Date;
                 createdById: string;
                 content: string;
-                contactId: string;
+                contactId: string | null;
                 aiInsights: {
                     [key: string]: any;
                     summary?: string;
@@ -2934,26 +3330,35 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     actionItems?: string[];
                     sentiment?: "positive" | "neutral" | "negative";
                     topics?: string[];
-                };
-                companyId: string;
-                dealId: string;
+                } | null;
+                companyId: string | null;
+                dealId: string | null;
                 isPinned: boolean;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
                 content: string;
-                isPinned?: boolean;
+                isPinned?: boolean | undefined;
             };
             output: {
                 id: string;
                 content: string;
-                contactId: string;
-                companyId: string;
-                dealId: string;
+                contactId: string | null;
+                companyId: string | null;
+                dealId: string | null;
                 isPinned: boolean;
                 aiInsights: {
                     [key: string]: any;
@@ -2962,13 +3367,22 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     actionItems?: string[];
                     sentiment?: "positive" | "neutral" | "negative";
                     topics?: string[];
-                };
+                } | null;
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -2978,29 +3392,47 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     tags: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                page?: number;
-                limit?: number;
-                search?: string;
+                page?: number | undefined;
+                limit?: number | undefined;
+                search?: string | undefined;
             };
             output: {
                 data: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
-                    description: string;
                     createdById: string;
-                    color: string;
+                    color: string | null;
                 }[];
                 pagination: {
                     page: number;
@@ -3012,7 +3444,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -3021,48 +3462,75 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
-                description: string;
                 createdById: string;
-                color: string;
+                color: string | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 name: string;
-                color?: string;
-                description?: string;
+                color?: string | null | undefined;
+                description?: string | null | undefined;
             };
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
-                description: string;
                 createdById: string;
-                color: string;
-            };
+                color: string | null;
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                name?: string;
-                color?: string;
-                description?: string;
+                name?: string | undefined;
+                color?: string | null | undefined;
+                description?: string | null | undefined;
             };
             output: {
                 id: string;
                 name: string;
-                color: string;
-                description: string;
+                color: string | null;
+                description: string | null;
                 createdById: string;
                 createdAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3072,7 +3540,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         assignToCompany: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3084,9 +3561,18 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdAt: Date;
                 tagId: string;
                 companyId: string;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         removeFromCompany: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3097,7 +3583,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         assignToContact: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3109,9 +3604,18 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdAt: Date;
                 tagId: string;
                 contactId: string;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         removeFromContact: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3122,7 +3626,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         assignToDeal: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3134,9 +3647,18 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdAt: Date;
                 tagId: string;
                 dealId: string;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         removeFromDeal: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3147,13 +3669,31 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     pipelines: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         setupServicePipelines: import("@trpc/server").TRPCMutationProcedure<{
@@ -3162,7 +3702,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 created: string[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateSettings: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3173,7 +3722,7 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string;
+                description: string | null;
                 isDefault: boolean;
                 isActive: boolean;
                 displayOrder: number;
@@ -3181,22 +3730,31 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                page?: number;
-                limit?: number;
+                page?: number | undefined;
+                limit?: number | undefined;
             };
             output: {
                 data: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
                     isDefault: boolean;
@@ -3205,18 +3763,18 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     stages: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
-                        color: string;
+                        color: string | null;
                         displayOrder: number;
                         aiConfig: {
                             [key: string]: any;
                             autoActions?: string[];
                             requiredFields?: string[];
                             suggestions?: string[];
-                        };
+                        } | null;
                         pipelineId: string;
                         probability: number;
                     }[];
@@ -3231,7 +3789,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         get: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -3240,9 +3807,9 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 isActive: boolean;
                 createdById: string;
                 isDefault: boolean;
@@ -3251,15 +3818,15 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 deals: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
                     createdById: string;
-                    amount: string;
+                    amount: string | null;
                     currency: string;
-                    lastSyncedAt: Date;
-                    syncStatus: "pending" | "failed" | "synced" | "disabled";
+                    lastSyncedAt: Date | null;
+                    syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
                     customFields: Record<string, any>;
                     aiInsights: {
                         [key: string]: any;
@@ -3271,48 +3838,48 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         dealScore?: number;
                         recommendedStage?: string;
                         lastAnalyzedAt?: string;
-                    };
-                    externalId: string;
-                    externalSystem: string;
-                    externalData: Record<string, any>;
+                    } | null;
+                    externalId: string | null;
+                    externalSystem: string | null;
+                    externalData: Record<string, any> | null;
                     ownerId: string;
-                    companyId: string;
+                    companyId: string | null;
                     pipelineId: string;
-                    probability: number;
-                    primaryContactId: string;
-                    npanelTeamId: string;
+                    probability: number | null;
+                    primaryContactId: string | null;
+                    npanelTeamId: string | null;
                     stageId: string;
-                    expectedRevenue: string;
-                    expectedCloseDate: Date;
-                    actualCloseDate: Date;
+                    expectedRevenue: string | null;
+                    expectedCloseDate: Date | null;
+                    actualCloseDate: Date | null;
                     isClosed: boolean;
                     isWon: boolean;
-                    lostReason: string;
+                    lostReason: string | null;
                     company: {
                         id: string;
                         name: string;
-                        email: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
+                        email: string | null;
                         isActive: boolean;
                         createdById: string;
-                        addressLine1: string;
-                        addressLine2: string;
-                        city: string;
-                        state: string;
-                        country: string;
-                        postalCode: string;
-                        phone: string;
-                        linkedinUrl: string;
-                        lastSyncedAt: Date;
-                        size: string;
-                        industry: string;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled";
-                        website: string;
-                        twitterUrl: string;
-                        facebookUrl: string;
-                        annualRevenue: string;
+                        addressLine1: string | null;
+                        addressLine2: string | null;
+                        city: string | null;
+                        state: string | null;
+                        country: string | null;
+                        postalCode: string | null;
+                        phone: string | null;
+                        linkedinUrl: string | null;
+                        lastSyncedAt: Date | null;
+                        size: string | null;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                        industry: string | null;
+                        website: string | null;
+                        twitterUrl: string | null;
+                        facebookUrl: string | null;
+                        annualRevenue: string | null;
                         customFields: Record<string, any>;
                         aiInsights: {
                             [key: string]: any;
@@ -3322,36 +3889,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                             nextBestAction?: string;
                             enrichedData?: Record<string, any>;
                             lastAnalyzedAt?: string;
-                        };
-                        externalId: string;
-                        externalSystem: string;
-                        externalData: Record<string, any>;
+                        } | null;
+                        externalId: string | null;
+                        externalSystem: string | null;
+                        externalData: Record<string, any> | null;
                         ownerId: string;
-                    };
+                    } | null;
                     primaryContact: {
                         id: string;
-                        email: string;
                         createdAt: Date;
                         updatedAt: Date;
+                        email: string | null;
                         isActive: boolean;
                         createdById: string;
-                        addressLine1: string;
-                        addressLine2: string;
-                        city: string;
-                        state: string;
-                        country: string;
-                        postalCode: string;
-                        title: string;
-                        phone: string;
+                        addressLine1: string | null;
+                        addressLine2: string | null;
+                        city: string | null;
+                        state: string | null;
+                        country: string | null;
+                        postalCode: string | null;
+                        title: string | null;
+                        phone: string | null;
                         fullName: string;
-                        linkedinUrl: string;
-                        lastSyncedAt: Date;
+                        linkedinUrl: string | null;
+                        lastSyncedAt: Date | null;
                         firstName: string;
                         lastName: string;
-                        syncStatus: "pending" | "failed" | "synced" | "disabled";
-                        whatsapp: string;
-                        twitterUrl: string;
-                        facebookUrl: string;
+                        syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                        whatsapp: string | null;
+                        twitterUrl: string | null;
+                        facebookUrl: string | null;
                         customFields: Record<string, any>;
                         aiInsights: {
                             [key: string]: any;
@@ -3363,33 +3930,33 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                             nextBestAction?: string;
                             enrichedData?: Record<string, any>;
                             lastAnalyzedAt?: string;
-                        };
-                        externalId: string;
-                        externalSystem: string;
-                        externalData: Record<string, any>;
+                        } | null;
+                        externalId: string | null;
+                        externalSystem: string | null;
+                        externalData: Record<string, any> | null;
                         ownerId: string;
-                        companyId: string;
-                        mobilePhone: string;
-                        department: string;
-                        seniority: string;
-                        leadSource: string;
-                        leadStatus: string;
-                    };
+                        companyId: string | null;
+                        mobilePhone: string | null;
+                        department: string | null;
+                        seniority: string | null;
+                        leadSource: string | null;
+                        leadStatus: string | null;
+                    } | null;
                     stage: {
                         id: string;
                         name: string;
+                        description: string | null;
                         createdAt: Date;
                         updatedAt: Date;
-                        description: string;
                         isActive: boolean;
-                        color: string;
+                        color: string | null;
                         displayOrder: number;
                         aiConfig: {
                             [key: string]: any;
                             autoActions?: string[];
                             requiredFields?: string[];
                             suggestions?: string[];
-                        };
+                        } | null;
                         pipelineId: string;
                         probability: number;
                     };
@@ -3397,59 +3964,77 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 stages: {
                     id: string;
                     name: string;
+                    description: string | null;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
                     isActive: boolean;
-                    color: string;
+                    color: string | null;
                     displayOrder: number;
                     aiConfig: {
                         [key: string]: any;
                         autoActions?: string[];
                         requiredFields?: string[];
                         suggestions?: string[];
-                    };
+                    } | null;
                     pipelineId: string;
                     probability: number;
                 }[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 name: string;
-                description?: string;
-                isDefault?: boolean;
-                displayOrder?: number;
+                description?: string | null | undefined;
+                isDefault?: boolean | undefined;
+                displayOrder?: number | undefined;
             };
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 isActive: boolean;
                 createdById: string;
                 isDefault: boolean;
                 settings: import("@npanel/db/schema").CrmPipelineSettings;
                 displayOrder: number;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                name?: string;
-                description?: string;
-                isDefault?: boolean;
-                displayOrder?: number;
+                name?: string | undefined;
+                description?: string | null | undefined;
+                isDefault?: boolean | undefined;
+                displayOrder?: number | undefined;
             };
             output: {
                 id: string;
                 name: string;
-                description: string;
+                description: string | null;
                 isDefault: boolean;
                 isActive: boolean;
                 displayOrder: number;
@@ -3457,9 +4042,18 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3469,70 +4063,97 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         createStage: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 pipelineId: string;
                 name: string;
-                description?: string;
-                probability?: number;
-                displayOrder?: number;
-                color?: string;
-                aiConfig?: Record<string, any>;
+                description?: string | null | undefined;
+                probability?: number | undefined;
+                displayOrder?: number | undefined;
+                color?: string | null | undefined;
+                aiConfig?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
                 name: string;
+                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
                 isActive: boolean;
-                color: string;
+                color: string | null;
                 displayOrder: number;
                 aiConfig: {
                     [key: string]: any;
                     autoActions?: string[];
                     requiredFields?: string[];
                     suggestions?: string[];
-                };
+                } | null;
                 pipelineId: string;
                 probability: number;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateStage: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                pipelineId?: string;
-                name?: string;
-                description?: string;
-                probability?: number;
-                displayOrder?: number;
-                color?: string;
-                aiConfig?: Record<string, any>;
+                pipelineId?: string | undefined;
+                name?: string | undefined;
+                description?: string | null | undefined;
+                probability?: number | undefined;
+                displayOrder?: number | undefined;
+                color?: string | null | undefined;
+                aiConfig?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
                 pipelineId: string;
                 name: string;
-                description: string;
+                description: string | null;
                 probability: number;
                 displayOrder: number;
-                color: string;
+                color: string | null;
                 isActive: boolean;
                 aiConfig: {
                     [key: string]: any;
                     autoActions?: string[];
                     requiredFields?: string[];
                     suggestions?: string[];
-                };
+                } | null;
                 createdAt: Date;
                 updatedAt: Date;
-            };
+            } | undefined;
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         deleteStage: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3542,33 +4163,51 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     customFields: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                entityType?: "company" | "contact" | "deal" | "activity" | "task";
-                isActive?: boolean;
+                entityType?: "company" | "contact" | "deal" | "activity" | "task" | undefined;
+                isActive?: boolean | undefined;
             };
             output: {
                 data: {
                     id: string;
+                    description: string | null;
+                    isSystem: boolean;
                     createdAt: Date;
                     updatedAt: Date;
-                    description: string;
-                    isSystem: boolean;
                     isActive: boolean;
                     createdById: string;
                     entityType: "company" | "contact" | "deal" | "activity" | "task";
                     fieldName: string;
                     fieldLabel: string;
-                    fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                    fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                     isRequired: boolean;
                     displayOrder: number;
                     fieldConfig: {
@@ -3585,43 +4224,52 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                         defaultValue?: any;
                         placeholder?: string;
                         helpText?: string;
-                    };
+                    } | null;
                     aiConfig: {
                         [key: string]: any;
                         autoEnrich?: boolean;
                         enrichmentSource?: string[];
                         validation?: string;
                         suggestions?: boolean;
-                    };
+                    } | null;
                 }[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
-                description?: string;
-                isRequired?: boolean;
-                displayOrder?: number;
-                fieldConfig?: Record<string, any>;
-                aiConfig?: Record<string, any>;
+                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                description?: string | null | undefined;
+                isRequired?: boolean | undefined;
+                displayOrder?: number | undefined;
+                fieldConfig?: Record<string, any> | undefined;
+                aiConfig?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
+                description: string | null;
+                isSystem: boolean;
                 createdAt: Date;
                 updatedAt: Date;
-                description: string;
-                isSystem: boolean;
                 isActive: boolean;
                 createdById: string;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                 isRequired: boolean;
                 displayOrder: number;
                 fieldConfig: {
@@ -3638,38 +4286,47 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     defaultValue?: any;
                     placeholder?: string;
                     helpText?: string;
-                };
+                } | null;
                 aiConfig: {
                     [key: string]: any;
                     autoEnrich?: boolean;
                     enrichmentSource?: string[];
                     validation?: string;
                     suggestions?: boolean;
-                };
+                } | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                entityType?: "company" | "contact" | "deal" | "activity" | "task";
-                fieldName?: string;
-                fieldLabel?: string;
-                fieldType?: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
-                description?: string;
-                isRequired?: boolean;
-                displayOrder?: number;
-                fieldConfig?: Record<string, any>;
-                aiConfig?: Record<string, any>;
+                entityType?: "company" | "contact" | "deal" | "activity" | "task" | undefined;
+                fieldName?: string | undefined;
+                fieldLabel?: string | undefined;
+                fieldType?: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation" | undefined;
+                description?: string | null | undefined;
+                isRequired?: boolean | undefined;
+                displayOrder?: number | undefined;
+                fieldConfig?: Record<string, any> | undefined;
+                aiConfig?: Record<string, any> | undefined;
             };
             output: {
                 id: string;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "user" | "date" | "email" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
-                description: string;
+                fieldType: "number" | "boolean" | "url" | "date" | "select" | "user" | "email" | "currency" | "phone" | "percentage" | "rating" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
+                description: string | null;
                 isRequired: boolean;
                 isActive: boolean;
                 isSystem: boolean;
@@ -3688,20 +4345,29 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     defaultValue?: any;
                     placeholder?: string;
                     helpText?: string;
-                };
+                } | null;
                 aiConfig: {
                     [key: string]: any;
                     autoEnrich?: boolean;
                     enrichmentSource?: string[];
                     validation?: string;
                     suggestions?: boolean;
-                };
+                } | null;
                 createdById: string;
                 createdAt: Date;
                 updatedAt: Date;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3711,13 +4377,31 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     leadReview: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         counts: import("@trpc/server").TRPCQueryProcedure<{
@@ -3727,31 +4411,49 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 spam: number;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                status?: "Needs review" | "Spam";
+                status?: "Needs review" | "Spam" | undefined;
             };
             output: {
                 id: string;
                 fullName: string;
-                email: string;
-                phone: string;
+                email: string | null;
+                phone: string | null;
                 receivedAt: Date;
                 score: number;
                 reasons: import("../../lib/lead-scoring").LeadSignal[];
-                domainAgeDays: number;
+                domainAgeDays: number | null;
                 repeatSubmissions: number;
-                company: string;
-                service: string;
-                budget: string;
-                message: string;
-                channel: string;
+                company: string | null;
+                service: string | null;
+                budget: string | null;
+                message: string | null;
+                channel: string | null;
                 canApprove: boolean;
             }[];
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         approve: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3761,7 +4463,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         markSpam: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3771,18 +4482,36 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 success: boolean;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     dealWorkflow: import("@trpc/server").TRPCBuiltRouter<{
-        ctx: import("../../context").Context;
+        ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         inbox: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                view?: "needs_reply" | "overdue" | "mine" | "open";
+                view?: "open" | "overdue" | "needs_reply" | "mine" | undefined;
             };
             output: {
                 counts: {
@@ -3794,28 +4523,37 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 rows: {
                     id: string;
                     name: string;
-                    contactName: string;
-                    companyName: string;
+                    contactName: string | null;
+                    companyName: string | null;
                     pipelineName: string;
                     stageName: string;
                     ownerId: string;
-                    ownerName: string;
+                    ownerName: string | null;
                     isMine: boolean;
-                    service: string;
-                    budget: string;
-                    amount: string;
+                    service: string | null;
+                    budget: string | null;
+                    amount: string | null;
                     currency: string;
                     receivedAt: Date;
                     needsReply: boolean;
-                    replyDueAt: Date;
+                    replyDueAt: Date | null;
                     overdue: boolean;
-                    waitingBusinessMinutes: number;
+                    waitingBusinessMinutes: number | null;
                     existingCustomer: boolean;
-                    channel: string;
+                    channel: string | null;
                 }[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         detail: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -3824,18 +4562,18 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                description: string;
-                amount: string;
+                description: string | null;
+                amount: string | null;
                 currency: string;
                 isClosed: boolean;
                 isWon: boolean;
-                lostReason: string;
+                lostReason: string | null;
                 createdAt: Date;
-                service: string;
-                budget: string;
-                plan: string;
-                message: string;
-                form: string;
+                service: string | null;
+                budget: string | null;
+                plan: string | null;
+                message: string | null;
+                form: string | null;
                 attribution: {
                     channel?: string;
                     source?: string;
@@ -3846,14 +4584,14 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     referrer?: string;
                     firstChannel?: string;
                     firstSource?: string;
-                };
+                } | null;
                 pipeline: {
                     id: string;
                     name: string;
                     stages: {
                         id: string;
                         name: string;
-                        color: string;
+                        color: string | null;
                     }[];
                 };
                 stageId: string;
@@ -3865,34 +4603,34 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 contact: {
                     id: string;
                     fullName: string;
-                    email: string;
-                    phone: string;
-                };
+                    email: string | null;
+                    phone: string | null;
+                } | null;
                 company: {
                     id: string;
                     name: string;
-                };
+                } | null;
                 npanelTeam: {
                     id: string;
                     name: string;
                     slug: string;
-                };
+                } | null;
                 tasks: {
                     id: string;
                     title: string;
                     status: "completed" | "todo" | "in_progress" | "cancelled";
                     priority: "low" | "medium" | "high" | "urgent";
-                    dueDate: Date;
-                    completedAt: Date;
+                    dueDate: Date | null;
+                    completedAt: Date | null;
                     assignedToId: string;
-                    assignedToName: string;
-                    kind: string;
+                    assignedToName: string | null;
+                    kind: string | null;
                 }[];
                 notes: {
                     id: string;
                     content: string;
                     createdAt: Date;
-                    authorName: string;
+                    authorName: string | null;
                 }[];
                 assist: {
                     summary: string;
@@ -3900,10 +4638,19 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     questions: string[];
                     replyDraft: string;
                     generatedAt: string;
-                };
+                } | null;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         npanelStatus: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -3914,33 +4661,71 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                     id: string;
                     name: string;
                     slug: string;
-                };
-                suggestedTeam: any;
+                } | null;
+                suggestedTeam: {
+                    id: string;
+                    name: string;
+                } | null;
                 subscriptions: {
-                    id: any;
-                    name: any;
-                    domain: any;
-                    status: any;
-                    progressStatus: any;
-                    progressPercent: any;
-                    nextRenewalDate: any;
+                    id: string;
+                    name: string;
+                    domain: string | null;
+                    status: string;
+                    progressStatus: string | null;
+                    progressPercent: number | null;
+                    nextRenewalDate: Date | null;
                 }[];
-                invoices: any[];
-                quotations: any[];
+                invoices: never[] | {
+                    id: string;
+                    invoiceNumber: string | null;
+                    status: string;
+                    amount: string | null;
+                    amountPaid: string | null;
+                    amountRemaining: string | null;
+                    currency: string;
+                    dueDate: Date | null;
+                    paidAt: Date | null;
+                }[];
+                quotations: never[] | {
+                    id: string;
+                    quotationNumber: string | null;
+                    status: string;
+                    amount: string | null;
+                    currency: string;
+                    createdAt: Date;
+                }[];
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         linkTeam: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                teamId?: string;
+                teamId: string | null;
             };
             output: {
                 ok: true;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         reassign: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3951,7 +4736,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 ok: true;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         markReplied: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -3961,7 +4755,16 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 ok: true;
             };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         staff: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -3971,15 +4774,39 @@ export declare const crmRouter: import("@trpc/server").TRPCBuiltRouter<{
                 email: string;
             }[];
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         summarize: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
             };
-            output: any;
+            output: {
+                generatedAt: string;
+                summary: string;
+                nextStep: string;
+                questions: string[];
+                replyDraft: string;
+            };
             meta: object;
-            errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

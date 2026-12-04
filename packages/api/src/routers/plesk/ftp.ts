@@ -240,11 +240,9 @@ function ftpUserError(error: unknown, role = ftpActor.getStore()?.role): TRPCErr
 const ftpConnectionSchema = z.object({
   host: z.string().min(1, "Host is required"),
   port: z.number().min(1).max(65535).default(21),
-  user: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
-  secure: z.boolean().default(true), // Default to FTPS
-  timeout: z.number().min(1000).default(300000), // 5 minutes default for large files
-  /** Plesk webspace id. The server loads that account's FTP login and ignores user and password. */
+  secure: z.boolean().default(true),
+  timeout: z.number().min(1000).default(300000),
+  /** Plesk webspace id. The server loads that account's FTP login. The browser does not send it. */
   pleskSubscriptionId: z.string().min(1),
 });
 

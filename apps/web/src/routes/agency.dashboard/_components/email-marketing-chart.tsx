@@ -200,12 +200,13 @@ export function EmailMarketingChart() {
 							cursor={false}
 							content={
 								<ChartTooltipContent
-									labelFormatter={(value) =>
-										new Date(value).toLocaleDateString("en-US", {
-											month: "short",
-											day: "numeric",
-										})
-									}
+									labelFormatter={(value) => {
+										const raw = typeof value === "string" || typeof value === "number" ? value : "";
+										const date = new Date(raw);
+										return Number.isNaN(date.getTime())
+											? ""
+											: date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+									}}
 									indicator="line"
 								/>
 							}

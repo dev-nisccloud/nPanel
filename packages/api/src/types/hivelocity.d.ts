@@ -52,9 +52,9 @@ export declare const hivelocityProductStockSchema: z.ZodObject<{
     product_id: z.ZodNumber;
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
+        unavailable: "unavailable";
         available: "available";
         limited: "limited";
-        unavailable: "unavailable";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -119,9 +119,9 @@ export declare const hivelocityProductByIdResponseSchema: z.ZodUnion<readonly [z
     product_id: z.ZodNumber;
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
+        unavailable: "unavailable";
         available: "available";
         limited: "limited";
-        unavailable: "unavailable";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -163,9 +163,9 @@ export declare const hivelocityProductByIdResponseSchema: z.ZodUnion<readonly [z
     product_id: z.ZodNumber;
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
+        unavailable: "unavailable";
         available: "available";
         limited: "limited";
-        unavailable: "unavailable";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -399,9 +399,10 @@ export declare const hivelocityVpsSnapshotScheduleSchema: z.ZodObject<{
 }, z.core.$loose>;
 export type HivelocityVpsSnapshotSchedule = z.infer<typeof hivelocityVpsSnapshotScheduleSchema>;
 export declare const hivelocityVpsSnapshotScheduleCreateSchema: z.ZodObject<{
+    timezone: z.ZodString;
     day: z.ZodOptional<z.ZodNumber>;
     hour: z.ZodOptional<z.ZodNumber>;
-    timezone: z.ZodString;
+    minute: z.ZodOptional<z.ZodNumber>;
     volumeId: z.ZodString;
     intervalType: z.ZodEnum<{
         MONTHLY: "MONTHLY";
@@ -409,7 +410,6 @@ export declare const hivelocityVpsSnapshotScheduleCreateSchema: z.ZodObject<{
         WEEKLY: "WEEKLY";
         HOURLY: "HOURLY";
     }>;
-    minute: z.ZodOptional<z.ZodNumber>;
     weekday: z.ZodOptional<z.ZodNumber>;
     maxSnapshots: z.ZodNumber;
     facilityCode: z.ZodString;

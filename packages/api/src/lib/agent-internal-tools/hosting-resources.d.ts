@@ -1,17 +1,3 @@
-/**
- * Hosting resource tools for the Zeepo AI Agent.
- *
- * get_hosting_resources  – list all hosting subscriptions (role-aware)
- *   Agency  → live Plesk XML (all webspaces) enriched with DB billing data
- *   Customer→ nisc_client_subscription DB (web-hosting products for the team)
- *
- * get_hosting_detail – full detail for one subscription identified by domain
- *   Both roles: Plesk XML (live stats) + DB billing overlay
- *   Customer access is scoped to the team's own subscriptions.
- *
- * Sensitive data intentionally omitted from all results:
- *   FTP credentials, numeric Plesk IDs, internal DB identifiers.
- */
 export interface HostingMailAccount {
     email: string;
     mailboxEnabled: boolean;

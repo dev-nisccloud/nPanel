@@ -1,8 +1,17 @@
-import { Alert, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type Alert } from "../../types/nisc-backup";
 export declare const niscBackupAlertsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
@@ -13,8 +22,21 @@ export declare const niscBackupAlertsRouter: import("@trpc/server").TRPCBuiltRou
             orderby?: string | undefined;
             order?: "asc" | "desc" | undefined;
         };
-        output: NiscBackupListResponse<Alert>;
+        output: {
+            alerts: Alert[];
+            total: number;
+        };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     get: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -22,6 +44,16 @@ export declare const niscBackupAlertsRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: Alert;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     clear: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -29,5 +61,15 @@ export declare const niscBackupAlertsRouter: import("@trpc/server").TRPCBuiltRou
         };
         output: unknown;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

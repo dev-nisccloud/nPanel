@@ -58,7 +58,7 @@ export const CompanyDetailsForm = () => {
 			additionalNotes: foundTeam.billingSettings.additionalNotes ?? null,
 		} : null,
 	} : undefined;
-	const billingSettings = selectedTeam?.billingSettings ?? null;
+	const billingSettings = selectedOrganization?.billingSettings ?? null;
 	const billingComplete = hasCompleteBilling(billingSettings);
 
 	const setBillToValue = useCallback(
@@ -96,7 +96,7 @@ export const CompanyDetailsForm = () => {
 			});
 		};
 
-		if (!selectedTeam) {
+		if (!selectedOrganization) {
 			applyBillTo(null, undefined, false);
 			setShowIncompleteDialog(false);
 			prevTeamIdRef.current = undefined;
@@ -105,7 +105,7 @@ export const CompanyDetailsForm = () => {
 		}
 
 		if (!billingComplete || !billingSettings) {
-			applyBillTo(null, selectedTeam.name, false);
+			applyBillTo(null, selectedOrganization.name, false);
 			if (prevTeamIdRef.current !== selectedTeamId) {
 				prevTeamIdRef.current = selectedTeamId;
 				userDismissedIncompleteRef.current = false;
@@ -116,10 +116,10 @@ export const CompanyDetailsForm = () => {
 			return;
 		}
 
-		applyBillTo(billingSettings, selectedTeam.name, true);
+		applyBillTo(billingSettings, selectedOrganization.name, true);
 		setShowIncompleteDialog(false);
 		userDismissedIncompleteRef.current = false;
-	}, [billingSettings, billingComplete, selectedTeam, setBillToValue]);
+	}, [billingSettings, billingComplete, selectedOrganization, setBillToValue]);
 
 	const displayLines = useMemo(() => {
 		if (!billingSettings || !billingComplete) {
@@ -158,7 +158,7 @@ export const CompanyDetailsForm = () => {
 							aria-expanded={teamPickerOpen}
 							className="w-full justify-between"
 						>
-							{selectedTeam ? selectedTeam.name : isLoading ? "Loading organizations..." : "Select organization"}
+							{selectedOrganization ? selectedOrganization.name : isLoading ? "Loading organizations..." : "Select organization"}
 							<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 						</Button>
 					</PopoverTrigger>
@@ -200,13 +200,13 @@ export const CompanyDetailsForm = () => {
 					<Info className="h-4 w-4" />
 					Billing details
 				</div>
-				{!selectedTeam ? (
+				{!selectedOrganization ? (
 					<div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
 						Select an organization to populate the invoice recipient.
 					</div>
 				) : billingComplete && displayLines.length > 0 ? (
 					<div className="rounded-md border bg-muted/40 p-4 text-sm">
-						<p className="font-semibold">{selectedTeam.name}</p>
+						<p className="font-semibold">{selectedOrganization.name}</p>
 						<div className="mt-2 space-y-1 text-muted-foreground">
 							{displayLines.map((line, index) => (
 								<p key={index}>{line}</p>

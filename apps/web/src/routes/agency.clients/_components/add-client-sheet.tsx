@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -55,7 +55,7 @@ export function AddClientSheet({ open, onOpenChange, onAddClient }: AddClientShe
   const [showPassword, setShowPassword] = React.useState(false);
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
@@ -90,6 +90,17 @@ export function AddClientSheet({ open, onOpenChange, onAddClient }: AddClientShe
         image: null,
         lastLoginAt: null,
         updatedAt: new Date(),
+        generalEmailsAccepted: null,
+        invoiceEmailsAccepted: null,
+        supportEmailsAccepted: null,
+        productEmailsAccepted: null,
+        domainEmailsAccepted: null,
+        affiliateEmailsAccepted: null,
+        marketingEmailsAccepted: null,
+        smsMarketingAccepted: null,
+        adminNotes: data.notes ?? null,
+        howDidYouFindUs: data.howDidYouFindUs ?? null,
+        acceptedTermsAndConditions: null,
       };
 
       onAddClient(clientData);
@@ -437,7 +448,7 @@ export function AddClientSheet({ open, onOpenChange, onAddClient }: AddClientShe
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
-                      <Spinner variant="ellipsis" className="text-primary-foreground" size="sm" />
+                      <Spinner size={16} />
                       <span>Adding...</span>
                     </div>
                   ) : (
