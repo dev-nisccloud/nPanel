@@ -16,6 +16,7 @@ import {
 import { nameForOpenProvider } from "@/lib/domain-search/search-utils.ts";
 import { getCustomerRetailDisplayPrice } from "@/lib/domain-search/customer-display-price.ts";
 import { usePricing } from "@/lib/domain-search/pricing-context.tsx";
+import { friendlyTakenReason } from "@/lib/domain-search/taken-reason.ts";
 import type { DomainSearchResult } from "@/lib/domain-search/types.ts";
 import { TldLogo } from "./TldLogo.tsx";
 import { AddDomainToCartButtons } from "./AddDomainToCartButtons.tsx";
@@ -249,8 +250,10 @@ export function ExactMatchSection({
             </ul>
           </div>
         ) : (
-          kenicCard.reason && (
-            <div className="text-xs text-muted-foreground mb-3 line-clamp-2">{kenicCard.reason}</div>
+          friendlyTakenReason(kenicCard.reason) && (
+            <div className="text-xs text-muted-foreground mb-3 line-clamp-2">
+              {friendlyTakenReason(kenicCard.reason)}
+            </div>
           )
         )}
         <div className="mt-auto flex items-center justify-center gap-2">
@@ -323,7 +326,9 @@ export function ExactMatchSection({
             </ul>
           </div>
         ) : (
-          r.reason && <div className="text-xs text-muted-foreground mb-3 line-clamp-2">{r.reason}</div>
+          friendlyTakenReason(r.reason) && (
+            <div className="text-xs text-muted-foreground mb-3 line-clamp-2">{friendlyTakenReason(r.reason)}</div>
+          )
         )}
         <div className="mt-auto flex items-center justify-center gap-2">
           <AddDomainToCartButtons

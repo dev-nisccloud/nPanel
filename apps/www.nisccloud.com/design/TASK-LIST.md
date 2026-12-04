@@ -162,7 +162,7 @@ From the 10 November review and `security-audit-report.md`. Statuses below were 
 
 | ID | Task | Pri | Who | Status |
 | --- | --- | --- | --- | --- |
-| DOM-01 | Keep the KeNIC EPP session alive and allow parallel checks (cold `.co.ke` search can take ~1 minute) | P1 | Backend | Partial — 4 Dec 2026. A warm KeNIC session and a serial queue already exist. OpenProvider search now marks names with live DNS as taken in under half a second, skips WHOIS by default, and the website no longer re-applies the margin on public prices. Empty DNS still waits on the registrar. KeNIC is still one check at a time and a cold login can still be slow. Not committed |
+| DOM-01 | Keep the KeNIC EPP session alive and allow parallel checks (cold `.co.ke` search can take ~1 minute) | P1 | Backend | Partial — 4 Dec 2026. A warm KeNIC session and a serial queue already exist. OpenProvider search now marks names with live DNS as taken in under half a second, skips WHOIS by default, and the website no longer re-applies the margin on public prices. Empty DNS still waits on the registrar. KeNIC is still one check at a time and a cold login can still be slow. Taken names now read "Already registered" instead of registry text such as "(00) The domain exists" or "in use" (4 Dec 2026 live test: KeNIC first call 5.8 s then 0.85 s, OpenProvider 1.2–3.9 s). Committed locally, not pushed |
 | DOM-02 | Cache registry fees for hours instead of per quote | P1 | Backend | Not started |
 | DOM-03 | Provider-side transfer status and EPP validation feeding the nPanel transfer list | P2 | Backend | Not started — UI polls every 30 s already |
 

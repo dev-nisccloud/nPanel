@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { formatPrice } from "@/lib/domain-search/format-price.ts";
 import { KENIC_CHECK_FAILED_REASON } from "@/lib/domain-search/kenic-schema.ts";
+import { friendlyTakenReason } from "@/lib/domain-search/taken-reason.ts";
 import type { DomainSearchResult } from "@/lib/domain-search/types.ts";
 import { AddDomainToCartButtons } from "./AddDomainToCartButtons.tsx";
 
@@ -65,9 +66,9 @@ export function DomainResultRow({
             The .ke registry didn&apos;t answer. Search again in a moment.
           </div>
         ) : (
-          reason != null && reason !== "" && (
-            <div className="text-[11px] text-muted-foreground line-clamp-2" title={reason}>
-              {reason}
+          !isAvailable && friendlyTakenReason(reason) && (
+            <div className="text-[11px] text-muted-foreground line-clamp-2">
+              {friendlyTakenReason(reason)}
             </div>
           )
         )}
