@@ -1,3 +1,10 @@
+import { KENIC_CHECK_FAILED_REASON } from "./kenic-schema.ts";
+
+/** A registry said the name is not available; "couldn't check" is not taken. */
+export function isConfirmedTaken(available: boolean, reason?: string | null): boolean {
+  return !available && reason !== KENIC_CHECK_FAILED_REASON;
+}
+
 /**
  * Registries send their own wording when a name is not available, such as
  * "(00) The domain exists", "Domain exists", "in use" or "In use". Customers

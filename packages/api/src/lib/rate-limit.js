@@ -45,6 +45,10 @@ const SCRAPE_SENSITIVE_LIMITS = {
         authenticated: 60, apiKey: 120, anonymous: 30, windowSec: 60,
         hourly: { authenticated: 600, apiKey: 2400, anonymous: 300 },
     },
+    "kenic.domainCheck.warm": {
+        authenticated: 10, apiKey: 20, anonymous: 10, windowSec: 60,
+        hourly: { authenticated: 60, apiKey: 240, anonymous: 60 },
+    },
     "domainTransfer.checkTransfer": {
         authenticated: 20, apiKey: 40, anonymous: 10, windowSec: 60,
         hourly: { authenticated: 150, apiKey: 600, anonymous: 60 },

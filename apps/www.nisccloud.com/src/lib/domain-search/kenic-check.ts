@@ -103,6 +103,19 @@ export async function checkKenicDomains(
   return { normalized: items.filter((i): i is KenicCheckItem => i !== undefined) };
 }
 
+const WARM_UP_INTERVAL_MS = 3 * 60_000;
+let lastWarmUp = 0;
+
+/**
+ * Asks the server to log in to both registries while the visitor is still typing, so the first
+ * search skips the slow login. Fire-and-forget, at most once every few minutes per tab.
+ */
+export function warmUpDomainSearch(): void {
+  if (Date.now() - lastWarmUp < WARM_UP_INTERVAL_MS) return;
+  lastWarmUp = Date.now();
+  void trpcMutation("kenic.domainCheck.warm", undefined, 30_000).catch(() => {});
+}
+
 /** Clears cached answers for these domains so a retry asks the registry again. */
 export function forgetKenicDomains(domains: string[]): void {
   for (const d of domains) cache.delete(d.trim().toLowerCase());

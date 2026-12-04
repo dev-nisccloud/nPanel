@@ -130,7 +130,7 @@ export function DomainSearchResults({
     <div className="space-y-6">
       {rawSearchQuery.trim().length > 0 && (
         <section className="mb-6">
-          <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {rawSearchQuery.trim().includes(".") && (
               <ExactMatchSection
                 rawSearchQuery={rawSearchQuery.trim()}

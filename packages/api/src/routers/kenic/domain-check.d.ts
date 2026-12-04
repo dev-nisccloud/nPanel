@@ -24,6 +24,28 @@ export declare const kenicDomainCheckRouter: import("@trpc/server").TRPCBuiltRou
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
+     * Gets both registries ready before the visitor presses Search. Takes no input, returns only
+     * whether each one is ready, and is throttled per process inside the warm-up helpers.
+     */
+    warm: import("@trpc/server").TRPCMutationProcedure<{
+        input: void;
+        output: {
+            kenic: boolean;
+            openProvider: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
      * Check availability of one or more .ke domains.
      * Optionally request pricing via EPP fee extension (RFC 8748); server may return fee:chkData in response.extension.
      * Input: { domains, withFee?, currency?, periodYears? }.

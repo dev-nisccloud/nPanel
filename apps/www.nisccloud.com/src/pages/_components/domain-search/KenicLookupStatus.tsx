@@ -25,8 +25,8 @@ export function KenicSlowNotice({ domain }: { domain: string }) {
 /** Shown when the registry could not confirm availability. Never implies the domain is free. */
 export function KenicRetryCard({ domain, onRetry }: { domain: string; onRetry: () => void }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-4 md:p-5 min-h-[200px] flex flex-col" role="alert">
-      <div className="font-bold text-base text-primary mb-1 truncate" title={domain}>
+    <div className="bg-card border border-border rounded-lg p-3 md:p-4 flex flex-col" role="alert">
+      <div className="font-bold text-sm md:text-base text-primary mb-1 truncate" title={domain}>
         {domain}
       </div>
       <p className="text-sm text-muted-foreground mb-4">

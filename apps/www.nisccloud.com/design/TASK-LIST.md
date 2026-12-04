@@ -162,7 +162,7 @@ From the 10 November review and `security-audit-report.md`. Statuses below were 
 
 | ID | Task | Pri | Who | Status |
 | --- | --- | --- | --- | --- |
-| DOM-01 | Keep the KeNIC EPP session alive and allow parallel checks (cold `.co.ke` search can take ~1 minute) | P1 | Backend | Partial — 4 Dec 2026. A warm KeNIC session and a serial queue already exist. OpenProvider search now marks names with live DNS as taken in under half a second, skips WHOIS by default, and the website no longer re-applies the margin on public prices. Empty DNS still waits on the registrar. KeNIC is still one check at a time and a cold login can still be slow. Taken names now read "Already registered" instead of registry text such as "(00) The domain exists" or "in use" (4 Dec 2026 live test: KeNIC first call 5.8 s then 0.85 s, OpenProvider 1.2–3.9 s). Committed locally, not pushed |
+| DOM-01 | Keep the KeNIC EPP session alive and allow parallel checks (cold `.co.ke` search can take ~1 minute) | P1 | Backend | Partial — 4 Dec 2026. A warm KeNIC session and a serial queue already exist. OpenProvider search now marks names with live DNS as taken in under half a second, skips WHOIS by default, and the website no longer re-applies the margin on public prices. Empty DNS still waits on the registrar. KeNIC is still one check at a time and a cold login can still be slow. Taken names now read "Already registered" instead of registry text such as "(00) The domain exists" or "in use" (4 Dec 2026 live test: KeNIC first call 5.8 s then 0.85 s, OpenProvider 1.2–3.9 s). Also 4 Dec: the KeNIC session now stays open up to 30 idle minutes with a <hello/> every 4 minutes; typing in the search box warms up KeNIC and OpenProvider (throttled to once per 3 minutes, own rate limit); OpenProvider keeps its sign-in token in server memory, so it no longer signs in on every search when Redis is missing. A scripted-registry test covers warm-up and session reuse. Locally OpenProvider went from 2.8 s to 0.8 s. KeNIC could not be reached from this machine, and the 4-minute keep-alive timer has no test. Committed locally, not pushed |
 | DOM-02 | Cache registry fees for hours instead of per quote | P1 | Backend | Not started |
 | DOM-03 | Provider-side transfer status and EPP validation feeding the nPanel transfer list | P2 | Backend | Not started — UI polls every 30 s already |
 
@@ -281,7 +281,7 @@ Nothing below is deployed. "Done" means the code is committed and passed type ch
 | Guided domain transfer | Eligibility, EPP help, DNS preparation, retries, nPanel polling | Provider-side status and EPP validation (DOM-03) |
 | Terms acceptance | Required checkbox at checkout | Not stored or enforced by the server (PAY-06) |
 | Anti-spam | Browser honeypot and timing check | Server-side limits and bot protection (SEC-B8) |
-| KeNIC lookups | Shared queued client, 60 s timeout, wait notice, retry | Backend keep-alive and fee caching (DOM-01, DOM-02) |
+| KeNIC lookups | Shared queued client, 60 s timeout, wait notice, retry, 30-minute keep-alive and warm-up while typing | Parallel KeNIC checks (DOM-01); quote fee caching (DOM-02) |
 | Claims | Many qualified | Evidence from owner (section 2.2), remaining fixes (section 3.6) |
 | Real nPanel screenshots | Component support | Screenshots and approval (FEA-03) |
 | SEO / paid-media depth | Some methods on paid ads | Full content (FEA-02) |

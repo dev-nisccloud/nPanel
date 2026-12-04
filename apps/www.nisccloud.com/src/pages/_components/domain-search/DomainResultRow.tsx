@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { formatPrice } from "@/lib/domain-search/format-price.ts";
@@ -118,5 +119,18 @@ export function DomainResultList({
         </React.Fragment>
       ))}
     </div>
+  );
+}
+
+/** Taken names collapse into one line under the list so available names stay on top. */
+export function TakenDomainsLine({ domains }: { domains: string[] }) {
+  if (domains.length === 0) return null;
+  return (
+    <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
+      <span className="font-medium text-foreground">Already registered:</span> {domains.join(", ")}.{" "}
+      <Link to="/domain-transfer" className="font-medium text-primary underline-offset-4 hover:underline">
+        Own one? Transfer it
+      </Link>
+    </p>
   );
 }

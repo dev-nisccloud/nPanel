@@ -14,7 +14,8 @@ import { kenicItemToDomainSearchResult } from "@/lib/domain-search/to-domain-sea
 import { getCustomerRetailDisplayPrice } from "@/lib/domain-search/customer-display-price.ts";
 import { usePricing } from "@/lib/domain-search/pricing-context.tsx";
 import type { DomainSearchResult } from "@/lib/domain-search/types.ts";
-import { DomainResultList, DomainResultRow } from "./DomainResultRow.tsx";
+import { isConfirmedTaken } from "@/lib/domain-search/taken-reason.ts";
+import { DomainResultList, DomainResultRow, TakenDomainsLine } from "./DomainResultRow.tsx";
 import { useCurrency } from "@/components/providers/currency.tsx";
 import { convertKesForDisplay } from "@/lib/currency.ts";
 
@@ -338,8 +339,11 @@ export function RecommendedDomainsList({
               ))}
             </div>
           ) : (
+            <>
             <DomainResultList>
-              {visibleResults.map((result, index) => {
+              {visibleResults
+                .filter((r) => !isConfirmedTaken(r.status === "free", r.reason))
+                .map((result, index) => {
                 const { displayPrice, displayCurrency } = getCustomerRetailDisplayPrice(result);
                 const sourceCurrency = result.price?.reseller?.currency ?? "USD";
                 const convertedDisplayPrice =
@@ -365,6 +369,12 @@ export function RecommendedDomainsList({
                 );
               })}
             </DomainResultList>
+            <TakenDomainsLine
+              domains={visibleResults
+                .filter((r) => isConfirmedTaken(r.status === "free", r.reason))
+                .map((r) => r.domain)}
+            />
+            </>
           )}
         </>
       )}

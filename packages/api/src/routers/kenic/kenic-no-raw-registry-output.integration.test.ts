@@ -58,6 +58,7 @@ class ScriptedSocket extends EventEmitter {
 let frames: string[] = [];
 let connectError: Error | null = null;
 let lastSocket: ScriptedSocket | null = null;
+let connectionCount = 0;
 
 if (enabled) {
 	const real = await import("../../lib/epp/epp-client");
@@ -65,6 +66,7 @@ if (enabled) {
 		...real,
 		createConnection: async () => {
 			if (connectError) throw connectError;
+			connectionCount += 1;
 			lastSocket = new ScriptedSocket();
 			return lastSocket;
 		},
@@ -228,6 +230,33 @@ describe.skipIf(!enabled)("the .ke registry reply stays on the server", () => {
 		});
 		expect(Object.keys(result)).toEqual(["normalized"]);
 		expectNoRegistryLeak(result);
+	});
+
+	test("warming up logs in once and the next search reuses that session", async () => {
+		frames = [GREETING, LOGIN_OK];
+		const warm = await checkCaller(contextFor(null)).warm();
+		expect(warm.kenic).toBe(true);
+		expect(Object.keys(warm).sort()).toEqual(["kenic", "openProvider"]);
+		expectNoRegistryLeak(warm);
+
+		const before = connectionCount;
+		const warmDomain = `it-warm-${crypto.randomUUID().slice(0, 8)}.co.ke`;
+		frames = [
+			replyXml(
+				"1000",
+				"Command completed successfully",
+				`<domain:chkData xmlns:domain="urn:ietf:params:xml:ns:domain-1.0"><domain:cd><domain:name avail="1">${warmDomain}</domain:name></domain:cd></domain:chkData>`,
+			),
+		];
+		const result = await checkCaller(contextFor(null)).check({
+			domains: [warmDomain],
+			withFee: true,
+			currency: "KES",
+			periodYears: 1,
+			includeRestoreFee: false,
+		});
+		expect(connectionCount).toBe(before);
+		expect(result.normalized?.map((row) => [row.domain, row.available])).toEqual([[warmDomain, true]]);
 	});
 
 	test("when the registry refuses our login the visitor sees no registry message", async () => {

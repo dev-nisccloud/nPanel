@@ -173,9 +173,9 @@ export function ExactMatchSection({
 
   if (anyLoading && !kenicCard && !openProviderResult) {
     return (
-      <div className="bg-card border border-border rounded-lg p-4 md:p-5 min-h-[200px]" aria-busy="true">
+      <div className="col-span-2 lg:col-span-1 bg-card border border-border rounded-lg p-3 md:p-4" aria-busy="true">
         <div className="flex justify-between items-center mb-2">
-          <Skeleton className="h-14 w-14 rounded-lg" />
+          <Skeleton className="h-8 w-8 rounded-lg" />
           <Skeleton className="h-5 w-16" />
         </div>
         <Skeleton className="h-4 w-full mb-2" />
@@ -213,9 +213,9 @@ export function ExactMatchSection({
         : null;
 
     return (
-      <div className="bg-card border border-border rounded-lg p-4 md:p-5 hover:shadow-md transition-shadow flex flex-col relative min-h-[200px]">
+      <div className="col-span-2 lg:col-span-1 bg-card border border-border rounded-lg p-3 md:p-4 hover:shadow-md transition-shadow flex flex-col relative">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <TldLogo tld={kenicCard.tld} variant="kenyan" />
+          <TldLogo tld={kenicCard.tld} variant="kenyan" size={32} />
           <Badge
             className={
               kenicCard.available
@@ -226,12 +226,12 @@ export function ExactMatchSection({
             {kenicCard.available ? "Available" : "Taken"}
           </Badge>
         </div>
-        <div className="font-bold text-base text-primary mb-1 truncate" title={kenicCard.domain}>
+        <div className="font-bold text-sm md:text-base text-primary mb-1 truncate" title={kenicCard.domain}>
           {kenicCard.domain}
         </div>
         {priceReady && (
           <div className="space-y-0.5 mb-2">
-            <div className="text-base font-bold text-foreground">
+            <div className="text-sm md:text-base font-bold text-foreground">
               {formatCurrency(displayPrice!, selectedCurrency)}
             </div>
           </div>
@@ -241,8 +241,8 @@ export function ExactMatchSection({
         )}
         {kenicCard.available ? (
           <div>
-            <div className="border-t border-border my-2" />
-            <ul className="space-y-1.5 mb-3 text-xs text-muted-foreground">
+            
+            <ul className="hidden lg:block mb-2 text-xs text-muted-foreground">
               <li className="flex gap-1.5 items-start">
                 <Check className="h-3.5 w-3.5 shrink-0 mt-0.5 text-green-600 dark:text-green-400" aria-hidden />
                 <span className="line-clamp-2">{EXACT_MATCH_WHY_CHOOSE}</span>
@@ -289,9 +289,9 @@ export function ExactMatchSection({
     const tld = r.domain.includes(".") ? (r.domain.split(".").slice(-1)[0] ?? "") : "";
 
     return (
-      <div className="bg-card border border-border rounded-lg p-4 md:p-5 hover:shadow-md transition-shadow flex flex-col relative min-h-[200px]">
+      <div className="col-span-2 lg:col-span-1 bg-card border border-border rounded-lg p-3 md:p-4 hover:shadow-md transition-shadow flex flex-col relative">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <TldLogo tld={tld} variant="openprovider" />
+          <TldLogo tld={tld} variant="openprovider" size={32} />
           <Badge
             className={
               isAvailable
@@ -302,12 +302,12 @@ export function ExactMatchSection({
             {isAvailable ? "Available" : "Taken"}
           </Badge>
         </div>
-        <div className="font-bold text-base text-primary mb-1 truncate" title={r.domain}>
+        <div className="font-bold text-sm md:text-base text-primary mb-1 truncate" title={r.domain}>
           {r.domain}
         </div>
         {isAvailable && priceReady && (
           <div className="space-y-0.5 mb-2">
-            <div className="text-base font-bold text-foreground">
+            <div className="text-sm md:text-base font-bold text-foreground">
               {formatCurrency(selectedDisplayPrice!, selectedCurrency)}
             </div>
           </div>
@@ -317,8 +317,8 @@ export function ExactMatchSection({
         )}
         {isAvailable ? (
           <div>
-            <div className="border-t border-border my-2" />
-            <ul className="space-y-1.5 mb-3 text-xs text-muted-foreground">
+            
+            <ul className="hidden lg:block mb-2 text-xs text-muted-foreground">
               <li className="flex gap-1.5 items-start">
                 <Check className="h-3.5 w-3.5 shrink-0 mt-0.5 text-green-600 dark:text-green-400" aria-hidden />
                 <span className="line-clamp-2">{EXACT_MATCH_WHY_CHOOSE}</span>
