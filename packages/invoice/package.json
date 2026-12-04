@@ -28,7 +28,7 @@
     "@npanel/ui": "workspace:*",
     "@react-pdf/renderer": "^4.3.0",
     "react": "catalog:",
-    "react-dom": "^19.2.3",
+    "react-dom": "19.2.7",
     "@react-pdf/types": "^2.9.1",
     "@tiptap/core": "^3.6.6",
     "@tiptap/extension-link": "^2.26.3",
