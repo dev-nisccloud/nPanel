@@ -340,9 +340,9 @@ export function TopLevelSuggestedCards({
 
 function SuggestedCardSkeleton() {
   return (
-    <div className="bg-card border border-border rounded-lg p-3 md:p-4">
+    <div className="bg-card border border-border rounded-lg p-4 md:p-5 min-h-[200px]">
       <div className="flex justify-between items-center mb-2">
-        <Skeleton className="h-8 w-8 rounded-lg" />
+        <Skeleton className="h-14 w-14 rounded-lg" />
         <Skeleton className="h-5 w-16" />
       </div>
       <Skeleton className="h-4 w-full mb-2" />
@@ -388,9 +388,9 @@ function SingleTldCard({
       : null;
 
   return (
-    <div className="bg-card border border-border rounded-lg p-3 md:p-4 hover:shadow-md transition-shadow flex flex-col relative">
+    <div className="bg-card border border-border rounded-lg p-4 md:p-5 hover:shadow-md transition-shadow flex flex-col relative min-h-[200px]">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <TldLogo tld={tld} variant={variant} size={32} />
+        <TldLogo tld={tld} variant={variant} />
         <Badge
           className={
             available
@@ -401,12 +401,12 @@ function SingleTldCard({
           {available ? "Available" : "Taken"}
         </Badge>
       </div>
-      <div className="font-bold text-sm md:text-base text-primary mb-1 truncate" title={domain}>
+      <div className="font-bold text-base text-primary mb-1 truncate" title={domain}>
         {domain}
       </div>
       {priceReady && (
         <div className="space-y-0.5 mb-2">
-          <div className="text-sm md:text-base font-bold text-foreground">
+          <div className="text-base font-bold text-foreground">
             {formatCurrency(selectedDisplayPrice!, selectedCurrency)}
           </div>
         </div>
@@ -416,8 +416,8 @@ function SingleTldCard({
       )}
       {available && TLD_WHY_CHOOSE[tld] ? (
         <div>
-          
-          <ul className="hidden lg:block mb-2 text-xs text-muted-foreground">
+          <div className="border-t border-border my-2" />
+          <ul className="space-y-1.5 mb-3 text-xs text-muted-foreground">
             <li className="flex gap-1.5 items-start">
               <Check className="h-3.5 w-3.5 shrink-0 mt-0.5 text-green-600 dark:text-green-400" aria-hidden />
               <span className="line-clamp-2">{TLD_WHY_CHOOSE[tld]}</span>
@@ -527,17 +527,17 @@ function BundleCard({
   }, [bundleInfo.items]);
 
   return (
-    <div className="bg-card border border-border rounded-lg p-3 md:p-4 hover:shadow-md transition-shadow flex flex-col relative">
+    <div className="bg-card border border-border rounded-lg p-4 md:p-5 hover:shadow-md transition-shadow flex flex-col relative min-h-[200px]">
       <Badge className="absolute top-2 right-2 text-[10px] bg-primary text-primary-foreground">
         Bundle & save
       </Badge>
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center justify-center rounded-lg bg-muted p-1.5 size-8">
+        <div className="flex items-center justify-center rounded-lg bg-muted p-2 size-10">
           <img loading="lazy" decoding="async" src="/nisciconoriginal.png" alt="Bundle" width={24} height={24} className="object-contain" />
         </div>
       </div>
       <div
-        className="font-bold text-sm md:text-base mb-1 line-clamp-2 break-words"
+        className="font-bold text-base mb-1 min-h-[2.5rem] line-clamp-2 break-words"
         title={
           bundleLabelParts.length
             ? `${searchName}.${bundleLabelParts[0]}${bundleLabelParts.slice(1).map((t) => ` + .${t}`).join("")}`
@@ -557,7 +557,7 @@ function BundleCard({
           </>
         ) : null}
       </div>
-      <div className="text-sm md:text-base font-bold text-foreground mb-2 line-clamp-2 break-words">
+      <div className="text-base font-bold text-foreground mb-2 line-clamp-2 break-words">
         {bundleReady && bundleTotalKes != null && kesToCurrencyRate !== null
           ? formatCurrency(
               convertKesForDisplay(bundleTotalKes, currency, kesToCurrencyRate),
@@ -567,8 +567,8 @@ function BundleCard({
       </div>
       {TLD_WHY_CHOOSE.bundle ? (
         <div>
-          
-          <ul className="hidden lg:block mb-2 text-xs text-muted-foreground">
+          <div className="border-t border-border my-2" />
+          <ul className="space-y-1.5 mb-3 text-xs text-muted-foreground">
             <li className="flex gap-1.5 items-start">
               <Check className="h-3.5 w-3.5 shrink-0 mt-0.5 text-green-600 dark:text-green-400" aria-hidden />
               <span className="line-clamp-2">{TLD_WHY_CHOOSE.bundle}</span>

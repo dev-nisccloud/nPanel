@@ -50,28 +50,22 @@ export function DomainResultRow({
           <span className="font-bold text-sm text-foreground truncate" title={domain}>
             {domain}
           </span>
-          <Badge
-            className={
-              isAvailable
-                ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs shrink-0"
-                : unchecked
-                  ? "bg-muted text-muted-foreground text-xs shrink-0"
+          {!unchecked && (
+            <Badge
+              className={
+                isAvailable
+                  ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs shrink-0"
                   : "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs shrink-0"
-            }
-          >
-            {isAvailable ? "Available" : unchecked ? "Couldn't check" : "Taken"}
-          </Badge>
+              }
+            >
+              {isAvailable ? "Available" : "Taken"}
+            </Badge>
+          )}
         </div>
-        {unchecked ? (
-          <div className="text-[11px] text-muted-foreground">
-            The .ke registry didn&apos;t answer. Search again in a moment.
+        {!unchecked && !isAvailable && friendlyTakenReason(reason) && (
+          <div className="text-[11px] text-muted-foreground line-clamp-2">
+            {friendlyTakenReason(reason)}
           </div>
-        ) : (
-          !isAvailable && friendlyTakenReason(reason) && (
-            <div className="text-[11px] text-muted-foreground line-clamp-2">
-              {friendlyTakenReason(reason)}
-            </div>
-          )
         )}
       </div>
       <div className="flex items-center gap-3 shrink-0">
@@ -88,15 +82,24 @@ export function DomainResultRow({
             </p>
           </div>
         )}
-        <AddDomainToCartButtons
-          domain={domain}
-          displayResult={displayResult}
-          isAvailable={isAvailable}
-          priceReady={priceReady}
-          isDomainInCart={isDomainInCart}
-          onAddToCart={onAddToCart}
-          onRemoveFromCart={onRemoveFromCart}
-        />
+        {unchecked ? (
+          <div className="flex flex-col items-end gap-1">
+            <Button size="sm" variant="outline" disabled className="text-xs h-8 px-3">
+              Couldn&apos;t check
+            </Button>
+            <p className="text-[11px] text-muted-foreground">Retry again in a moment.</p>
+          </div>
+        ) : (
+          <AddDomainToCartButtons
+            domain={domain}
+            displayResult={displayResult}
+            isAvailable={isAvailable}
+            priceReady={priceReady}
+            isDomainInCart={isDomainInCart}
+            onAddToCart={onAddToCart}
+            onRemoveFromCart={onRemoveFromCart}
+          />
+        )}
       </div>
     </div>
   );
