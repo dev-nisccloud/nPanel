@@ -19,6 +19,7 @@ import type {
 } from '../../types/openprovider';
 import { domainProviderAudienceFromContext } from "../../lib/domain-provider-copy";
 import { loadMarginMapCached, retailAmount, withRetailPrices } from "../../lib/domain-retail-pricing";
+import { probeDnsTaken } from "../../lib/domain-dns-taken";
 import {
   assertCanManageRegistrarDomain,
   assertCanTransferRegistrarDomain,
@@ -60,7 +61,8 @@ const DomainCheckRequestSchema = z.object({
   name: z.string().min(1, 'Domain name is required').optional(),
   extensions: z.array(z.string().min(1, 'Extension cannot be empty')).optional(),
   with_price: z.boolean().optional().default(true),
-  with_whois: z.boolean().optional().default(true),
+  // WHOIS is slow and unused by the public search UI. Opt in only when a staff tool needs it.
+  with_whois: z.boolean().optional().default(false),
   additional_data: z.object({
     idn_script: z.string().optional(),
   }).optional(),
@@ -217,10 +219,62 @@ async function runDomainAvailabilityCheck(input: z.infer<typeof DomainCheckReque
           }
         }
 
+        let checkRequest: OpenProviderDomainCheckRequest;
+
+        if (input.name && !input.domains) {
+          // Extensions are required when checking by name (validated by schema)
+          const extensionsToUse = (input.extensions ?? []).map(ext => ext.startsWith('.') ? ext : `.${ext}`);
+          checkRequest = {
+            domains: extensionsToUse.map(extension => ({
+              name: input.name!,
+              extension: extension.startsWith('.') ? extension.substring(1) : extension,
+            })),
+            with_price: input.with_price,
+            with_whois: input.with_whois,
+            additional_data: input.additional_data,
+          };
+        } else {
+          checkRequest = {
+            domains: input.domains!.map(domain => ({
+              name: domain.name,
+              extension: domain.extension.startsWith('.') ? domain.extension.substring(1) : domain.extension,
+            })),
+            with_price: input.with_price,
+            with_whois: input.with_whois,
+            additional_data: input.additional_data,
+          };
+        }
+
+        // Instant Hostinger-style filter: live DNS => taken. Empty DNS still goes to OpenProvider.
+        const dnsProvenTaken: Array<{ domain: string; status: "active"; reason: string }> = [];
+        if (checkRequest.domains && checkRequest.domains.length > 0) {
+          const fqdns = checkRequest.domains.map(
+            (d) => `${d.name}.${d.extension}`.toLowerCase(),
+          );
+          const probes = await probeDnsTaken(fqdns);
+          const dnsTaken = new Map(probes);
+          for (const [domain, taken] of dnsTaken) {
+            if (taken) {
+              dnsProvenTaken.push({
+                domain,
+                status: "active",
+                reason: "Domain already has public DNS",
+              });
+            }
+          }
+          checkRequest = {
+            ...checkRequest,
+            domains: checkRequest.domains.filter(
+              (d) => !dnsTaken.get(`${d.name}.${d.extension}`.toLowerCase()),
+            ),
+          };
+        }
+
         const client = createOpenProviderClient();
+        const needsRegistrar = (checkRequest.domains?.length ?? 0) > 0;
 
         // Use token from Redis when available to skip auth round-trip (resilient + performant across cold starts)
-        if (!client.isAuthenticated()) {
+        if (needsRegistrar && !client.isAuthenticated()) {
           let hasToken = false;
           if (redis) {
             try {
@@ -256,33 +310,10 @@ async function runDomainAvailabilityCheck(input: z.infer<typeof DomainCheckReque
           }
         }
 
-        let checkRequest: OpenProviderDomainCheckRequest;
-
-        if (input.name && !input.domains) {
-          // Extensions are required when checking by name (validated by schema)
-          const extensionsToUse = (input.extensions ?? []).map(ext => ext.startsWith('.') ? ext : `.${ext}`);
-          checkRequest = {
-            domains: extensionsToUse.map(extension => ({
-              name: input.name!,
-              extension: extension.startsWith('.') ? extension.substring(1) : extension,
-            })),
-            with_price: input.with_price,
-            with_whois: input.with_whois,
-            additional_data: input.additional_data,
-          };
-        } else {
-          checkRequest = {
-            domains: input.domains!.map(domain => ({
-              name: domain.name,
-              extension: domain.extension.startsWith('.') ? domain.extension.substring(1) : domain.extension,
-            })),
-            with_price: input.with_price,
-            with_whois: input.with_whois,
-            additional_data: input.additional_data,
-          };
-        }
-
         const doCheck = async (): Promise<{ code: number; desc: string; data: { results: any[] } }> => {
+          if (!checkRequest.domains || checkRequest.domains.length === 0) {
+            return { code: 0, desc: "OK", data: { results: [] } };
+          }
           if (checkRequest.domains && checkRequest.domains.length > 15) {
             const batchSize = 15;
             const batches: OpenProviderDomainCheckRequest[] = [];
@@ -359,14 +390,20 @@ async function runDomainAvailabilityCheck(input: z.infer<typeof DomainCheckReque
           }
         }
 
+        const registrarResults = Array.isArray(checkResponse.data?.results)
+          ? checkResponse.data.results
+          : [];
+        const mergedResults = [...dnsProvenTaken, ...registrarResults];
         const response = {
           success: true,
-          data: checkResponse.data,
+          data: { ...checkResponse.data, results: mergedResults },
           meta: {
             checked_at: new Date().toISOString(),
-            total_domains_checked: checkRequest.domains?.length || 0,
+            total_domains_checked: dnsProvenTaken.length + (checkRequest.domains?.length ?? 0),
             request_type: input.name ? 'name_with_specific_extensions' : 'specific_domains',
             cached: false,
+            dnsTakenCount: dnsProvenTaken.length,
+            registrarCheckedCount: checkRequest.domains?.length ?? 0,
           },
         };
 

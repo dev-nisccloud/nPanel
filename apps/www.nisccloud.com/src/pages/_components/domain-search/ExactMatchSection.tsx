@@ -122,6 +122,7 @@ export function ExactMatchSection({
       data?: {
         results: Array<{ domain: string; status: string; reason?: string; price?: DomainSearchResult["price"] }>;
       };
+      meta?: { pricesIncludeMargin?: boolean };
     }>("registrar.domains.checkAvailability", {
       name: nameForOpenProvider(parsed.name),
       extensions: [parsed.tld],
@@ -141,6 +142,10 @@ export function ExactMatchSection({
           reason: raw.reason,
           price: raw.price,
         };
+        if (response.meta?.pricesIncludeMargin) {
+          if (isMountedRef.current) setOpenProviderResult(domainResult);
+          return;
+        }
         const batch = calculateRef.current;
         const [priced] = await batch([domainResult]);
         if (isMountedRef.current) setOpenProviderResult(priced ?? domainResult);

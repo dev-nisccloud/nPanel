@@ -111,6 +111,7 @@ async function fetchBatchResults(params: {
                 price?: DomainSearchResult["price"];
               }>;
             };
+            meta?: { pricesIncludeMargin?: boolean };
           }>("registrar.domains.checkAvailability", {
             name: nameForOpenProvider(name),
             extensions: open,
@@ -124,6 +125,7 @@ async function fetchBatchResults(params: {
             reason: r.reason,
             price: r.price,
           }));
+          if (res.meta?.pricesIncludeMargin) return raw;
           return calculatePricesBatch(raw).catch(() => raw);
         })(),
       ),
