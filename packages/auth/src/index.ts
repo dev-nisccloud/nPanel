@@ -209,6 +209,24 @@ async function writeAdminSessionCookie(
   );
 }
 
+/** localhost and 127.0.0.1 are the same machine. Browsers use either one. */
+function withLoopbackAliases(origins: string[]): string[] {
+  const out = [...origins];
+  for (const origin of origins) {
+    let url: URL;
+    try {
+      url = new URL(origin);
+    } catch {
+      continue;
+    }
+    const alias = url.hostname === "localhost" ? "127.0.0.1" : url.hostname === "127.0.0.1" ? "localhost" : null;
+    if (!alias) continue;
+    url.hostname = alias;
+    if (!out.includes(url.origin)) out.push(url.origin);
+  }
+  return out;
+}
+
 const resolvedTrustedOrigins = (() => {
   const addUrlToList = (list: string[], url: string | undefined) => {
     if (url) {
@@ -236,7 +254,7 @@ const resolvedTrustedOrigins = (() => {
     addUrlToList(list, process.env.CORS_ORIGIN);
     addLandingPageOrigins(list);
 
-    const normalized = list.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(list.map((url) => url.replace(/\/+$/, "")));
     console.log(
       "[Better Auth Config] BETTER_AUTH_ACCEPT_ANY_HTTPS=true, using trustedOrigins:",
       normalized,
@@ -254,7 +272,7 @@ const resolvedTrustedOrigins = (() => {
     addUrlToList(list, process.env.CORS_ORIGIN);
     addLandingPageOrigins(list);
 
-    const normalized = list.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(list.map((url) => url.replace(/\/+$/, "")));
     console.log(
       "[Better Auth Config] Using BETTER_AUTH_URLS with additional URLs, trustedOrigins:",
       normalized,
@@ -269,7 +287,7 @@ const resolvedTrustedOrigins = (() => {
     addUrlToList(urls, process.env.CORS_ORIGIN);
     addLandingPageOrigins(urls);
 
-    const normalized = urls.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(urls.map((url) => url.replace(/\/+$/, "")));
     console.log(
       "[Better Auth Config] Using BETTER_AUTH_URL with additional URLs, trustedOrigins:",
       normalized,
@@ -280,7 +298,7 @@ const resolvedTrustedOrigins = (() => {
   if (process.env.APP_URL) {
     const urls = [process.env.APP_URL.replace(/\/+$/, "")];
     addLandingPageOrigins(urls);
-    const normalized = urls.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(urls.map((url) => url.replace(/\/+$/, "")));
     console.log("[Better Auth Config] Using APP_URL + landing origins as trustedOrigins:", normalized);
     return normalized;
   }
