@@ -2,7 +2,9 @@
 
 Branch `npanel-ai-updates`. This records the recurring workflows, SEO fix proposals, business-aware recommendations and the customer Automation tab built on 4 Dec, plus release readiness. Read with `implementation-matrix-2026-11-29.md`.
 
-The work is committed locally in the six groups listed in section 9. Nothing is pushed, deployed or migrated outside the local test database.
+The work is committed locally in the six groups listed in section 9. Nothing is pushed or deployed.
+
+**Migration 0089 applied to the shared dev database** (`aws-1-eu-central-2.pooler.supabase.com`, 5 Dec 2026, after approval). The migrator recorded 0089 as the only new migration: `__drizzle_migrations` went from 90 to 91 rows. `workflow_schedule`, `workflow_run`, `automation_event` and `seo_fix` now exist there. This was the only pending migration. The database's identity as staging or production was not confirmed; treat it as the shared dev/staging database, not a release. The release steps in section 6 still apply to the real staging and production databases.
 
 ## 1. Commit and branch status
 
@@ -137,7 +139,7 @@ The integration suite covers:
 
 ## 6. Staging release procedure
 
-**Migrations.** 0084–0088 are already on the `staging` and `production` branches, and a push to those branches runs migrations in CI. Whether the databases have run them is not confirmed from here. Only 0089 (`0089_recurring_workflows`) is new. It is additive:
+**Migrations.** 0084–0088 are already on the `staging` and `production` branches, and a push to those branches runs migrations in CI. Only 0089 (`0089_recurring_workflows`) is new. It is additive:
 
 - four new tables;
 - new nullable or defaulted columns on `seo_suite_recommendation` and `ai_action`;
