@@ -30,7 +30,7 @@ import { useEmailsBySiteId } from "./use-emails-by-site-id";
 import { AddMailAddressSheet } from "./add-mail-address-sheet";
 import { ViewMailAddressSheet } from "./view-mail-address-sheet";
 import { MailClientSetupSheet } from "./mail-client-setup-sheet";
-import { AssignMailboxSheet } from "./assign-mailbox-sheet";
+import { AssignMailboxDialog } from "./assign-mailbox-dialog";
 import { buildWebmailUrl } from "./mail-client-settings";
 import { captureEvent } from "@/lib/posthog";
 import { useCanTeamPermission, useOptionalTeamPermissions } from "@/contexts/team-permissions-context";
@@ -397,7 +397,7 @@ export function MailTable({
                       }}
                     >
                       <UserPlus className="mr-1 h-3.5 w-3.5" />
-                      Assign
+                      Assign email
                     </Button>
                   ) : null}
                   <Button
@@ -435,7 +435,7 @@ export function MailTable({
         maxMailboxQuotaBytes={maxMailboxQuotaBytes}
       />
 
-      <AssignMailboxSheet
+      <AssignMailboxDialog
         open={assignMailName != null}
         onOpenChange={(open) => {
           if (!open) setAssignMailName(null);

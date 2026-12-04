@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { mailboxAssignment } from "@npanel/db/schema/mailbox-assignment";
-import { team as teamTable } from "@npanel/db/schema/teams";
+import { team as teamTable, teamMember } from "@npanel/db/schema/teams";
 import { teamIdsLinkedToPleskSite } from "../plesk/hosting-access";
 import { assertAnyTeamPermission, isAgencyUserRole } from "../team-permissions/assert";
 import { normalizeMailboxEmail } from "./rules";
@@ -73,6 +73,61 @@ async function canManageTeamMail(
 		if (error instanceof TRPCError && error.code === "FORBIDDEN") return false;
 		throw error;
 	}
+}
+
+export async function accountIsOnTeam(userId: string, teamId: string): Promise<boolean> {
+	const [member] = await db
+		.select({ id: teamMember.id })
+		.from(teamMember)
+		.where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
+		.limit(1);
+	if (member) return true;
+	const [owner] = await db
+		.select({ id: teamTable.id })
+		.from(teamTable)
+		.where(and(eq(teamTable.id, teamId), eq(teamTable.createdById, userId)))
+		.limit(1);
+	return Boolean(owner);
+}
+
+export async function assertAssigneeOnTeam(params: {
+	assigneeId: string;
+	teamId: string;
+	role: string | null | undefined;
+}): Promise<void> {
+	if (isAgencyUserRole(params.role)) return;
+	if (await accountIsOnTeam(params.assigneeId, params.teamId)) return;
+	throw new TRPCError({
+		code: "FORBIDDEN",
+		message: "You can only assign a mailbox to someone on this team.",
+	});
+}
+
+export async function listTeamAccounts(teamId: string) {
+	const members = await db
+		.select({ id: userTable.id, name: userTable.name, email: userTable.email })
+		.from(teamMember)
+		.innerJoin(userTable, eq(userTable.id, teamMember.userId))
+		.where(eq(teamMember.teamId, teamId));
+	const [owner] = await db
+		.select({ id: userTable.id, name: userTable.name, email: userTable.email })
+		.from(teamTable)
+		.innerJoin(userTable, eq(userTable.id, teamTable.createdById))
+		.where(eq(teamTable.id, teamId))
+		.limit(1);
+	const byId = new Map<string, { id: string; name: string; email: string }>();
+	for (const row of members) byId.set(row.id, row);
+	if (owner) byId.set(owner.id, owner);
+	return [...byId.values()].sort(
+		(a, b) => a.name.localeCompare(b.name) || a.email.localeCompare(b.email),
+	);
+}
+
+export async function listAllAccounts() {
+	return db
+		.select({ id: userTable.id, name: userTable.name, email: userTable.email })
+		.from(userTable)
+		.orderBy(asc(userTable.name), asc(userTable.email));
 }
 
 export async function findAccountByEmail(email: string) {

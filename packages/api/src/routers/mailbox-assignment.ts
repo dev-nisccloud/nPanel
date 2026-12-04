@@ -6,7 +6,14 @@ import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { mailboxAssignment } from "@npanel/db/schema/mailbox-assignment";
 import { protectedProcedure, router } from "../trpc";
-import { findAccountByEmail, resolveManagedMailTeam } from "../lib/mailbox-assignment/access";
+import {
+	assertAssigneeOnTeam,
+	findAccountByEmail,
+	listAllAccounts,
+	listTeamAccounts,
+	resolveManagedMailTeam,
+} from "../lib/mailbox-assignment/access";
+import { isAgencyUserRole } from "../lib/team-permissions/assert";
 import { fetchPleskMailbox } from "../lib/mailbox-assignment/plesk-mailbox";
 import {
 	MAILBOX_CAPABILITY_CATALOG,
@@ -55,6 +62,37 @@ function presentAssignment(row: typeof mailboxAssignment.$inferSelect, account: 
 
 export const mailboxAssignmentRouter = router({
 	catalog: protectedProcedure.query(() => MAILBOX_CAPABILITY_CATALOG),
+
+	/**
+	 * People who can be given this mailbox.
+	 * A team id limits the list to that team. Without one, only agency staff receive every account.
+	 */
+	listAssigneeOptions: protectedProcedure
+		.input(
+			z.object({
+				siteId: z.number().int().positive(),
+				teamId: z.string().min(1).optional(),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			const actor = requireUser(ctx);
+			if (input.teamId) {
+				await resolveManagedMailTeam({
+					siteId: input.siteId,
+					teamId: input.teamId,
+					userId: actor.userId,
+					role: actor.role,
+				});
+				return { scope: "team" as const, users: await listTeamAccounts(input.teamId) };
+			}
+			if (!isAgencyUserRole(actor.role)) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "You do not have access to this resource",
+				});
+			}
+			return { scope: "all" as const, users: await listAllAccounts() };
+		}),
 
 	listForSite: protectedProcedure
 		.input(
@@ -135,6 +173,11 @@ export const mailboxAssignmentRouter = router({
 					message: "No account uses that email. The person needs an nPanel account before a mailbox can be assigned.",
 				});
 			}
+			await assertAssigneeOnTeam({
+				assigneeId: account.id,
+				teamId,
+				role: actor.role,
+			});
 
 			const grants = input.capabilities as MailboxCapabilityGrants;
 			const flags = flagsFromGrants(grants);
