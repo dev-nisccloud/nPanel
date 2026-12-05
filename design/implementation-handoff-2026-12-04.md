@@ -2,7 +2,15 @@
 
 Branch `npanel-ai-updates`. This records the recurring workflows, SEO fix proposals, business-aware recommendations and the customer Automation tab built on 4 Dec, plus release readiness. Read with `implementation-matrix-2026-11-29.md`.
 
-The work is committed locally in the six groups listed in section 9. Nothing is pushed or deployed.
+The 4 Dec work is committed locally. On 6 Dec the P0 security remediation was committed as `e8cfadf5` and the remaining working-tree changes as `d57b7ae8`. The branch is 33 commits ahead of `origin/npanel-ai-updates`. Nothing is pushed or deployed. What the security patch changes, and why, is in `security-p0-remediation-2026-12-05.md`.
+
+### Sign-in lifetime (6 Dec)
+
+A signed-in session ends after 30 minutes without a request (`STANDARD_SESSION_MAX_AGE_SEC` in `packages/auth/src/session-policy.ts`). Each request extends it by another 30 minutes, and the database write is throttled to once a minute, so someone who keeps using nPanel stays signed in. There is no separate "log out after this many hours" limit. A move to a different network asks for the password again, or ends the session when the account is Google-only and has no two-factor.
+
+The browser cookie was not moving with that extension, so it still expired 30 minutes after login. A slow check right after sign-in was also treated as logged out, which bounced the user to the login page and straight back in. Both are fixed: get-session rewrites the cookie to the current server expiry, a missing User-Agent no longer deletes the session, and a slow or just-completed sign-in is not treated as logged out.
+
+Hostinger does not publish an hPanel session length, and its current web plans are Single, Premium and Unlimited rather than a plan named Standard. There is no Hostinger timeout to copy. The 30-minute idle timeout stays as it is until a different number of minutes is chosen.
 
 **Migration 0089 applied to the shared dev database** (`aws-1-eu-central-2.pooler.supabase.com`, 5 Dec 2026, after approval). The migrator recorded 0089 as the only new migration: `__drizzle_migrations` went from 90 to 91 rows. `workflow_schedule`, `workflow_run`, `automation_event` and `seo_fix` now exist there. This was the only pending migration. The database's identity as staging or production was not confirmed; treat it as the shared dev/staging database, not a release. The release steps in section 6 still apply to the real staging and production databases.
 
@@ -224,7 +232,8 @@ The action is registered only once the plugin, executor and verification exist. 
 ## 10. Remaining blockers and open items
 
 - Cloud Run key check (section 2) needs someone with GCP access.
-- Approval needed to commit, push, open the PR to `staging`, run 0089 on staging, enable the dispatch flag, and run the catalogue seed and backfill.
+- The P0 patch is committed and verified locally (type check and production build, 6 Dec) and is not deployed. Production and staging still have the backup, database-move, diagnostic, TLS and SSH host-key holes until this branch is merged to `staging` and then `production`. Before that deploy, set the infrastructure allowlists, remove `PLESK_XML_PASSWORD`, and leave backups disabled. See `security-p0-remediation-2026-12-05.md`.
+- Approval is still needed to push, open the PR to `staging`, and enable the dispatch flag. Migrations 0089 and 0090 are applied on the shared database; the staging deploy runs them on the staging database. Catalogue seed and backfill are still outstanding.
 - Search Console evidence shows "not connected" until a project links GSC. Rank and AI visibility evidence depend on those runs having data.
 - A missing main heading (`page_h1`) is proposed from the page title already stored by the audit. A redirect proposes the same-site address the server already sent; a redirect chain, a different site, or a missing target waits for a person. A page nothing links to asks which page on the site should link to it. An HTTP page proposes the same address with HTTPS. A canonical that points at a redirect, a broken page, back and forth, or another page that itself points elsewhere asks for the right address and does not guess it. A title or description stored on more than one page is named, including the other addresses, and a replacement is not written. More than one title tag on a single page asks for the one title to keep. A page that returns an error, uses a hard-to-read address, a meta refresh, a broken link, a link to a redirect, or an HTTP link asks for the address and does not guess it. Repeated content, a repeated meta tag, placeholder text, and a title or description that does not match the page ask for wording. Schema markup and page-speed checks are not proposed. The WordPress connector is still a plan only.
 - The WordPress connector is a plan only.

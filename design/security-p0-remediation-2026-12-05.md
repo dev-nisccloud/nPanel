@@ -1,6 +1,21 @@
 # P0 security remediation, 5 Dec 2026
 
-Status: patch written and tested locally on branch `npanel-ai-updates`. Not committed, not pushed, not deployed.
+Status on 6 Dec: committed locally on `npanel-ai-updates` as `e8cfadf5`, with the rest of the branch in `d57b7ae8`. Type check (`bun run check-types`, 11 packages) and the production build (`bun run build`, 9 tasks, including the website prerender of 57 routes) both passed on this commit. Not pushed and not deployed. The release path chosen is to ship this whole branch through staging, not a production-only hotfix.
+
+## What was fixed, and why
+
+A signed-in customer could call every JetBackup procedure, including the master encryption key and factory reset, because those procedures only checked that someone was signed in. The same gap let any signed-in user move a database between subscriptions, read the Plesk and registry diagnostic pages without signing in, open phpMyAdmin over an unverified TLS certificate, and open a VPS root shell without checking the server's SSH host key. Production and staging both still run that code. The request log for 21 Apr to 5 Dec shows no customer or anonymous caller used the backup procedures; the log does not cover the plain HTTP routes or the SSH websocket, so that is not proof they were unused.
+
+| Change | Why |
+|---|---|
+| Every `niscBackup.*` procedure is off unless `NPANEL_NISC_BACKUP_ENABLED` is exactly `true`, and then only for user ids listed in `NPANEL_INFRA_ADMIN_USER_IDS` or `NPANEL_INFRA_OWNER_USER_IDS`. Being a super admin, staff, or signed in grants nothing. API keys and impersonated sessions are refused. Owner actions also need a two-factor session. | Stop any customer, and any unlisted staff account, from reaching JetBackup. |
+| Master key, disaster recovery, deletes, settings changes and plugin actions are owner-only. Factory reset is refused in the router and again in the JetBackup client. | These actions destroy or expose every customer's backups. There is no operational reason to factory-reset JetBackup from nPanel. |
+| Customers get `customerBackups.listForSubscription`: read-only, one subscription they can already open, matched by that subscription's exact domain. | The hosting page was calling the unscoped backup list. A name prefix could have matched another customer's account. Restores and downloads stay with support until a scoped version exists. |
+| `databasesAssign.assign` checks both subscriptions and that the database is on the source. A move between different customers needs an infrastructure admin. | The old procedure sent the move to Plesk with no ownership check. |
+| Plesk and KENIC test routes, both health checks, and `plesk.healthCheck` require an infrastructure admin. `PLESK_XML_PASSWORD` is removed from code and `turbo.json`. Service plans are staff-only. | These pages disclosed how the server is configured, and the password variable implied a second, unused admin login. |
+| WordPress calls read the misspelled `installationsIds` field, and a customer call that names no site is refused. | That spelling skipped the ownership check, so a customer could change security measures on someone else's installation. |
+| phpMyAdmin verifies TLS again. FTP always uses TLS. The proxy no longer logs Plesk session cookies. | Orion's certificate is valid for `orion.nisccloud.com`. The old bypass accepted any certificate, and the browser could turn FTP encryption off. |
+| The VPS terminal pins the SSH host key after the user confirms the fingerprint, and refuses a changed key before the password is sent. A reinstall has an explicit reset. | Without this, a different machine at that address would receive the root password. |
 
 ## Exposure in the live revisions
 
@@ -40,10 +55,7 @@ Deny by default:
 
 ## Deployment plan
 
-The patch does not apply cleanly to production: 20 files conflict, and production lacks `wp-access.ts` and the other fixes in `f53f10fa`. Choose one:
-
-1. Hotfix branch from `origin/production` (recommended): port this patch plus the WordPress, VPS-ticket and FTP fixes from `f53f10fa`, nothing else. No migration.
-2. Ship `npanel-ai-updates` through staging. Carries 25 commits, including SEO features and migrations 0089 and 0090.
+Chosen path: ship `npanel-ai-updates` through staging. A patch of only these files does not apply cleanly to production (20 files conflict, and production lacks the WordPress, VPS-ticket and FTP fixes from `f53f10fa`). The branch also carries the SEO work and migrations 0089 and 0090. Merging to `staging` deploys staging and runs those migrations there first.
 
 Then, in this order:
 1. Before deploy, on both `npanel-server-*` services (env merge keeps them): leave `NPANEL_NISC_BACKUP_ENABLED` unset; set `NPANEL_INFRA_ADMIN_USER_IDS` and `NPANEL_INFRA_OWNER_USER_IDS` to the agreed user ids; confirm the owners have two-factor turned on; remove `PLESK_XML_PASSWORD`; confirm `PLESK_PUBLIC_HOSTNAME` is unset or `orion.nisccloud.com` (phpMyAdmin now verifies TLS); confirm `KENIC_EPP_REJECT_UNAUTHORIZED` is not `false`.
