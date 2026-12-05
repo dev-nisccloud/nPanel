@@ -337,6 +337,48 @@ function peekEmailVerificationToken(token: string): {
   }
 }
 
+/**
+ * The browser session cookie is given a 30 minute Max-Age at sign-in.
+ * Panel activity extends the database row, but Better Auth only rewrites the
+ * cookie on its own updateAge schedule. That schedule stays false while the
+ * database expiry is still ~30 minutes out, so the cookie died 30 minutes
+ * after login even when the user had been active more recently.
+ * Rewrite Max-Age to the current server expiry on each get-session.
+ */
+async function refreshBrowserSessionCookie(
+  ctx: {
+    setSignedCookie?: (
+      name: string,
+      value: string,
+      secret: string,
+      attributes: Record<string, unknown>,
+    ) => Promise<unknown>;
+    context: {
+      secret?: string;
+      authCookies?: {
+        sessionToken?: { name: string; attributes: Record<string, unknown> };
+      };
+      session?: { session?: { token?: string } };
+    };
+  },
+  expiresAt: Date,
+): Promise<void> {
+  const token = ctx.context.session?.session?.token;
+  const cookie = ctx.context.authCookies?.sessionToken;
+  const secret = ctx.context.secret;
+  if (!token || !cookie?.name || typeof secret !== "string") return;
+  if (typeof ctx.setSignedCookie !== "function") return;
+  const maxAge = Math.max(1, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+  try {
+    await ctx.setSignedCookie(cookie.name, token, secret, {
+      ...cookie.attributes,
+      maxAge,
+    });
+  } catch (error) {
+    console.error("[auth][get-session] Failed to refresh session cookie:", error);
+  }
+}
+
 /** User-facing origin for OAuth callbacks and redirects (must match the SPA / proxy origin). */
 const authBaseUrl = () => {
   const raw =
@@ -811,15 +853,21 @@ export const auth = betterAuth<BetterAuthOptions>({
             }
           }
 
-          if (lifetime.extended) {
+          if (lifetime.status === "valid") {
             const returned = ctx.context.returned as
               | { session?: { expiresAt?: Date | string } | null; user?: unknown }
               | undefined;
+            // Always publish the database expiry. Skipping this when the touch
+            // was throttled left the browser holding the login-time expiry, so
+            // the client signed the user out while the server session was still valid.
             if (returned?.session && typeof returned.session === "object") {
               returned.session.expiresAt = lifetime.expiresAt;
             }
             if (ctx.context.session?.session) {
               ctx.context.session.session.expiresAt = lifetime.expiresAt;
+            }
+            if (!softFail) {
+              await refreshBrowserSessionCookie(ctx, lifetime.expiresAt);
             }
           }
         }
