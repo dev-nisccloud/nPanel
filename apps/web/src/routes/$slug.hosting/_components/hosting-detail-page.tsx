@@ -22,8 +22,7 @@ import { DatabasesTable, usePrefetchDatabasesBySiteId } from "@/components/hosti
 import { WordPressInstancesTable, InstallWordPressSheet } from "@/components/hosting/wordpress";
 import { hostingDetailSchema } from "@/components/hosting/hosting-detail-schema";
 import { useHostingDetailBatched } from "./use-hosting-detail-batched";
-import { HostingBackupRestoreTab } from "@/components/nisc-backup/hosting-backup-restore-tab";
-import { resolveHostingNiscBackupUsername } from "@/components/nisc-backup/resolve-hosting-nisc-backup-username";
+import { CustomerBackupsTab } from "@/components/nisc-backup/customer-backups-tab";
 import { useCanTeamPermission } from "@/contexts/team-permissions-context";
 import { PleskLinkedSubscriptionUpgradeButton } from "@/routes/agency.subscriptions/_components/subscription-upgrade-button";
 
@@ -161,10 +160,6 @@ export function HostingDetailPage({ subscriptionId }: HostingDetailPageProps) {
     const mailboxQuota = limits.find((limit) => limit?.name === "mbox_quota")?.value;
     return typeof mailboxQuota === "number" && mailboxQuota > 0 ? mailboxQuota : undefined;
   }, [hostingData?.limits?.limit]);
-  const niscBackupUsername = React.useMemo(
-    () => resolveHostingNiscBackupUsername(hostingData),
-    [hostingData],
-  );
   usePrefetchDatabasesBySiteId(hostingData?.id);
 
   const clearCreateIntent = React.useCallback(() => {
@@ -339,11 +334,7 @@ export function HostingDetailPage({ subscriptionId }: HostingDetailPageProps) {
 
             <TabsContent value="backup-restore" className="mt-10">
               {activeTab === "backup-restore" ? (
-                <HostingBackupRestoreTab
-                  domainName={hostingData.gen_info?.name}
-                  username={niscBackupUsername}
-                  enabled
-                />
+                <CustomerBackupsTab siteId={hostingData.id} />
               ) : null}
             </TabsContent>
           </Tabs>

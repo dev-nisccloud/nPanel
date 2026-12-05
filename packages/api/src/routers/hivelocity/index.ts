@@ -22,6 +22,7 @@ import {
 } from "./team-hivelocity-access";
 import { getRedisClient } from "../../lib/redis";
 import { assertVpsSshAccess, type VpsSshTicketClaims } from "../../lib/vps-ssh-session";
+import { clearPinnedHostKey, getPinnedHostKey } from "../../lib/vps-ssh-host-key";
 import { getCachedHivelocityFacilities, getCachedHivelocityInventory } from "../../lib/hivelocity-inventory-cache";
 import { normalizeVpsPasswordResetRequestResult } from "../../lib/hivelocity-vps-password-reset";
 import {
@@ -1885,6 +1886,31 @@ export const hivelocityRouter = router({
 			const ticket = crypto.randomUUID();
 			await redis.setex(`ws-ticket:${ticket}`, 60, JSON.stringify(claims));
 			return { ticket };
+		}),
+
+	/** Forget the trusted SSH host key after a reinstall. The next connection asks the user to confirm the new key. */
+	resetSshHostKey: hivelocityProcedure
+		.input(z.object({ deviceId: z.number().int().positive() }).and(teamHivelocityAccessSchema))
+		.mutation(async ({ ctx, input }) => {
+			const session = ctx.session;
+			if (!session?.user?.id) {
+				throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+			}
+			await assertVpsSshAccess({
+				userId: session.user.id,
+				role: session.user.role ?? null,
+				deviceId: input.deviceId,
+				teamSlug: input.teamSlug,
+				teamResourceCategory: input.teamResourceCategory,
+			});
+			const previous = await getPinnedHostKey(input.deviceId);
+			await clearPinnedHostKey(input.deviceId);
+			console.warn("[vps-ssh] host key reset", {
+				deviceId: input.deviceId,
+				userId: session.user.id,
+				previous: previous?.fingerprint ?? null,
+			});
+			return { success: true };
 		}),
 });
 

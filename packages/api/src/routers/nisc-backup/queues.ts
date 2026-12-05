@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { type NiscBackupListResponse, type QueueGroup, type QueueItem, type QueuePriority } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
@@ -17,7 +17,7 @@ import {
 
 export const niscBackupQueuesRouter = router({
   /** Queue a backup snapshot for restore. Omit `items` for a full-account restore. */
-  queueSnapshot: protectedProcedure
+  queueSnapshot: niscBackupAdminProcedure
     .input(z.object({
       snapshot_id: z.string(),
       items: z.array(z.string()).optional(),
@@ -33,7 +33,7 @@ export const niscBackupQueuesRouter = router({
       }));
     }),
 
-  addItems: protectedProcedure
+  addItems: niscBackupAdminProcedure
     .input(z.object({
       items: z.array(queueItemSchema),
     }))
@@ -41,7 +41,7 @@ export const niscBackupQueuesRouter = router({
       return niscBackupCall("addQueueItems", input);
     }),
 
-  addMultiAccountItems: protectedProcedure
+  addMultiAccountItems: niscBackupAdminProcedure
     .input(z.object({
       items: z.array(queueItemSchema),
     }))
@@ -49,7 +49,7 @@ export const niscBackupQueuesRouter = router({
       return niscBackupCall("addMultiAccountQueueItems", input);
     }),
 
-  listGroups: protectedProcedure
+  listGroups: niscBackupAdminProcedure
     .input(listSchema.extend({
       type: z.number().min(1).max(4).optional(),
     }))
@@ -93,59 +93,59 @@ export const niscBackupQueuesRouter = router({
       };
     }),
 
-  getGroup: protectedProcedure
+  getGroup: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<QueueGroup>("getQueueGroup", input);
     }),
 
-  listItems: protectedProcedure
+  listItems: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<QueueItem>>("listQueueItems", input);
     }),
 
-  getItem: protectedProcedure
+  getItem: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<QueueItem>("getQueueItem", input);
     }),
 
-  stopGroup: protectedProcedure
+  stopGroup: niscBackupAdminProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("stopQueueGroup", input);
     }),
 
-  stopAll: protectedProcedure.mutation(async () => {
+  stopAll: niscBackupOwnerProcedure.mutation(async () => {
     return niscBackupCall("stopAllQueueGroup");
   }),
 
-  clear: protectedProcedure
+  clear: niscBackupOwnerProcedure
     .input(z.object({ type: z.number().optional() }))
     .mutation(async ({ input }) => {
       return niscBackupCall("clearQueue", input);
     }),
 
-  rerunFailed: protectedProcedure
+  rerunFailed: niscBackupAdminProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("rerunFailedQueueGroup", input);
     }),
 
-  listPriorities: protectedProcedure
+  listPriorities: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<QueuePriority>>("listQueuePriorities", input);
     }),
 
-  getPriority: protectedProcedure
+  getPriority: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<QueuePriority>("getQueuePriority", input);
     }),
 
-  managePriority: protectedProcedure
+  managePriority: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -157,7 +157,7 @@ export const niscBackupQueuesRouter = router({
       return niscBackupCall("manageQueuePriority", input);
     }),
 
-  deletePriority: protectedProcedure
+  deletePriority: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteQueuePriority", input);

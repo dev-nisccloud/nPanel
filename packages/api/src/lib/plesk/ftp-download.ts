@@ -116,7 +116,7 @@ export async function connectFtp(credentials: FtpDownloadCredentials): Promise<C
 		port: credentials.port,
 		user: credentials.user,
 		password: credentials.password,
-		secure: credentials.secure,
+		secure: true,
 	});
 	return client;
 }

@@ -1,26 +1,26 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { type NiscBackupListResponse, type Plugin, type PluginPackage } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 
 export const niscBackupPluginsRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<Plugin>>("listPlugins", input);
     }),
 
-  listPackages: protectedProcedure
+  listPackages: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<PluginPackage>>("listPluginPackages", input);
     }),
 
-  listRepositories: protectedProcedure.query(async () => {
+  listRepositories: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listRepositories");
   }),
 
-  manageRepository: protectedProcedure
+  manageRepository: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -30,19 +30,19 @@ export const niscBackupPluginsRouter = router({
       return niscBackupCall("manageRepositories", input);
     }),
 
-  deleteRepository: protectedProcedure
+  deleteRepository: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteRepository", input);
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<Plugin>("getPlugin", input);
     }),
 
-  manage: protectedProcedure
+  manage: niscBackupOwnerProcedure
     .input(z.object({
       _id: z.string(),
       enabled: z.number().optional(),
@@ -51,7 +51,7 @@ export const niscBackupPluginsRouter = router({
       return niscBackupCall("managePlugin", input);
     }),
 
-  install: protectedProcedure
+  install: niscBackupOwnerProcedure
     .input(z.object({
       package_id: z.string().optional(),
       zip_path: z.string().optional(),
@@ -60,23 +60,23 @@ export const niscBackupPluginsRouter = router({
       return niscBackupCall("installPlugin", input);
     }),
 
-  uninstall: protectedProcedure
+  uninstall: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("uninstallPlugin", input);
     }),
 
-  update: protectedProcedure
+  update: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("updatePlugin", input);
     }),
 
-  listFiles: protectedProcedure.query(async () => {
+  listFiles: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listPluginFiles");
   }),
 
-  manageSecurity: protectedProcedure
+  manageSecurity: niscBackupOwnerProcedure
     .input(z.object({ enabled: z.number().optional() }))
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSecurityPlugin", input);

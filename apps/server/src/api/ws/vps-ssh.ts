@@ -10,6 +10,13 @@ import {
 	vpsSshPowerBlockReason,
 	type VpsSshTicketClaims,
 } from "@npanel/api/lib/vps-ssh-session";
+import {
+	decideHostKey,
+	getPinnedHostKey,
+	pinHostKey,
+	sshHostKeyFingerprint,
+	sshHostKeyType,
+} from "@npanel/api/lib/vps-ssh-host-key";
 import type { WSEvents } from "hono/ws";
 
 const MAX_SHELLS_PER_USER = 3;
@@ -93,6 +100,7 @@ export function handleVpsSshUpgrade(_c: Context): WSEvents {
 					ticket?: unknown;
 					deviceId?: unknown;
 					password?: unknown;
+					acceptHostKey?: unknown;
 					data?: unknown;
 					rows?: unknown;
 					cols?: unknown;
@@ -169,6 +177,19 @@ export function handleVpsSshUpgrade(_c: Context): WSEvents {
 						}
 					}
 
+					let pinnedFingerprint: string | null;
+					try {
+						pinnedFingerprint = (await getPinnedHostKey(claims.deviceId))?.fingerprint ?? null;
+					} catch (error) {
+						console.error("Failed to read pinned SSH host key:", error);
+						failShell("HOST_KEY_UNAVAILABLE", "Could not verify this server's identity. Please try again.");
+						return;
+					}
+					const acceptHostKey = typeof payload.acceptHostKey === "string" ? payload.acceptHostKey : null;
+					const deviceId = claims.deviceId;
+					const userId = claims.userId;
+					let hostKeyRejected = false;
+
 					sshClient = new Client();
 					sshClient.on("ready", () => {
 						sshClient?.shell({ term: "xterm-256color" }, (err, stream) => {
@@ -189,6 +210,7 @@ export function handleVpsSshUpgrade(_c: Context): WSEvents {
 						});
 					});
 					sshClient.on("error", (err: Error & { level?: string }) => {
+						if (hostKeyRejected) return;
 						console.error("SSH Connection Error:", err);
 						if (err.level === "client-authentication") {
 							closeWithError(ws, "AUTH_FAILED", "Authentication failed. Password might have been changed.");
@@ -203,6 +225,54 @@ export function handleVpsSshUpgrade(_c: Context): WSEvents {
 							username: "root",
 							password: sshPassword,
 							readyTimeout: 15000,
+							// Runs during key exchange, before the password is sent.
+							hostVerifier: (key: Buffer, verify: (valid: boolean) => void) => {
+								const presented = sshHostKeyFingerprint(key);
+								const keyType = sshHostKeyType(key);
+								const decision = decideHostKey({ pinned: pinnedFingerprint, presented, accepted: acceptHostKey });
+								if (decision.kind === "trusted") {
+									verify(true);
+									return;
+								}
+								if (decision.kind === "pin") {
+									pinHostKey({ deviceId, fingerprint: presented, keyType, userId })
+										.then((pinned) => {
+											if (pinned) {
+												verify(true);
+												return;
+											}
+											hostKeyRejected = true;
+											verify(false);
+											failShell("HOST_KEY_CHANGED", "This server's identity changed while connecting. Please try again.");
+										})
+										.catch((error) => {
+											console.error("Failed to pin SSH host key:", error);
+											hostKeyRejected = true;
+											verify(false);
+											failShell("HOST_KEY_UNAVAILABLE", "Could not save this server's identity. Please try again.");
+										});
+									return;
+								}
+								hostKeyRejected = true;
+								verify(false);
+								if (decision.kind === "mismatch") {
+									console.warn("[vps-ssh] host key mismatch", { deviceId, expected: decision.expected, presented });
+									ws.send(JSON.stringify({
+										type: "error",
+										code: "HOST_KEY_MISMATCH",
+										message: "This server's SSH host key does not match the trusted key. The connection was stopped before any password was sent.",
+										expected: decision.expected,
+										fingerprint: presented,
+										keyType,
+									}));
+								} else {
+									ws.send(JSON.stringify({ type: "host_key_unknown", fingerprint: presented, keyType }));
+								}
+								release();
+								setTimeout(() => {
+									try { ws.close(); } catch { /* already closed */ }
+								}, 200);
+							},
 						});
 					} catch (error) {
 						console.error("SSH Connect exception:", error);

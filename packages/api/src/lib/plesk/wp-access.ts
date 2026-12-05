@@ -55,12 +55,13 @@ export async function assertCanAccessWpInstallation(params: {
 
 function installationIdsFrom(raw: unknown): number[] {
   if (!raw || typeof raw !== "object") return [];
-  const row = raw as { installationId?: unknown; installationIds?: unknown };
+  const row = raw as { installationId?: unknown; installationIds?: unknown; installationsIds?: unknown };
   const ids: number[] = [];
   const single = Number(row.installationId);
   if (Number.isInteger(single) && single > 0) ids.push(single);
-  if (Array.isArray(row.installationIds)) {
-    for (const value of row.installationIds) {
+  for (const list of [row.installationIds, row.installationsIds]) {
+    if (!Array.isArray(list)) continue;
+    for (const value of list) {
       const id = Number(value);
       if (Number.isInteger(id) && id > 0) ids.push(id);
     }
@@ -76,19 +77,35 @@ function domainFrom(raw: unknown): string {
   return "";
 }
 
+/** Reads that describe the WordPress Toolkit itself rather than any one site. */
+const WP_SERVER_WIDE_CUSTOMER_READS = new Set(["plesk.wpFeatures.getSecurityMeasures"]);
+
 /**
  * WordPress calls name an installation or a domain. HQ staff skip the check.
- * A customer must already have that domain on a team that granted WordPress access.
+ * A customer must already have that domain on a team that granted WordPress access,
+ * and a customer call that names neither is refused.
  */
-export const wpInstallationProcedure = protectedProcedure.use(async ({ ctx, next, type, getRawInput }) => {
+export const wpInstallationProcedure = protectedProcedure.use(async ({ ctx, next, type, getRawInput, path }) => {
   const raw = await getRawInput();
   const access = type === "mutation" ? "write" : "read";
   const userId = ctx.session.user.id;
   const role = ctx.session.user.role;
-  for (const installationId of installationIdsFrom(raw)) {
+  const installationIds = installationIdsFrom(raw);
+  const domain = domainFrom(raw);
+  if (
+    !isAgencyUserRole(role) &&
+    installationIds.length === 0 &&
+    !domain &&
+    !WP_SERVER_WIDE_CUSTOMER_READS.has(path)
+  ) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "You do not have access to this resource",
+    });
+  }
+  for (const installationId of installationIds) {
     await assertCanAccessWpInstallation({ installationId, userId, role, access });
   }
-  const domain = domainFrom(raw);
   if (domain) {
     await assertCanAccessHostingDomain({
       domain,

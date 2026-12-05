@@ -1,22 +1,22 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { type BackupJob, type CloneJob, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 
 export const niscBackupJobsRouter = router({
-  listBackup: protectedProcedure
+  listBackup: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<BackupJob>>("listBackupJobs", input);
     }),
 
-  getBackup: protectedProcedure
+  getBackup: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<BackupJob>("getBackupJob", input);
     }),
 
-  manageBackup: protectedProcedure
+  manageBackup: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -36,37 +36,37 @@ export const niscBackupJobsRouter = router({
       return niscBackupCall("manageBackupJob", input);
     }),
 
-  duplicateBackup: protectedProcedure
+  duplicateBackup: niscBackupAdminProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("duplicateBackupJob", input);
     }),
 
-  runBackupManually: protectedProcedure
+  runBackupManually: niscBackupAdminProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("runBackupJobManually", input);
     }),
 
-  deleteBackup: protectedProcedure
+  deleteBackup: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteBackupJob", input);
     }),
 
-  listClone: protectedProcedure
+  listClone: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<CloneJob>>("listCloneJobs", input);
     }),
 
-  getClone: protectedProcedure
+  getClone: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<CloneJob>("getCloneJob", input);
     }),
 
-  manageClone: protectedProcedure
+  manageClone: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -81,19 +81,19 @@ export const niscBackupJobsRouter = router({
       return niscBackupCall("manageCloneJob", input);
     }),
 
-  duplicateClone: protectedProcedure
+  duplicateClone: niscBackupAdminProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("duplicateCloneJob", input);
     }),
 
-  runCloneManually: protectedProcedure
+  runCloneManually: niscBackupAdminProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("runCloneJobManually", input);
     }),
 
-  deleteClone: protectedProcedure
+  deleteClone: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteCloneJob", input);

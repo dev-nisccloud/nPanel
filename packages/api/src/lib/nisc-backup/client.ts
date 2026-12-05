@@ -198,10 +198,15 @@ async function executeNiscBackupRequest<T>(
   };
 }
 
+const BLOCKED_NISC_BACKUP_FUNCTIONS = new Set(["factoryReset"]);
+
 export async function sendNiscBackupRequest<T = any>(
   functionName: string,
   params: Record<string, any> = {}
 ): Promise<NiscBackupResult<T>> {
+  if (BLOCKED_NISC_BACKUP_FUNCTIONS.has(functionName)) {
+    throw new Error(`NiscBackup function ${functionName} is disabled in nPanel`);
+  }
   const apiUrl = await getNiscBackupApiUrl();
 
   console.log(`[NiscBackup] Requesting function: ${functionName}`);

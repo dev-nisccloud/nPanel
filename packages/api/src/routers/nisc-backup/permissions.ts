@@ -1,8 +1,8 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure } from "../../trpc";
 import { niscBackupCall } from "./_helpers";
 
 export const niscBackupPermissionsRouter = router({
-  list: protectedProcedure.query(async () => {
+  list: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listPermissions");
   }),
 });

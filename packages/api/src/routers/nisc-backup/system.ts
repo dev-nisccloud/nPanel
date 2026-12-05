@@ -1,28 +1,33 @@
-import { protectedProcedure, router } from "../../trpc";
+import { TRPCError } from "@trpc/server";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { niscBackupCall } from "./_helpers";
 
 export const niscBackupSystemRouter = router({
-  getMasterEncryptionKey: protectedProcedure.query(async () => {
+  getMasterEncryptionKey: niscBackupOwnerProcedure.query(async () => {
     return niscBackupCall("getMasterEncryptionKey");
   }),
 
-  factoryReset: protectedProcedure.mutation(async () => {
-    return niscBackupCall("factoryReset");
+  /** Never forwarded to JetBackup. A factory reset is done on the server by its owner, not through nPanel. */
+  factoryReset: niscBackupOwnerProcedure.mutation(async () => {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Factory reset is disabled in nPanel.",
+    });
   }),
 
-  exitDisasterRecovery: protectedProcedure.mutation(async () => {
+  exitDisasterRecovery: niscBackupOwnerProcedure.mutation(async () => {
     return niscBackupCall("exitDisasterRecovery");
   }),
 
-  approveAgreement: protectedProcedure.mutation(async () => {
+  approveAgreement: niscBackupOwnerProcedure.mutation(async () => {
     return niscBackupCall("approveAgreement");
   }),
 
-  approveShowcase: protectedProcedure.mutation(async () => {
+  approveShowcase: niscBackupAdminProcedure.mutation(async () => {
     return niscBackupCall("approveShowcase");
   }),
 
-  listShowcase: protectedProcedure.query(async () => {
+  listShowcase: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listShowcase");
   }),
 });

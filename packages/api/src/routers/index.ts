@@ -26,6 +26,7 @@ import { emailMarketingRouter } from "./email-marketing";
 import { etimsRouter } from "./etims";
 import { etimsCertRouter } from "./etims-cert";
 import { niscBackupRouter } from "./groups/nisc-backup";
+import { customerBackupsRouter } from "./customer-backups";
 import { pleskRouter } from "./groups/plesk";
 import { healthCheck, privateData } from "./groups/session";
 import { socialMediaMarketingRouter } from "./groups/social-media-marketing";
@@ -169,6 +170,7 @@ type AppProcedures = {
 	niscStorage: typeof niscStorageRouter;
 	whois: typeof whoisRouter;
 	niscBackup: typeof niscBackupRouter;
+	customerBackups: typeof customerBackupsRouter;
 	customerOAuth: typeof customerOAuthRouter;
 	niscPaymentGateway: typeof niscPaymentGatewayRouter;
 	crm: typeof crmRouter;
@@ -258,6 +260,7 @@ export const appRouter: AppRouter = router({
 	niscStorage: niscStorageRouter,
 	whois: whoisRouter,
 	niscBackup: niscBackupRouter,
+	customerBackups: customerBackupsRouter,
 	customerOAuth: customerOAuthRouter,
 	niscPaymentGateway: niscPaymentGatewayRouter,
 	crm: crmRouter,

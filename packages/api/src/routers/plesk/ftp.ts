@@ -660,7 +660,8 @@ async function authoritativeFtpCredentials(credentials: z.infer<typeof ftpConnec
     port: credentials.port,
     user: owned.user,
     password: owned.password,
-    secure: credentials.secure,
+    // The password is the stored subscription password, so it never goes over plain FTP.
+    secure: true,
     timeout: Math.max(credentials.timeout, 300_000),
   };
 }

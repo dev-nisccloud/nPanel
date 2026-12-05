@@ -1,10 +1,10 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { type RestoreCondition } from "../../types/nisc-backup";
 import { z } from "zod";
 import { extractList, idSchema, niscBackupCall, listSchema } from "./_helpers";
 
 export const niscBackupRestoreConditionsRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       const data = await niscBackupCall("listRestoreConditions", input);
@@ -12,13 +12,13 @@ export const niscBackupRestoreConditionsRouter = router({
       return { conditions, total: conditions.length };
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<RestoreCondition>("getRestoreCondition", input);
     }),
 
-  manage: protectedProcedure
+  manage: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -29,7 +29,7 @@ export const niscBackupRestoreConditionsRouter = router({
       return niscBackupCall("manageRestoreCondition", input);
     }),
 
-  delete: protectedProcedure
+  delete: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteRestoreCondition", input);

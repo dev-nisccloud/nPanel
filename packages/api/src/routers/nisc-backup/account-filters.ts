@@ -1,22 +1,22 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { type AccountFilter, type AccountFilterGroup, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 
 export const niscBackupAccountFiltersRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<AccountFilter>>("listAccountFilters", input);
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<AccountFilter>("getAccountFilter", input);
     }),
 
-  manage: protectedProcedure
+  manage: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -28,19 +28,19 @@ export const niscBackupAccountFiltersRouter = router({
       return niscBackupCall("manageAccountFilter", input);
     }),
 
-  delete: protectedProcedure
+  delete: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteAccountFilter", input);
     }),
 
-  listGroups: protectedProcedure
+  listGroups: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<AccountFilterGroup>>("listAccountFilterGroups", input);
     }),
 
-  getGroup: protectedProcedure
+  getGroup: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<AccountFilterGroup>("getAccountFilterGroups", input);

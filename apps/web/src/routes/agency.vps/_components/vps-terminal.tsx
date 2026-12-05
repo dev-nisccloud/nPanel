@@ -34,7 +34,15 @@ interface VpsTerminalProps {
   deviceData: any;
 }
 
-type ConnectionState = "disconnected" | "connecting" | "connected" | "auth_failed";
+type ConnectionState =
+  | "disconnected"
+  | "connecting"
+  | "connected"
+  | "auth_failed"
+  | "host_key_unknown"
+  | "host_key_mismatch";
+
+type HostKeyPrompt = { fingerprint: string; keyType: string; expected?: string };
 
 function resolvePowerStatus(raw: unknown): string {
   if (raw == null) return "UNKNOWN";
@@ -48,6 +56,8 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [connState, setConnState] = React.useState<ConnectionState>("disconnected");
   const [password, setPassword] = React.useState("");
+  const [hostKey, setHostKey] = React.useState<HostKeyPrompt | null>(null);
+  const lastPasswordRef = React.useRef<string | undefined>(undefined);
   
   const containerRef = React.useRef<HTMLDivElement>(null);
   const terminalRef = React.useRef<HTMLDivElement>(null);
@@ -106,6 +116,7 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
   const isPowerTransitioning = Boolean(cachedPendingAction);
 
   const { mutateAsync: getWsTicket } = trpc.vps.getWsTicket.useMutation();
+  const resetHostKey = trpc.vps.resetSshHostKey.useMutation();
 
   const ensurePoweredOn = React.useCallback(async (): Promise<boolean> => {
     try {
@@ -131,8 +142,9 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
     }
   }, [deviceData.powerStatus, deviceId, teamTrpc, utils.vps.getDevicePowerStatus]);
 
-  const connect = async (usePassword?: string) => {
+  const connect = async (usePassword?: string, acceptHostKey?: string) => {
     if (connState === "connected" || connState === "connecting") return;
+    lastPasswordRef.current = usePassword;
 
     const poweredOn = await ensurePoweredOn();
     if (!poweredOn) return;
@@ -178,6 +190,7 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
           type: "init",
           deviceId: numericDeviceId,
           password: usePassword || undefined,
+          acceptHostKey,
           ticket: ticket
         })
       );
@@ -189,10 +202,20 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
         if (msg.type === "connected") {
           setConnState("connected");
           initTerminal();
+        } else if (msg.type === "host_key_unknown") {
+          setHostKey({ fingerprint: String(msg.fingerprint ?? ""), keyType: String(msg.keyType ?? "") });
+          setConnState("host_key_unknown");
         } else if (msg.type === "data" && termInstance.current) {
           termInstance.current.write(msg.data);
         } else if (msg.type === "error") {
-          if (msg.code === "AUTH_FAILED" || msg.code === "NO_INITIAL_CREDENTIALS") {
+          if (msg.code === "HOST_KEY_MISMATCH") {
+            setHostKey({
+              fingerprint: String(msg.fingerprint ?? ""),
+              keyType: String(msg.keyType ?? ""),
+              expected: String(msg.expected ?? ""),
+            });
+            setConnState("host_key_mismatch");
+          } else if (msg.code === "AUTH_FAILED" || msg.code === "NO_INITIAL_CREDENTIALS") {
             setConnState("auth_failed");
             toast.error(msg.message);
           } else {
@@ -213,7 +236,11 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
     ws.onclose = () => {
       if (wsRef.current === ws) {
         wsRef.current = null;
-        setConnState((prev) => (prev === "auth_failed" ? prev : "disconnected"));
+        setConnState((prev) =>
+          prev === "auth_failed" || prev === "host_key_unknown" || prev === "host_key_mismatch"
+            ? prev
+            : "disconnected",
+        );
         cleanupTerminal();
       }
     };
@@ -411,6 +438,84 @@ export function VpsTerminal({ deviceData }: VpsTerminalProps) {
                 Connect
               </Button>
             </div>
+          </div>
+        </Card>
+      )}
+
+      {connState === "host_key_unknown" && hostKey && (
+        <Card className="border-dashed border-2 flex flex-col items-center justify-center py-12 text-center">
+          <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-6 text-primary">
+            <ShieldCheck className="h-8 w-8" />
+          </div>
+          <CardTitle className="text-xl font-bold mb-2">Confirm this server's identity</CardTitle>
+          <p className="text-muted-foreground max-w-md mb-4">
+            This is the first secure console connection to this server. Check that the fingerprint below
+            matches the server before you trust it. On the server, run{" "}
+            <code className="text-xs">ssh-keygen -lf /etc/ssh/ssh_host_{hostKey.keyType.replace(/^ssh-/, "").replace(/^ecdsa-sha2-nistp\d+$/, "ecdsa")}_key.pub</code>.
+          </p>
+          <div className="mb-6 max-w-md w-full rounded-md border bg-muted px-3 py-2 text-left">
+            <div className="text-[11px] uppercase text-muted-foreground">{hostKey.keyType}</div>
+            <code className="break-all text-xs">{hostKey.fingerprint}</code>
+          </div>
+          <div className="flex gap-2 w-full max-w-sm">
+            <Button variant="outline" className="flex-1" onClick={() => setConnState("disconnected")}>
+              Cancel
+            </Button>
+            <Button
+              className="flex-1 gap-2"
+              onClick={() => {
+                setConnState("disconnected");
+                void connect(lastPasswordRef.current, hostKey.fingerprint);
+              }}
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Trust and connect
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {connState === "host_key_mismatch" && hostKey && (
+        <Card className="border-2 border-destructive/60 flex flex-col items-center justify-center py-12 text-center">
+          <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center mb-6 text-destructive">
+            <AlertTriangle className="h-8 w-8" />
+          </div>
+          <CardTitle className="text-xl font-bold mb-2">Server identity changed</CardTitle>
+          <p className="text-muted-foreground max-w-md mb-4">
+            The server presented a different SSH host key from the one trusted earlier. No password was sent.
+            This is expected only after the server was reinstalled. Otherwise, someone may be intercepting the
+            connection: do not continue, and contact support.
+          </p>
+          <div className="mb-6 max-w-md w-full space-y-2 rounded-md border bg-muted px-3 py-2 text-left">
+            <div>
+              <div className="text-[11px] uppercase text-muted-foreground">Trusted</div>
+              <code className="break-all text-xs">{hostKey.expected}</code>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase text-muted-foreground">Presented ({hostKey.keyType})</div>
+              <code className="break-all text-xs">{hostKey.fingerprint}</code>
+            </div>
+          </div>
+          <div className="flex gap-2 w-full max-w-sm">
+            <Button variant="outline" className="flex-1" onClick={() => setConnState("disconnected")}>
+              Close
+            </Button>
+            <Button
+              variant="destructive"
+              className="flex-1"
+              disabled={resetHostKey.isPending}
+              onClick={async () => {
+                try {
+                  await resetHostKey.mutateAsync({ deviceId: Number(deviceId), ...teamTrpc });
+                  toast.success("Trusted key removed. Confirm the new fingerprint on the next connection.");
+                  setConnState("disconnected");
+                } catch (err) {
+                  toast.error(err instanceof Error ? err.message : "Could not reset the trusted key");
+                }
+              }}
+            >
+              I reinstalled this server
+            </Button>
           </div>
         </Card>
       )}

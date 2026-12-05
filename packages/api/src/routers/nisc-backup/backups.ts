@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { type BackupItem, type BackupSnapshot, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
@@ -94,6 +94,32 @@ async function withSnapshotStorageSize(item: Record<string, unknown>): Promise<R
   return { ...item, parent_id: parentId, size: size > 0 ? size : listedSize };
 }
 
+function backupAccountRef(item: Record<string, unknown>): string | null {
+  const account = item.account;
+  const ref =
+    item.account_id ??
+    (account && typeof account === "object" ? (account as Record<string, unknown>)._id : account);
+  return typeof ref === "string" && ref ? ref : null;
+}
+
+/** Full-account snapshots of one backup account, newest first, with entries naming another account dropped. */
+export async function listAccountSnapshots(accountId: string): Promise<Record<string, unknown>[]> {
+  const data = await niscBackupCall("listBackups", jetBackupNewestFirst({
+    account_id: accountId,
+    type: NISC_BACKUP_BACKUP_TYPE_ACCOUNTS,
+    contains: NISC_BACKUP_CONTAINS_FULL_ACCOUNT,
+  }, "created"));
+  const own = extractList(data, ["backups", "items", "snapshots"]).filter((item) => {
+    const record = asBackupRecord(item);
+    if (!record) return false;
+    const ref = backupAccountRef(record);
+    return ref === null || ref === accountId;
+  });
+  return sortAccountBackupsLatestFirst(
+    await mapPool(groupAccountBackups(own), 4, withSnapshotStorageSize),
+  );
+}
+
 const backupListSchema = listSchema.extend({
   type: z.number().default(NISC_BACKUP_BACKUP_TYPE_ACCOUNTS),
   contains: z.number().default(NISC_BACKUP_CONTAINS_FULL_ACCOUNT),
@@ -102,7 +128,7 @@ const backupListSchema = listSchema.extend({
 });
 
 export const niscBackupBackupsRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(backupListSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<BackupSnapshot>>(
@@ -111,7 +137,7 @@ export const niscBackupBackupsRouter = router({
       );
     }),
 
-  listForAccount: protectedProcedure
+  listForAccount: niscBackupAdminProcedure
     .input(listSchema.extend({
       account_id: z.string(),
       type: z.number().default(NISC_BACKUP_BACKUP_TYPE_ACCOUNTS),
@@ -130,7 +156,7 @@ export const niscBackupBackupsRouter = router({
       return { backups: snapshots, total: snapshots.length };
     }),
 
-  listLatestForAccounts: protectedProcedure
+  listLatestForAccounts: niscBackupAdminProcedure
     .input(z.object({
       account_id: z.string().optional(),
       username: z.string().optional(),
@@ -142,7 +168,7 @@ export const niscBackupBackupsRouter = router({
       return niscBackupCall("listBackupForAccounts", input);
     }),
 
-  listForType: protectedProcedure
+  listForType: niscBackupAdminProcedure
     .input(z.object({
       type: z.number().default(NISC_BACKUP_BACKUP_TYPE_ACCOUNTS),
       contains: z.number().default(NISC_BACKUP_CONTAINS_FULL_ACCOUNT),
@@ -151,7 +177,7 @@ export const niscBackupBackupsRouter = router({
       return niscBackupCall<NiscBackupListResponse<BackupSnapshot>>("listBackupForType", input);
     }),
 
-  listForTypeName: protectedProcedure
+  listForTypeName: niscBackupAdminProcedure
     .input(listSchema.extend({
       account_id: z.string(),
       name: z.string(),
@@ -162,7 +188,7 @@ export const niscBackupBackupsRouter = router({
       return niscBackupCall<NiscBackupListResponse<BackupSnapshot>>("listBackupForTypeName", input);
     }),
 
-  listAccountsByFilters: protectedProcedure
+  listAccountsByFilters: niscBackupAdminProcedure
     .input(z.object({
       filter: z.record(z.string(), z.unknown()),
     }))
@@ -170,7 +196,7 @@ export const niscBackupBackupsRouter = router({
       return niscBackupCall("listAccountsByFilters", input);
     }),
 
-  getItems: protectedProcedure
+  getItems: niscBackupAdminProcedure
     .input(z.object({
       _id: z.string().optional(),
       parent_id: z.string().optional(),
@@ -184,7 +210,7 @@ export const niscBackupBackupsRouter = router({
       return { items, total: items.length };
     }),
 
-  getItem: protectedProcedure
+  getItem: niscBackupAdminProcedure
     .input(z.object({
       _id: z.string(),
       parent_id: z.string().optional(),
@@ -193,7 +219,7 @@ export const niscBackupBackupsRouter = router({
       return niscBackupCall<BackupItem>("getBackupItem", { _id: input._id });
     }),
 
-  addQueueItems: protectedProcedure
+  addQueueItems: niscBackupAdminProcedure
     .input(z.object({
       items: z.array(queueItemSchema),
     }))
@@ -201,7 +227,7 @@ export const niscBackupBackupsRouter = router({
       return niscBackupCall("addQueueItems", input);
     }),
 
-  manageLock: protectedProcedure
+  manageLock: niscBackupOwnerProcedure
     .input(z.object({
       _id: z.string(),
       lock: z.number(),
