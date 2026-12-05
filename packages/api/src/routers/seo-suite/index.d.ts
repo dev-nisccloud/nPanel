@@ -131,6 +131,31 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
         };
     }>;
+    /** Staff search for a team to link. Teams without a plan or room are returned so the reason can be shown. */
+    searchTeamsForLink: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            search: string;
+        };
+        output: {
+            id: string;
+            name: string;
+            slug: string;
+            hasSeoPlan: boolean;
+            websitesUsed: number;
+            websitesLimit: number | null;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
     createProject: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             name: string;

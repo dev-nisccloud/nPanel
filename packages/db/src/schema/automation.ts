@@ -170,7 +170,7 @@ export const seoFix = pgTable(
     projectId: text("project_id")
       .notNull()
       .references(() => seoSuiteProject.id, { onDelete: "cascade" }),
-    /** page_title | meta_description | image_alt */
+    /** One of SEO_FIX_TYPES in packages/api/src/lib/seo-fix-rules.ts. */
     fixType: text("fix_type").notNull(),
     targetUrl: text("target_url").notNull(),
     /** For image_alt: the image src. Empty string for page-level fixes. */
@@ -215,7 +215,7 @@ export const seoFix = pgTable(
     uniqueIndex("seo_fix_open_target_idx")
       .on(table.projectId, table.fixType, table.targetUrl, table.targetRef)
       .where(sql`${table.status} IN ('needs_input', 'proposed', 'accepted')`),
-    check("seo_fix_type_check", sql`${table.fixType} IN ('page_title', 'meta_description', 'image_alt')`),
+    check("seo_fix_type_check", sql`${table.fixType} IN ('page_title', 'meta_description', 'image_alt', 'page_h1', 'redirect', 'internal_link', 'https', 'canonical', 'duplicate_title', 'duplicate_description', 'duplicate_content', 'broken_link', 'redirect_link', 'http_link', 'meta_refresh', 'page_url', 'broken_page', 'duplicate_meta', 'placeholder')`),
     check("seo_fix_risk_check", sql`${table.risk} IN ('low', 'medium', 'high')`),
     check(
       "seo_fix_status_check",

@@ -165,9 +165,9 @@ export function decideRun(c) {
     return { run: true };
 }
 export const SKIP_REASON_TEXT = {
-    project_unavailable: "The SEO project was archived or removed, so this schedule was cancelled.",
+    project_unavailable: "This project was archived or removed, so this schedule was cancelled.",
     permission_revoked: "The person who set up this schedule no longer has SEO access in the team, so it was paused.",
-    plan_inactive: "The team has no active SEO plan, so this schedule was paused.",
+    plan_inactive: "The team has no active Ovnia Discover plan, so this schedule was paused.",
     budget_reached: "This project's monthly data budget is used up. The next run will try again.",
     credits_exhausted: "This month's SEO data credits are used up. The next run will try again after they renew.",
     no_keywords: "No keywords are tracked yet, so there was nothing to check.",

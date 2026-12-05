@@ -263,7 +263,7 @@ export const ZEEPO_AI_OPS_CLIENT_TOOLS = [
     },
     {
         name: "marketing_seo",
-        description: "SEO Suite projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.",
+        description: "Ovnia Discover projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.",
         input_schema: {
             type: "object",
             properties: {

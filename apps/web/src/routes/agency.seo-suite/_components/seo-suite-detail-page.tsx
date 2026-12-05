@@ -157,13 +157,13 @@ function DetailError({ error, onRetry }: { error: Error; onRetry: () => void }) 
           </Button>
           <div>
             <h1 className="text-base font-semibold tracking-tight">Error loading project</h1>
-            <p className="text-xs text-muted-foreground">Failed to load SEO project details</p>
+            <p className="text-xs text-muted-foreground">Failed to load project details</p>
           </div>
         </div>
         <div className="mt-6 flex flex-col items-center justify-center py-12 text-center">
           <h3 className="mb-2 text-lg font-semibold">Failed to load project</h3>
           <p className="mb-4 text-sm text-muted-foreground">
-            {error.message || "An error occurred while fetching the SEO project."}
+            {error.message || "An error occurred while fetching this project."}
           </p>
           <div className="flex gap-2">
             <Button className="h-11" onClick={onRetry} variant="outline">
@@ -172,7 +172,7 @@ function DetailError({ error, onRetry }: { error: Error; onRetry: () => void }) 
             <Button asChild variant="ghost" className="h-11">
               <Link to={basePath}>
                 <ArrowLeft className="h-4 w-4" />
-                Back to SEO Suite
+                Back to Ovnia Discover
               </Link>
             </Button>
           </div>
@@ -222,9 +222,7 @@ export function SeoSuiteDetailPage({ projectId }: SeoSuiteDetailPageProps) {
             </Button>
             <div>
               <h1 className="text-base font-semibold tracking-tight">{seoProject.name}</h1>
-              <p className="text-xs text-muted-foreground">
-                {isCustomer ? "Your SEO & AI Search workspace" : "SEO project workspace"}
-              </p>
+              <p className="text-xs text-muted-foreground">Ovnia Discover workspace</p>
             </div>
           </div>
           <p className="text-xs text-muted-foreground hidden sm:block">

@@ -162,7 +162,7 @@ The integration suite covers:
 
 ## 7. Catalogue seed status
 
-The seed has not been run. It is `apps/server/src/scripts/seed-seo-reports-product.ts`, product `nisc-seo-reports` "SEO & AI Search Optimisation", priced in KES. These are the seed's own prices; none were invented.
+The seed has not been run. It is `apps/server/src/scripts/seed-seo-reports-product.ts`, product `nisc-seo-reports` "Ovnia Discover", priced in KES. These are the seed's own prices; none were invented.
 
 | Plan | Plan id constant | Price / month | Allowances |
 | --- | --- | --- | --- |
@@ -226,6 +226,6 @@ The action is registered only once the plugin, executor and verification exist. 
 - Cloud Run key check (section 2) needs someone with GCP access.
 - Approval needed to commit, push, open the PR to `staging`, run 0089 on staging, enable the dispatch flag, and run the catalogue seed and backfill.
 - Search Console evidence shows "not connected" until a project links GSC. Rank and AI visibility evidence depend on those runs having data.
-- Fix types beyond title, meta and alt (schema, redirects, internal links) are not built.
+- A missing main heading (`page_h1`) is proposed from the page title already stored by the audit. A redirect proposes the same-site address the server already sent; a redirect chain, a different site, or a missing target waits for a person. A page nothing links to asks which page on the site should link to it. An HTTP page proposes the same address with HTTPS. A canonical that points at a redirect, a broken page, back and forth, or another page that itself points elsewhere asks for the right address and does not guess it. A title or description stored on more than one page is named, including the other addresses, and a replacement is not written. More than one title tag on a single page asks for the one title to keep. A page that returns an error, uses a hard-to-read address, a meta refresh, a broken link, a link to a redirect, or an HTTP link asks for the address and does not guess it. Repeated content, a repeated meta tag, placeholder text, and a title or description that does not match the page ask for wording. Schema markup and page-speed checks are not proposed. The WordPress connector is still a plan only.
 - The WordPress connector is a plan only.
 - The cadence-per-plan limits and the vendor-cost review after one month are still open decisions.

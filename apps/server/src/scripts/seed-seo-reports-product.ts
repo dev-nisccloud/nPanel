@@ -93,7 +93,7 @@ const PRODUCT_FEATURES = [
 
 const PRODUCT = {
 	id: NISC_SEO_REPORTS_PRODUCT_ID,
-	name: "SEO & AI Search Optimisation",
+	name: "Ovnia Discover",
 	description:
 		"Done-for-you search work from Nisc Cloud across Google Search, Maps and AI answers. Search positions, clicks, top pages, queries, traffic and reports show in nPanel automatically.",
 	category: "MARKETING",

@@ -63,7 +63,7 @@ function ProjectsTableError({ error, onRetry }: { error: Error; onRetry: () => v
       </div>
       <h3 className="mb-2 text-lg font-semibold">Failed to load projects</h3>
       <p className="mb-4 text-sm text-muted-foreground">
-        {error.message || "An error occurred while fetching SEO projects."}
+        {error.message || "An error occurred while fetching projects."}
       </p>
       <Button onClick={onRetry} variant="outline">
         Try Again
@@ -135,7 +135,7 @@ export function SeoProjectsTable() {
             {data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                  {isCustomer ? "No projects yet. Add your website to get started." : "No SEO projects found"}
+                  {isCustomer ? "No projects yet. Add your website to get started." : "No projects found"}
                 </TableCell>
               </TableRow>
             ) : (

@@ -11,8 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { toast } from "@/components/ui/sonner";
+import { proposalEdit } from "@npanel/api/lib/seo-fix-rules";
 import { trpc } from "@/utils/trpc";
 import type { SeoProject } from "./seo-suite-utils";
+import { LinkProjectTeamDialog, RemoveProjectTeamDialog } from "./link-project-team-dialog";
+import { useSeoSuiteScope } from "./seo-suite-scope";
 
 interface AutomationTabProps {
   projectId: string;
@@ -42,6 +45,22 @@ const FIX_LABEL: Record<string, string> = {
   page_title: "Page title",
   meta_description: "Meta description",
   image_alt: "Image alt text",
+  page_h1: "Main heading",
+  redirect: "Redirect",
+  internal_link: "Internal link",
+  https: "HTTPS",
+  canonical: "Canonical",
+  duplicate_title: "Duplicate title",
+  duplicate_description: "Duplicate description",
+  duplicate_content: "Duplicate content",
+  broken_link: "Broken link",
+  redirect_link: "Link to a redirect",
+  http_link: "HTTP link",
+  meta_refresh: "Meta refresh",
+  page_url: "Page address",
+  broken_page: "Broken page",
+  duplicate_meta: "Duplicate meta tag",
+  placeholder: "Placeholder text",
 };
 
 const FINDING_LABEL: Record<string, string> = {
@@ -52,12 +71,41 @@ const FINDING_LABEL: Record<string, string> = {
   description_too_long: "Description too long",
   description_too_short: "Description too short",
   no_image_alt: "Images without alt text",
+  no_h1_tag: "No main heading",
+  is_redirect: "Redirect",
+  redirect_chain: "Redirect chain",
+  is_orphan_page: "No links to this page",
+  is_http: "Served over HTTP",
+  canonical_to_redirect: "Canonical points at a redirect",
+  canonical_to_broken: "Canonical points at a broken page",
+  recursive_canonical: "Canonical points back and forth",
+  canonical_chain: "Canonical points at another canonical",
+  duplicate_title: "Same title on another page",
+  duplicate_title_tag: "More than one title tag",
+  duplicate_description: "Same description on another page",
+  irrelevant_title: "Title does not match the page",
+  irrelevant_description: "Description does not match the page",
+  duplicate_content: "Repeats another page",
+  broken_links: "Broken link",
+  has_links_to_redirects: "Links to a redirect",
+  https_to_http_links: "Links to an HTTP address",
+  has_meta_refresh_redirect: "Meta refresh",
+  url_characters: "Address uses unusual characters",
+  url_dynamic: "Address uses query parameters",
+  url_too_long: "Address is too long",
+  url_keywords: "Address does not match the title",
+  seo_friendly_url: "Address is hard to read",
+  is_4xx_code: "Page not found",
+  is_5xx_code: "Page error",
+  is_broken: "Page returns an error",
+  duplicate_meta_tags: "Repeated meta tag",
+  lorem_ipsum: "Placeholder text",
 };
 
 const SKIP_TEXT: Record<string, string> = {
-  project_unavailable: "The SEO project was archived or removed, so this schedule was cancelled.",
+  project_unavailable: "This project was archived or removed, so this schedule was cancelled.",
   permission_revoked: "The person who set this up no longer has SEO access, so it was paused.",
-  plan_inactive: "The team has no active SEO plan, so this schedule was paused.",
+  plan_inactive: "The team has no active Ovnia Discover plan, so this schedule was paused.",
   budget_reached: "This project's monthly data budget is used up.",
   credits_exhausted: "This month's SEO data credits are used up.",
   no_keywords: "No keywords are tracked yet, so there was nothing to check.",
@@ -159,6 +207,9 @@ export function AutomationTab({ projectId, project }: AutomationTabProps) {
   const fixes = trpc.seoSuite.listSeoFixes.useQuery({ projectId }, { staleTime: 30_000 });
   const activity = trpc.seoSuite.listAutomationActivity.useQuery({ projectId, limit: 30 }, { staleTime: 30_000 });
 
+  const { isCustomer } = useSeoSuiteScope();
+  const [linkOpen, setLinkOpen] = React.useState(false);
+  const [removeOpen, setRemoveOpen] = React.useState(false);
   const refresh = React.useCallback(() => {
     void utils.seoSuite.seoWorkspaceOverview.invalidate({ projectId });
     void utils.seoSuite.listWorkflowRuns.invalidate({ projectId });
@@ -198,9 +249,39 @@ export function AutomationTab({ projectId, project }: AutomationTabProps) {
       <section className="space-y-3">
         <SectionTitle title="Monitoring" subtitle="Scheduled checks run on Nisc workers as part of your plan. Nothing on your website is changed." />
         {teamless && (
-          <p role="status" className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
-            This project is not linked to a customer team, so checks cannot be scheduled or run from here. Checks run for a team's SEO plan; projects a customer adds are linked automatically.
-          </p>
+          <div role="status" className="rounded-lg border border-dashed px-4 py-3">
+            <p className="text-sm text-muted-foreground">
+              This project is not linked to a customer team, so checks cannot be scheduled or run from here. Checks run for a team's Ovnia Discover plan; projects a customer adds are linked automatically.
+            </p>
+            {!isCustomer && (
+              <Button className="mt-3 h-11" onClick={() => setLinkOpen(true)}>
+                Link a team
+              </Button>
+            )}
+          </div>
+        )}
+        {!teamless && !isCustomer && (
+          <div className="rounded-lg border px-4 py-3">
+            <p className="text-sm text-muted-foreground">
+              {o.schedules.length > 0
+                ? "Turn off this project's checks before changing its team."
+                : "Checks run on the linked team's Ovnia Discover plan."}
+            </p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <Button className="h-11" variant="outline" disabled={o.schedules.length > 0} onClick={() => setLinkOpen(true)}>
+                Change team
+              </Button>
+              <Button className="h-11" variant="outline" disabled={o.schedules.length > 0} onClick={() => setRemoveOpen(true)}>
+                Remove team
+              </Button>
+            </div>
+          </div>
+        )}
+        {!isCustomer && (
+          <>
+            <LinkProjectTeamDialog projectId={projectId} open={linkOpen} onOpenChange={setLinkOpen} changing={!teamless} />
+            <RemoveProjectTeamDialog projectId={projectId} open={removeOpen} onOpenChange={setRemoveOpen} />
+          </>
         )}
         <div className="divide-y rounded-lg border">
           {o.workflowTypes.map((w) => (
@@ -547,7 +628,7 @@ function FixCard({ fix, primary, onChange }: { fix: FixInfo; primary: boolean; o
     onError,
   });
   const note = (fix.evidence as { note?: string } | null)?.note;
-  const max = fix.fixType === "page_title" ? 60 : fix.fixType === "meta_description" ? 155 : 125;
+  const editRule = proposalEdit(fix.fixType);
   const accepting = decide.isPending && decide.variables?.decision === "accept";
   const rejecting = decide.isPending && decide.variables?.decision === "reject";
 
@@ -572,13 +653,19 @@ function FixCard({ fix, primary, onChange }: { fix: FixInfo; primary: boolean; o
           <p className="text-xs text-muted-foreground">Proposed{proposalBy(fix.proposalSource)}</p>
           {editing ? (
             <div className="space-y-1">
-              <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={max} />
+              <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={editRule.max} />
               <p className="text-xs text-muted-foreground">
-                {text.length}/{max} characters
+                {text.length}/{editRule.max} characters
               </p>
             </div>
           ) : (
-            <p className="break-words">{fix.proposedValue ?? <em className="text-muted-foreground">No proposal: add your own wording</em>}</p>
+            <p className="break-words">
+              {fix.proposedValue ?? (
+                <em className="text-muted-foreground">
+                  {editRule.address ? "No address yet" : "No proposal: add your own wording"}
+                </em>
+              )}
+            </p>
           )}
         </div>
       </div>

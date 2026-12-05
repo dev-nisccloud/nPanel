@@ -16,7 +16,7 @@ export default function TeamSeoSuiteLayout() {
 	return (
 		<CustomerSeoReportsRouteShell
 			section="seo-suite"
-			gateDescription="Research keywords, track rankings, audit your website and see how AI assistants describe your business. Choose an SEO & AI Search plan to open your workspace."
+			gateDescription="Research keywords, track rankings, audit your website and see how AI assistants describe your business. Choose an Ovnia Discover plan to open your workspace."
 		>
 			<SeoSuiteScopeProvider scope={scope}>
 				<Outlet />

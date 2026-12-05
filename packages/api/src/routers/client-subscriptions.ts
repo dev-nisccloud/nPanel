@@ -3255,7 +3255,7 @@ export const clientSubscriptionsRouter = router({
             if (!selectedPlan) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: "Invalid SEO plan selected",
+                    message: "Invalid Ovnia Discover plan selected",
                 });
             }
 

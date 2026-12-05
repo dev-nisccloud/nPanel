@@ -13,9 +13,10 @@ import { loadAuditPages } from "./seo-recommendation-refresh";
 import {
   buildFixDrafts,
   containsBannedClaim,
-  DESCRIPTION_MAX,
+  absoluteHttpUrl,
   findingResolved,
-  TITLE_MAX,
+  proposalEdit,
+  sameSite,
   type SeoFixType,
 } from "./seo-fix-rules";
 import type { SearchConsolePage } from "./seo-recommendations";
@@ -42,7 +43,7 @@ export async function syncSeoFixesForAudit(input: {
   const pages = await loadAuditPages(input.auditRunId);
   const gsc = new Map((input.searchConsolePages ?? []).map((p) => [p.page.replace(/\/$/, ""), p]));
   const drafts = pages.flatMap((page) =>
-    buildFixDrafts({ auditRunId: input.auditRunId, page, profile: input.profile, searchConsole: gsc.get(page.url.replace(/\/$/, "")) ?? null }),
+    buildFixDrafts({ auditRunId: input.auditRunId, page, profile: input.profile, searchConsole: gsc.get(page.url.replace(/\/$/, "")) ?? null, peerPages: pages }),
   );
   const pageByUrl = new Map(pages.map((p) => [p.url, p]));
   const recs = await db
@@ -62,7 +63,7 @@ export async function syncSeoFixesForAudit(input: {
   for (const fix of open) {
     const page = pageByUrl.get(fix.targetUrl);
     if (!page) continue;
-    if (findingResolved(fix.fixType as SeoFixType, fix.finding, page)) {
+    if (findingResolved(fix.fixType as SeoFixType, fix.finding, page, pages)) {
       await db
         .update(seoFix)
         .set({
@@ -71,7 +72,14 @@ export async function syncSeoFixesForAudit(input: {
           verification: {
             kind: "audit_recheck",
             auditRunId: input.auditRunId,
-            observedValue: fix.fixType === "page_title" ? page.title : fix.fixType === "meta_description" ? page.description : null,
+            observedValue:
+              fix.fixType === "page_title" || fix.fixType === "duplicate_title"
+                ? page.title
+                : fix.fixType === "meta_description" || fix.fixType === "duplicate_description"
+                  ? page.description
+                  : fix.fixType === "page_h1"
+                    ? page.h1
+                    : null,
             note: `The audit of ${page.url} no longer reports ${fix.finding}.`,
           },
           updatedAt: now,
@@ -197,10 +205,22 @@ export async function editSeoFixProposal(input: {
   if (fix.status !== "proposed" && fix.status !== "needs_input") {
     throw new SeoFixError("BAD_REQUEST", "Only an open proposal can be edited.");
   }
-  const text = input.proposedValue.replace(/\s+/g, " ").trim();
-  const max = fix.fixType === "page_title" ? TITLE_MAX : fix.fixType === "meta_description" ? DESCRIPTION_MAX : 125;
+  let text = input.proposedValue.replace(/\s+/g, " ").trim();
+  const rule = proposalEdit(fix.fixType);
+  const max = rule.max;
   if (!text) throw new SeoFixError("BAD_REQUEST", "Enter the text to propose.");
   if (text.length > max) throw new SeoFixError("BAD_REQUEST", `Keep it to ${max} characters or fewer.`);
+  if (rule.address) {
+    const url = absoluteHttpUrl(text);
+    if (!url) throw new SeoFixError("BAD_REQUEST", "Enter a full http or https address.");
+    if (rule.sameSite && !sameSite(fix.targetUrl, url)) {
+      throw new SeoFixError("BAD_REQUEST", "Use an address on the same site.");
+    }
+    if (rule.https && !url.startsWith("https:")) {
+      throw new SeoFixError("BAD_REQUEST", "Use an https address.");
+    }
+    text = url;
+  }
   const banned = containsBannedClaim(text, input.bannedClaims);
   if (banned) throw new SeoFixError("BAD_REQUEST", `The business profile says never to claim "${banned}".`);
   const now = new Date();

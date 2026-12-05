@@ -74,7 +74,7 @@ export const HOME_FAQ_CATEGORIES = [
     label: "Marketing & AI",
     items: [
       {
-        question: "What does SEO & AI Search Optimization include?",
+        question: "What does Ovnia Discover include?",
         answer:
           "Site audits, keyword research, rank tracking, reports and AI visibility checks across ChatGPT, Claude, Gemini and Perplexity, run from nPanel. You can use it yourself or add managed SEO. No provider can guarantee rankings or inclusion in AI answers.",
       },

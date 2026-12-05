@@ -27,6 +27,7 @@ import { captureEvent } from "@/lib/posthog";
 import { parseCommaList, SEO_TOUCH_TARGETS } from "./seo-suite-utils";
 import { cn } from "@/lib/utils";
 import { useSeoSuiteScope } from "./seo-suite-scope";
+import { TeamLinkField } from "./team-link-field";
 
 const FormSchema = z.object({
   name: z.string().min(1, "Name is required").max(200),
@@ -48,12 +49,14 @@ interface CreateProjectSheetProps {
 export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProjectSheetProps) {
   const utils = trpc.useUtils();
   const { isCustomer, teamSlug } = useSeoSuiteScope();
+  const [team, setTeam] = React.useState<{ id: string; name: string } | null>(null);
 
   const createProject = trpc.seoSuite.createProject.useMutation({
     onSuccess: (project) => {
       captureEvent("seo_project_created", { domain: project.primaryDomain });
-      toast.success("SEO project created");
+      toast.success("Project created");
       form.reset();
+      setTeam(null);
       onOpenChange(false);
       utils.seoSuite.listProjects.invalidate();
       utils.seoSuite.teamUsage.invalidate();
@@ -88,6 +91,7 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
       brandEntities: parseCommaList(data.brandEntities ?? ""),
       competitorDomains: parseCommaList(data.competitorDomains ?? ""),
       ...(teamSlug ? { teamSlug } : {}),
+      ...(!isCustomer && team ? { teamId: team.id } : {}),
     });
   };
 
@@ -100,7 +104,7 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
               <Search className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <SheetTitle>New SEO project</SheetTitle>
+              <SheetTitle>New project</SheetTitle>
               <SheetDescription>
                 {isCustomer
                   ? "Add a website your plan covers for research, ranks, audits and AI visibility"
@@ -171,6 +175,13 @@ export function CreateProjectSheet({ open, onOpenChange, onSuccess }: CreateProj
                     </FormItem>
                   )}
                 />
+                {!isCustomer && (
+                  <div className="space-y-1.5">
+                    <p className="text-sm font-medium">Customer team</p>
+                    <TeamLinkField teamId={team?.id ?? null} teamName={team?.name ?? null} onChange={setTeam} disabled={createProject.isPending} />
+                    <p className="text-xs text-muted-foreground">Optional. Checks can run only after a team with an Ovnia Discover plan is linked.</p>
+                  </div>
+                )}
                 <FormField
                   control={form.control}
                   name="brandEntities"

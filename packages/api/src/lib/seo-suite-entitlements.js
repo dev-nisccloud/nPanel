@@ -68,7 +68,7 @@ export class SeoCreditsError extends Error {
 export async function reserveSeoDataCredits(params) {
     const usageRow = params.entitlement.usage.get(SEO_DATA_CREDITS_USAGE_KIND);
     if (!usageRow) {
-        throw new SeoCreditsError("Your SEO plan does not include customer-run data lookups.");
+        throw new SeoCreditsError("Your Ovnia Discover plan does not include customer-run data lookups.");
     }
     const periodStart = billingPeriodStart(params.entitlement.subscriptionDate, new Date());
     return db.transaction(async (tx) => {

@@ -34,6 +34,13 @@ const RULE_TYPE_LABEL: Record<string, string> = {
   ai_mention: "AI mention",
 };
 
+const RULE_HINT: Record<string, string> = {
+  rank_drop: "Fires when a tracked keyword falls 5 or more places, or drops out of the results.",
+  backlink_loss: "Fires when referring domains fall between backlink checks.",
+  audit_score: "Fires when the audit score falls by 10 or more, or drops under 50.",
+  ai_mention: "Fires when AI mentions fall, or the first check finds none.",
+};
+
 const REPORT_TYPE_LABEL: Record<string, string> = { snapshot: "Snapshot", monthly: "Monthly", audit: "Audit" };
 
 interface ReportsAlertsTabProps {
@@ -186,6 +193,7 @@ export function ReportsAlertsTab({ projectId }: ReportsAlertsTabProps) {
             {createRule.isPending ? <Spinner className="h-4 w-4" /> : "Add rule"}
           </Button>
         </div>
+        <p className="text-xs text-muted-foreground">{RULE_HINT[ruleType]}</p>
 
         <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
           <Table>

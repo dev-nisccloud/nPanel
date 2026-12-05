@@ -52,12 +52,12 @@ async function getProjectOrThrow(params) {
             where: and(ilike(seoSuiteProject.primaryDomain, `%${params.domain.trim()}%`), isNull(seoSuiteProject.archivedAt)),
         });
     if (!project)
-        throw new Error("SEO project not found.");
+        throw new Error("Project not found.");
     if (!isAgency && project.teamId && params.teamId && project.teamId !== params.teamId) {
-        throw new Error("You do not have access to this SEO project.");
+        throw new Error("You do not have access to this project.");
     }
     if (!isAgency && project.teamId && teamIds.length > 0 && !teamIds.includes(project.teamId)) {
-        throw new Error("You do not have access to this SEO project.");
+        throw new Error("You do not have access to this project.");
     }
     return project;
 }

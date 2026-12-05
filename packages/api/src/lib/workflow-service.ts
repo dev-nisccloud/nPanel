@@ -28,6 +28,7 @@ import {
 } from "@npanel/db/schema";
 import { recordAutomationEvent, type AutomationActor } from "./automation-events";
 import { enqueueWorkflowRun } from "./qstash/workflow-jobs";
+import { evaluateProjectAlerts } from "./seo-alert-eval";
 import { auditCheckLabel } from "./seo-audit-labels";
 import { loadProfileForTeam, loadSearchConsolePages, refreshSeoRecommendations } from "./seo-recommendation-refresh";
 import { syncSeoFixesForAudit } from "./seo-fix-service";
@@ -566,6 +567,9 @@ export async function executeWorkflowRun(runId: string, opts: { now?: Date } = {
       return { state: "waiting" };
     }
     await finishRun(run, { status: "succeeded", result: outcome.result, now });
+    if (run.workflowType === "seo.rank_check" || run.workflowType === "seo.audit" || run.workflowType === "seo.ai_visibility") {
+      await evaluateProjectAlerts(project.id).catch((err) => console.error("[seo-alert] evaluation failed", err));
+    }
     return { state: "succeeded", result: outcome.result };
   } catch (err) {
     const error = err instanceof Error ? err.message.slice(0, 500) : "The run failed.";

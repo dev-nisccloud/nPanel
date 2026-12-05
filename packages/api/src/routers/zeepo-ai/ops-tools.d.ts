@@ -316,7 +316,7 @@ export declare const ZEEPO_AI_OPS_CLIENT_TOOLS: readonly [{
     };
 }, {
     readonly name: "marketing_seo";
-    readonly description: "SEO Suite projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.";
+    readonly description: "Ovnia Discover projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.";
     readonly input_schema: {
         readonly type: "object";
         readonly properties: {

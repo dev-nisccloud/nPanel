@@ -1,6 +1,6 @@
 import { missingEssentials } from "./business-profile-rules";
 import { auditCheckCategory, auditCheckLabel } from "./seo-audit-labels";
-import { buildFixDrafts } from "./seo-fix-rules";
+import { buildFixDrafts, fixKindLabel } from "./seo-fix-rules";
 const CATEGORIES = new Set(["keyword", "content", "technical", "link", "local"]);
 function categoryOf(value) {
     const v = (value ?? "").toLowerCase();
@@ -113,7 +113,7 @@ export function buildSeoRecommendations(input) {
         const candidates = input.audit.pages
             .map((page) => {
             const gsc = gscByPage.get(page.url.replace(/\/$/, "")) ?? null;
-            return { page, gsc, fixes: buildFixDrafts({ auditRunId: input.audit.id, page, profile, searchConsole: gsc }) };
+            return { page, gsc, fixes: buildFixDrafts({ auditRunId: input.audit.id, page, profile, searchConsole: gsc, peerPages: input.audit.pages }) };
         })
             .filter((c) => c.fixes.some((f) => f.fixType !== "image_alt"))
             .sort((a, b) => (b.gsc?.impressions ?? -1) - (a.gsc?.impressions ?? -1) || (a.page.score ?? 101) - (b.page.score ?? 101))
@@ -128,7 +128,7 @@ export function buildSeoRecommendations(input) {
             drafts.push({
                 type: "quick_win",
                 category: "technical",
-                title: clip(`Fix ${kinds.map((k) => (k.fixType === "page_title" ? "title" : "meta description")).join(" and ")} on ${c.page.url}`, 180),
+                title: clip(`Fix ${kinds.map((k) => fixKindLabel(k.fixType)).join(" and ")} on ${c.page.url}`, 180),
                 description: clip(`Audit findings on this page: ${kinds.map((k) => k.finding.replace(/_/g, " ")).join(", ")}.${gscLine}`, 600),
                 impact: c.gsc && c.gsc.impressions >= 100 ? "high" : "medium",
                 effort: "low",

@@ -138,6 +138,8 @@ async function seedBase() {
   await q(`delete from notification where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
   await q(`delete from seo_suite_vendor_usage where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
   await q(`delete from seo_suite_project where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
+  await q(`delete from workflow_schedule where subject_id in (select _id from seo_suite_project where created_by_id = any($1))`, [Object.values(USERS)]);
+  await q(`delete from seo_suite_project where created_by_id = any($1)`, [Object.values(USERS)]);
   await q(`delete from business_profile where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
   await q(`delete from nisc_client_subscription where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
   await q(`delete from team where id in ($1, $2)`, [TEAM, OTHER_TEAM]);
@@ -156,7 +158,7 @@ async function seedBase() {
     USERS.outsider,
   ]);
   await q(`insert into team_member_permission (id, team_member_id, permission_key, access) values ('wf_tm_member_p', 'wf_tm_member', 'seo.reports', 'write')`);
-  await q(`insert into nisc_product (id, name, category, service_type) values ('nisc-seo-reports', 'SEO & AI Search', 'marketing', 'seo') on conflict (id) do nothing`);
+  await q(`insert into nisc_product (id, name, category, service_type) values ('nisc-seo-reports', 'Ovnia Discover', 'marketing', 'seo') on conflict (id) do nothing`);
   for (const t of [TEAM, OTHER_TEAM]) {
     await q(
       `insert into nisc_client_subscription (id, team_id, product_id, pricing_model, status, subscription_date) values ($1, $2, 'nisc-seo-reports', 'RECURRING', 'ACTIVE', now() - interval '3 days')`,
@@ -529,6 +531,79 @@ suite("recurring workflows (local Postgres)", () => {
     await expectError(caller({ id: USERS.outsider }).seoSuite.setAlertRuleEnabled({ ruleId: "wf_rule_1", enabled: false }), "NOT_FOUND");
     await expectError(api.seoSuite.setAlertRuleEnabled({ ruleId: "wf_rule_missing", enabled: false }), "NOT_FOUND");
     expect(await ruleIsOn()).toBe(true);
+  });
+
+  test("a rank rule alerts once when a keyword falls, and a disabled rule stays quiet", async () => {
+    await q(`delete from seo_suite_alert_rule where project_id = $1`, [PROJECT]);
+    await q(`delete from seo_suite_rank_result where _id like 'wf_rr_%'`);
+    await q(`insert into seo_suite_alert_rule (_id, project_id, name, rule_type, config, enabled) values ('wf_rule_eval', $1, 'Rank drop', 'rank_drop', '{}', true)`, [PROJECT]);
+    await q(
+      `insert into seo_suite_rank_result (_id, rank_keyword_id, project_id, checked_at, rank_absolute) values
+       ('wf_rr_old', 'wf_kw1', $1, now() + interval '1 day', 3),
+       ('wf_rr_new', 'wf_kw1', $1, now() + interval '2 days', 14)`,
+      [PROJECT],
+    );
+    const { evaluateProjectAlerts } = await import("./seo-alert-eval");
+    expect(await evaluateProjectAlerts(PROJECT)).toEqual({ created: 1 });
+    const event = (await q(`select title, message, severity, rule_id from seo_suite_alert_event where rule_id = 'wf_rule_eval'`)).rows[0];
+    expect(event.title).toBe("Rank dropped: plumber nairobi");
+    expect(event.message).toContain("position 3 to 14");
+    expect(event.severity).toBe("critical");
+    const notes = (await q(`select user_id, title, link from notification where team_id = $1`, [TEAM])).rows;
+    expect(notes.map((n) => n.user_id)).toEqual([USERS.owner]);
+    expect(notes[0].link).toContain("tab=reports");
+    expect(await evaluateProjectAlerts(PROJECT)).toEqual({ created: 0 });
+
+    await q(`insert into seo_suite_rank_result (_id, rank_keyword_id, project_id, checked_at, rank_absolute) values ('wf_rr_worse', 'wf_kw1', $1, now() + interval '3 days', 20)`, [PROJECT]);
+    expect(await evaluateProjectAlerts(PROJECT)).toEqual({ created: 1 });
+    await q(`update seo_suite_alert_rule set enabled = false where _id = 'wf_rule_eval'`);
+    await q(`insert into seo_suite_rank_result (_id, rank_keyword_id, project_id, checked_at, rank_absolute) values ('wf_rr_off', 'wf_kw1', $1, now() + interval '4 days', 30)`, [PROJECT]);
+    expect(await evaluateProjectAlerts(PROJECT)).toEqual({ created: 0 });
+
+    await q(`delete from seo_suite_rank_result where _id like 'wf_rr_%'`);
+    await q(`delete from seo_suite_alert_rule where _id = 'wf_rule_eval'`);
+    await q(`delete from seo_suite_alert_event where rule_id = 'wf_rule_eval'`);
+  });
+
+  test("staff can link a project only to a team that can run its checks", async () => {
+    const staff = caller({ id: USERS.member, role: "AGENCY_SUPER_ADMIN" });
+    await q(`delete from nisc_client_subscription_usage where id like 'wf_sites_%'`);
+    for (const t of [TEAM, OTHER_TEAM]) {
+      await q(`insert into nisc_client_subscription_usage (id, subscription_id, usage_kind, credits) values ($1, $2, 'seo_suite_websites', 'unlimited')`, [`wf_sites_${t}`, `wf_sub_${t}`]);
+    }
+    const created = await staff.seoSuite.createProject({ name: "Loose", primaryDomain: "loose.example" });
+    try {
+      expect(created.teamId).toBeNull();
+      await expectError(caller({ id: USERS.member }).seoSuite.searchTeamsForLink({ search: "wf" }), "Nisc team");
+      const found = await staff.seoSuite.searchTeamsForLink({ search: "wf" });
+      expect(found.map((t: { id: string }) => t.id).sort()).toEqual([OTHER_TEAM, TEAM].sort());
+      expect(found.every((t: { hasSeoPlan: boolean; websitesLimit: number | null }) => t.hasSeoPlan && t.websitesLimit == null)).toBe(true);
+      expect(await staff.seoSuite.searchTeamsForLink({ search: "w" })).toEqual([]);
+
+      await q(`update nisc_client_subscription set status = 'CANCELLED' where team_id = $1`, [OTHER_TEAM]);
+      await expectError(staff.seoSuite.updateProject({ id: created.id, teamId: OTHER_TEAM }), "no active Ovnia Discover plan");
+      await q(`update nisc_client_subscription set status = 'ACTIVE' where team_id = $1`, [OTHER_TEAM]);
+
+      await q(`update nisc_client_subscription_usage set credits = '1' where id = $1`, [`wf_sites_${TEAM}`]);
+      await expectError(staff.seoSuite.updateProject({ id: created.id, teamId: TEAM }), "covers 1 website");
+      await q(`update nisc_client_subscription_usage set credits = 'unlimited' where id = $1`, [`wf_sites_${TEAM}`]);
+      await expectError(staff.seoSuite.createProject({ name: "Dupe", primaryDomain: "acme.example", teamId: TEAM }), "already has a project");
+
+      expect((await staff.seoSuite.updateProject({ id: created.id, teamId: TEAM })).teamId).toBe(TEAM);
+      const schedule = await svc.upsertWorkflowSchedule({ teamId: TEAM, projectId: created.id, workflowType: "seo.report", cadence: "monthly", actor: member });
+      await expectError(staff.seoSuite.updateProject({ id: created.id, teamId: OTHER_TEAM }), "Turn off");
+      await svc.setScheduleState({ scheduleId: schedule.id, action: "cancel", actor: member });
+      expect((await staff.seoSuite.updateProject({ id: created.id, teamId: OTHER_TEAM })).teamId).toBe(OTHER_TEAM);
+      const again = await svc.upsertWorkflowSchedule({ teamId: OTHER_TEAM, projectId: created.id, workflowType: "seo.audit", cadence: "weekly", actor: member });
+      await expectError(staff.seoSuite.updateProject({ id: created.id, teamId: null }), "Turn off");
+      await svc.setScheduleState({ scheduleId: again.id, action: "cancel", actor: member });
+      expect((await staff.seoSuite.updateProject({ id: created.id, teamId: null })).teamId).toBeNull();
+    } finally {
+      await q(`delete from workflow_schedule where subject_id = $1`, [created.id]);
+      await staff.seoSuite.archiveProject({ id: created.id }).catch(() => {});
+      await q(`delete from nisc_client_subscription_usage where id like 'wf_sites_%'`);
+      await q(`update nisc_client_subscription set status = 'ACTIVE' where team_id = $1`, [OTHER_TEAM]);
+    }
   });
 
   test("automation history cannot be edited", async () => {

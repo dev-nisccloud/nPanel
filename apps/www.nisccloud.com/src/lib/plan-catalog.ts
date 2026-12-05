@@ -55,7 +55,7 @@ const HIDDEN_PLAN_IDS = new Set<string>([
 
 /** Customer-facing product names where the catalogue name is internal. */
 const PUBLIC_PRODUCT_NAMES: Record<string, string> = {
-  seo_reports: "SEO & AI Search Optimisation",
+  seo_reports: "Ovnia Discover",
   zeepo_ai: "Zepo AI credits",
   email_marketing: "Nisc Outreach",
 };
@@ -117,7 +117,7 @@ export const CUSTOM_TIERS: Partial<Record<string, CustomTier>> = {
       "A fixed proposal before you commit",
     ],
     contactService: "market",
-    serviceName: "SEO & AI Search Optimisation",
+    serviceName: "Ovnia Discover",
   },
   social_media: {
     name: "Enterprise",

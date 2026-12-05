@@ -1,6 +1,6 @@
 import * as crypto from "crypto";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, ilike, inArray, isNull, or, sql } from "@npanel/db";
+import { and, asc, desc, eq, ilike, inArray, isNull, ne, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { team as teamTable } from "@npanel/db/schema/teams";
@@ -69,6 +69,7 @@ import {
   type TeamSeoEntitlement,
 } from "../../lib/seo-suite-entitlements";
 import { loadProfileForTeam, refreshSeoRecommendations } from "../../lib/seo-recommendation-refresh";
+import { evaluateProjectAlerts } from "../../lib/seo-alert-eval";
 import { auditCheckCategory, auditCheckLabel } from "../../lib/seo-audit-labels";
 import { automationEvent, seoFix, workflowRun, workflowSchedule } from "@npanel/db/schema/automation";
 import { seoSuiteRecommendation } from "@npanel/db/schema/seo-suite";
@@ -114,7 +115,7 @@ async function assertCustomerTeamAccess(actor: SeoSuiteRequestActor, teamId: str
   const cached = actor.teamEntitlements.get(teamId);
   if (cached) return cached;
   if (!actor.teamIds.includes(teamId)) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "SEO project not found." });
+    throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
   }
   await assertTeamPermission({
     teamId,
@@ -127,7 +128,7 @@ async function assertCustomerTeamAccess(actor: SeoSuiteRequestActor, teamId: str
   if (!entitlement) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: "Your team needs an active SEO & AI Search plan to use the SEO Suite.",
+      message: "Your team needs an active Ovnia Discover plan to use Ovnia Discover.",
     });
   }
   actor.teamEntitlements.set(teamId, entitlement);
@@ -139,7 +140,7 @@ async function getProjectOrThrow(actor: SeoSuiteRequestActor, projectId: string)
     where: eq(seoSuiteProject.id, projectId),
   });
   if (!project || project.archivedAt || !canAccessSeoSuiteProject(actor, project)) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "SEO project not found." });
+    throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
   }
   if (!isSeoSuiteAgencyRole(actor.role) && project.teamId) {
     await assertCustomerTeamAccess(actor, project.teamId);
@@ -180,7 +181,7 @@ const seoSuiteProcedure = protectedProcedure.use(async ({ ctx, next, path, type,
   const project = await getProjectOrThrow(seoSuiteActor, rawInput.projectId);
   const entitlement = project.teamId ? seoSuiteActor.teamEntitlements.get(project.teamId) : undefined;
   if (!entitlement) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "This project is not covered by an SEO plan." });
+    throw new TRPCError({ code: "FORBIDDEN", message: "This project is not covered by an Ovnia Discover plan." });
   }
 
   let reservation;
@@ -320,6 +321,39 @@ const projectUpdateSchema = projectCreateSchema.partial().extend({
   id: z.string().min(1),
 });
 
+/** A staff link is refused when the team cannot run checks or has no room for another website. */
+async function assertStaffCanAttachTeam(input: { teamId: string; domain: string; exceptProjectId?: string }) {
+  const found = await db.query.team.findFirst({ where: eq(teamTable.id, input.teamId), columns: { id: true } });
+  if (!found) throw new TRPCError({ code: "NOT_FOUND", message: "Team not found." });
+  const entitlement = await loadTeamSeoEntitlement(input.teamId);
+  if (!entitlement) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "This team has no active Ovnia Discover plan, so checks cannot run for it." });
+  }
+  const others = await db
+    .select({ id: seoSuiteProject.id, primaryDomain: seoSuiteProject.primaryDomain })
+    .from(seoSuiteProject)
+    .where(and(eq(seoSuiteProject.teamId, input.teamId), isNull(seoSuiteProject.archivedAt), input.exceptProjectId ? ne(seoSuiteProject.id, input.exceptProjectId) : undefined));
+  if (others.some((project) => project.primaryDomain === input.domain)) {
+    throw new TRPCError({ code: "CONFLICT", message: "This team already has a project for this website." });
+  }
+  const limit = parseUsageLimit(entitlement.usage.get(SEO_SUITE_WEBSITES_USAGE_KIND)?.credits);
+  if (limit !== null && others.length >= limit) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: limit === 0 ? "This team's Ovnia Discover plan does not include websites yet." : `This team's plan covers ${limit} website${limit === 1 ? "" : "s"}.`,
+    });
+  }
+}
+
+async function projectHasOpenSchedule(projectId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: workflowSchedule.id })
+    .from(workflowSchedule)
+    .where(and(eq(workflowSchedule.subjectType, "seo_project"), eq(workflowSchedule.subjectId, projectId), ne(workflowSchedule.status, "cancelled")))
+    .limit(1);
+  return Boolean(row);
+}
+
 async function teamIdBySlugOrThrow(teamSlug: string): Promise<string> {
   const found = await db.query.team.findFirst({
     where: eq(teamTable.slug, teamSlug),
@@ -403,6 +437,41 @@ export const seoSuiteRouter = router({
       return getProjectOrThrow(user, input.id);
     }),
 
+  /** Staff search for a team to link. Teams without a plan or room are returned so the reason can be shown. */
+  searchTeamsForLink: seoSuiteProcedure
+    .input(z.object({ search: z.string().max(80) }))
+    .query(async ({ ctx, input }) => {
+      const user = getSeoSuiteActor(ctx);
+      if (!isSeoSuiteAgencyRole(user.role)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "This is done by the Nisc team." });
+      }
+      const term = input.search.trim().replace(/[%_\\]/g, "");
+      if (term.length < 2) return [];
+      const teams = await db
+        .select({ id: teamTable.id, name: teamTable.name, slug: teamTable.slug })
+        .from(teamTable)
+        .where(or(ilike(teamTable.name, `%${term}%`), ilike(teamTable.slug, `%${term}%`)))
+        .orderBy(asc(teamTable.name))
+        .limit(8);
+      return Promise.all(
+        teams.map(async (row) => {
+          const entitlement = await loadTeamSeoEntitlement(row.id);
+          const [count] = await db
+            .select({ count: sql<number>`count(*)::int` })
+            .from(seoSuiteProject)
+            .where(and(eq(seoSuiteProject.teamId, row.id), isNull(seoSuiteProject.archivedAt)));
+          return {
+            id: row.id,
+            name: row.name,
+            slug: row.slug,
+            hasSeoPlan: entitlement != null,
+            websitesUsed: count?.count ?? 0,
+            websitesLimit: entitlement ? parseUsageLimit(entitlement.usage.get(SEO_SUITE_WEBSITES_USAGE_KIND)?.credits) : 0,
+          };
+        }),
+      );
+    }),
+
   createProject: seoSuiteProcedure.input(projectCreateSchema).mutation(async ({ ctx, input }) => {
     const user = getSeoSuiteActor(ctx);
     const id = crypto.randomUUID();
@@ -428,10 +497,12 @@ export const seoSuiteRouter = router({
           code: "FORBIDDEN",
           message:
             limit === 0
-              ? "Your SEO plan does not include self-service websites yet. Contact Nisc to add one."
+              ? "Your Ovnia Discover plan does not include self-service websites yet. Contact Nisc to add one."
               : `Your plan covers ${limit} website${limit === 1 ? "" : "s"}. Archive a project or upgrade to add another.`,
         });
       }
+    } else if (teamId) {
+      await assertStaffCanAttachTeam({ teamId, domain });
     }
     await db.insert(seoSuiteProject).values({
       id,
@@ -479,7 +550,7 @@ export const seoSuiteRouter = router({
 
   updateProject: seoSuiteProcedure.input(projectUpdateSchema).mutation(async ({ ctx, input }) => {
     const user = getSeoSuiteActor(ctx);
-    await getProjectOrThrow(user, input.id);
+    const project = await getProjectOrThrow(user, input.id);
     if (!isSeoSuiteAgencyRole(user.role) && STAFF_ONLY_PROJECT_FIELDS.some((field) => input[field] !== undefined)) {
       throw new TRPCError({
         code: "FORBIDDEN",
@@ -487,6 +558,15 @@ export const seoSuiteRouter = router({
       });
     }
     const { id, teamSlug: _teamSlug, ...rest } = input;
+    if (rest.teamId !== undefined && rest.teamId !== project.teamId) {
+      if (await projectHasOpenSchedule(project.id)) {
+        throw new TRPCError({ code: "CONFLICT", message: "Turn off this project's checks before changing its team." });
+      }
+      if (rest.teamId) {
+        const domain = rest.primaryDomain !== undefined ? normalizeDomain(rest.primaryDomain) : project.primaryDomain;
+        await assertStaffCanAttachTeam({ teamId: rest.teamId, domain, exceptProjectId: project.id });
+      }
+    }
     await db
       .update(seoSuiteProject)
       .set({
@@ -805,6 +885,7 @@ export const seoSuiteRouter = router({
         summary,
         capturedAt: new Date(),
       });
+      await evaluateProjectAlerts(project.id).catch((err) => console.error("[seo-alert] evaluation failed", err));
       return summary;
     }),
 
