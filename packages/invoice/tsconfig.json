@@ -3,8 +3,6 @@
   "include": ["src", "../../types"],
   "exclude": ["node_modules"],
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "baseUrl": ".",

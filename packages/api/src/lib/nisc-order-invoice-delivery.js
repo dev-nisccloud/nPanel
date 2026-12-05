@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Create invoice and email PDF to customer before Nisc order provisioning starts.
  */
@@ -227,7 +228,7 @@ export async function createAndEmailNiscOrderInvoice(input) {
             orderNumber: order.orderNumber,
             totalAmount: order.total,
             currency: order.currency,
-            supportEmail: "accounts@nisccloud.com",
+            supportEmail: "billing@nisccloud.com",
             supportPhone: "+254 748 777 666",
             invoiceLink: invoiceDashboardUrl,
         });
@@ -338,7 +339,9 @@ export async function runPreProvisioningInvoiceForOrder(niscOrderId) {
                     primaryDomain: i.primaryDomain,
                     billingCycle: i.billingCycle,
                     description: i.description,
-                    metadata: i.metadata,
+                    metadata: i.metadata && typeof i.metadata === "object" && !Array.isArray(i.metadata)
+                        ? i.metadata
+                        : null,
                     product: {
                         id: i.productId,
                         name: i.product?.name ?? "Service",
@@ -350,7 +353,7 @@ export async function runPreProvisioningInvoiceForOrder(niscOrderId) {
             teamId: order.teamId,
             userId,
             createdBy,
-            teamSlug: order.team?.slug ?? null,
+            teamSlug: oneRelation(order.team)?.slug ?? null,
         });
     }
     catch (err) {

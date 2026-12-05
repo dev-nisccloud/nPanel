@@ -38,7 +38,9 @@ export declare function buildRenewalReminderInvoiceLineCopy(input: {
 /**
  * Builds invoice line `name` (main line) and `description` (subscription period) for one order item.
  */
-export declare function buildNiscOrderInvoiceLineItemCopy(item: NiscOrderItemForInvoice & {
+export declare function buildNiscOrderInvoiceLineItemCopy(item: Omit<NiscOrderItemForInvoice, "productId" | "metadata"> & {
+    productId?: string | null;
+    metadata?: unknown;
     product: {
         name: string;
         serviceType?: string | null;

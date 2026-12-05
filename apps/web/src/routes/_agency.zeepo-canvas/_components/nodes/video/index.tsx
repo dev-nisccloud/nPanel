@@ -18,6 +18,7 @@ export interface VideoNodeProps {
     instructions?: string;
     width?: number;
     height?: number;
+    generateAudio?: boolean;
   };
   id: string;
 }

@@ -1,95 +1,95 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
 import { z } from "zod";
 import { niscBackupCall } from "./_helpers";
 
 const settingsInput = z.record(z.string(), z.unknown());
 
 export const niscBackupSettingsRouter = router({
-  getRestore: protectedProcedure.query(async () => {
+  getRestore: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsRestore");
   }),
 
-  manageRestore: protectedProcedure
+  manageRestore: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsRestore", input);
     }),
 
-  getSecurity: protectedProcedure.query(async () => {
+  getSecurity: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsSecurity");
   }),
 
-  manageSecurity: protectedProcedure
+  manageSecurity: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsSecurity", input);
     }),
 
-  getPrivacy: protectedProcedure.query(async () => {
+  getPrivacy: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsPrivacy");
   }),
 
-  managePrivacy: protectedProcedure
+  managePrivacy: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsPrivacy", input);
     }),
 
-  getPanel: protectedProcedure.query(async () => {
+  getPanel: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsPanel");
   }),
 
-  managePanel: protectedProcedure
+  managePanel: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsPanel", input);
     }),
 
-  getSnapshots: protectedProcedure.query(async () => {
+  getSnapshots: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsSnapshots");
   }),
 
-  manageSnapshots: protectedProcedure
+  manageSnapshots: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsSnapshots", input);
     }),
 
-  getBinary: protectedProcedure.query(async () => {
+  getBinary: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsBinary");
   }),
 
-  manageBinary: protectedProcedure
+  manageBinary: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsBinary", input);
     }),
 
-  getResource: protectedProcedure.query(async () => {
+  getResource: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("getSettingsResource");
   }),
 
-  manageResource: protectedProcedure
+  manageResource: niscBackupOwnerProcedure
     .input(settingsInput)
     .mutation(async ({ input }) => {
       return niscBackupCall("manageSettingsResource", input);
     }),
 
-  listNotificationIntegrationTypes: protectedProcedure.query(async () => {
+  listNotificationIntegrationTypes: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listNotificationIntegrationTypes");
   }),
 
-  listEnabledNotificationIntegrations: protectedProcedure.query(async () => {
+  listEnabledNotificationIntegrations: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listEnabledNotificationIntegrations");
   }),
 
-  getEnabledNotificationIntegration: protectedProcedure
+  getEnabledNotificationIntegration: niscBackupAdminProcedure
     .input(z.object({ type: z.string() }))
     .query(async ({ input }) => {
       return niscBackupCall("getEnabledNotificationIntegration", input);
     }),
 
-  deleteEnabledNotificationIntegration: protectedProcedure
+  deleteEnabledNotificationIntegration: niscBackupOwnerProcedure
     .input(z.object({ type: z.string() }))
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteEnabledNotificationIntegration", input);

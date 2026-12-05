@@ -66,8 +66,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
     layout: z.ZodEnum<{
         title: "title";
         content: "content";
-        quote: "quote";
         stats: "stats";
+        quote: "quote";
         bullets: "bullets";
         "image-full": "image-full";
         "two-column": "two-column";
@@ -126,8 +126,8 @@ export declare const createPresentationArgsSchema: z.ZodObject<{
         layout: z.ZodEnum<{
             title: "title";
             content: "content";
-            quote: "quote";
             stats: "stats";
+            quote: "quote";
             bullets: "bullets";
             "image-full": "image-full";
             "two-column": "two-column";

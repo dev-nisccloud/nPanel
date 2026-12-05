@@ -49,9 +49,9 @@ export declare function getBacklinksHistory(input: {
 }): Promise<BacklinksHistoryPoint[]>;
 export declare function getSavedKeywords(projectId: string): Promise<{
     id: string;
-    status: string;
     createdAt: Date;
     updatedAt: Date;
+    status: string;
     notes: string | null;
     tags: string[];
     source: string;
@@ -76,9 +76,9 @@ export declare function saveKeyword(input: {
     notes?: string;
 }): Promise<{
     id: string;
-    status: string;
     createdAt: Date;
     updatedAt: Date;
+    status: string;
     notes: string | null;
     tags: string[];
     source: string;

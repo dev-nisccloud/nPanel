@@ -5,6 +5,7 @@ import { niscOrder } from "@npanel/db/schema/nisc-orders";
 import { niscProduct } from "@npanel/db/schema/products";
 import { groupDomainBundleItemsForInvoice, buildDomainBundleKraItemName, parseDomainBundleMetadata, } from "./domain-bundle-order";
 import { isInvoiceKraSynced } from "./invoice-kra-status";
+import { oneRelation } from "@npanel/db/one-relation";
 const TAX_RATES = {
     A: 0,
     B: 16,
@@ -179,7 +180,7 @@ async function resolveMainProductIdsFromNiscOrder(invoiceId) {
     }
     return productIds;
 }
-async function resolveEtimsFieldsForInvoiceLine(line, invoiceId, lineIndex, fallbackProductIds) {
+async function resolveEtimsFieldsForInvoiceLine(line, _invoiceId, lineIndex, fallbackProductIds) {
     const itemNmOverride = readKraItemNameFromLineMetadata(line.metadata, line.name);
     const mainProductId = readMainProductIdFromLineMetadata(line.metadata);
     if (mainProductId) {
@@ -347,7 +348,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         return { ok: false, reason: "Original invoice must be synced to KRA before issuing a credit note" };
     }
     const cn = inv.creditNote;
-    if (!cn || cn.id !== creditNoteId) {
+    if (!cn || oneRelation(cn).id !== creditNoteId) {
         return { ok: false, reason: "Credit note not found for this invoice" };
     }
     if ((inv.currency ?? "KES").toUpperCase() !== "KES") {
@@ -357,9 +358,9 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
     if (orgInvcNo == null) {
         return { ok: false, reason: `Invalid original invoice number for KRA: ${inv.invoiceNumber ?? "missing"}` };
     }
-    const invcNo = parseCreditNoteNumberForKra(cn.creditNumber);
+    const invcNo = parseCreditNoteNumberForKra(oneRelation(cn).creditNumber);
     if (invcNo == null) {
-        return { ok: false, reason: `Invalid credit note number for KRA: ${cn.creditNumber ?? "missing"}` };
+        return { ok: false, reason: `Invalid credit note number for KRA: ${oneRelation(cn).creditNumber ?? "missing"}` };
     }
     const lines = inv.lineItems ?? [];
     if (lines.length === 0) {
@@ -382,7 +383,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         }
         itemList.push(buildKraSalesItem(i + 1, productFields, taxblAmt));
     }
-    const issueDate = cn.issuedAt ?? new Date();
+    const issueDate = oneRelation(cn).issuedAt ?? new Date();
     const dt14 = formatKraDateTime(issueDate);
     const salesDt = formatKraDate(issueDate);
     const customer = (inv.customerDetails ?? {});
@@ -391,7 +392,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         : null;
     const custNm = (inv.customerName ?? customer.name ?? "Customer").toString().slice(0, 60);
     const taxBands = aggregateTaxBands(itemList);
-    const trdInvcNo = (cn.creditNumber ?? cn.id).slice(0, 50);
+    const trdInvcNo = (oneRelation(cn).creditNumber ?? oneRelation(cn).id).slice(0, 50);
     const transaction = {
         trdInvcNo,
         invcNo,
@@ -411,7 +412,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         ...taxBands,
         totAmt: taxBands.totTaxblAmt,
         prchrAcptcYn: "N",
-        remark: cn.reason?.slice(0, 400) ?? null,
+        remark: oneRelation(cn).reason?.slice(0, 400) ?? null,
         regrId: "system",
         regrNm: "nPanel",
         modrId: "system",

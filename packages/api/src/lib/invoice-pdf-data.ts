@@ -97,7 +97,7 @@ export function convertInvoiceDetailToPdfRenderData(invoice: InvoiceForPdfData):
 	return {
 		logoUrl: resolvePdfLogoUrl(COMPANY_LOGO_URL),
 		fromName: String(from.name ?? "Nisc Cloud Limited"),
-		fromEmail: String(from.email ?? "accounts@nisccloud.com"),
+		fromEmail: String(from.email ?? "billing@nisccloud.com"),
 		fromAddress: String(from.address ?? ""),
 		fromCity: String(from.city ?? "Nairobi"),
 		fromCountry: String(from.country ?? "Kenya"),

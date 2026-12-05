@@ -94,7 +94,7 @@ const displayNavItems: NavItem[] = [
         items: [
           { label: "Managed Cloud", desc: "We run maintenance, updates and recovery", href: "/security/website-maintenance", icon: Server },
           { label: "Managed Business Email", desc: "Migration, setup and email administration", href: "/hosting/hybrid-email", icon: Mail },
-          { label: "Managed SEO & AI Search", desc: "Our specialists execute your search plan", href: "/services/seo-ai-search#managed", icon: BarChart2 },
+          { label: "Managed Ovnia Discover", desc: "Our specialists execute your search plan", href: "/services/seo-ai-search#managed", icon: BarChart2 },
           { label: "Managed Advertising & Media Buying", desc: "Google, Meta and TikTok campaigns run for you", href: "/services/paid-ads", icon: Megaphone },
           { label: "Managed Social Media", desc: "Content, publishing and community", href: "/services/social-media", icon: PenTool },
           { label: "Managed Email Marketing", desc: "Campaigns planned and sent by our team", href: "/services/email-marketing#managed", icon: AtSign },

@@ -1,0 +1,38 @@
+import {
+	Calendar,
+	ChevronDown,
+	Crop,
+	GripVertical,
+	Hash,
+	Mail,
+	MoreVertical,
+	Percent,
+	Plus,
+	QrCode,
+	Receipt,
+	Ruler,
+	Send,
+	CircleDollarSign,
+	X,
+} from "lucide-react";
+
+/** Icons the invoice editor asks for by name. */
+export const Icons = {
+	Add: Plus,
+	AttachEmail: Mail,
+	ChevronDown,
+	Clear: X,
+	Close: X,
+	ConfirmationNumber: Hash,
+	CropFree: Crop,
+	CurrencyOutline: CircleDollarSign,
+	DateFormat: Calendar,
+	Decimals: Hash,
+	DragIndicator: GripVertical,
+	MoreVertical,
+	OutgoingMail: Send,
+	QrCode,
+	Straighten: Ruler,
+	Tax: Receipt,
+	Vat: Percent,
+};

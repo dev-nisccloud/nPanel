@@ -1,5 +1,4 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import React from "react";
 import { Page, Text } from "@react-pdf/renderer";
 import { InvoicePageFooter } from "./components/invoice-page-footer";
 import { PdfDetails } from "./components/pdf-details";

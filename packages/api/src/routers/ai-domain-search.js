@@ -291,10 +291,12 @@ function extractSuggestionRows(parsed) {
         });
     }
     // Common mistake: [[{...}, ...]] - one outer array wrapping the real list
-    if (cur.length === 1 && Array.isArray(cur[0])) {
-        cur = cur[0];
+    const rows = cur;
+    const first = rows[0];
+    if (rows.length === 1 && Array.isArray(first)) {
+        return first;
     }
-    return cur;
+    return rows;
 }
 /**
  * Removes unnecessary hyphens from a domain label.

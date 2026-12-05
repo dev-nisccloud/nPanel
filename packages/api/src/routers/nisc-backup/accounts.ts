@@ -1,10 +1,10 @@
-import { protectedProcedure, router } from "../../trpc";
-import { NiscBackupAccount, NiscBackupListResponse, Tag } from "../../types/nisc-backup";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
+import { type NiscBackupAccount, type NiscBackupListResponse, type Tag } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, jetBackupNewestFirst, niscBackupCall, listSchema } from "./_helpers";
 
 export const niscBackupAccountsRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<NiscBackupAccount>>(
@@ -13,13 +13,13 @@ export const niscBackupAccountsRouter = router({
       );
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupAccount>("getAccount", input);
     }),
 
-  manage: protectedProcedure
+  manage: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -32,13 +32,13 @@ export const niscBackupAccountsRouter = router({
       return niscBackupCall("manageAccount", input);
     }),
 
-  listTags: protectedProcedure
+  listTags: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<Tag>>("listTags", input);
     }),
 
-  manageTag: protectedProcedure
+  manageTag: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify", "delete"]),
       _id: z.string().optional(),
@@ -49,13 +49,13 @@ export const niscBackupAccountsRouter = router({
       return niscBackupCall("manageTag", input);
     }),
 
-  listAssignable: protectedProcedure
+  listAssignable: niscBackupAdminProcedure
     .input(z.object({ username: z.string() }))
     .query(async ({ input }) => {
       return niscBackupCall("listAssignableAccounts", input);
     }),
 
-  reassign: protectedProcedure
+  reassign: niscBackupOwnerProcedure
     .input(z.object({
       username: z.string(),
       assignable_id: z.string(),
@@ -64,7 +64,7 @@ export const niscBackupAccountsRouter = router({
       return niscBackupCall("reassignAccount", input);
     }),
 
-  reassignMulti: protectedProcedure
+  reassignMulti: niscBackupOwnerProcedure
     .input(z.object({
       usernames: z.array(z.string()),
       assignable_id: z.string(),
@@ -73,7 +73,7 @@ export const niscBackupAccountsRouter = router({
       return niscBackupCall("reassignAccountMulti", input);
     }),
 
-  createOnDemand: protectedProcedure
+  createOnDemand: niscBackupAdminProcedure
     .input(z.object({
       account_id: z.string(),
     }))
@@ -81,7 +81,7 @@ export const niscBackupAccountsRouter = router({
       return niscBackupCall("createBackupOnDemand", input);
     }),
 
-  manageExcludeList: protectedProcedure
+  manageExcludeList: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["add", "remove"]),
       username: z.string(),
@@ -91,19 +91,19 @@ export const niscBackupAccountsRouter = router({
       return niscBackupCall("manageAccountExecludeList", input);
     }),
 
-  getExcludeList: protectedProcedure
+  getExcludeList: niscBackupAdminProcedure
     .input(z.object({ username: z.string() }))
     .query(async ({ input }) => {
       return niscBackupCall("getAccountExcludeList", input);
     }),
 
-  listPackages: protectedProcedure
+  listPackages: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall("listAccountPackages", input);
     }),
 
-  deleteSnapshots: protectedProcedure
+  deleteSnapshots: niscBackupOwnerProcedure
     .input(z.object({
       username: z.string(),
       destination_id: z.string(),

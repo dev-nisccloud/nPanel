@@ -16,6 +16,7 @@ import { ZEEPO_AI_PRODUCT_ID, ZEEPO_AI_WELCOME_TOKEN_GRANT } from "../lib/zeepo-
 import { isAgencyRole } from "./customer-oauth/agency-access";
 import { getEtimsContext } from "../lib/etims-config";
 import { eTimsItem } from "@npanel/db/schema/etims";
+import { oneRelation } from "@npanel/db/one-relation";
 // --- Catalogue pricing tables (SEO, social media) ---------------------------
 const catalogPricingOutputSchema = z.object({
     productFeatures: z.array(z.object({ key: z.string(), label: z.string(), description: z.string().optional() })),
@@ -572,7 +573,7 @@ export const productsRouter = router({
             },
         });
         const result = relations
-            .filter((r) => !r.addOnProduct.hidden)
+            .filter((r) => !oneRelation(r.addOnProduct).hidden)
             .map((r) => ({
             product: mapProduct(r.addOnProduct),
             plans: r.addOnProduct.plans.map(mapPlan),
@@ -1691,7 +1692,7 @@ export const productsRouter = router({
         // If planFeatures are being updated, re-normalise them
         let normalisedFeatures;
         if (input.planFeatures !== undefined) {
-            normalisedFeatures = normalisePlanFeatures(existing.product.features, input.planFeatures);
+            normalisedFeatures = normalisePlanFeatures(oneRelation(existing.product).features, input.planFeatures);
         }
         const effectivePricingModel = input.pricingModel ?? existing.pricingModel;
         const set = {};

@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Sales workflow on top of CRM deals: the lead inbox, one deal with everything staff need to
  * act on it, the link to the customer's nPanel organisation, and Zepo assistance.
@@ -186,21 +187,21 @@ export const dealWorkflowRouter = router({
             form: custom.form ?? null,
             attribution: attributionOf(deal.customFields),
             pipeline: {
-                id: deal.pipeline.id,
-                name: deal.pipeline.name,
-                stages: deal.pipeline.stages.map((stage) => ({ id: stage.id, name: stage.name, color: stage.color })),
+                id: oneRelation(deal.pipeline).id,
+                name: oneRelation(deal.pipeline).name,
+                stages: oneRelation(deal.pipeline).stages.map((stage) => ({ id: stage.id, name: stage.name, color: stage.color })),
             },
             stageId: deal.stageId,
             owner: deal.owner,
             contact: deal.primaryContact
                 ? {
-                    id: deal.primaryContact.id,
-                    fullName: deal.primaryContact.fullName,
-                    email: deal.primaryContact.email,
-                    phone: deal.primaryContact.phone,
+                    id: oneRelation(deal.primaryContact).id,
+                    fullName: oneRelation(deal.primaryContact).fullName,
+                    email: oneRelation(deal.primaryContact).email,
+                    phone: oneRelation(deal.primaryContact).phone,
                 }
                 : null,
-            company: deal.company ? { id: deal.company.id, name: deal.company.name } : null,
+            company: deal.company ? { id: oneRelation(deal.company).id, name: oneRelation(deal.company).name } : null,
             npanelTeam: deal.npanelTeam,
             tasks,
             notes,
@@ -219,7 +220,7 @@ export const dealWorkflowRouter = router({
     npanelStatus: protectedProcedure.input(z.object({ id: z.string().min(1) })).query(async ({ ctx, input }) => {
         getAuthenticatedUser(ctx);
         const deal = await loadDeal(input.id);
-        const email = deal.primaryContact?.email?.trim().toLowerCase() ?? null;
+        const email = oneRelation(deal.primaryContact)?.email?.trim().toLowerCase() ?? null;
         const suggestion = !deal.npanelTeamId && email ? await findNpanelTeamForEmail(db, email).catch(() => null) : null;
         const teamId = deal.npanelTeamId;
         const [suggestedTeam, subscriptions, invoices, quotations] = await Promise.all([
@@ -291,7 +292,7 @@ export const dealWorkflowRouter = router({
             suggestedTeam,
             subscriptions: subscriptions.map((sub) => ({
                 id: sub.id,
-                name: [sub.product?.name, sub.productPlan?.name].filter(Boolean).join(" · ") || sub.name || "Service",
+                name: [oneRelation(sub.product)?.name, oneRelation(sub.productPlan)?.name].filter(Boolean).join(" · ") || sub.name || "Service",
                 domain: sub.primaryDomain,
                 status: sub.status,
                 progressStatus: sub.progressStatus,
@@ -386,12 +387,12 @@ export const dealWorkflowRouter = router({
                 columns: { name: true },
                 with: { product: { columns: { name: true } } },
                 limit: 10,
-            })).map((sub) => sub.product?.name ?? sub.name ?? "Service")
+            })).map((sub) => oneRelation(sub.product)?.name ?? sub.name ?? "Service")
             : [];
         const assist = await generateLeadAssist({
-            firstName: deal.primaryContact?.firstName ?? "there",
-            company: deal.company?.name ?? null,
-            service: custom.serviceLabel ?? deal.pipeline.name,
+            firstName: oneRelation(deal.primaryContact)?.firstName ?? "there",
+            company: oneRelation(deal.company)?.name ?? null,
+            service: custom.serviceLabel ?? oneRelation(deal.pipeline).name,
             budget: custom.budgetLabel ?? null,
             plan: custom.plan ?? null,
             message: custom.message ?? deal.description ?? null,

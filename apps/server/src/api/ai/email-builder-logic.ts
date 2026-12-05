@@ -772,9 +772,7 @@ export async function generateImage(
 		},
 	});
 
-	const url = Array.isArray(prediction)
-		? prediction[0]
-		: (prediction as string);
+	const url = Array.isArray(prediction) ? prediction[0] : prediction;
 
 	if (!url || typeof url !== "string" || !url.startsWith("http")) {
 		throw new Error(

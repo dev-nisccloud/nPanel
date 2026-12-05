@@ -16,7 +16,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            status?: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED" | undefined;
+            status?: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED" | undefined;
             search?: string | undefined;
             customerGroupKey?: string | undefined;
             limit?: number | undefined;
@@ -25,10 +25,10 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
         output: {
             orders: {
                 id: string;
-                status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+                status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
                 currency: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 orderNumber?: string | null | undefined;
                 customerName?: string | null | undefined;
                 customerEmail?: string | null | undefined;
@@ -58,7 +58,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 customerGroupKey: string;
                 orderCount: number;
                 openCount: number;
-                lastOrderAt: Date | null;
+                lastOrderAt: string | Date | null;
                 customerName?: string | null | undefined;
                 customerEmail?: string | null | undefined;
             }[];
@@ -81,22 +81,22 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             currency: string;
-            createdAt: Date;
-            updatedAt: Date;
-            issueDate: Date | null;
-            validUntil: Date | null;
+            createdAt: string | Date;
+            updatedAt: string | Date;
+            issueDate: string | Date | null;
+            validUntil: string | Date | null;
             token: string;
             publicShare: {
                 enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
             };
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -104,7 +104,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -122,17 +122,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
-                createdAt: Date;
+                createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -175,7 +175,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             contactPerson?: unknown;
             linkedUserId?: string | null | undefined;
             token?: string | undefined;
-            status?: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED" | undefined;
+            status?: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED" | undefined;
             amount?: unknown;
             subtotal?: unknown;
             tax?: unknown;
@@ -188,10 +188,10 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: unknown;
             preparedBy?: unknown;
             note?: unknown;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -202,27 +202,27 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: unknown;
                 price?: unknown;
                 total?: unknown;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             currency: string;
-            createdAt: Date;
-            updatedAt: Date;
-            issueDate: Date | null;
-            validUntil: Date | null;
+            createdAt: string | Date;
+            updatedAt: string | Date;
+            issueDate: string | Date | null;
+            validUntil: string | Date | null;
             token: string;
             publicShare: {
                 enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
             };
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -230,7 +230,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -248,17 +248,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
-                createdAt: Date;
+                createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -284,7 +284,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             contactPerson?: unknown;
             linkedUserId?: string | null | undefined;
             token?: string | undefined;
-            status?: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED" | undefined;
+            status?: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED" | undefined;
             amount?: unknown;
             subtotal?: unknown;
             tax?: unknown;
@@ -297,10 +297,10 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: unknown;
             preparedBy?: unknown;
             note?: unknown;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -311,27 +311,27 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: unknown;
                 price?: unknown;
                 total?: unknown;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             currency: string;
-            createdAt: Date;
-            updatedAt: Date;
-            issueDate: Date | null;
-            validUntil: Date | null;
+            createdAt: string | Date;
+            updatedAt: string | Date;
+            issueDate: string | Date | null;
+            validUntil: string | Date | null;
             token: string;
             publicShare: {
                 enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
             };
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -339,7 +339,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -357,17 +357,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
-                createdAt: Date;
+                createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -385,26 +385,26 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             currency: string;
-            createdAt: Date;
-            updatedAt: Date;
-            issueDate: Date | null;
-            validUntil: Date | null;
+            createdAt: string | Date;
+            updatedAt: string | Date;
+            issueDate: string | Date | null;
+            validUntil: string | Date | null;
             token: string;
             publicShare: {
                 enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
             };
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -412,7 +412,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -430,17 +430,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
-                createdAt: Date;
+                createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -503,22 +503,22 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             currency: string;
-            createdAt: Date;
-            updatedAt: Date;
-            issueDate: Date | null;
-            validUntil: Date | null;
+            createdAt: string | Date;
+            updatedAt: string | Date;
+            issueDate: string | Date | null;
+            validUntil: string | Date | null;
             token: string;
             publicShare: {
                 enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
             };
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -526,7 +526,7 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
             orderNumber?: string | null | undefined;
             customerName?: string | null | undefined;
@@ -544,17 +544,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
             note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             activityLogs?: {
                 id: string;
                 userId: string;
                 action: string;
-                createdAt: Date;
+                createdAt: string | Date;
                 description?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
         };
         meta: object;
@@ -575,22 +575,17 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
-            createdAt: Date;
-            updatedAt: Date;
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
+            createdAt: string | Date;
+            updatedAt: string | Date;
             token: string;
             currency: string;
-            issueDate: Date | null;
-            validUntil: Date | null;
-            publicShare: {
-                enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
-            };
+            issueDate: string | Date | null;
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -598,29 +593,34 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
+            validUntil: string | Date | null;
+            publicShare: {
+                enabled: boolean;
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+            };
             editableFields: string[];
-            phone?: string | null | undefined;
-            orderNumber?: string | null | undefined;
+            billingEmail?: string | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
-            billingEmail?: string | null | undefined;
-            contactPerson?: string | null | undefined;
             amount?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
             taxPercentage?: number | null | undefined;
             vat?: string | null | undefined;
             discount?: string | null | undefined;
+            note?: string | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            phone?: string | null | undefined;
+            orderNumber?: string | null | undefined;
+            linkedUserId?: string | null | undefined;
+            contactPerson?: string | null | undefined;
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
-            note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
-            linkedUserId?: string | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {
@@ -637,13 +637,11 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
     updateByToken: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             token: string;
-            status?: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED" | undefined;
-            phone?: unknown;
-            orderNumber?: unknown;
+            status?: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED" | undefined;
+            billingEmail?: unknown;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             customerName?: unknown;
             customerEmail?: unknown;
-            billingEmail?: unknown;
-            contactPerson?: unknown;
             amount?: unknown;
             subtotal?: unknown;
             tax?: unknown;
@@ -652,15 +650,9 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
             discount?: unknown;
             currency?: string | undefined;
             issueDate?: unknown;
-            validUntil?: unknown;
-            paymentTerms?: unknown;
-            preparedBy?: unknown;
             note?: unknown;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
-            linkedUserId?: string | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
             lineItems?: {
                 id?: string | undefined;
                 position?: number | undefined;
@@ -671,27 +663,30 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: unknown;
                 price?: unknown;
                 total?: unknown;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[] | undefined;
+            phone?: unknown;
+            orderNumber?: unknown;
+            linkedUserId?: string | null | undefined;
+            contactPerson?: unknown;
+            validUntil?: unknown;
+            paymentTerms?: unknown;
+            preparedBy?: unknown;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
         };
         output: {
             id: string;
-            status: "DRAFT" | "SENT" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
-            createdAt: Date;
-            updatedAt: Date;
+            status: "DRAFT" | "SENT" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
+            createdAt: string | Date;
+            updatedAt: string | Date;
             token: string;
             currency: string;
-            issueDate: Date | null;
-            validUntil: Date | null;
-            publicShare: {
-                enabled: boolean;
-                fields: ("email" | "phone" | "billingEmail" | "contactPerson" | "taxPercentage" | "discount" | "currency" | "issueDate" | "validUntil" | "paymentTerms" | "preparedBy" | "note" | "companyName" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
-            };
+            issueDate: string | Date | null;
             lineItems: {
                 position: number;
                 id: string;
-                createdAt: Date;
-                updatedAt: Date;
+                createdAt: string | Date;
+                updatedAt: string | Date;
                 category?: string | null | undefined;
                 name?: string | null | undefined;
                 primaryDomain?: string | null | undefined;
@@ -699,29 +694,34 @@ export declare const salesServiceOrdersRouter: import("@trpc/server").TRPCBuiltR
                 billingCycle?: string | null | undefined;
                 price?: string | null | undefined;
                 total?: string | null | undefined;
-                metadata?: Record<string, unknown> | unknown[] | null | undefined;
+                metadata?: unknown[] | Record<string, unknown> | null | undefined;
             }[];
+            validUntil: string | Date | null;
+            publicShare: {
+                enabled: boolean;
+                fields: ("email" | "billingEmail" | "taxPercentage" | "discount" | "currency" | "issueDate" | "note" | "phone" | "companyName" | "contactPerson" | "validUntil" | "paymentTerms" | "preparedBy" | "items" | "yourEmail" | "yourName" | "yourAddress" | "yourCity" | "yourState" | "yourZip" | "yourCountry" | "yourTaxId" | "companyAddress" | "companyCity" | "companyState" | "companyZip" | "companyCountry" | "companyTaxId" | "clientSignatoryName" | "clientSignatoryTitle" | "clientSignatoryDate" | "clientSignature" | "niscSignatoryName" | "niscSignatoryTitle" | "niscSignatoryDate" | "niscSignature")[];
+            };
             editableFields: string[];
-            phone?: string | null | undefined;
-            orderNumber?: string | null | undefined;
+            billingEmail?: string | null | undefined;
+            metadata?: unknown[] | Record<string, unknown> | null | undefined;
             customerName?: string | null | undefined;
             customerEmail?: string | null | undefined;
-            billingEmail?: string | null | undefined;
-            contactPerson?: string | null | undefined;
             amount?: string | null | undefined;
             subtotal?: string | null | undefined;
             tax?: string | null | undefined;
             taxPercentage?: number | null | undefined;
             vat?: string | null | undefined;
             discount?: string | null | undefined;
+            note?: string | null | undefined;
+            fromDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            customerDetails?: unknown[] | Record<string, unknown> | null | undefined;
+            phone?: string | null | undefined;
+            orderNumber?: string | null | undefined;
+            linkedUserId?: string | null | undefined;
+            contactPerson?: string | null | undefined;
             paymentTerms?: string | null | undefined;
             preparedBy?: string | null | undefined;
-            note?: string | null | undefined;
-            fromDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            customerDetails?: Record<string, unknown> | unknown[] | null | undefined;
-            authorization?: Record<string, unknown> | unknown[] | null | undefined;
-            metadata?: Record<string, unknown> | unknown[] | null | undefined;
-            linkedUserId?: string | null | undefined;
+            authorization?: unknown[] | Record<string, unknown> | null | undefined;
         };
         meta: object;
         errorShape: {

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Search, Globe, RefreshCw, AlertCircle } from "lucide-react";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "use-debounce";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -32,7 +33,7 @@ export default function TldsPage() {
     isLoading,
     error,
     refetch,
-  } = trpc.openProvider.tlds.getTlds.useQuery(
+  } = trpc.registrar.tlds.getTlds.useQuery(
     {
       limit,
       offset,
@@ -42,7 +43,7 @@ export default function TldsPage() {
       with_restrictions: false, // Disable restrictions to reduce payload size
     },
     {
-      placeholderData: (previousData) => previousData,
+      placeholderData: keepPreviousData,
       refetchOnWindowFocus: false,
       refetchOnMount: false, // Don't auto-refetch on mount if we have cached data
       staleTime: 5 * 60 * 1000, // Cache for 5 minutes - prevents rapid refetches
@@ -113,7 +114,7 @@ export default function TldsPage() {
     if (!debouncedSearch.trim()) return tlds;
 
     const query = debouncedSearch.toLowerCase().trim();
-    return tlds.filter((tld) => {
+    return tlds.filter((tld: OpenproviderTld) => {
       return (
         tld.name.toLowerCase().includes(query) ||
         (tld.prices?.create_price?.reseller?.price &&

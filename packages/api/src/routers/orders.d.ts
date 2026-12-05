@@ -64,7 +64,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     id: string;
                     orderId: string;
                     niscServicePlanId: string;
-                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM";
                     itemPrice: string;
                     itemSubtotal: string;
                     itemCurrency: string;
@@ -72,7 +72,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     description: string | null;
                     adminDescription: string | null;
                     notes: string | null;
-                    status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
+                    status: "PENDING" | "FAILED" | "SKIPPED" | "PROVISIONED" | "PROVISIONING";
                     isProvisioned: boolean;
                     provisioningError: string | null;
                     hostingSubscriptionId: string | null;
@@ -195,7 +195,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id: string;
                 orderId: string;
                 niscServicePlanId: string;
-                billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY";
+                billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM";
                 itemPrice: string;
                 itemSubtotal: string;
                 itemCurrency: string;
@@ -203,7 +203,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 description: string | null;
                 adminDescription: string | null;
                 notes: string | null;
-                status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
+                status: "PENDING" | "FAILED" | "SKIPPED" | "PROVISIONED" | "PROVISIONING";
                 isProvisioned: boolean;
                 provisioningError: string | null;
                 hostingSubscriptionId: string | null;
@@ -261,7 +261,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             hostingPlanId: string;
             teamId: string;
             domainName: string;
-            billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY";
+            billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM";
             description?: string | undefined;
             adminDescription?: string | undefined;
             notes?: string | undefined;
@@ -310,7 +310,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     id: string;
                     orderId: string;
                     niscServicePlanId: string;
-                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM";
                     itemPrice: string;
                     itemSubtotal: string;
                     itemCurrency: string;
@@ -318,7 +318,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     description: string | null;
                     adminDescription: string | null;
                     notes: string | null;
-                    status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
+                    status: "PENDING" | "FAILED" | "SKIPPED" | "PROVISIONED" | "PROVISIONING";
                     isProvisioned: boolean;
                     provisioningError: string | null;
                     hostingSubscriptionId: string | null;
@@ -397,7 +397,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             teamId: string;
             items: {
                 niscServicePlanId: string;
-                billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY";
+                billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM";
                 domainName?: string | undefined;
                 description?: string | undefined;
                 adminDescription?: string | undefined;
@@ -454,7 +454,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     id: string;
                     orderId: string;
                     niscServicePlanId: string;
-                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY";
+                    billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM";
                     itemPrice: string;
                     itemSubtotal: string;
                     itemCurrency: string;
@@ -462,7 +462,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                     description: string | null;
                     adminDescription: string | null;
                     notes: string | null;
-                    status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
+                    status: "PENDING" | "FAILED" | "SKIPPED" | "PROVISIONED" | "PROVISIONING";
                     isProvisioned: boolean;
                     provisioningError: string | null;
                     hostingSubscriptionId: string | null;
@@ -488,7 +488,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
                 niscServicePlanId: string;
                 planName: string;
                 planType: string;
-                status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
+                status: "PENDING" | "FAILED" | "SKIPPED" | "PROVISIONED" | "PROVISIONING";
                 isProvisioned: boolean;
                 provisioningError: string | null;
                 hostingSubscription?: {
@@ -509,7 +509,7 @@ export declare const ordersRouter: import("@trpc/server").TRPCBuiltRouter<{
             orderItemStatuses?: {
                 planName: string;
                 planType: string;
-                status: "PENDING" | "FAILED" | "PROVISIONING" | "PROVISIONED" | "SKIPPED";
+                status: "PENDING" | "FAILED" | "SKIPPED" | "PROVISIONED" | "PROVISIONING";
                 provisioningError: string | null;
                 domainName: string | null;
             }[] | undefined;

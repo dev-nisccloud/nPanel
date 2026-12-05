@@ -46,7 +46,7 @@ export const PRODUCTS = {
   hybridEmail: { name: "Enterprise Hybrid Email", family: "Email & Collaboration", href: "/hosting/hybrid-email", cta: "Estimate Your Costs" },
   m365: { name: "Microsoft 365", family: "Email & Collaboration", href: "/hosting/microsoft-365", cta: "Choose Licences" },
   workspace: { name: "Google Workspace", family: "Email & Collaboration", href: "/hosting/google-workspace", cta: "Choose Licences" },
-  seo: { name: "SEO & AI Search Optimization", family: "Marketing & Growth", href: "/services/seo-ai-search", cta: "Start Optimizing" },
+  seo: { name: "Ovnia Discover", family: "Marketing & Growth", href: "/services/seo-ai-search", cta: "Start Optimizing" },
   outreach: {
     name: "Nisc Outreach",
     technicalName: "Agentic email marketing",

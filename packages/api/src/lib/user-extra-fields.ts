@@ -50,7 +50,6 @@ const EMAIL_PREFERENCE_KEYS = [
 const ADMIN_FIELD_KEYS = ["adminNotes", "howDidYouFindUs", "acceptedTermsAndConditions"] as const;
 
 type EmailPreferenceKey = (typeof EMAIL_PREFERENCE_KEYS)[number];
-type AdminFieldKey = (typeof ADMIN_FIELD_KEYS)[number];
 
 export type UserEmailPreferenceRow = Record<EmailPreferenceKey, boolean | null>;
 export type UserAdminFieldRow = {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -182,7 +182,7 @@ export function EditBriefSheet({ open, onOpenChange, brief, onEditBrief }: EditB
 
   // Initialize form with brief data
   const form = useForm<z.infer<typeof EditFormSchema>>({
-    resolver: zodResolver(EditFormSchema),
+    resolver: zodFormResolver(EditFormSchema),
     defaultValues: {
       name: brief?.name || "",
       teamId: brief?.teamId || "",

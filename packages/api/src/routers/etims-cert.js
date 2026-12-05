@@ -140,7 +140,7 @@ function patchPurchaseFromKraError(purchase, message) {
         const idx = Number(item[2]) - 1;
         const expected = Number(item[3]);
         const row = items[idx];
-        if (!row || !Number.isFinite(expected))
+        if (!row || fieldRaw === undefined || !Number.isFinite(expected))
             return false;
         const field = fieldRaw.replace(/splyAmnt/i, "splyAmt");
         row[field] = expected;
@@ -153,7 +153,10 @@ function patchPurchaseFromKraError(purchase, message) {
         const expected = Number(header[2]);
         if (!Number.isFinite(expected))
             return false;
-        purchase[header[1]] = expected;
+        const headerField = header[1];
+        if (headerField === undefined)
+            return false;
+        purchase[headerField] = expected;
         return true;
     }
     return false;
@@ -501,11 +504,14 @@ export const etimsCertRouter = router({
                 if (Number.isFinite(qty))
                     tried.add(qty);
                 const result = await kra(() => client.saveStockMaster(oscu, stockMaster));
-                const nested = JSON.stringify(result.data ?? result.errorMessage ?? "");
+                const errorMessage = "errorMessage" in result ? result.errorMessage : undefined;
+                const nested = JSON.stringify(result.data ?? errorMessage ?? "");
                 const mismatch = /rsdQty mismatch/i.test(nested) || /"responseCode":\s*400/.test(nested);
                 if (result.success && !mismatch)
                     return result;
-                const expected = parseExpectedCounter(result.errorMessage) ??
+                const expected = 
+                // A successful response has no errorMessage; previously this would have thrown on `.match`.
+                parseExpectedCounter(errorMessage ?? "") ??
                     parseExpectedCounter(nested) ??
                     [10, 20, 0, 9, 11].find((n) => !tried.has(n));
                 if (expected == null || tried.has(expected))

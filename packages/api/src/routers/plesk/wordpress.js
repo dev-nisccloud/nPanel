@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
+import { hostingDomainCovers, hostingDomainsForUser } from '../../lib/plesk/hosting-access';
+import { wordpressInstallationHost } from '../../lib/plesk/wp-access';
 import { protectedProcedure, router } from '../../trpc';
 /**
  * Get WordPress installations using WP Toolkit REST API with advanced filtering
@@ -75,8 +77,22 @@ export const wordpressRouter = router({
         sortBy: z.enum(['title', 'displayTitle', 'ownerName', 'version']).optional(),
         sortOrder: z.enum(['asc', 'desc']).optional(),
     }).optional().default({}))
-        .query(async ({ input = {} }) => {
+        .query(async ({ input = {}, ctx }) => {
         const { domain, installationIds, sortBy = 'title', sortOrder = 'asc' } = input;
+        const ownedDomains = await hostingDomainsForUser({
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.wordpress",
+            access: "read",
+        });
+        if (ownedDomains &&
+            domain &&
+            !ownedDomains.some((owned) => hostingDomainCovers(owned, domain))) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "You do not have access to this resource",
+            });
+        }
         try {
             // Check if required environment variables are set
             if (!process.env.PLESK_REST_ENDPOINT) {
@@ -102,12 +118,15 @@ export const wordpressRouter = router({
                 sortOrder
             });
             const responseData = Array.isArray(installations) ? installations : [installations];
+            const visible = ownedDomains
+                ? responseData.filter((installation) => ownedDomains.some((owned) => hostingDomainCovers(owned, wordpressInstallationHost(installation))))
+                : responseData;
             return {
-                data: responseData,
+                data: visible,
                 metadata: {
                     endpoint: '/api/plesk-wp-instances',
                     timestamp: new Date().toISOString(),
-                    totalInstallations: Array.isArray(responseData) ? responseData.length : 1,
+                    totalInstallations: visible.length,
                     apiVersion: 'WP Toolkit 6.7.3-9437',
                     filters: {
                         domain: domain || null,
@@ -136,7 +155,7 @@ export const wordpressRouter = router({
     // Get WordPress installation by ID (REQUIRED INPUT - BUSINESS CRITICAL)
     getById: protectedProcedure
         .input(z.object({ id: z.number() }))
-        .query(async ({ input }) => {
+        .query(async ({ input, ctx }) => {
         const { id: installationId } = input;
         try {
             // Check if required environment variables are set
@@ -147,6 +166,19 @@ export const wordpressRouter = router({
                 });
             }
             const installation = await getWpInstallationById(installationId);
+            const ownedDomains = await hostingDomainsForUser({
+                userId: ctx.session.user.id,
+                role: ctx.session.user.role,
+                key: "hosting.wordpress",
+                access: "read",
+            });
+            if (ownedDomains &&
+                !ownedDomains.some((owned) => hostingDomainCovers(owned, wordpressInstallationHost(installation)))) {
+                throw new TRPCError({
+                    code: "FORBIDDEN",
+                    message: "You do not have access to this resource",
+                });
+            }
             return {
                 data: installation,
                 metadata: {

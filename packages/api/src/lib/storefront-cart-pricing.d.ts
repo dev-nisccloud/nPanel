@@ -46,8 +46,8 @@ export declare const storefrontCartMainLineSchema: z.ZodObject<{
 }, z.core.$strip>;
 export declare const storefrontCartQuoteInputSchema: z.ZodObject<{
     currency: z.ZodDefault<z.ZodEnum<{
-        USD: "USD";
         KES: "KES";
+        USD: "USD";
     }>>;
     billingCountry: z.ZodOptional<z.ZodString>;
     ipCountry: z.ZodOptional<z.ZodString>;
@@ -145,7 +145,7 @@ export type StorefrontCartQuote = {
     total: number;
 };
 /** Derive monthly/yearly KES from a plan's stored price + billing cycle. */
-export declare function derivePlanPricingKes(niscPrice: string | null | undefined, planBillingCycle: string | null | undefined, checkoutCycle: StorefrontBillingCycle): {
+export declare function derivePlanPricingKes(niscPrice: string | null | undefined, planBillingCycle: string | null | undefined, _checkoutCycle: StorefrontBillingCycle): {
     monthly: number;
     yearly: number;
 };

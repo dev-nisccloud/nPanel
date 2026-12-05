@@ -1,11 +1,12 @@
 import { z } from "zod";
 import type { StorefrontCartQuote, StorefrontCartQuoteInput } from "./storefront-cart-pricing";
+export declare function storefrontQuoteExpiresAt(fxExpiresAt: number, now?: number): number;
 declare const quotePayloadSchema: z.ZodObject<{
     v: z.ZodLiteral<1>;
     cartHash: z.ZodString;
     currency: z.ZodEnum<{
-        USD: "USD";
         KES: "KES";
+        USD: "USD";
     }>;
     sourceCurrency: z.ZodLiteral<"KES">;
     sourceSubtotal: z.ZodNumber;

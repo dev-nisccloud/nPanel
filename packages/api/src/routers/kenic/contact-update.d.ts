@@ -34,7 +34,7 @@ export declare const kenicContactUpdateRouter: import("@trpc/server").TRPCBuiltR
                 fax?: string | undefined;
             };
             applyToAll?: boolean | undefined;
-            role?: "owner" | "admin" | "tech" | "billing" | undefined;
+            role?: "owner" | "admin" | "billing" | "tech" | undefined;
             teamSlug?: string | undefined;
         };
         output: {

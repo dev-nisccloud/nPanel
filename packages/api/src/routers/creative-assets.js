@@ -9,6 +9,7 @@ import { team, teamMember } from "@npanel/db/schema/teams";
 import { env } from "@npanel/env/server";
 import { CREATIVE_ASSET_IMAGE_ANALYSIS_MODEL, invokeCreativeAssetImageAnalysis } from "../lib/creative-asset-image-analysis-ai";
 import { protectedProcedure, router } from "../trpc";
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS - Independent from database schema (no shared types)
 // ============================================================================
@@ -565,7 +566,7 @@ export const creativeAssetsRouter = router({
                 message: "Version not found",
             });
         }
-        assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role);
+        assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         const now = new Date();
         let updateVersionData = {
             internalApprovalStatus: "APPROVED",
@@ -681,7 +682,7 @@ export const creativeAssetsRouter = router({
                 message: "Version not found",
             });
         }
-        assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role);
+        assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         const now = new Date();
         const [updatedVersion] = await db
             .update(creativeAssetVersion)
@@ -751,7 +752,7 @@ export const creativeAssetsRouter = router({
                 message: "Version not found",
             });
         }
-        assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role);
+        assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         // Must be approved internally first
         if (version.internalApprovalStatus !== "APPROVED") {
             throw new TRPCError({
@@ -759,7 +760,7 @@ export const creativeAssetsRouter = router({
                 message: "Version must be approved internally before making it public",
             });
         }
-        const latestPublicVersion = version.creativeAsset.versions[0];
+        const latestPublicVersion = oneRelation(version.creativeAsset).versions[0];
         const nextPublicVersion = latestPublicVersion
             ? (latestPublicVersion.publicVersionNumber ?? 0) + 1
             : 1;
@@ -841,7 +842,7 @@ export const creativeAssetsRouter = router({
             });
         }
         // Check if user is member of the team
-        const isMember = version.creativeAsset.team.members.some((m) => m.userId === user.id);
+        const isMember = oneRelation(version.creativeAsset).team.members.some((m) => m.userId === user.id);
         if (!isMember) {
             throw new TRPCError({
                 code: "FORBIDDEN",
@@ -919,7 +920,7 @@ export const creativeAssetsRouter = router({
             });
         }
         // Check if user is member of the team
-        const isMember = version.creativeAsset.team.members.some((m) => m.userId === user.id);
+        const isMember = oneRelation(version.creativeAsset).team.members.some((m) => m.userId === user.id);
         if (!isMember) {
             throw new TRPCError({
                 code: "FORBIDDEN",
@@ -986,7 +987,7 @@ export const creativeAssetsRouter = router({
                 message: "Version not found",
             });
         }
-        assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role);
+        assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         const now = new Date();
         let updateData = {
             internalApprovalStatus: input.status,
@@ -1121,8 +1122,7 @@ export const creativeAssetsRouter = router({
                 message: "Version not found",
             });
         }
-        const permission = version.creativeAsset.permissions.find((p) => p.userId === user.id);
-        assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role, permission, "canPublish", "You don't have permission to make versions private");
+        assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         // Must be public to make it private
         if (!version.isPublic) {
             throw new TRPCError({
@@ -1356,7 +1356,7 @@ export const creativeAssetsRouter = router({
         }
         const isAgency = isAgencyUser(user.role);
         if (!isAgency) {
-            const isMember = asset.team.members.some((m) => m.userId === user.id);
+            const isMember = oneRelation(asset.team).members.some((m) => m.userId === user.id);
             if (!isMember) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
@@ -1370,10 +1370,10 @@ export const creativeAssetsRouter = router({
         return {
             ...transformed,
             team: {
-                id: asset.team.id,
-                name: asset.team.name,
-                slug: asset.team.slug,
-                members: asset.team.members,
+                id: oneRelation(asset.team).id,
+                name: oneRelation(asset.team).name,
+                slug: oneRelation(asset.team).slug,
+                members: oneRelation(asset.team).members,
             },
             versions: asset.versions.map(transformVersion),
             permissions: asset.permissions,
@@ -1412,7 +1412,7 @@ export const creativeAssetsRouter = router({
         }
         const isAgency = isAgencyUser(user.role);
         if (isAgency) {
-            assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role);
+            assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         }
         else {
             // Customers can only comment on public versions
@@ -1423,7 +1423,7 @@ export const creativeAssetsRouter = router({
                 });
             }
             // Check if customer is team member
-            const isMember = version.creativeAsset.team.members.some((m) => m.userId === user.id);
+            const isMember = oneRelation(version.creativeAsset).team.members.some((m) => m.userId === user.id);
             if (!isMember) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
@@ -1521,7 +1521,7 @@ export const creativeAssetsRouter = router({
                 });
             }
             // Check if customer is team member
-            const isMember = version.creativeAsset.team.members.some((m) => m.userId === user.id);
+            const isMember = oneRelation(version.creativeAsset).team.members.some((m) => m.userId === user.id);
             if (!isMember) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
@@ -1760,8 +1760,7 @@ export const creativeAssetsRouter = router({
                 message: "Creative asset not found",
             });
         }
-        const permission = asset.permissions.find((p) => p.userId === user.id);
-        assertCreativeAssetAgencyMutate(asset.createdBy, user.id, user.role, permission, "canEdit", "You don't have permission to update this asset");
+        assertCreativeAssetAgencyMutate(asset.createdBy, user.id, user.role);
         // Verify team exists if teamId is being updated
         if (input.teamId && input.teamId !== asset.teamId) {
             const [teamRow] = await db
@@ -2000,7 +1999,7 @@ export const creativeAssetsRouter = router({
                 message: "Version not found",
             });
         }
-        assertCreativeAssetAgencyMutate(version.creativeAsset.createdBy, user.id, user.role);
+        assertCreativeAssetAgencyMutate(oneRelation(version.creativeAsset).createdBy, user.id, user.role);
         if (!version.mimeType?.toLowerCase().startsWith("image/")) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
@@ -2062,7 +2061,14 @@ export const creativeAssetsRouter = router({
                 completedAt,
             })
                 .where(eq(creativeAssetAiAnalysis.id, analysisId));
-            return { analysisId, detail };
+            return {
+                analysisId,
+                detail: {
+                    ...detail,
+                    overallRatingBand: detail.overallRatingBand ?? null,
+                    confidenceScore: detail.confidenceScore ?? null,
+                },
+            };
         }
         catch (e) {
             const msg = e instanceof Error ? e.message : "Creative asset AI analysis failed";
@@ -2129,7 +2135,7 @@ export const creativeAssetsRouter = router({
                     message: "This version is not public yet",
                 });
             }
-            const isMember = version.creativeAsset.team.members.some((m) => m.userId === user.id);
+            const isMember = oneRelation(version.creativeAsset).team.members.some((m) => m.userId === user.id);
             if (!isMember) {
                 throw new TRPCError({
                     code: "FORBIDDEN",

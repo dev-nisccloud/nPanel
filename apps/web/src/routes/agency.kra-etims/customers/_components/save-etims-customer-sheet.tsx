@@ -3,7 +3,7 @@
 import { captureEvent } from "@/lib/posthog";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
@@ -68,7 +68,7 @@ export function SaveETimsCustomerSheet({
     const isEdit = !!initialCustomer?.custNo;
 
     const form = useForm<FormData>({
-        resolver: zodResolver(formSchema),
+        resolver: zodFormResolver(formSchema),
         defaultValues: {
             custNo: buildDefaultCustNo(),
             custTin: "",
@@ -138,7 +138,11 @@ export function SaveETimsCustomerSheet({
     const saveCustomer = trpc.etims.branch.saveCustomer.useMutation({
         onSuccess: (res) => {
             if (res?.success === false) {
-                toast.error(res?.errorMessage ?? "Failed to save customer");
+                toast.error(
+                    "errorMessage" in res && typeof res.errorMessage === "string"
+                        ? res.errorMessage
+                        : "Failed to save customer",
+                );
                 return;
             }
             toast.success(isEdit ? "Customer updated on branch" : "Customer registered on branch");

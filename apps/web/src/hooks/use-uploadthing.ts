@@ -78,7 +78,7 @@ export async function uploadZeepoAgentFiles(
   const uploaded: Awaited<ReturnType<typeof uploadFiles>> = [];
 
   for (const file of files) {
-    onUploadBegin?.({ file });
+    onUploadBegin?.({ file: file.name });
     const batch = await uploadFiles(UPLOAD_ENDPOINTS.CREATIVE_ASSET, {
       ...rest,
       files: [file],

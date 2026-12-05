@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 
 async function installWpPlugin(installationId: number, pluginData: { slug: string; status: boolean; }) {
   const endpoint = `/v1/installations/${installationId}/plugins`;
@@ -14,7 +15,7 @@ async function installWpPlugin(installationId: number, pluginData: { slug: strin
 }
 
 export const wpPluginsInstallRouter = router({
-  install: protectedProcedure
+  install: wpInstallationProcedure
     .input(z.object({ installationId: z.number(), slug: z.string(), status: z.boolean().default(true) }))
     .mutation(async ({ input }) => {
       const data = await installWpPlugin(input.installationId, { slug: input.slug, status: input.status });

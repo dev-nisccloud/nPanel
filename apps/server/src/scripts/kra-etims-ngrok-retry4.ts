@@ -1,3 +1,4 @@
+export {};
 const BASE = "https://loverlike-cinderella-signatureless.ngrok-free.dev";
 const AUDITOR = { regrId: "Admin", regrNm: "Admin", modrId: "Admin", modrNm: "Admin" };
 const line = {

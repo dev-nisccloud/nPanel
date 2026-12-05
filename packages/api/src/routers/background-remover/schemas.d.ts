@@ -2,8 +2,8 @@ import { z } from "zod";
 export declare const backgroundRemoverStatusSchema: z.ZodEnum<{
     QUEUED: "QUEUED";
     PROCESSING: "PROCESSING";
-    COMPLETED: "COMPLETED";
     FAILED: "FAILED";
+    COMPLETED: "COMPLETED";
 }>;
 export type BackgroundRemoverStatus = z.infer<typeof backgroundRemoverStatusSchema>;
 export declare const startBackgroundRemovalSchema: z.ZodObject<{
@@ -19,8 +19,8 @@ export declare const startBackgroundRemovalResponseSchema: z.ZodObject<{
     status: z.ZodEnum<{
         QUEUED: "QUEUED";
         PROCESSING: "PROCESSING";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
     }>;
 }, z.core.$strip>;
 export declare const removeBackgroundSchema: z.ZodObject<{
@@ -69,8 +69,8 @@ export declare const backgroundRemoverGenerationSchema: z.ZodObject<{
     status: z.ZodEnum<{
         QUEUED: "QUEUED";
         PROCESSING: "PROCESSING";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
     }>;
     errorMessage: z.ZodNullable<z.ZodString>;
     qstashMessageId: z.ZodNullable<z.ZodString>;
@@ -101,8 +101,8 @@ export declare const getBackgroundRemovalsResponseSchema: z.ZodObject<{
         status: z.ZodEnum<{
             QUEUED: "QUEUED";
             PROCESSING: "PROCESSING";
-            COMPLETED: "COMPLETED";
             FAILED: "FAILED";
+            COMPLETED: "COMPLETED";
         }>;
         errorMessage: z.ZodNullable<z.ZodString>;
         qstashMessageId: z.ZodNullable<z.ZodString>;

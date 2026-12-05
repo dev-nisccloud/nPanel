@@ -1,4 +1,3 @@
-import React from "react";
 import type { PaymentDetails } from "../types";
 /** Company settlement details printed on every invoice page when an invoice has none of its own. */
 export declare const INVOICE_PDF_PAYMENT_DEFAULTS: {
@@ -14,4 +13,4 @@ export declare const INVOICE_PDF_PAYMENT_DEFAULTS: {
 /** Bank and M-Pesa, side by side. Always printed; missing fields fall back to the company defaults. */
 export declare function FixedPaymentDetailsPdf({ paymentDetails }: {
     paymentDetails?: PaymentDetails;
-}): React.JSX.Element;
+}): import("react").JSX.Element;

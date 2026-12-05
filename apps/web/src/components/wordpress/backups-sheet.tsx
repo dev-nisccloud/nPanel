@@ -81,6 +81,7 @@ export function WordPressBackupsSheet({
       {taskUrl ? (
         <WpTaskProgress
           taskUrl={taskUrl}
+          installationId={installationId}
           onComplete={() => {
             refetch();
             setTaskUrl(null);

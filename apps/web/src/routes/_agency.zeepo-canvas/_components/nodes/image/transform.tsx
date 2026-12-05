@@ -131,7 +131,7 @@ export const ImageTransform = ({
         key,
         {
           ...model,
-          disabled: model.disabled,
+          disabled: "disabled" in model && typeof model.disabled === "boolean" ? model.disabled : undefined,
         },
       ])
     );

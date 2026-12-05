@@ -1,3 +1,4 @@
+export {};
 /**
  * Accept remaining Gava purchases by remapping itemCds to KE1NTBA0000001
  * and patching splyAmt/tax fields from KRA's Expected: values.
@@ -88,7 +89,6 @@ function canonicalField(raw: string): string {
         taxamte: "taxAmtE",
         tottaxblamt: "totTaxblAmt",
         tottaxamt: "totTaxAmt",
-        totamt: "totAmt",
         totitemcnt: "totItemCnt",
     };
     return fieldMap[raw.toLowerCase()] ?? raw;
@@ -97,7 +97,9 @@ function canonicalField(raw: string): string {
 function patchFromError(body: Record<string, unknown>, items: Array<Record<string, unknown>>, msg: string): boolean {
     const item = msg.match(/Invalid (\w+) on item:\s*(\d+)\.\s*Expected:\s*([\d.]+),\s*But Found:\s*([\d.]+)/i);
     if (item) {
-        const field = canonicalField(item[1]);
+        const rawField = item[1];
+        if (!rawField) return false;
+        const field = canonicalField(rawField);
         const idx = Number(item[2]) - 1;
         const expected = Number(item[3]);
         const row = items[idx];
@@ -109,7 +111,9 @@ function patchFromError(body: Record<string, unknown>, items: Array<Record<strin
     }
     const header = msg.match(/Invalid (\w+)\s*\.?\s*Expected:\s*([\d.]+),\s*But Found:\s*([\d.]+)/i);
     if (header) {
-        const field = canonicalField(header[1]);
+        const rawHeader = header[1];
+        if (!rawHeader) return false;
+        const field = canonicalField(rawHeader);
         const expected = Number(header[2]);
         if (!Number.isFinite(expected)) return false;
         body[field] = expected;

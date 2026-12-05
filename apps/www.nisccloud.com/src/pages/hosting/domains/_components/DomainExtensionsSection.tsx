@@ -163,7 +163,7 @@ export function DomainExtensionsSection() {
               price?: DomainSearchResult["price"];
             }>;
           };
-        }>("openProvider.domains.checkAvailability", {
+        }>("registrar.domains.checkAvailability", {
           name: PRICE_PROBE_NAME,
           extensions: openExtensions,
           with_price: true,

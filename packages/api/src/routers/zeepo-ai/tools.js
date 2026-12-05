@@ -308,7 +308,7 @@ export const ZEEPO_AI_SKILLS = [
         id: "seo-health-check",
         category: "MARKETING",
         title: "SEO health check",
-        description: "Read SEO Suite rankings, audits, backlinks, and monthly reports for a domain.",
+        description: "Read Ovnia Discover rankings, audits, backlinks, and monthly reports for a domain.",
         available: true,
         starterPrompt: "Give me an SEO health check for ",
         agentDirectives: "Use marketing_seo: list_projects or get_overview/get_rankings for the named domain, plus get_reports if monthly GSC/GA4 reports exist. Advise from stored data; do not invent ranks.",

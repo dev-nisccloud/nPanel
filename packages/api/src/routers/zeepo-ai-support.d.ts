@@ -25,13 +25,13 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: {
             id: string;
-            title: string | null;
             status: string;
             createdAt: Date;
             updatedAt: Date;
-            metadata: unknown;
             userId: string;
             teamId: string | null;
+            metadata: unknown;
+            title: string | null;
         };
         meta: object;
         errorShape: {
@@ -52,27 +52,27 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
         output: {
             session: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
+                metadata: unknown;
+                title: string | null;
             };
             messages: {
                 id: string;
+                role: string;
                 status: string;
                 createdAt: Date;
                 metadata: unknown;
-                role: string;
                 content: string | null;
             }[];
             toolInvocations: {
                 id: string;
                 status: string;
-                result: unknown;
                 messageId: string | null;
+                result: unknown;
                 toolName: string;
             }[];
         };
@@ -134,13 +134,13 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
             input: void;
             output: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
+                metadata: unknown;
+                title: string | null;
             };
             meta: object;
             errorShape: {
@@ -161,27 +161,27 @@ export declare const zeepoAiSupportRouter: import("@trpc/server").TRPCBuiltRoute
             output: {
                 session: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    metadata: unknown;
                     userId: string;
                     teamId: string | null;
+                    metadata: unknown;
+                    title: string | null;
                 };
                 messages: {
                     id: string;
+                    role: string;
                     status: string;
                     createdAt: Date;
                     metadata: unknown;
-                    role: string;
                     content: string | null;
                 }[];
                 toolInvocations: {
                     id: string;
                     status: string;
-                    result: unknown;
                     messageId: string | null;
+                    result: unknown;
                     toolName: string;
                 }[];
             };

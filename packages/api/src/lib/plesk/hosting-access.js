@@ -1,11 +1,13 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq, or, sql } from "@npanel/db";
+import { and, eq, inArray, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { hostingSubscription } from "@npanel/db/schema/hosting";
 import { niscClientSubscription } from "@npanel/db/schema/products";
 import { serviceSubscription } from "@npanel/db/schema/service-subscriptions";
 import { team, teamMember } from "@npanel/db/schema/teams";
 import { assertAnyTeamModulePermission, assertTeamPermission, } from "../team-permissions/assert";
+import { hostingDomainCovers, hostingHostname } from "./hosting-domain";
+export { hostingDomainCovers, hostingHostname };
 export function isAgencyUserRole(role) {
     return ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 }
@@ -22,7 +24,7 @@ async function userCanReadTeam(teamId, userId) {
     ]);
     return !!(membership || ownedTeam);
 }
-async function teamIdsLinkedToPleskSite(siteId) {
+export async function teamIdsLinkedToPleskSite(siteId) {
     const idStr = String(siteId);
     const [direct, viaHosting, viaLegacy] = await Promise.all([
         db
@@ -87,6 +89,99 @@ export async function assertCanAccessPleskSite(params) {
             return;
         }
     }
+    throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "You do not have access to this resource",
+    });
+}
+async function readableTeamIds(userId) {
+    const [memberships, ownedTeams] = await Promise.all([
+        db
+            .select({ teamId: teamMember.teamId })
+            .from(teamMember)
+            .where(eq(teamMember.userId, userId)),
+        db
+            .select({ id: team.id })
+            .from(team)
+            .where(eq(team.createdById, userId)),
+    ]);
+    return [...new Set([
+            ...memberships.map((row) => row.teamId),
+            ...ownedTeams.map((row) => row.id),
+        ])];
+}
+/**
+ * Null means HQ staff, who can open any hosting domain.
+ * A customer receives the primary domains of teams they can read and
+ * that granted the requested permission.
+ */
+export async function hostingDomainsForUser(params) {
+    if (isAgencyUserRole(params.role))
+        return null;
+    const teamIds = await readableTeamIds(params.userId);
+    if (teamIds.length === 0)
+        return [];
+    const [clientRows, hostingRows] = await Promise.all([
+        db
+            .select({
+            teamId: niscClientSubscription.teamId,
+            domain: niscClientSubscription.primaryDomain,
+        })
+            .from(niscClientSubscription)
+            .where(inArray(niscClientSubscription.teamId, teamIds)),
+        db
+            .select({
+            teamId: hostingSubscription.teamId,
+            domain: hostingSubscription.primaryDomain,
+        })
+            .from(hostingSubscription)
+            .where(inArray(hostingSubscription.teamId, teamIds)),
+    ]);
+    const allowedTeams = new Set();
+    for (const teamId of teamIds) {
+        try {
+            if (params.key) {
+                await assertTeamPermission({
+                    teamId,
+                    userId: params.userId,
+                    userRole: params.role,
+                    key: params.key,
+                    access: params.access ?? "read",
+                });
+            }
+            else {
+                await assertAnyTeamModulePermission({
+                    teamId,
+                    userId: params.userId,
+                    userRole: params.role,
+                    modules: ["hosting", "emails", "wordpress"],
+                    access: params.access ?? "read",
+                });
+            }
+            allowedTeams.add(teamId);
+        }
+        catch (error) {
+            if (error instanceof TRPCError && error.code === "FORBIDDEN")
+                continue;
+            throw error;
+        }
+    }
+    const domains = new Set();
+    for (const row of [...clientRows, ...hostingRows]) {
+        if (!row.teamId || !allowedTeams.has(row.teamId) || !row.domain)
+            continue;
+        const host = hostingHostname(row.domain);
+        if (host)
+            domains.add(host);
+    }
+    return [...domains];
+}
+export async function assertCanAccessHostingDomain(params) {
+    const domains = await hostingDomainsForUser(params);
+    if (domains === null)
+        return;
+    if (domains.some((owned) => hostingDomainCovers(owned, params.domain)))
+        return;
     throw new TRPCError({
         code: "FORBIDDEN",
         message: "You do not have access to this resource",

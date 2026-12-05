@@ -4,9 +4,7 @@
  * campaign page renders.
  */
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { customerPlatformAsset } from "@npanel/db/schema";
 import { MetaAdsApiError, MetaAdsClient } from "../../lib/meta-ads-client";
 import { decryptToken } from "../../lib/oauth-encryption";
 import { protectedProcedure } from "../../trpc";
@@ -363,7 +361,7 @@ async function openCampaign(ctx, input) {
     }
     else {
         const chartSince = campaignRaw.start_time
-            ? String(campaignRaw.start_time).split("T")[0]
+            ? (String(campaignRaw.start_time).split("T")[0] ?? today)
             : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
         timeRange = {
             since: chartSince > today ? today : chartSince,
@@ -378,12 +376,13 @@ async function openCampaign(ctx, input) {
         time_range: JSON.stringify(timeRange),
         limit: insightLimit,
     };
+    const accountHeader = header.get("account");
     return {
         asset,
         client,
         accountId,
         campaignRaw,
-        accountRaw: header.get("account")?.ok ? header.get("account").data : null,
+        accountRaw: accountHeader?.ok ? accountHeader.data : null,
         timeRange,
         summaryWindow,
         chartQuery,

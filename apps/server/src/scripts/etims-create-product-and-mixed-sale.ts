@@ -5,9 +5,8 @@
  * From apps/server:
  *   bun run etims:mixed-sale
  */
-import { db } from "@npanel/db";
+import { and, db, desc, eq } from "@npanel/db";
 import { eTimsCode, eTimsItem, eTimsItemClassification, eTimsStockMovement } from "@npanel/db/schema/etims";
-import { and, desc, eq } from "drizzle-orm";
 import {
 	getEtimsContext,
 	saveTrnsSalesOnKra,

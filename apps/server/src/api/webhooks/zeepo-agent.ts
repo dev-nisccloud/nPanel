@@ -5,21 +5,23 @@ import { zeepoAgentGeneration } from "@npanel/db/schema";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { billZeepoAgentPredictionById } from "@npanel/api/lib/zeepo-agent-bill-prediction";
 import { buildReplicateInput } from "@npanel/api/lib/replicate-model-input";
-import {
-	persistReplicateOutputToUploadThing,
-	ReplicatePersistError,
-} from "../lib/replicate-uploadthing-persist";
+import { persistReplicateOutputToUploadThing } from "../lib/replicate-uploadthing-persist";
 import { resolveZeepoAgentStoredErrorMessage } from "@npanel/api/lib/zeepo-agent-errors";
+import { readVerifiedReplicateBody } from "./replicate-signature";
 
 export async function handleZeepoAgentWebhook(c: Context) {
 	try {
+		const verified = await readVerifiedReplicateBody(c.req.raw);
+		if (!verified.ok) {
+			return c.json({ error: verified.error }, 401);
+		}
 		const generationId = c.req.query("generationId");
 
 		if (!generationId) {
 			return c.json({ error: "Missing generationId in query params" }, 400);
 		}
 
-		const body = await c.req.json();
+		const body = verified.body;
 		const status = body.status as string | undefined;
 
 		if (!status) {

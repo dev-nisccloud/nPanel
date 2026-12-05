@@ -45,6 +45,7 @@ import {
     ChartTooltipContent,
     ChartLegend,
     ChartLegendContent,
+    toChartTooltipItem,
     type ChartConfig,
 } from "@/components/ui/chart";
 import {
@@ -1890,7 +1891,13 @@ export default function CampaignDetailsPage() {
                                             dx={-10}
                                         />
                                         <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                                        <ChartLegend content={<ChartLegendContent />} />
+                                        <ChartLegend
+                                            content={(props) => (
+                                                <ChartLegendContent
+                                                    payload={props.payload?.map((item) => toChartTooltipItem(item))}
+                                                />
+                                            )}
+                                        />
                                         <Area
                                             dataKey="impressions"
                                             type="natural"
@@ -2072,10 +2079,22 @@ export default function CampaignDetailsPage() {
                                                     }}
                                                 />
                                             </Pie>
-                                            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                                            <ChartTooltip
+                                                content={(props) => (
+                                                    <ChartTooltipContent
+                                                        active={props.active}
+                                                        label={typeof props.label === "string" || typeof props.label === "number" ? String(props.label) : undefined}
+                                                        payload={props.payload?.map((item) => toChartTooltipItem(item))}
+                                                        hideLabel
+                                                    />
+                                                )}
+                                            />
                                             <ChartLegend
-                                                className="mt-4"
-                                                content={<ChartLegendContent />}
+                                                content={(props) => (
+                                                    <ChartLegendContent
+                                                        payload={props.payload?.map((item) => toChartTooltipItem(item))}
+                                                    />
+                                                )}
                                             />
                                         </PieChart>
                                     </ChartContainer>

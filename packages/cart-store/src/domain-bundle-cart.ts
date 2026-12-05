@@ -18,7 +18,6 @@ export function createBundleId(): string {
 export function formatDomainBundleLabel(domainNames: string[]): string {
   if (domainNames.length === 0) return "Domain bundle";
   const [first, ...rest] = domainNames;
-  const firstTld = first?.includes(".") ? first.split(".").slice(1).join(".") : first;
   const parts = [first ?? "bundle"];
   for (const name of rest) {
     const tld = name.includes(".") ? name.split(".").slice(1).join(".") : name;

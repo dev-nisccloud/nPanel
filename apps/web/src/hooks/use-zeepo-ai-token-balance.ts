@@ -1,6 +1,6 @@
 "use client";
 
-import { trpc } from "@/utils/trpc";
+import { trpc, type RouterOutputs } from "@/utils/trpc";
 import {
 	ZEEPO_TOKEN_BALANCE_LIVE_QUERY_OPTIONS,
 	zeepoTokenBalanceQueryOptions,
@@ -60,17 +60,18 @@ export function refreshZeepoAiTokenBalance(
 	void utils.zeepoAi.billing.getTokenBalance.refetch({ teamId });
 }
 
+type ZeepoTokenBalance = RouterOutputs["zeepoAi"]["billing"]["getTokenBalance"];
+
 export function applyZeepoAiWelcomeGrantToCache(
 	utils: {
 		zeepoAi: {
 			billing: {
 				getTokenBalance: {
 					setData: (
-						input: { teamId: string },
-						updater: (prev: unknown) => unknown,
+						input: { teamId?: string },
+						updater: (prev: ZeepoTokenBalance | undefined) => ZeepoTokenBalance | undefined,
 					) => void;
-					invalidate: (input?: { teamId: string }) => Promise<unknown> | void;
-					refetch: (input: { teamId: string }) => Promise<unknown> | void;
+					refetch: (input: { teamId?: string }) => Promise<unknown> | void;
 				};
 			};
 		};
@@ -79,23 +80,18 @@ export function applyZeepoAiWelcomeGrantToCache(
 	result: { balanceAfter: number; tokensGranted: number },
 ) {
 	utils.zeepoAi.billing.getTokenBalance.setData({ teamId }, (prev) => {
-		const current = (prev ?? {}) as {
-			hasQualifyingService?: boolean;
-			welcomeTokenGrant?: number;
-			subscriptionId?: string | null;
-			minTokensToStart?: number;
-		};
+		const current = prev && "tokens" in prev ? prev : undefined;
 		return {
 			unlimited: false,
 			tokens: result.balanceAfter,
 			hasSubscription: true,
 			isAgency: false,
 			walletInitialized: true,
-			hasQualifyingService: current.hasQualifyingService ?? true,
+			hasQualifyingService: current?.hasQualifyingService ?? true,
 			welcomeEligible: false,
-			welcomeTokenGrant: current.welcomeTokenGrant ?? result.tokensGranted,
-			subscriptionId: current.subscriptionId ?? undefined,
-			minTokensToStart: current.minTokensToStart ?? 25,
+			welcomeTokenGrant: current?.welcomeTokenGrant ?? result.tokensGranted,
+			subscriptionId: current && "subscriptionId" in current ? current.subscriptionId ?? undefined : undefined,
+			minTokensToStart: current?.minTokensToStart ?? 25,
 		};
 	});
 	void utils.zeepoAi.billing.getTokenBalance.refetch({ teamId });

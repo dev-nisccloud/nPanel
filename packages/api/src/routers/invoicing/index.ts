@@ -105,8 +105,13 @@ import {
 } from "./schemas";
 import type { CreditNoteDetail, InvoiceDetail } from "./schemas";
 
+import { oneRelation } from "@npanel/db/one-relation";
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DbLike = typeof db | DbTransaction;
+
+type InvoiceTransactionRow = typeof invoiceTransaction.$inferSelect & {
+	activityLogs: Array<typeof invoiceTransactionActivityLog.$inferSelect>;
+};
 
 const isAgencyUser = (role: string) =>
 	["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role);
@@ -753,7 +758,7 @@ async function reconcileInvoicePaymentFromNiscOrder(tx: DbLike, inv: any): Promi
 	const paymentSucceeded =
 		!!paymentRow && (paymentRow.status ?? "").trim().toUpperCase() === "SUCCESS";
 	const gatewayPaid = roundInvoiceMoney(
-		paymentSucceeded
+		paymentSucceeded && paymentRow
 			? parseInvoiceMoney(paymentRow.paidAmount || paymentRow.amount)
 			: metadataPaid,
 	);
@@ -1148,8 +1153,8 @@ function mapCreditNoteDetail(raw: {
 		...mapCreditNoteKraDetailFields(cn as Parameters<typeof mapCreditNoteKraDetailFields>[0]),
 		etimsFiscal: extractEtimsFiscalFieldsFromCreditNote({
 			...cn,
-			creditNumber: cn.creditNumber,
-			issuedAt: cn.issuedAt,
+			creditNumber: cn.creditNumber as string | null | undefined,
+			issuedAt: cn.issuedAt as string | Date | null | undefined,
 			lineItems,
 			originalCuInvoiceNo: buildOriginalCuInvoiceNo(inv),
 		}, {
@@ -1187,7 +1192,7 @@ async function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string) {
 		});
 	}
 
-	const invoiceLines = cn.invoice?.lineItems;
+	const invoiceLines = oneRelation(cn.invoice)?.lineItems;
 	if (Array.isArray(invoiceLines)) {
 		await stampInvoiceLineProductTaxBands(invoiceLines);
 	}
@@ -1366,7 +1371,7 @@ export const invoicingRouter = router({
 
 			const mapped = mapInvoiceDetail({
 				...invoiceDetail,
-				lineItems: invoiceDetail.lineItems.map((item) => ({
+				lineItems: invoiceDetail.lineItems.map((item: typeof invoiceLineItem.$inferSelect) => ({
 					id: item.id,
 					invoiceId: item.invoiceId,
 					position: item.position,
@@ -1381,7 +1386,7 @@ export const invoicingRouter = router({
 					createdAt: item.createdAt,
 					updatedAt: item.updatedAt,
 				})),
-				transactions: invoiceDetail.transactions.map((transaction) => ({
+				transactions: invoiceDetail.transactions.map((transaction: InvoiceTransactionRow) => ({
 					id: transaction.id,
 					invoiceId: transaction.invoiceId,
 					reference: transaction.reference,
@@ -1485,7 +1490,6 @@ export const invoicingRouter = router({
 			const alreadyPaid = paymentState.paid;
 			const totalAmountNum = Number.parseFloat(inv.amount ?? "0") || 0;
 			const remainingBefore = Math.max(0, Math.round((totalAmountNum - alreadyPaid) * 100) / 100);
-			const totalAmount = inv.amount ?? "0";
 			const amountToRecord =
 				input.type === "COMPLETE"
 					? String(remainingBefore > 0 ? remainingBefore : totalAmountNum)
@@ -1566,7 +1570,7 @@ export const invoicingRouter = router({
 			const updated = await fetchInvoiceDetail(db, input.invoiceId);
 			return mapInvoiceDetail({
 				...updated,
-				lineItems: updated.lineItems.map((item) => ({
+				lineItems: updated.lineItems.map((item: typeof invoiceLineItem.$inferSelect) => ({
 					id: item.id,
 					invoiceId: item.invoiceId,
 					position: item.position,
@@ -1581,7 +1585,7 @@ export const invoicingRouter = router({
 					createdAt: item.createdAt,
 					updatedAt: item.updatedAt,
 				})),
-				transactions: updated.transactions.map((transaction) => ({
+				transactions: updated.transactions.map((transaction: InvoiceTransactionRow) => ({
 					id: transaction.id,
 					invoiceId: transaction.invoiceId,
 					reference: transaction.reference,
@@ -1656,7 +1660,7 @@ export const invoicingRouter = router({
 			const updated = await fetchInvoiceDetail(db, invoiceId);
 			return mapInvoiceDetail({
 				...updated,
-				lineItems: updated.lineItems.map((item) => ({
+				lineItems: updated.lineItems.map((item: typeof invoiceLineItem.$inferSelect) => ({
 					id: item.id,
 					invoiceId: item.invoiceId,
 					position: item.position,
@@ -1671,7 +1675,7 @@ export const invoicingRouter = router({
 					createdAt: item.createdAt,
 					updatedAt: item.updatedAt,
 				})),
-				transactions: updated.transactions.map((transaction) => ({
+				transactions: updated.transactions.map((transaction: InvoiceTransactionRow) => ({
 					id: transaction.id,
 					invoiceId: transaction.invoiceId,
 					reference: transaction.reference,
@@ -2559,7 +2563,7 @@ export const invoicingRouter = router({
 				return `${currency} ${formatted}`;
 			};
 
-			const formatDate = (date: Date | null | undefined): string => {
+			const formatDate = (date: Date | string | null | undefined): string => {
 				if (!date) return "N/A";
 				return formatInvoiceDate(date) || "N/A";
 			};
@@ -2916,6 +2920,8 @@ export const invoicingRouter = router({
 
 			const creditNoteId = crypto.randomUUID();
 			const now = new Date();
+			// Captured after the guard above so the narrowing survives into the transaction closure.
+			const invoiceAmount: string = inv.amount;
 
 			await db.transaction(async (tx) => {
 				const creditNumber = await generateNextCreditNoteNumber(tx);
@@ -2926,7 +2932,7 @@ export const invoicingRouter = router({
 					teamId: inv.teamId,
 					creditNumber,
 					status: "ISSUED",
-					amount: inv.amount,
+					amount: invoiceAmount,
 					currency: inv.currency ?? "KES",
 					reason: stringOrNull(input.reason),
 					note: stringOrNull(input.note),
@@ -2943,7 +2949,7 @@ export const invoicingRouter = router({
 				await tx
 					.update(invoice)
 					.set({
-						creditedAmount: inv.amount,
+						creditedAmount: invoiceAmount,
 						updatedAt: now,
 					})
 					.where(eq(invoice.id, input.invoiceId));

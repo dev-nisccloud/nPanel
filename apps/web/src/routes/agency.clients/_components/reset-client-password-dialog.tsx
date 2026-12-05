@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
@@ -62,7 +62,7 @@ export function ResetClientPasswordDialog({
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   const form = useForm<FormData>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodFormResolver(resetPasswordSchema),
     defaultValues: {
       password: "",
       confirmPassword: "",

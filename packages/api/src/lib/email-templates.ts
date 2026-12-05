@@ -549,6 +549,28 @@ export async function renderNiscOrderReceivedEmail({
   );
 }
 
+/**
+ * One calm note when the first provision pass did not finish.
+ * Plain HTML on purpose: it does not go through the React email renderer.
+ * No registrar error, and no "failed" or "finishing" wording.
+ */
+export async function renderNiscOrderStillFinishingEmail({
+	customerName,
+	orderNumber,
+}: {
+	customerName?: string;
+	orderNumber?: string;
+	partial?: boolean;
+}): Promise<string> {
+	const name = escapeHtml(customerName?.trim() || "there");
+	const number = escapeHtml(orderNumber?.trim() || "your order");
+	return `<div style="font-family:sans-serif;max-width:600px;">
+  <p>Hi ${name},</p>
+  <p>Payment received for order <strong>${number}</strong>. Your order is being provisioned now and will be ready shortly.</p>
+  <p>We will email you when it is ready. If you need help, write to billing@nisccloud.com or call +254 748 777 666.</p>
+</div>`;
+}
+
 /** Admin "order failed" email   React template; sent to super admins when a Nisc order fails or is partial. */
 export async function renderNiscOrderFailedEmail({
   customerName,

@@ -9,6 +9,7 @@ import { session as sessionTable, user } from "@npanel/db/schema/auth";
 import { userActivityLog, userProfile } from "@npanel/db/schema/auth-extras";
 import { auth, createSetPasswordLink } from "@npanel/auth";
 import { suppressSignupVerificationEmail } from "@npanel/auth/admin-created-account";
+import { forgetRevokedSessions, revokeSessionsIfAccountInactive } from "../lib/revoke-inactive-sessions";
 import { renderAgencyUserCreatedEmail } from "../lib/email-templates";
 import { sendEmail } from "../lib/email";
 
@@ -308,8 +309,6 @@ export const manageUsersRouter = router({
 					email: input.email,
 					password: placeholderPassword,
 					name: input.name,
-					// Agency-created accounts bypass the public sign-up form; terms are implied.
-					acceptedTermsAndConditions: true,
 				},
 			});
 
@@ -627,7 +626,7 @@ export const manageUsersRouter = router({
 			}
 
 			// Batch: Update status and log activity in a transaction
-			await db.transaction(async (tx) => {
+			const revokedSessionIds = await db.transaction(async (tx) => {
 				const updatedRows = await tx
 					.update(user)
 					.set({
@@ -644,6 +643,8 @@ export const manageUsersRouter = router({
 					});
 				}
 
+				const revoked = await revokeSessionsIfAccountInactive(tx, updated.id, input.status);
+
 				// Log activity with specific action type
 				await tx.insert(userActivityLog).values({
 					id: randomUUID(),
@@ -658,7 +659,9 @@ export const manageUsersRouter = router({
 					},
 					createdAt: new Date(),
 				});
+				return revoked;
 			});
+			await forgetRevokedSessions(revokedSessionIds);
 
 			return {
 				success: true,

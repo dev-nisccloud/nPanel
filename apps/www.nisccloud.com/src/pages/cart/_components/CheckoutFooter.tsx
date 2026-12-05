@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { copyrightLine } from "@/lib/brand.ts";
 
 const LEGAL_LINKS = [
   { label: "Terms of Service", href: "/terms" },
@@ -10,7 +11,7 @@ export function CheckoutFooter() {
   return (
     <footer className="border-t border-border/60">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-4 py-2.5 text-xs text-muted-foreground sm:justify-between md:px-6 xl:px-8">
-        <p>© {new Date().getFullYear()} Nisc Cloud Limited</p>
+        <p>{copyrightLine()}</p>
         <nav aria-label="Legal" className="flex items-center gap-1">
           {LEGAL_LINKS.map((link) => (
             <Link

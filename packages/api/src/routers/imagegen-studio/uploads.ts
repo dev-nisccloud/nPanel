@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "@npanel/db";
+import { desc, eq } from "@npanel/db";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@npanel/db";
@@ -15,7 +15,7 @@ import {
   getUploadsResponseSchema,
   imageGenUploadSchema,
 } from "./schemas";
-import { getUserTeamIds, orUserOrTeamMember, personalScope } from "./team-scope";
+import { getUserTeamIds, personalScope } from "./team-scope";
 
 const isAgencyUserRole = (role: string | null | undefined) =>
   ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");

@@ -11,7 +11,7 @@ export function SeoHero({ onStart, onHowItWorks }: { onStart: () => void; onHowI
     <section aria-labelledby="seo-hero-heading" className="relative overflow-hidden px-4 pt-24 pb-10 md:px-8 lg:pb-14">
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_minmax(0,600px)] lg:gap-14">
         <div>
-          <p className="type-label text-primary">SEO &amp; AI Search Optimization</p>
+          <p className="type-label text-primary">Ovnia Discover</p>
           <h1 id="seo-hero-heading" className="type-h1 mt-4 text-balance">
             Get found on Google. Get discovered in AI answers.
           </h1>

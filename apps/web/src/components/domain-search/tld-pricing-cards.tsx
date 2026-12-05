@@ -98,8 +98,8 @@ export function TldPricingCards({ currencyContext, className }: TldPricingCardsP
 	const utils = trpc.useUtils();
 	const kenicMutateRef = React.useRef(kenicMutation.mutateAsync);
 	kenicMutateRef.current = kenicMutation.mutateAsync;
-	const fetchAvailabilityRef = React.useRef(utils.openProvider.domains.checkAvailability.fetch);
-	fetchAvailabilityRef.current = utils.openProvider.domains.checkAvailability.fetch;
+	const fetchAvailabilityRef = React.useRef(utils.registrar.domains.checkAvailability.fetch);
+	fetchAvailabilityRef.current = utils.registrar.domains.checkAvailability.fetch;
 
 	const pricingReady = !isLoadingTldSettings && hasDefaultSetting;
 	const displayCurrency = selectedCurrency || "KES";

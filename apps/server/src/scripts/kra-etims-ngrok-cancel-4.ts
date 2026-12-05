@@ -1,3 +1,4 @@
+export {};
 /**
  * Cancel Gava invcNo 4 using the exact original lines (qtyUnitCd=U, XU itemCds).
  * If that frees the counter, post a fresh NS 4 with KE1NTBA0000001.

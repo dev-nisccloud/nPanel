@@ -70,7 +70,7 @@ InvoiceSuccessEmail.PreviewProps = {
   orderNumber: 'Nisc-00042',
   totalAmount: '29,999.00',
   currency: 'KES',
-  supportEmail: 'accounts@nisccloud.com',
+  supportEmail: 'billing@nisccloud.com',
   supportPhone: '+254 748 777 666',
   invoiceLink: undefined,
 } as InvoiceSuccessEmailProps;

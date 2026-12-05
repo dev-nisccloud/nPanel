@@ -21,7 +21,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             productId?: string | undefined;
             productPlanId?: string | undefined;
             pricingModel?: "FIXED" | "COMMISSION" | "USAGE" | undefined;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED" | undefined;
             fromDate?: unknown;
             toDate?: unknown;
             limit?: number | undefined;
@@ -37,7 +37,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -98,7 +98,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -154,7 +154,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             id: string;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -182,7 +182,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             id: string;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -211,7 +211,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             wordpressInstallationId: string | null;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -243,7 +243,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             id: string;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -271,7 +271,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             id: string;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -299,7 +299,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             id: string;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -327,7 +327,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             id: string;
             pleskSubscriptionId: string | null;
             subscriptionName: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             productName: string;
             productPlanName: string | null;
             subscriptionDate: Date | null;
@@ -360,7 +360,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             subscriptionDate: Date | null;
             nextRenewalDate: Date | null;
             expiryDate: Date | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             progressPercent: number | null;
             progressStatus: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED" | "ON_HOLD" | "BLOCKED" | null;
@@ -472,23 +472,88 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
                 updatedAt: Date;
             }[] | undefined;
             renewals?: {
-                [x: string]: any;
+                id: string;
+                status: string;
+                createdAt: Date;
+                updatedAt: Date;
+                notes: string | null;
+                billingCycle: string | null;
+                orderId: string | null;
+                subscriptionId: string;
+                renewalType: string;
+                renewedBy: string | null;
+                renewalDate: Date;
+                newExpiryDate: Date | null;
+                newNextRenewalDate: Date | null;
+                renewalPrice: string | null;
+                renewalCurrency: string | null;
+                providerRenewalPrice: string | null;
+                providerRenewalCurrency: string | null;
             }[] | undefined;
             product: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[];
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                metadata: unknown;
+                category: string;
+                serviceType: string;
+                hidden: boolean;
+                sortOrder: number;
+                features: unknown;
+                highlights: unknown;
+                isAddOn: boolean;
+                etimsItemCd: string | null;
+                etimsItemClsCd: string | null;
+                etimsTaxTyCd: string | null;
+                etimsDefaultPrice: string | null;
+                etimsPkgUnitCd: string | null;
+                etimsQtyUnitCd: string | null;
+            };
             productPlan: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                metadata: unknown;
+                currency: string | null;
+                price: string | null;
+                hidden: boolean;
+                sortOrder: number;
+                highlights: unknown;
+                productId: string;
+                pricingModel: string;
+                billingCycle: string | null;
+                setupFee: string | null;
+                cost: string | null;
+                costCurrency: string | null;
+                commissionRate: string | null;
+                commissionBase: string | null;
+                commissionBaseDescription: string | null;
+                planFeatures: unknown;
+                isPopular: boolean;
+                isRecommended: boolean;
+                isDefault: boolean;
+                pleskServicePlanId: string | null;
+                pleskFilterId: string | null;
+                pleskIpAddress: string | null;
+                hostingType: string | null;
+            } | null;
             team: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                slug: string;
+                baseCurrency: string;
+                logoUrl: string | null;
+                isActive: boolean;
+                createdById: string;
+            } | null;
             userName: string | null;
             id: string;
             name: string | null;
@@ -499,7 +564,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -606,7 +671,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -721,7 +786,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             planName: string | null;
             subscription: {
                 id: string;
-                status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+                status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
                 billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
                 expiryDate: Date | null;
                 nextRenewalDate: Date | null;
@@ -878,7 +943,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
         output: {
             hasLinked: boolean;
             subscriptionId: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED" | null;
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED" | null;
         };
         meta: object;
         errorShape: {
@@ -971,7 +1036,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             platform: "META_ADS" | "GOOGLE_ADS" | "LINKEDIN_ADS" | "INSTAGRAM_ADS";
             accountId: string;
             adServingFee: string;
-            adServingFeeCurrency: "USD" | "EUR" | "KES";
+            adServingFeeCurrency: "KES" | "USD" | "EUR";
             accountName?: string | undefined;
         };
         output: {
@@ -984,7 +1049,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1089,14 +1154,14 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             productPlanId: string;
             searchConsoleSiteUrl: string;
             managementFee: string;
-            managementFeeCurrency: "USD" | "EUR" | "KES";
+            managementFeeCurrency: "KES" | "USD" | "EUR";
         } | {
             scope: "GA4";
             teamId: string;
             productPlanId: string;
             ga4PropertyId: string;
             managementFee: string;
-            managementFeeCurrency: "USD" | "EUR" | "KES";
+            managementFeeCurrency: "KES" | "USD" | "EUR";
             ga4DisplayName?: string | undefined;
         };
         output: {
@@ -1109,7 +1174,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1203,7 +1268,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId?: string | undefined;
             subscribedBy?: string | undefined;
             recordedBy?: string | undefined;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED" | undefined;
             subscriptionDate?: unknown;
             billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | undefined;
             nextRenewalDate?: unknown;
@@ -1244,7 +1309,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1290,7 +1355,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
         input: {
             name: string;
             teamId: string;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED" | undefined;
             subscriptionDate?: unknown;
             expiryDate?: unknown;
             nextRenewalDate?: unknown;
@@ -1310,7 +1375,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1368,7 +1433,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1517,7 +1582,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             userId?: string | null | undefined;
             teamId?: string | null | undefined;
             productPlanId?: string | null | undefined;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED" | undefined;
             subscriptionDate?: unknown;
             billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | undefined;
             nextRenewalDate?: unknown;
@@ -1553,7 +1618,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1710,7 +1775,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
             orderId: string | null;
             subscribedBy: string | null;
             recordedBy: string | null;
-            status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+            status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
             subscriptionDate: Date | null;
             billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
             nextRenewalDate: Date | null;
@@ -1800,13 +1865,13 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
     renew: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             subscriptionId: string;
-            renewalType: "DOMAIN" | "HOSTING" | "FIXED_BILLING";
+            renewalType: "FIXED_BILLING" | "DOMAIN" | "HOSTING";
             renewalDate: unknown;
             renewedBy?: string | undefined;
             newExpiryDate?: unknown;
             newNextRenewalDate?: unknown;
             billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | undefined;
-            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED" | undefined;
             renewalPrice?: string | undefined;
             renewalCurrency?: string | undefined;
             externalRenewalId?: string | undefined;
@@ -1826,7 +1891,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
                 orderId: string | null;
                 subscribedBy: string | null;
                 recordedBy: string | null;
-                status: "ACTIVE" | "PENDING" | "PROCESSING" | "EXPIRED" | "SUSPENDED" | "FAILED" | "CANCELLED" | "UPGRADED" | "DOWNGRADED";
+                status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUSPENDED" | "EXPIRED" | "UPGRADED" | "DOWNGRADED";
                 subscriptionDate: Date | null;
                 billingCycle: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "ONE_TIME" | null;
                 nextRenewalDate: Date | null;
@@ -2136,22 +2201,22 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
         output: {
             run: {
                 id: string;
-                summary: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 metadata: Record<string, unknown> | null;
+                source: string;
+                summary: string | null;
                 qstashMessageId: string | null;
                 startedAt: Date | null;
-                heartbeatAt: Date | null;
-                failed: number;
-                source: string;
                 lastError: string | null;
+                heartbeatAt: Date | null;
                 jobKey: string;
                 triggeredByUserId: string | null;
                 scanned: number;
                 sent: number;
                 skipped: number;
+                failed: number;
                 currentOffset: number;
                 batchCount: number;
                 finishedAt: Date | null;
@@ -2259,7 +2324,7 @@ export declare const clientSubscriptionsRouter: import("@trpc/server").TRPCBuilt
         input: {
             subscriptionId: string;
             tokens: number;
-            direction: "add" | "remove";
+            direction: "remove" | "add";
             reason?: string | undefined;
         };
         output: {

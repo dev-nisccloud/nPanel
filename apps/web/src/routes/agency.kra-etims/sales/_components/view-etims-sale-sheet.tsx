@@ -28,14 +28,21 @@ import {
     taxBandRows,
 } from "./etims-sale-utils";
 
-function InfoGrid({ rows }: { rows: Array<{ label: string; value: React.ReactNode; mono?: boolean }> }) {
+function show(value: unknown): string {
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+        return String(value);
+    }
+    return "";
+}
+
+function InfoGrid({ rows }: { rows: Array<{ label: string; value: unknown; mono?: boolean }> }) {
     return (
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             {rows.map((row) => (
                 <div key={row.label} className="min-w-0">
                     <dt className="text-xs text-muted-foreground">{row.label}</dt>
                     <dd className={`mt-0.5 font-medium break-words ${row.mono ? "font-mono text-xs" : ""}`}>
-                        {row.value ?? ""}
+                        {show(row.value)}
                     </dd>
                 </div>
             ))}
@@ -194,7 +201,7 @@ export function ViewETimsSaleSheet({
                                     ) : (
                                         itemList.map((line, idx) => (
                                             <tr key={`${line.itemSeq ?? idx}-${line.itemCd ?? idx}`}>
-                                                <td className="px-4 py-3 text-muted-foreground">{line.itemSeq ?? idx + 1}</td>
+                                                <td className="px-4 py-3 text-muted-foreground">{show(line.itemSeq ?? idx + 1)}</td>
                                                 <td className="px-4 py-3 min-w-[160px]">
                                                     <div className="font-medium">{String(line.itemNm ?? "Item")}</div>
                                                     <div className="text-xs text-muted-foreground font-mono mt-0.5">

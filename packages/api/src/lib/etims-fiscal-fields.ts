@@ -9,7 +9,6 @@ import {
 	resolveInvoiceEtimsVerificationUrl,
 } from "./etims-receipt-url";
 import {
-	buildCuInvoiceNo,
 	dashEvery4,
 	extractSdcIdFromKraBody,
 	formatKraSdcDateTimeFull,
@@ -21,28 +20,28 @@ import {
 } from "./etims-scu-print";
 
 export type EtimsFiscalFields = {
-	rcptSign: string | null;
-	intrlData: string | null;
-	curRcptNo: string | null;
-	totRcptNo: string | null;
-	sdcDateTime: string | null;
+	rcptSign?: string | null;
+	intrlData?: string | null;
+	curRcptNo?: string | null;
+	totRcptNo?: string | null;
+	sdcDateTime?: string | null;
 	/** Human-readable control unit date-time for the PDF footer. */
-	sdcDateTimeDisplay: string | null;
-	verificationUrl: string | null;
-	sdcId: string | null;
-	receiptLabel: string | null;
-	cuInvoiceNo: string | null;
-	intrlDataDashed: string | null;
-	rcptSignDashed: string | null;
-	scuDate: string | null;
-	scuTime: string | null;
-	tisReceiptNumber: string | null;
-	tisDate: string | null;
-	tisTime: string | null;
-	originalCuInvoiceNo: string | null;
-	itemCount: number | null;
+	sdcDateTimeDisplay?: string | null;
+	verificationUrl?: string | null;
+	sdcId?: string | null;
+	receiptLabel?: string | null;
+	cuInvoiceNo?: string | null;
+	intrlDataDashed?: string | null;
+	rcptSignDashed?: string | null;
+	scuDate?: string | null;
+	scuTime?: string | null;
+	tisReceiptNumber?: string | null;
+	tisDate?: string | null;
+	tisTime?: string | null;
+	originalCuInvoiceNo?: string | null;
+	itemCount?: number | null;
 	/** OSCU sales type: N normal, C copy, P proforma, T training. */
-	salesTyCd: string | null;
+	salesTyCd?: string | null;
 };
 
 export type EtimsFiscalExtractExtras = {
@@ -261,19 +260,19 @@ export function buildKraPersistFieldsFromManual(parts: ManualScuParts): {
 	if (!hasManualScuInput(parts)) return null;
 	const fiscal = buildEtimsFiscalFieldsFromManual(parts);
 	return {
-		kraSignature: fiscal.rcptSign,
-		kraReceiptNumber: fiscal.curRcptNo,
-		kraVerificationUrl: fiscal.verificationUrl,
-		kraQrCode: fiscal.verificationUrl,
+		kraSignature: fiscal.rcptSign ?? null,
+		kraReceiptNumber: fiscal.curRcptNo ?? null,
+		kraVerificationUrl: fiscal.verificationUrl ?? null,
+		kraQrCode: fiscal.verificationUrl ?? null,
 		kraVerifiedDate: parseKraSdcDateTime(fiscal.sdcDateTime),
 		...(fiscal.rcptSign ? { kraStatus: "SYNCED" as const } : {}),
 		kraSyncResponse: {
-			sdcId: fiscal.sdcId,
-			sdcDateTime: fiscal.sdcDateTime,
-			intrlData: fiscal.intrlData,
-			curRcptNo: fiscal.curRcptNo,
-			totRcptNo: fiscal.totRcptNo,
-			rcptSign: fiscal.rcptSign,
+			sdcId: fiscal.sdcId ?? null,
+			sdcDateTime: fiscal.sdcDateTime ?? null,
+			intrlData: fiscal.intrlData ?? null,
+			curRcptNo: fiscal.curRcptNo ?? null,
+			totRcptNo: fiscal.totRcptNo ?? null,
+			rcptSign: fiscal.rcptSign ?? null,
 		},
 	};
 }
@@ -357,39 +356,39 @@ export function extractEtimsFiscalFieldsFromInvoice(
 
 /** Fill dashed CU/TIS print fields when a stored fiscal payload is missing them. */
 export function ensureEtimsPrintFields(
-	fields: EtimsFiscalFields | null | undefined,
+	fields: Partial<EtimsFiscalFields> | null | undefined,
 	extras?: EtimsFiscalExtractExtras,
 ): EtimsFiscalFields {
 	if (!fields) return emptyEtimsFiscalFields(extras);
 	const next = assembleFiscalFields(
 		{
-			rcptSign: fields.rcptSign,
-			intrlData: fields.intrlData,
-			curRcptNo: fields.curRcptNo,
-			totRcptNo: fields.totRcptNo,
-			sdcDateTime: fields.sdcDateTime,
+			rcptSign: fields.rcptSign ?? null,
+			intrlData: fields.intrlData ?? null,
+			curRcptNo: fields.curRcptNo ?? null,
+			totRcptNo: fields.totRcptNo ?? null,
+			sdcDateTime: fields.sdcDateTime ?? null,
 			verificationUrl:
 				fields.verificationUrl && isEtimsReceiptVerifyUrl(fields.verificationUrl)
 					? normalizeEtimsReceiptVerifyUrl(fields.verificationUrl)
 					: null,
-			sdcId: extras?.sdcId ?? fields.sdcId,
+			sdcId: extras?.sdcId ?? fields.sdcId ?? null,
 		},
 		{
 			isCreditNote: extras?.isCreditNote,
-			tisReceiptNumber: extras?.tisReceiptNumber ?? fields.tisReceiptNumber,
+			tisReceiptNumber: extras?.tisReceiptNumber ?? fields.tisReceiptNumber ?? null,
 			tisIssuedAt: extras?.tisIssuedAt ?? null,
-			originalCuInvoiceNo: extras?.originalCuInvoiceNo ?? fields.originalCuInvoiceNo,
-			itemCount: extras?.itemCount ?? fields.itemCount,
-			sdcId: extras?.sdcId ?? fields.sdcId,
-			salesTyCd: extras?.salesTyCd ?? fields.salesTyCd,
+			originalCuInvoiceNo: extras?.originalCuInvoiceNo ?? fields.originalCuInvoiceNo ?? null,
+			itemCount: extras?.itemCount ?? fields.itemCount ?? null,
+			sdcId: extras?.sdcId ?? fields.sdcId ?? null,
+			salesTyCd: extras?.salesTyCd ?? fields.salesTyCd ?? null,
 		},
 	);
 	return {
 		...next,
-		tisDate: next.tisDate ?? fields.tisDate,
-		tisTime: next.tisTime ?? fields.tisTime,
-		scuDate: next.scuDate ?? fields.scuDate,
-		scuTime: next.scuTime ?? fields.scuTime,
+		tisDate: next.tisDate ?? fields.tisDate ?? null,
+		tisTime: next.tisTime ?? fields.tisTime ?? null,
+		scuDate: next.scuDate ?? fields.scuDate ?? null,
+		scuTime: next.scuTime ?? fields.scuTime ?? null,
 	};
 }
 
@@ -457,7 +456,8 @@ export type EtimsFiscalFooterField = {
 
 /** Fiscal footer fields in display order (labels rendered bold with a colon). */
 export function getEtimsFiscalFooterFields(
-	fields: Pick<EtimsFiscalFields, "sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign" | "intrlDataDashed" | "rcptSignDashed">,
+	fields: Pick<EtimsFiscalFields, "sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign"> &
+		Partial<Pick<EtimsFiscalFields, "intrlDataDashed" | "rcptSignDashed">>,
 ): EtimsFiscalFooterField[] {
 	const rows: EtimsFiscalFooterField[] = [];
 	const sdc = fields.sdcDateTimeDisplay ?? fields.sdcDateTime;
@@ -476,10 +476,9 @@ export function getEtimsFiscalFooterFields(
 }
 
 /** @deprecated Use {@link getEtimsFiscalFooterFields} for styled rendering. */
-export function formatEtimsFiscalFooterPrimaryLine(fields: Pick<
-	EtimsFiscalFields,
-	"sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign"
->): string {
+export function formatEtimsFiscalFooterPrimaryLine(
+	fields: Pick<EtimsFiscalFields, "sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign">,
+): string {
 	return getEtimsFiscalFooterFields(fields)
 		.map(({ label, value }) => `${label}: ${value}`)
 		.join(" | ");

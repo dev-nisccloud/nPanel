@@ -30,7 +30,7 @@ export declare const jengaRouter: import("@trpc/server").TRPCBuiltRouter<{
             countryCode: string;
             amount: number;
             productDescription: string;
-            currency?: "USD" | "EUR" | "GBP" | "KES" | "TZS" | "UGX" | undefined;
+            currency?: "KES" | "USD" | "EUR" | "GBP" | "TZS" | "UGX" | undefined;
             productType?: "Service" | "Product" | undefined;
             paymentTimeLimit?: string | undefined;
             teamId?: string | undefined;

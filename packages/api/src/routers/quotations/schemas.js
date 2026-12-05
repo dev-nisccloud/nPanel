@@ -1,4 +1,5 @@
 import { z } from "zod";
+const serializedDate = z.union([z.date(), z.string()]);
 /**
  * Quotation API schemas – independent of DB/Prisma.
  * Used for validation and typing only.
@@ -36,8 +37,8 @@ export const quotationLineItemInputSchema = z.object({
 });
 export const quotationLineItemOutputSchema = quotationLineItemInputSchema.extend({
     id: z.string().uuid(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
 });
 export const quotationActivityLogSchema = z.object({
     id: z.string().uuid(),
@@ -47,7 +48,7 @@ export const quotationActivityLogSchema = z.object({
     metadata: nullableJsonSchema,
     ipAddress: nullableStringSchema,
     userAgent: nullableStringSchema,
-    createdAt: z.date(),
+    createdAt: serializedDate,
 });
 const quotationSnapshotSchema = z.object({
     fromDetails: nullableJsonSchema,
@@ -107,8 +108,8 @@ export const quotationSummarySchema = z.object({
     amount: nullableStringSchema,
     subtotal: nullableStringSchema,
     currency: z.string(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
 });
 export const quotationDetailSchema = quotationSummarySchema.extend({
     subtotal: nullableStringSchema,
@@ -116,7 +117,7 @@ export const quotationDetailSchema = quotationSummarySchema.extend({
     taxPercentage: z.number().min(0).max(100).optional().nullable(),
     vat: nullableStringSchema,
     discount: nullableStringSchema,
-    issueDate: z.date().nullable(),
+    issueDate: serializedDate.nullable(),
     note: nullableStringSchema,
     internalNote: nullableStringSchema,
     metadata: nullableJsonSchema,
@@ -147,7 +148,7 @@ export const quotationCustomerSummarySchema = z.object({
     customerEmail: nullableStringSchema,
     quotationCount: z.number().int().nonnegative(),
     openCount: z.number().int().nonnegative(),
-    lastQuotationAt: z.date().nullable(),
+    lastQuotationAt: serializedDate.nullable(),
 });
 export const quotationCustomersSummaryFiltersSchema = z.object({
     search: z.string().optional(),

@@ -4,12 +4,14 @@ import { trpc } from "@/utils/trpc";
 export type CustomerWordPressListItem = {
   id: string;
   subscriptionName: string | null;
-  status: string;
+  status: "ACTIVE" | "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "EXPIRED" | "SUSPENDED" | "UPGRADED" | "DOWNGRADED";
   primaryDomain: string | null;
-  subscriptionDate: Date | null;
-  expiryDate: Date | null;
+  subscriptionDate: string | null;
+  expiryDate: string | null;
   wordpressInstallationId: string | null;
   pleskSubscriptionId: string | null;
+  productName?: string | null;
+  planName?: string | null;
 };
 
 /**

@@ -5,6 +5,7 @@ import { Search, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { PricingProvider } from "@/lib/domain-search/pricing-context.tsx";
 import { useDomainCart } from "@/lib/domain-search/use-domain-cart.ts";
+import { warmUpDomainSearch } from "@/lib/domain-search/kenic-check.ts";
 import {
   isValidSearchQuery,
   sanitizeDomainName,
@@ -148,11 +149,15 @@ function DomainSearchContent({ compact = false }: DomainSearchProps) {
                   ref={inputRef}
                   id={`domain-search-input-${compact ? "home" : "page"}`}
                   placeholder={reducedMotion || focused ? "yourbusiness.com" : prompts[promptIndex].slice(0, letters)}
-                  onFocus={() => setFocused(true)}
+                  onFocus={() => {
+                    setFocused(true);
+                    warmUpDomainSearch();
+                  }}
                   onBlur={() => setFocused(false)}
                   value={domainName}
                   onChange={(e) => {
                     setDomainName(e.target.value);
+                    warmUpDomainSearch();
                     if (error) setError(null);
                   }}
                   autoComplete="off"

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const serializedDate = z.union([z.date(), z.string()]);
+
 /**
  * Quotation API schemas – independent of DB/Prisma.
  * Used for validation and typing only.
@@ -46,8 +48,8 @@ export type QuotationLineItemInput = z.infer<typeof quotationLineItemInputSchema
 
 export const quotationLineItemOutputSchema = quotationLineItemInputSchema.extend({
 	id: z.string().uuid(),
-	createdAt: z.date(),
-	updatedAt: z.date(),
+	createdAt: serializedDate,
+	updatedAt: serializedDate,
 });
 export type QuotationLineItem = z.infer<typeof quotationLineItemOutputSchema>;
 
@@ -59,7 +61,7 @@ export const quotationActivityLogSchema = z.object({
 	metadata: nullableJsonSchema,
 	ipAddress: nullableStringSchema,
 	userAgent: nullableStringSchema,
-	createdAt: z.date(),
+	createdAt: serializedDate,
 });
 export type QuotationActivityLogEntry = z.infer<typeof quotationActivityLogSchema>;
 
@@ -127,8 +129,8 @@ export const quotationSummarySchema = z.object({
 	amount: nullableStringSchema,
 	subtotal: nullableStringSchema,
 	currency: z.string(),
-	createdAt: z.date(),
-	updatedAt: z.date(),
+	createdAt: serializedDate,
+	updatedAt: serializedDate,
 });
 export type QuotationSummary = z.infer<typeof quotationSummarySchema>;
 
@@ -138,7 +140,7 @@ export const quotationDetailSchema = quotationSummarySchema.extend({
 	taxPercentage: z.number().min(0).max(100).optional().nullable(),
 	vat: nullableStringSchema,
 	discount: nullableStringSchema,
-	issueDate: z.date().nullable(),
+	issueDate: serializedDate.nullable(),
 	note: nullableStringSchema,
 	internalNote: nullableStringSchema,
 	metadata: nullableJsonSchema,
@@ -175,7 +177,7 @@ export const quotationCustomerSummarySchema = z.object({
 	customerEmail: nullableStringSchema,
 	quotationCount: z.number().int().nonnegative(),
 	openCount: z.number().int().nonnegative(),
-	lastQuotationAt: z.date().nullable(),
+	lastQuotationAt: serializedDate.nullable(),
 });
 export type QuotationCustomerSummary = z.infer<typeof quotationCustomerSummarySchema>;
 

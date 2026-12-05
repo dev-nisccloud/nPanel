@@ -248,7 +248,7 @@ export interface CrmAiCustomPrompts {
   activitySummary?: string;
   sentimentAnalysis?: string;
   autoTagging?: string;
-  [key: string]: string;
+  [key: string]: string | undefined;
 }
 
 // ========================================

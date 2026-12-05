@@ -591,16 +591,16 @@ export function BuyNowDialog({
     }
   }, [open, isHivelocityPlan, availableHivelocityPeriods, hivelocityPeriod]);
 
-  const hivelocityOsQuery = trpc.hivelocity.getProductOperatingSystems.useQuery(
+  const hivelocityOsQuery = trpc.vps.getProductOperatingSystems.useQuery(
     { productId: plan?.hivelocity?.hivelocityProductId ?? 0 },
     { enabled: open && isHivelocityPlan && !!plan?.hivelocity?.hivelocityProductId }
   );
-  const hivelocityOptionsQuery = trpc.hivelocity.getProductOptions.useQuery(
+  const hivelocityOptionsQuery = trpc.vps.getProductOptions.useQuery(
     { productId: plan?.hivelocity?.hivelocityProductId ?? 0, groupBy: "upgrade" },
     { enabled: open && isHivelocityPlan && !!plan?.hivelocity?.hivelocityProductId }
   );
 
-  const hivelocityPricing = trpc.hivelocityPricingSettings.get.useQuery(
+  const hivelocityPricing = trpc.vpsPricing.get.useQuery(
     { productType: plan?.hivelocity?.productType ?? "DEDICATED_SERVERS" },
     { enabled: open && isHivelocityPlan }
   );
@@ -1360,7 +1360,6 @@ export function BuyNowDialog({
 
   // Create Nisc order from successful payment and enqueue for processing (customer team order)
   type CreateFromPaymentInput = RouterInputs["niscServiceOrders"]["createFromPayment"];
-  // @ts-expect-error - tRPC useMutation type instantiation is excessively deep with createFromPayment input
   const createOrderFromPayment = trpc.niscServiceOrders.createFromPayment.useMutation({
     onSuccess: () => {
       const pt = plan?.hivelocity?.productType;
@@ -1401,7 +1400,7 @@ export function BuyNowDialog({
   });
 
   const buildHivelocityPaymentItem = React.useCallback((): CreateFromPaymentInput["items"][number] | null => {
-    if (!plan?.hivelocity || !hivelocityInvoiceBreakdown) return null;
+    if (!plan?.hivelocity || !hivelocityInvoiceBreakdown || !plan.productId) return null;
 
     if (plan.hivelocity.upgrade) {
       const u = plan.hivelocity.upgrade;
@@ -1694,7 +1693,7 @@ export function BuyNowDialog({
               immediateStepRef.current = "success";
               setPaymentError(null);
               toast.success("Payment completed successfully!");
-              captureEvent("mpesa_payment_completed", { amount: typeof amount !== "undefined" ? amount : 0 });
+              captureEvent("mpesa_payment_completed", { amount: plan?.price ?? 0 });
               setCurrentStep("success");
             } else {
               const errorMessage = getUserFriendlyError(numericResultCode, response.data.resultDesc);
@@ -3016,7 +3015,7 @@ export function BuyNowDialog({
                       {(initiateMpesaPayment.isPending || (checkoutRequestId && (immediateStepRef.current === "payment" || currentStep === "payment") && !immediatePaymentErrorRef.current && !paymentError && !shouldStopPolling && !terminalStateDetectedRef.current)) ? (
                         <div className="space-y-4 pt-2">
                           <div className="flex flex-col items-center justify-center py-8">
-                            <Spinner variant="ellipsis" size={48} className="mb-4 text-primary" />
+                            <Spinner size={48} className="mb-4 text-primary" />
                             <p className="text-sm font-medium text-foreground mb-2">
                               {initiateMpesaPayment.isPending 
                                 ? "Sending payment request..." 

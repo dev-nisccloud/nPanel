@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -185,7 +185,7 @@ export function AddMailAddressSheet({ open, onOpenChange, siteId, domainName, ma
 
   const formSchema = createFormSchema(mode);
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodFormResolver(formSchema),
     defaultValues: {
       name: initialValues?.name || "",
       password: mode === 'edit' ? "" : "", // Empty password in edit mode, will be filled if user wants to change it
@@ -283,7 +283,10 @@ export function AddMailAddressSheet({ open, onOpenChange, siteId, domainName, ma
         return;
       }
 
-      if (data.maxOutgoingMessages > MAX_OUTGOING_MESSAGES) {
+      if (
+        typeof data.maxOutgoingMessages === "number" &&
+        data.maxOutgoingMessages > MAX_OUTGOING_MESSAGES
+      ) {
         form.setError("maxOutgoingMessages", {
           type: "manual",
           message: `Maximum outgoing messages cannot exceed ${MAX_OUTGOING_MESSAGES}.`,

@@ -29,6 +29,7 @@ export declare const notesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 createdAt: Date;
                 updatedAt: Date;
                 createdById: string;
+                content: string;
                 contactId: string | null;
                 aiInsights: {
                     [key: string]: any;
@@ -40,15 +41,11 @@ export declare const notesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 } | null;
                 companyId: string | null;
                 dealId: string | null;
-                content: string;
                 isPinned: boolean;
                 createdBy: {
-                    id: any;
-                    name: any;
-                } | {
-                    id: any;
-                    name: any;
-                }[];
+                    id: string;
+                    name: string;
+                };
             }[];
             pagination: {
                 page: number;
@@ -80,6 +77,7 @@ export declare const notesRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
             updatedAt: Date;
             createdById: string;
+            content: string;
             contactId: string | null;
             aiInsights: {
                 [key: string]: any;
@@ -91,23 +89,135 @@ export declare const notesRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
             companyId: string | null;
             dealId: string | null;
-            content: string;
             isPinned: boolean;
             company: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
+                id: string;
+                name: string;
+                email: string | null;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                createdById: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                phone: string | null;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                size: string | null;
+                industry: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                website: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                annualRevenue: string | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    summary?: string;
+                    keyTopics?: string[];
+                    sentiment?: "positive" | "neutral" | "negative";
+                    nextBestAction?: string;
+                    enrichedData?: Record<string, any>;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+            } | null;
             contact: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
+                id: string;
+                email: string | null;
+                createdAt: Date;
+                updatedAt: Date;
+                isActive: boolean;
+                createdById: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                title: string | null;
+                phone: string | null;
+                fullName: string;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                firstName: string;
+                lastName: string;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                whatsapp: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    summary?: string;
+                    personality?: string;
+                    interests?: string[];
+                    sentiment?: "positive" | "neutral" | "negative";
+                    engagementScore?: number;
+                    nextBestAction?: string;
+                    enrichedData?: Record<string, any>;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+                companyId: string | null;
+                mobilePhone: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
+            } | null;
             deal: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                createdById: string;
+                amount: string | null;
+                currency: string;
+                lastSyncedAt: Date | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    winProbability?: number;
+                    riskFactors?: string[];
+                    opportunities?: string[];
+                    nextBestAction?: string;
+                    competitorAnalysis?: Record<string, any>;
+                    dealScore?: number;
+                    recommendedStage?: string;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+                companyId: string | null;
+                pipelineId: string;
+                probability: number | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
+                stageId: string;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
+                isClosed: boolean;
+                isWon: boolean;
+                lostReason: string | null;
+            } | null;
         };
         meta: object;
         errorShape: {
@@ -134,6 +244,7 @@ export declare const notesRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
             updatedAt: Date;
             createdById: string;
+            content: string;
             contactId: string | null;
             aiInsights: {
                 [key: string]: any;
@@ -145,7 +256,6 @@ export declare const notesRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
             companyId: string | null;
             dealId: string | null;
-            content: string;
             isPinned: boolean;
         } | undefined;
         meta: object;

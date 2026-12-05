@@ -1,4 +1,3 @@
-import React from "react";
 import type { EtimsFiscalFields } from "./types";
 import type { YourDetails, CompanyDetails, InvoiceItemDetails, PaymentDetails, InvoiceTerms } from "./types";
 export type AgencyInvoicePdfPageProps = {
@@ -14,4 +13,4 @@ export type AgencyInvoicePdfPageProps = {
 /**
  * Single A4 invoice page. Payment details and the KRA SCU footer repeat on every page.
  */
-export declare function AgencyInvoicePdfPage({ yourDetails, companyDetails, invoiceDetails, paymentDetails, invoiceTerms, etimsFiscal, qrCodeDataUrl, documentTitle, }: AgencyInvoicePdfPageProps): React.JSX.Element;
+export declare function AgencyInvoicePdfPage({ yourDetails, companyDetails, invoiceDetails, paymentDetails, invoiceTerms, etimsFiscal, qrCodeDataUrl, documentTitle, }: AgencyInvoicePdfPageProps): import("react").JSX.Element;

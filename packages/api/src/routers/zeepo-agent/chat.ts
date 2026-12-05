@@ -24,6 +24,7 @@ import {
 import { generateSessionTitleSchema, imageEditSchema, sendMessageSchema } from "./schemas";
 import { zeepoAgentImageEditHistory } from "@npanel/db/schema/zeepo-agent";
 import { persistRemoteUrlToObjectStorage } from "../../lib/object-storage/persist";
+import { assertAllowedZeepoAiMediaUrl, isAllowedZeepoAiMediaUrl } from "../../lib/zeepo-ai-media-url";
 import { insertAndEnqueueAgentGeneration } from "./generate";
 import {
 	getZeepoAgentOrchestrationModel,
@@ -116,7 +117,9 @@ function mapRowToAgentMessage(m: {
 	let content = m.content ?? "";
 	// Append attachment context so the orchestration model can reference uploaded images.
 	const meta = m.metadata as Record<string, unknown> | null | undefined;
-	const attachments = meta?.attachments as Array<{ url: string; name: string; mimeType: string }> | undefined;
+	const attachments = (meta?.attachments as Array<{ url: string; name: string; mimeType: string }> | undefined)?.filter(
+		(attachment) => isAllowedZeepoAiMediaUrl(attachment.url),
+	);
 	if (attachments?.length && m.role === "user") {
 		const attachLines = attachments
 			.map(
@@ -299,6 +302,10 @@ export const zeepoAgentChatRouter = router({
 				}
 			}
 
+			for (const attachment of input.attachments ?? []) {
+				assertAllowedZeepoAiMediaUrl(attachment.url, "Attachment");
+			}
+
 			const now = new Date();
 			await db.insert(zeepoAgentMessage).values({
 				id: randomUUID(),
@@ -364,7 +371,9 @@ export const zeepoAgentChatRouter = router({
 					| Array<{ url: string; name: string; mimeType: string }>
 					| undefined;
 				if (atts?.length) {
-					atts.forEach((a) => sessionUploads.push(a));
+					atts.forEach((a) => {
+						if (isAllowedZeepoAiMediaUrl(a.url)) sessionUploads.push(a);
+					});
 				}
 			}
 			const assetsBlock = buildSessionAssetsBlock(sessionUploads, recentGens);
@@ -1180,6 +1189,9 @@ export const zeepoAgentChatRouter = router({
 				sessionId: input.sessionId,
 			};
 			await assertZeepoAgentCanStartTurn(billingCtx);
+
+			assertAllowedZeepoAiMediaUrl(input.imageUrl, "Image");
+			if (input.maskDataUrl) assertAllowedZeepoAiMediaUrl(input.maskDataUrl, "Mask");
 
 			const replicate = new Replicate({ auth: env.REPLICATE_API_TOKEN });
 

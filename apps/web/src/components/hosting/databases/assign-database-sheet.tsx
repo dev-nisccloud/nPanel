@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -34,6 +34,7 @@ interface AssignDatabaseSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   database: z.infer<typeof databaseSchema>;
+  sourceSiteId: number;
   targetWebspaceId: number;
   targetDomainName: string;
   onSuccess?: () => void;
@@ -43,6 +44,7 @@ export function AssignDatabaseSheet({
   open, 
   onOpenChange, 
   database,
+  sourceSiteId,
   targetWebspaceId,
   targetDomainName,
   onSuccess 
@@ -50,7 +52,7 @@ export function AssignDatabaseSheet({
   const [confirmed, setConfirmed] = React.useState(false);
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       confirm: false,
     },
@@ -81,6 +83,7 @@ export function AssignDatabaseSheet({
     }
     try {
       await assignDatabase.mutateAsync({
+        sourceSiteId,
         databaseId: database.id,
         targetWebspaceId,
       });

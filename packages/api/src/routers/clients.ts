@@ -25,6 +25,7 @@ import { sendPleskXmlRequest } from "../lib/plesk/xml-client";
 import { XMLParser } from "fast-xml-parser";
 import { createOpenProviderClient, OpenProviderApiError } from "../lib/openprovider-client";
 import type { OpenProviderCustomerRequest } from "../types/openprovider";
+import { forgetRevokedSessions, revokeSessionsIfAccountInactive } from "../lib/revoke-inactive-sessions";
 import {
 	hasAnyUserExtraFieldUpdates,
 	mapUserAdminFields,
@@ -582,8 +583,6 @@ export const clientsRouter = router({
 					email: input.email,
 					password: placeholderPassword,
 					name: input.name,
-					// Agency-created accounts bypass the public sign-up form; terms are implied.
-					acceptedTermsAndConditions: true,
 				},
 			});
 
@@ -619,7 +618,8 @@ export const clientsRouter = router({
 				});
 			}
 
-			const createdUserId = updatedUser.id;
+			const createdUser = updatedUser;
+			const createdUserId = createdUser.id;
 			const profile = input.profile;
 			const profileFields = {
 				firstName: trimToNull(profile?.firstName),
@@ -644,7 +644,8 @@ export const clientsRouter = router({
 				const setupResult = await db.transaction(async (tx) => {
 					const now = new Date();
 					const extraFieldUpdates = {
-						...(input.role && input.role !== updatedUser.role ? { role: input.role } : {}),
+						acceptedTermsAndConditions: true as const,
+						...(input.role && input.role !== createdUser.role ? { role: input.role } : {}),
 						...pickEmailPreferenceUpdates(input),
 						...pickAdminFieldUpdates(input),
 						...(input.acceptedTermsAndConditions === undefined
@@ -1054,7 +1055,7 @@ export const clientsRouter = router({
 			}
 
 			// Batch: Update status and log activity in a transaction
-			await db.transaction(async (tx) => {
+			const revokedSessionIds = await db.transaction(async (tx) => {
 				await tx
 					.update(user)
 					.set({
@@ -1062,6 +1063,8 @@ export const clientsRouter = router({
 						updatedAt: new Date(),
 					})
 					.where(eq(user.id, input.userId));
+
+				const revoked = await revokeSessionsIfAccountInactive(tx, input.userId, input.status);
 
 				await tx.insert(userActivityLog).values({
 					id: crypto.randomUUID(),
@@ -1078,7 +1081,9 @@ export const clientsRouter = router({
 					userAgent: null,
 					createdAt: new Date(),
 				});
+				return revoked;
 			});
+			await forgetRevokedSessions(revokedSessionIds);
 
 			return {
 				success: true,

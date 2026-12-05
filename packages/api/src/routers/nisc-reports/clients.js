@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, count, eq, gte, inArray, isNotNull, lte, or } from "@npanel/db";
+import { and, count, eq, gte, inArray, isNotNull, lte } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice, invoiceTransaction } from "@npanel/db/schema/invoicing";
 import { niscClientSubscription } from "@npanel/db/schema/products";
@@ -10,7 +10,6 @@ import { protectedProcedure, router } from "../../trpc";
 import { quotationReportAmount, reportFiltersSchema, toNum } from "./filters";
 import { buildReportEntityScope, resolveReportReadScope } from "./access";
 import { OPEN_AR_STATUSES, fetchCompletedPaymentsByInvoice, invoiceCollectedAmount, invoiceIssuedInPeriod, invoiceOutstandingAmount, subscriptionMrr, } from "./metrics";
-const FIXED = "FIXED";
 const ACTIVE = "ACTIVE";
 export const niscClientsRouter = router({
     // ─── C-01 Client Revenue Summary ──────────────────────────────────────────

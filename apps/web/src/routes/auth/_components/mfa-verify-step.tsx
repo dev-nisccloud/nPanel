@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "@/components/ui/sonner";
-import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { OtpExpiryCountdown } from "@/components/otp-expiry-countdown";
+import { AuthCardOverlay, useAuthCard } from "@/routes/auth/_components/auth-card";
 import {
   fetchMfaStatus,
   mfaIntentFromStatus,
@@ -38,6 +40,11 @@ export function MfaVerifyStep({
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [mfaMode, setMfaMode] = useState<MfaIntent>(initialIntent ?? "LOGIN");
   const [otpExpiresAt, setOtpExpiresAt] = useState<string | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [isVerified, setIsVerified] = useState(false);
+  const otpRef = useRef<HTMLInputElement>(null);
+  const verifyingRef = useRef(false);
+  const { shake } = useAuthCard();
   const hasBootstrappedRef = useRef(false);
   const hasSentInitialCodeRef = useRef(false);
 
@@ -108,13 +115,12 @@ export function MfaVerifyStep({
 
   const isCodeComplete = /^\d{6}$/.test(code.trim());
 
-  const verifyCode = async () => {
-    const normalized = code.trim();
-    if (!/^\d{6}$/.test(normalized)) {
-      toast.error("Invalid code", { description: "Please enter a valid 6-digit code." });
-      return;
-    }
+  const verifyCode = async (value: string) => {
+    const normalized = value.trim();
+    if (!/^\d{6}$/.test(normalized) || verifyingRef.current) return;
 
+    verifyingRef.current = true;
+    setCodeError(null);
     try {
       setIsSubmitting(true);
       await verifyMfaCode(normalized, mfaMode);
@@ -123,59 +129,96 @@ export function MfaVerifyStep({
       } else {
         captureEvent("user_logged_in", { method: "mfa" });
       }
-      toast.success(mfaMode === "SETUP" ? "MFA setup complete" : "Verification successful");
-      await onVerified();
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Invalid verification code.";
-      toast.error("Verification failed", { description: message });
-    } finally {
+      verifyingRef.current = false;
       setIsSubmitting(false);
+      setCodeError(error instanceof Error ? error.message : "That code is not right. Try again.");
+      setCode("");
+      shake();
+      window.requestAnimationFrame(() => otpRef.current?.focus());
+      return;
     }
+
+    setIsSubmitting(false);
+    setIsVerified(true);
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
+    await onVerified();
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center space-y-4 p-8">
-        <Spinner variant="ellipsis" className="text-primary" />
-        <p className="text-sm text-muted-foreground">Preparing verification…</p>
-      </div>
-    );
-  }
+  const overlay = isLoading
+    ? { title: "Preparing verification", description: "Sending a code to your email.", tone: "loading" as const }
+    : isVerified
+      ? {
+          title: mfaMode === "SETUP" ? "Two-step verification is on" : "Code verified",
+          description: "Opening your nPanel dashboard.",
+          tone: "success" as const,
+        }
+      : isSubmitting
+        ? { title: "Verifying your code", description: "One moment.", tone: "loading" as const }
+        : null;
 
   return (
+    <>
     <div className="space-y-6">
-      <div className="space-y-2 text-center">
-        <h1 className="text-xl font-medium">Verify your account</h1>
+      <div className="space-y-2 text-left">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Verify it's you</h1>
         <p className="text-sm text-muted-foreground">
-          Enter the 6-digit code sent to your email.
+          Enter the 6-digit code sent to your email. We&apos;ll sign you in as soon as it&apos;s complete.
         </p>
       </div>
 
       <form
-        className="space-y-3"
+        className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!isCodeComplete || isSubmitting || isSendingCode) return;
-          void verifyCode();
+          if (!isCodeComplete || isSendingCode) return;
+          void verifyCode(code);
         }}
       >
         <OtpExpiryCountdown expiresAt={otpExpiresAt} />
-        <Input
+        <InputOTP
+          ref={otpRef}
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          inputMode="numeric"
+          onChange={(value) => {
+            setCode(value.replace(/\D/g, ""));
+            if (codeError) setCodeError(null);
+          }}
+          onComplete={(value: string) => {
+            void verifyCode(value);
+          }}
           maxLength={6}
-          placeholder="123456"
+          pattern={REGEXP_ONLY_DIGITS}
+          inputMode="numeric"
           autoComplete="one-time-code"
           autoFocus
-          aria-invalid={code.length > 0 && !isCodeComplete}
-        />
+          disabled={isSubmitting || isVerified}
+          aria-label="6-digit code"
+          aria-invalid={Boolean(codeError)}
+          aria-describedby={codeError ? "mfa-code-error" : undefined}
+          containerClassName="justify-between gap-2"
+        >
+          <InputOTPGroup className="w-full justify-between gap-2">
+            {Array.from({ length: 6 }, (_, index) => (
+              <InputOTPSlot
+                key={index}
+                index={index}
+                aria-invalid={Boolean(codeError)}
+                className="h-14 flex-1 rounded-xl border text-xl font-semibold first:rounded-xl first:border last:rounded-xl"
+              />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
+        {codeError ? (
+          <p id="mfa-code-error" role="alert" className="text-sm text-destructive">
+            {codeError}
+          </p>
+        ) : null}
         <Button
           type="submit"
-          className="h-12 w-full"
-          disabled={!isCodeComplete || isSubmitting || isSendingCode}
+          className="h-12 w-full text-base"
+          disabled={!isCodeComplete || isSubmitting || isSendingCode || isVerified}
         >
-          {isSubmitting ? "Verifying..." : "Verify code"}
+          Verify code
         </Button>
         <div className="text-center">
           <button
@@ -203,5 +246,9 @@ export function MfaVerifyStep({
         </div>
       ) : null}
     </div>
+    {overlay ? (
+      <AuthCardOverlay title={overlay.title} description={overlay.description} tone={overlay.tone} />
+    ) : null}
+    </>
   );
 }

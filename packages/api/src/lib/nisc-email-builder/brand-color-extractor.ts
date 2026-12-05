@@ -9,7 +9,8 @@
  */
 
 import { Vibrant } from "node-vibrant/node";
-import type { Palette, Swatch } from "node-vibrant";
+
+type Swatch = { hex: string; rgb: [number, number, number]; population: number };
 import sharp from "sharp";
 
 export interface EnhancedBrandPalette {
@@ -161,7 +162,7 @@ function colorDistance(rgb1: [number, number, number], rgb2: [number, number, nu
 
 function rgbToLab(rgb: [number, number, number]): [number, number, number] {
 	// RGB to XYZ
-	let [r, g, b] = rgb.map((v) => {
+	const [r = 0, g = 0, b = 0] = rgb.map((v) => {
 		v = v / 255;
 		return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
 	});
@@ -225,7 +226,7 @@ export function clusterColors(
  * Calculate color saturation (0-1)
  */
 export function colorSaturation(rgb: [number, number, number]): number {
-	const [r, g, b] = rgb.map((v) => v / 255);
+	const [r = 0, g = 0, b = 0] = rgb.map((v) => v / 255);
 	const max = Math.max(r, g, b);
 	const min = Math.min(r, g, b);
 	if (max === 0) return 0;

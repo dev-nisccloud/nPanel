@@ -1,5 +1,6 @@
 // You can find the list of extensions here: https://tiptap.dev/docs/editor/extensions/functionality
 
+import type { AnyExtension } from "@tiptap/react";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Underline from "@tiptap/extension-underline";
@@ -16,7 +17,7 @@ const extensions = [
   }),
 ];
 
-export function registerExtensions(options?: { placeholder?: string }) {
+export function registerExtensions(options?: { placeholder?: string }): AnyExtension[] {
   const { placeholder } = options ?? {};
-  return [...extensions, Placeholder.configure({ placeholder })];
+  return [...extensions, Placeholder.configure({ placeholder })] as AnyExtension[];
 }

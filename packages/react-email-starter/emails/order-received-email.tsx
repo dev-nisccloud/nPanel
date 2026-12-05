@@ -36,12 +36,12 @@ export const OrderReceivedEmail = ({
   const formattedAmount = `${currency} ${totalAmount}`;
 
   return (
-    <EmailLayout preview={`Order received: ${orderNumber}`}>
+    <EmailLayout preview={`Payment received: ${orderNumber}`}>
       <EmailHeader />
       <Section>
         <EmailText>Hello {customerName},</EmailText>
         <EmailText>
-          We have received your order and payment. Your services will be provisioned shortly.
+          Payment received. Your order is being provisioned now and will be ready shortly.
         </EmailText>
         <EmailDetails>
           <EmailText style={{ margin: '8px 0' }}>
@@ -78,7 +78,7 @@ export const OrderReceivedEmail = ({
           </EmailDetails>
         )}
         <EmailText>
-          You will receive another email once your services are ready.
+          We will email you when it is ready.
         </EmailText>
         <EmailSignature />
       </Section>

@@ -13,6 +13,7 @@ import { renderTeamInviteEmail } from "../lib/email-templates";
 import { getSesClient, sendSesRawEmail } from "../lib/ses-client";
 import { assertTeamPermission } from "../lib/team-permissions/assert";
 import { teamPermissionsRouter } from "./team-permissions";
+import { oneRelation } from "@npanel/db/one-relation";
 // Zeepo AI Agent signup welcome grants removed  Zeepo AI uses gated first-use credits.
 const isAgencyRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdmin = (role) => role === "AGENCY_SUPER_ADMIN";
@@ -394,7 +395,7 @@ export const teamsRouter = router({
                 error: "Invite not found",
             };
         }
-        if (!invite.team.isActive) {
+        if (!oneRelation(invite.team).isActive) {
             return {
                 valid: false,
                 error: "This team is no longer active",
@@ -433,9 +434,9 @@ export const teamsRouter = router({
                 status: invite.status,
                 expiresAt: invite.expiresAt,
                 team: {
-                    id: invite.team.id,
-                    name: invite.team.name,
-                    logoUrl: invite.team.logoUrl,
+                    id: oneRelation(invite.team).id,
+                    name: oneRelation(invite.team).name,
+                    logoUrl: oneRelation(invite.team).logoUrl,
                 },
             },
         };
@@ -478,7 +479,7 @@ export const teamsRouter = router({
                 error: "This invitation was sent to a different email address",
             };
         }
-        if (!invite.team.isActive) {
+        if (!oneRelation(invite.team).isActive) {
             return {
                 success: false,
                 error: "This team is no longer active",
@@ -501,7 +502,7 @@ export const teamsRouter = router({
                 const [existingMembership] = await tx
                     .select({ id: teamMember.id })
                     .from(teamMember)
-                    .where(and(eq(teamMember.teamId, invite.team.id), eq(teamMember.userId, userId)))
+                    .where(and(eq(teamMember.teamId, oneRelation(invite.team).id), eq(teamMember.userId, userId)))
                     .limit(1);
                 if (existingMembership) {
                     throw new TRPCError({
@@ -512,7 +513,7 @@ export const teamsRouter = router({
                 const now = new Date();
                 await tx.insert(teamMember).values({
                     id: crypto.randomUUID(),
-                    teamId: invite.team.id,
+                    teamId: oneRelation(invite.team).id,
                     userId,
                     role: invite.role,
                     createdAt: now,
@@ -524,16 +525,16 @@ export const teamsRouter = router({
                     .where(eq(teamInvite.id, invite.id));
                 await tx
                     .update(user)
-                    .set({ lastAccessedTeamId: invite.team.id, updatedAt: new Date() })
+                    .set({ lastAccessedTeamId: oneRelation(invite.team).id, updatedAt: new Date() })
                     .where(eq(user.id, userId));
                 await tx.insert(userActivityLog).values({
                     id: crypto.randomUUID(),
                     userId,
                     action: "TEAM_JOINED",
-                    description: `Joined team: ${invite.team.name}`,
+                    description: `Joined team: ${oneRelation(invite.team).name}`,
                     metadata: {
-                        teamId: invite.team.id,
-                        teamName: invite.team.name,
+                        teamId: oneRelation(invite.team).id,
+                        teamName: oneRelation(invite.team).name,
                         role: invite.role,
                         inviteCode: invite.code.substring(0, 8) + "...",
                     },
@@ -542,8 +543,8 @@ export const teamsRouter = router({
                     createdAt: now,
                 });
                 return {
-                    teamId: invite.team.id,
-                    teamSlug: invite.team.slug,
+                    teamId: oneRelation(invite.team).id,
+                    teamSlug: oneRelation(invite.team).slug,
                 };
             });
             return {
@@ -577,7 +578,7 @@ export const teamsRouter = router({
                 team: true,
             },
         });
-        const teamIds = [...new Set(teamMemberships.map((m) => m.team.id))];
+        const teamIds = [...new Set(teamMemberships.map((m) => oneRelation(m.team).id))];
         let countByTeam = new Map();
         if (teamIds.length > 0) {
             const countRows = await db
@@ -590,7 +591,7 @@ export const teamsRouter = router({
         return teamMemberships.map((membership) => ({
             ...membership.team,
             role: membership.role,
-            memberCount: countByTeam.get(membership.team.id) ?? 0,
+            memberCount: countByTeam.get(oneRelation(membership.team).id) ?? 0,
         }));
     }),
     checkSlugAvailable: protectedProcedure
@@ -794,8 +795,8 @@ export const teamsRouter = router({
             role: m.role,
             createdAt: m.createdAt,
             updatedAt: m.updatedAt,
-            userName: m.user?.name ?? null,
-            userEmail: m.user?.email ?? null,
+            userName: oneRelation(m.user)?.name ?? null,
+            userEmail: oneRelation(m.user)?.email ?? null,
         }));
     }),
     getInvitesAsMember: protectedProcedure
@@ -958,8 +959,8 @@ export const teamsRouter = router({
             role: m.role,
             createdAt: m.createdAt,
             updatedAt: m.updatedAt,
-            userName: m.user?.name ?? null,
-            userEmail: m.user?.email ?? null,
+            userName: oneRelation(m.user)?.name ?? null,
+            userEmail: oneRelation(m.user)?.email ?? null,
         }));
     }),
     getInvites: protectedProcedure
@@ -1526,11 +1527,11 @@ export const teamsRouter = router({
                 action: "TEAM_MEMBER_REMOVED_BY_ADMIN",
                 description: `Team member removed by admin: ${session.user.email}`,
                 metadata: {
-                    teamId: member.team.id,
-                    teamName: member.team.name,
+                    teamId: oneRelation(member.team).id,
+                    teamName: oneRelation(member.team).name,
                     removedMemberId: member.userId,
-                    removedMemberName: member.user.name,
-                    removedMemberEmail: member.user.email,
+                    removedMemberName: oneRelation(member.user).name,
+                    removedMemberEmail: oneRelation(member.user).email,
                     removedBy: session.user.id,
                     removedByEmail: session.user.email,
                 },
@@ -1588,8 +1589,8 @@ export const teamsRouter = router({
                 action: "TEAM_INVITE_DELETED_BY_ADMIN",
                 description: `Team invite deleted by admin: ${session.user.email}`,
                 metadata: {
-                    teamId: invite.team.id,
-                    teamName: invite.team.name,
+                    teamId: oneRelation(invite.team).id,
+                    teamName: oneRelation(invite.team).name,
                     deletedInviteId: invite.id,
                     deletedInviteEmail: invite.email,
                     deletedBy: session.user.id,

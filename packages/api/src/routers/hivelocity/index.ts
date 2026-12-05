@@ -21,6 +21,8 @@ import {
 	teamHivelocityAccessSchema,
 } from "./team-hivelocity-access";
 import { getRedisClient } from "../../lib/redis";
+import { assertVpsSshAccess, type VpsSshTicketClaims } from "../../lib/vps-ssh-session";
+import { clearPinnedHostKey, getPinnedHostKey } from "../../lib/vps-ssh-host-key";
 import { getCachedHivelocityFacilities, getCachedHivelocityInventory } from "../../lib/hivelocity-inventory-cache";
 import { normalizeVpsPasswordResetRequestResult } from "../../lib/hivelocity-vps-password-reset";
 import {
@@ -237,7 +239,7 @@ async function fetchHivelocityResourcesForList(
 	};
 }
 
-function resourceRowDeviceId(r: HivelocityAnyResource): number | null {
+function resourceRowDeviceId(r: object): number | null {
 	const id = Number((r as any).deviceId ?? (r as any).id);
 	return Number.isFinite(id) && id > 0 ? id : null;
 }
@@ -257,7 +259,7 @@ function applyHivelocityResourceListFilters(
 	if (facilityCode) {
 		all = all.filter((r) => {
 			if (r.resourceType === "vps" && !("location" in r)) {
-				return (r.facilityCode ?? "").toLowerCase() === facilityCode.toLowerCase();
+				return String((r as { facilityCode?: unknown }).facilityCode ?? "").toLowerCase() === facilityCode.toLowerCase();
 			}
 			const loc = (r as any).location as any;
 			const code = loc?.facility || loc?.facilityCode || loc?.code || (r as any).facilityCode || "";
@@ -276,7 +278,7 @@ function applyHivelocityResourceListFilters(
 			if (r.resourceType === "vps" && !("location" in r)) {
 				common.push((r as HivelocityVps).osName ?? "");
 				common.push((r as HivelocityVps).facilityCode ?? "");
-				common.push(r.id ?? "");
+				common.push(String(r.id ?? ""));
 				common.push(String((r as HivelocityVps).deviceId ?? ""));
 			} else {
 				const d = r as HivelocityDeviceDump;
@@ -1037,7 +1039,12 @@ export const hivelocityRouter = router({
 			const filterMs = Date.now() - filterStart;
 
 			const paginateStart = Date.now();
-			let { items, total, nextCursor, counts } = paginateHivelocityResourceList(all, limit, cursor);
+			const paged = paginateHivelocityResourceList(all, limit, cursor);
+			const { total, nextCursor, counts } = paged;
+			// Suspended devices are swapped for a redacted row for customers, so the list holds both shapes.
+			let items: Array<
+				(typeof paged.items)[number] | ReturnType<typeof redactSuspendedHivelocityResourceForCustomer>
+			> = paged.items;
 			const paginateMs = Date.now() - paginateStart;
 
 			if (!isAgencyUserRole(session.user.role)) {
@@ -1174,8 +1181,7 @@ export const hivelocityRouter = router({
 				const parsed = hivelocityDeviceDumpSchema.safeParse(raw);
 				if (!parsed.success) {
 					console.error("Hivelocity device schema mismatch:", parsed.error);
-					// Return raw data as fallback if schema fails but we have an object
-					return { success: true, data: (raw && typeof raw === 'object') ? raw : null };
+					return { success: true, data: null };
 				}
 				return { success: true, data: parsed.data };
 			} catch (err) {
@@ -1196,7 +1202,7 @@ export const hivelocityRouter = router({
 				const parsed = hivelocityVpsSchema.safeParse(raw);
 				if (!parsed.success) {
 					console.error("Hivelocity VPS schema mismatch:", parsed.error);
-					return { success: true, data: (raw && typeof raw === 'object') ? raw : null };
+					return { success: true, data: null };
 				}
 				return { success: true, data: normalizeHivelocityVps(parsed.data) };
 			} catch (err) {
@@ -1284,7 +1290,7 @@ export const hivelocityRouter = router({
 				const redis = getRedisClient();
 				if (redis) {
 					let targetStatus = "ON";
-					if (apiAction === "shutdown" || apiAction === "off") targetStatus = "OFF";
+					if (apiAction === "shutdown") targetStatus = "OFF";
 					
 					await redis.setex(
 						VPS_POWER_ACTION_KEY(input.deviceId),
@@ -1857,15 +1863,55 @@ export const hivelocityRouter = router({
 		}),
 
 	/**
-	 * Private: Get a short-lived ticket for authenticating cross-origin WebSockets.
+	 * Short-lived ticket for the VPS SSH websocket.
+	 * The ticket is bound to one device the caller is allowed to open.
 	 */
-	getWsTicket: hivelocityProcedure.mutation(async ({ ctx }) => {
-		const redis = getRedisClient();
-		if (!redis) throw new Error("Redis required for WS tickets");
-		const ticket = crypto.randomUUID();
-		await redis.setex(`ws-ticket:${ticket}`, 60, ctx.session.user.id);
-		return { ticket };
-	}),
+	getWsTicket: hivelocityProcedure
+		.input(z.object({ deviceId: z.number().int().positive() }).and(teamHivelocityAccessSchema))
+		.mutation(async ({ ctx, input }) => {
+			const session = ctx.session;
+			if (!session?.user?.id) {
+				throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+			}
+			const redis = getRedisClient();
+			if (!redis) throw new Error("Redis required for WS tickets");
+			const claims: VpsSshTicketClaims = {
+				userId: session.user.id,
+				role: session.user.role ?? null,
+				deviceId: input.deviceId,
+				teamSlug: input.teamSlug,
+				teamResourceCategory: input.teamResourceCategory,
+			};
+			await assertVpsSshAccess(claims);
+			const ticket = crypto.randomUUID();
+			await redis.setex(`ws-ticket:${ticket}`, 60, JSON.stringify(claims));
+			return { ticket };
+		}),
+
+	/** Forget the trusted SSH host key after a reinstall. The next connection asks the user to confirm the new key. */
+	resetSshHostKey: hivelocityProcedure
+		.input(z.object({ deviceId: z.number().int().positive() }).and(teamHivelocityAccessSchema))
+		.mutation(async ({ ctx, input }) => {
+			const session = ctx.session;
+			if (!session?.user?.id) {
+				throw new TRPCError({ code: "UNAUTHORIZED", message: "You must be logged in" });
+			}
+			await assertVpsSshAccess({
+				userId: session.user.id,
+				role: session.user.role ?? null,
+				deviceId: input.deviceId,
+				teamSlug: input.teamSlug,
+				teamResourceCategory: input.teamResourceCategory,
+			});
+			const previous = await getPinnedHostKey(input.deviceId);
+			await clearPinnedHostKey(input.deviceId);
+			console.warn("[vps-ssh] host key reset", {
+				deviceId: input.deviceId,
+				userId: session.user.id,
+				previous: previous?.fingerprint ?? null,
+			});
+			return { success: true };
+		}),
 });
 
 

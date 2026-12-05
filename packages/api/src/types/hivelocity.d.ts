@@ -387,8 +387,8 @@ export declare const hivelocityVpsSnapshotScheduleSchema: z.ZodObject<{
     intervalType: z.ZodEnum<{
         MONTHLY: "MONTHLY";
         DAILY: "DAILY";
-        WEEKLY: "WEEKLY";
         HOURLY: "HOURLY";
+        WEEKLY: "WEEKLY";
     }>;
     timezone: z.ZodString;
     hour: z.ZodOptional<z.ZodNumber>;
@@ -406,8 +406,8 @@ export declare const hivelocityVpsSnapshotScheduleCreateSchema: z.ZodObject<{
     intervalType: z.ZodEnum<{
         MONTHLY: "MONTHLY";
         DAILY: "DAILY";
-        WEEKLY: "WEEKLY";
         HOURLY: "HOURLY";
+        WEEKLY: "WEEKLY";
     }>;
     minute: z.ZodOptional<z.ZodNumber>;
     weekday: z.ZodOptional<z.ZodNumber>;

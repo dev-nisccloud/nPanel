@@ -2,6 +2,7 @@ import { and, eq } from "@npanel/db";
 import { db } from "@npanel/db";
 import { tldSettings } from "@npanel/db/schema/nameservers";
 import { staffOwnedTldSetting } from "./tld-margin";
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Resolves nameservers for any domain by strictly using the global default TLD setting.
  * Per requirements: we only use the one which has the state of default only.
@@ -27,7 +28,7 @@ export async function resolveNameserversForDomain(_domain) {
             },
         },
     });
-    const nameservers = setting?.nameserverGroup?.nameservers;
+    const nameservers = oneRelation(setting?.nameserverGroup)?.nameservers;
     if (!nameservers || nameservers.length === 0) {
         throw new Error(`No active default TLD setting found with nameservers configured.`);
     }

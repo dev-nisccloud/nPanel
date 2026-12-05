@@ -4,6 +4,7 @@ export type MfaContextState = {
 };
 /**
  * Single round-trip MFA lookup for tRPC context creation.
- * Replaces two sequential queries (settings, then pending session).
+ * With MFA on, a session counts as verified only when its MFA row has `verifiedAt`;
+ * a missing row means not verified.
  */
 export declare function resolveMfaContextState(sessionUserId: string, sessionId: string): Promise<MfaContextState>;

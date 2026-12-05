@@ -69,10 +69,37 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
             id: string;
         };
         output: {
-            createdById?: string;
-        } & {
-            graphStateJson: unknown;
+            id: string;
+            jobKey: string;
+            name: string;
+            status: string;
             version: number;
+            graphStateJson: unknown;
+            lastError: string | null;
+            teamId: string | null;
+            createdAt: string;
+            updatedAt: string;
+            createdById: string;
+            invoices: {
+                platform: string;
+                invoiceId: string;
+            }[];
+        } | {
+            id: string;
+            jobKey: string;
+            name: string;
+            status: string;
+            version: number;
+            graphStateJson: Record<string, unknown> | null;
+            lastError: string | null;
+            teamId: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+            createdById: string;
+            invoices: {
+                platform: string;
+                invoiceId: string;
+            }[];
         };
         meta: object;
         errorShape: {
@@ -90,7 +117,7 @@ export declare const cronWorkflowRunRouter: import("@trpc/server").TRPCBuiltRout
         input: {
             id: string;
             name?: string | undefined;
-            status?: "completed" | "cancelled" | "failed" | "running" | "paused" | undefined;
+            status?: "completed" | "running" | "failed" | "cancelled" | "paused" | undefined;
             lastError?: string | null | undefined;
         };
         output: {

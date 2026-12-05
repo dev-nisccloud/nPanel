@@ -35,11 +35,12 @@ import { CREATIVES_DESIGN_PRODUCT_ID } from "../lib/creatives-design-billing";
 import { NISC_SEO_REPORTS_PRODUCT_ID } from "../lib/seo-reports-billing";
 import { NISC_MEDIA_BUYING_PRODUCT_ID } from "../lib/media-buying-billing";
 import { NISC_DOMAINS_PRODUCT_ID } from "../lib/planless-services-billing";
-import { resolveActiveNiscProductById, resolveActiveNiscProductId } from "../lib/planless-product-resolver";
+import { resolveActiveNiscProductId } from "../lib/planless-product-resolver";
 import { domainProductSqlFilter } from "../lib/nisc-domain-product";
 import { ZEEPO_AI_PRODUCT_ID, ZEEPO_AI_USAGE_KIND } from "../lib/zeepo-ai-billing";
 import { ZEEPO_AGENT_USAGE_KIND, ZEEPO_AI_AGENT_PRODUCT_ID } from "../lib/zeepo-agent-billing";
 
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS   independent from the database schema layer
 // ============================================================================
@@ -1022,7 +1023,7 @@ async function buildListUpgradePlansResult(
             ),
         );
 
-    const serviceType = sub.product?.serviceType ?? "";
+    const serviceType = oneRelation(sub.product)?.serviceType ?? "";
     const webspaceId = getPleskWebspaceId(sub);
     const requiresPleskSwitch =
         PLESK_UPGRADE_SERVICE_TYPES.has(serviceType) && webspaceId != null;
@@ -1036,19 +1037,19 @@ async function buildListUpgradePlansResult(
         reason,
         currentPlan: resolvedCurrentPlan
             ? {
-                    id: resolvedCurrentPlan.id,
-                    name: resolvedCurrentPlan.name,
-                    price: resolvedCurrentPlan.price ?? null,
-                    currency: resolvedCurrentPlan.currency ?? null,
-                    billingCycle: coerceEnumOrNull(resolvedCurrentPlan.billingCycle, billingCycleSchema.options),
+                    id: oneRelation(resolvedCurrentPlan).id,
+                    name: oneRelation(resolvedCurrentPlan).name,
+                    price: oneRelation(resolvedCurrentPlan).price ?? null,
+                    currency: oneRelation(resolvedCurrentPlan).currency ?? null,
+                    billingCycle: coerceEnumOrNull(oneRelation(resolvedCurrentPlan).billingCycle, billingCycleSchema.options),
                 }
             : null,
-        currentPrice: sub.agreedPrice ?? resolvedCurrentPlan?.price ?? null,
-        currentCurrency: sub.agreedCurrency ?? resolvedCurrentPlan?.currency ?? null,
+        currentPrice: sub.agreedPrice ?? oneRelation(resolvedCurrentPlan)?.price ?? null,
+        currentCurrency: sub.agreedCurrency ?? oneRelation(resolvedCurrentPlan)?.currency ?? null,
         currentPlanId: currentCatalogPlan?.id ?? sub.productPlanId ?? null,
         minSortOrder: currentCatalogPlan?.sortOrder ?? -1,
         productId: sub.productId,
-        productName: sub.product?.name ?? "",
+        productName: oneRelation(sub.product)?.name ?? "",
         teamId: sub.teamId ?? null,
         primaryDomain: sub.primaryDomain ?? null,
         requiresPleskSwitch: false,
@@ -1088,19 +1089,19 @@ async function buildListUpgradePlansResult(
         reason: plans.length > 0 ? null : "Already on the highest plan",
         currentPlan: resolvedCurrentPlan
             ? {
-                    id: resolvedCurrentPlan.id,
-                    name: resolvedCurrentPlan.name,
-                    price: resolvedCurrentPlan.price ?? null,
-                    currency: resolvedCurrentPlan.currency ?? null,
-                    billingCycle: coerceEnumOrNull(resolvedCurrentPlan.billingCycle, billingCycleSchema.options),
+                    id: oneRelation(resolvedCurrentPlan).id,
+                    name: oneRelation(resolvedCurrentPlan).name,
+                    price: oneRelation(resolvedCurrentPlan).price ?? null,
+                    currency: oneRelation(resolvedCurrentPlan).currency ?? null,
+                    billingCycle: coerceEnumOrNull(oneRelation(resolvedCurrentPlan).billingCycle, billingCycleSchema.options),
                 }
             : null,
-        currentPrice: sub.agreedPrice ?? resolvedCurrentPlan?.price ?? null,
-        currentCurrency: sub.agreedCurrency ?? resolvedCurrentPlan?.currency ?? null,
+        currentPrice: sub.agreedPrice ?? oneRelation(resolvedCurrentPlan)?.price ?? null,
+        currentCurrency: sub.agreedCurrency ?? oneRelation(resolvedCurrentPlan)?.currency ?? null,
         currentPlanId: currentCatalogPlan?.id ?? sub.productPlanId ?? null,
         minSortOrder: currentCatalogPlan?.sortOrder ?? -1,
         productId: sub.productId,
-        productName: sub.product?.name ?? "",
+        productName: oneRelation(sub.product)?.name ?? "",
         teamId: sub.teamId ?? null,
         primaryDomain: sub.primaryDomain ?? null,
         requiresPleskSwitch,
@@ -1249,11 +1250,11 @@ export const clientSubscriptionsRouter = router({
             return subs.map((sub) => {
                 const mapped = mapSubscription(sub);
                 const userName = sub.userId ? userMap.get(sub.userId) ?? null : null;
-                const teamName = sub.team?.name ?? null;
+                const teamName = oneRelation(sub.team)?.name ?? null;
                 return {
                     ...mapped,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionName: sub.name ?? null,
                     teamName,
                     userName,
@@ -1354,8 +1355,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -1446,8 +1447,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -1554,8 +1555,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -1658,8 +1659,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -1761,8 +1762,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -1862,8 +1863,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -1954,8 +1955,8 @@ export const clientSubscriptionsRouter = router({
                     pleskSubscriptionId: pleskId,
                     subscriptionName: sub.name ?? null,
                     status: sub.status as SubscriptionStatus,
-                    productName: sub.product.name,
-                    productPlanName: sub.productPlan?.name ?? null,
+                    productName: oneRelation(sub.product).name,
+                    productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                     subscriptionDate: sub.subscriptionDate,
                     expiryDate: sub.expiryDate,
                     primaryDomain: sub.primaryDomain,
@@ -2035,8 +2036,8 @@ export const clientSubscriptionsRouter = router({
             return subs.map((sub) => ({
                 id: sub.id,
                 productId: sub.productId,
-                productName: sub.product.name,
-                productPlanName: sub.productPlan?.name ?? null,
+                productName: oneRelation(sub.product).name,
+                productPlanName: oneRelation(sub.productPlan)?.name ?? null,
                 subscriptionName: sub.name ?? null,
                 subscriptionDate: sub.subscriptionDate,
                 nextRenewalDate: sub.nextRenewalDate,
@@ -2515,8 +2516,8 @@ export const clientSubscriptionsRouter = router({
             }
 
             const statusParsed = subscriptionStatusSchema.safeParse(sub.status);
-            const catalogPlanName = sub.productPlan?.name?.trim() || null;
-            const productName = sub.product?.name?.trim() || null;
+            const catalogPlanName = oneRelation(sub.productPlan)?.name?.trim() || null;
+            const productName = oneRelation(sub.product)?.name?.trim() || null;
             const displayPlan =
                 catalogPlanName && productName && productName !== catalogPlanName
                     ? `${productName} · ${catalogPlanName}`
@@ -2854,10 +2855,11 @@ export const clientSubscriptionsRouter = router({
                     ),
                 )
                 .limit(1);
+            const parsedStatus = subscriptionStatusSchema.safeParse(sub?.status);
             return {
                 hasLinked: !!sub,
                 subscriptionId: sub?.id ?? null,
-                status: sub?.status ?? null,
+                status: parsedStatus.success ? parsedStatus.data : null,
             };
         }),
 
@@ -3253,7 +3255,7 @@ export const clientSubscriptionsRouter = router({
             if (!selectedPlan) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: "Invalid SEO plan selected",
+                    message: "Invalid Ovnia Discover plan selected",
                 });
             }
 
@@ -4355,8 +4357,8 @@ export const clientSubscriptionsRouter = router({
                 });
             }
 
-            const productName = sub.product.name;
-            const planName = sub.productPlan?.name ?? null;
+            const productName = oneRelation(sub.product).name;
+            const planName = oneRelation(sub.productPlan)?.name ?? null;
             const serviceNameLabel = planName ? `${productName} - ${planName}` : productName;
             const subscriptionName = sub.name ?? null;
             const isDomain = productName.toLowerCase().includes("domain");

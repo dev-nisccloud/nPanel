@@ -127,18 +127,18 @@ export declare const SERVICE_ORDER_PUBLIC_FIELD_GROUPS: readonly [{
 export declare const SERVICE_ORDER_PUBLIC_FIELD_KEYS: readonly ["yourEmail", "yourName", "yourAddress", "yourCity", "yourState", "yourZip", "yourCountry", "yourTaxId", "preparedBy", "companyName", "contactPerson", "email", "billingEmail", "phone", "companyAddress", "companyCity", "companyState", "companyZip", "companyCountry", "companyTaxId", "currency", "items", "note", "discount", "taxPercentage", "issueDate", "validUntil", "paymentTerms", "clientSignatoryName", "clientSignatoryTitle", "clientSignatoryDate", "clientSignature", "niscSignatoryName", "niscSignatoryTitle", "niscSignatoryDate", "niscSignature"];
 export declare const serviceOrderPublicFieldKeySchema: z.ZodEnum<{
     email: "email";
-    phone: "phone";
     billingEmail: "billingEmail";
-    contactPerson: "contactPerson";
     taxPercentage: "taxPercentage";
     discount: "discount";
     currency: "currency";
     issueDate: "issueDate";
+    note: "note";
+    phone: "phone";
+    companyName: "companyName";
+    contactPerson: "contactPerson";
     validUntil: "validUntil";
     paymentTerms: "paymentTerms";
     preparedBy: "preparedBy";
-    note: "note";
-    companyName: "companyName";
     items: "items";
     yourEmail: "yourEmail";
     yourName: "yourName";
@@ -168,18 +168,18 @@ export declare const serviceOrderPublicShareSchema: z.ZodObject<{
     enabled: z.ZodBoolean;
     fields: z.ZodArray<z.ZodEnum<{
         email: "email";
-        phone: "phone";
         billingEmail: "billingEmail";
-        contactPerson: "contactPerson";
         taxPercentage: "taxPercentage";
         discount: "discount";
         currency: "currency";
         issueDate: "issueDate";
+        note: "note";
+        phone: "phone";
+        companyName: "companyName";
+        contactPerson: "contactPerson";
         validUntil: "validUntil";
         paymentTerms: "paymentTerms";
         preparedBy: "preparedBy";
-        note: "note";
-        companyName: "companyName";
         items: "items";
         yourEmail: "yourEmail";
         yourName: "yourName";

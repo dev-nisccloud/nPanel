@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -48,7 +48,7 @@ export function ChangeDatabasePermissionsSheet({
   onSuccess 
 }: ChangeDatabasePermissionsSheetProps) {
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       role: currentRole || 'readWrite',
     },

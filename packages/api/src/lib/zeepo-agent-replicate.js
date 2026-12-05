@@ -36,7 +36,11 @@ export async function runReplicatePrediction(params) {
             : input,
         metrics: prediction.metrics,
         model: typeof prediction.model === "string" ? prediction.model : modelId,
-        error: prediction.error,
+        error: typeof prediction.error === "string"
+            ? prediction.error
+            : prediction.error == null
+                ? null
+                : JSON.stringify(prediction.error),
     };
 }
 /** Collect text from a completed prediction (LLM orchestration). */

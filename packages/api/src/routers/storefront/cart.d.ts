@@ -18,8 +18,8 @@ export declare const storefrontCartRouter: import("@trpc/server").TRPCBuiltRoute
     createHandoff: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             serviceType: string;
-            billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
             productId?: string | undefined;
+            billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
             locationName?: string | undefined;
             productName?: string | undefined;
             providerPriceAmount?: number | undefined;
@@ -50,7 +50,7 @@ export declare const storefrontCartRouter: import("@trpc/server").TRPCBuiltRoute
     quote: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             handoff?: string | undefined;
-            currency?: "USD" | "KES" | undefined;
+            currency?: "KES" | "USD" | undefined;
             billingCountry?: string | undefined;
             main?: {
                 serviceType?: string | undefined;

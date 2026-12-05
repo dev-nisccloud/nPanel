@@ -49,9 +49,6 @@ const PROFILE_REQUIRED_FIELDS = [
 ];
 /** Max organizations a user may create via the storefront (abuse cap). */
 const STOREFRONT_MAX_OWNED_ORGS = 20;
-function isPurchaseRole(role) {
-    return PURCHASE_ROLES.includes(role);
-}
 function trimOrEmpty(value) {
     return typeof value === "string" ? value.trim() : "";
 }
@@ -602,7 +599,6 @@ export const storefrontAuthRouter = router({
                 email,
                 password: input.password,
                 name: fullName,
-                acceptedTermsAndConditions: true,
             },
         });
         if (!signupResult) {
@@ -634,7 +630,7 @@ export const storefrontAuthRouter = router({
         // 3. ALWAYS force role = "CUSTOMER"  no exceptions, no variables
         await db
             .update(user)
-            .set({ role: "CUSTOMER", emailVerified: true })
+            .set({ role: "CUSTOMER", emailVerified: true, acceptedTermsAndConditions: true })
             .where(eq(user.id, userId));
         // 4. Insert user profile
         await db.insert(userProfile).values({

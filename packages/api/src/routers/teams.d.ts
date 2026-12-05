@@ -170,7 +170,7 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 id: string;
                 email: string;
                 role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
-                status: "PENDING" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+                status: "PENDING" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
                 expiresAt: Date;
                 team: {
                     id: string;
@@ -358,7 +358,7 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             email: string;
             role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
-            status: "PENDING" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "PENDING" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             invitedById: string;
             expiresAt: Date;
             acceptedAt: Date | null;
@@ -439,7 +439,7 @@ export declare const teamsRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             email: string;
             role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
-            status: "PENDING" | "ACCEPTED" | "EXPIRED" | "DECLINED" | "CANCELLED";
+            status: "PENDING" | "ACCEPTED" | "CANCELLED" | "EXPIRED" | "DECLINED";
             invitedById: string;
             invitedByName: string | null;
             invitedByEmail: string | null;

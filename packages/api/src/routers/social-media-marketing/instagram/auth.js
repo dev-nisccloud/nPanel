@@ -22,7 +22,6 @@ const isAgencyUserRole = (role) => role === 'AGENCY_USER' || role === 'AGENCY_AD
 // Latest Instagram API with Instagram Login endpoints
 // Docs: https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login/
 const IG_AUTHORIZE_URL = `https://www.facebook.com/${getMetaApiVersion()}/dialog/oauth`;
-const IG_TOKEN_URL = 'https://api.instagram.com/oauth/access_token';
 const IG_GRAPH_URL = 'https://graph.instagram.com';
 // Default scopes for the Instagram standalone integration. These are the
 // post-Jan-2025 scope names that replaced business_basic, business_content_publish,

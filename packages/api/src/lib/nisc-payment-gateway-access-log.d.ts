@@ -14,7 +14,7 @@
  * - Access logs: Aggregated (counts, billing)
  * - Both logs written on EVERY request
  */
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 export type AccessLogIncrement = {
     merchantId: string;
     apiKeyId: string;
@@ -113,7 +113,7 @@ export declare function classifyStatusCode(statusCode: number): string;
  *   rateLimitHit: false
  * });
  */
-export declare function incrementAccessLog(db: PostgresJsDatabase<any>, data: AccessLogIncrement): Promise<void>;
+export declare function incrementAccessLog(db: NodePgDatabase<any>, data: AccessLogIncrement): Promise<void>;
 /**
  * Get monthly stats for merchant
  *
@@ -123,7 +123,7 @@ export declare function incrementAccessLog(db: PostgresJsDatabase<any>, data: Ac
  * @param month - Month (1-12)
  * @returns Aggregated stats for the month
  */
-export declare function getMonthlyStats(db: PostgresJsDatabase<any>, merchantId: string, year: number, month: number): Promise<AccessLogStats>;
+export declare function getMonthlyStats(db: NodePgDatabase<any>, merchantId: string, year: number, month: number): Promise<AccessLogStats>;
 /**
  * Get current month stats (for quota enforcement)
  *
@@ -131,7 +131,7 @@ export declare function getMonthlyStats(db: PostgresJsDatabase<any>, merchantId:
  * @param merchantId - Merchant ID
  * @returns Stats for current month
  */
-export declare function getCurrentMonthStats(db: PostgresJsDatabase<any>, merchantId: string): Promise<AccessLogStats>;
+export declare function getCurrentMonthStats(db: NodePgDatabase<any>, merchantId: string): Promise<AccessLogStats>;
 /**
  * Get daily stats for merchant
  *
@@ -142,7 +142,7 @@ export declare function getCurrentMonthStats(db: PostgresJsDatabase<any>, mercha
  * @param day - Day (1-31)
  * @returns Aggregated stats for the day
  */
-export declare function getDailyStats(db: PostgresJsDatabase<any>, merchantId: string, year: number, month: number, day: number): Promise<AccessLogStats>;
+export declare function getDailyStats(db: NodePgDatabase<any>, merchantId: string, year: number, month: number, day: number): Promise<AccessLogStats>;
 /**
  * Calculate monthly bill (placeholder for future billing system)
  *
@@ -161,7 +161,7 @@ export declare function calculateMonthlyBill(stats: AccessLogStats, pricePerRequ
  * @param pricePerRequest - Price per billable request (in cents)
  * @returns Billing summary
  */
-export declare function getBillingSummary(db: PostgresJsDatabase<any>, merchantId: string, year: number, month: number, pricePerRequest?: number): Promise<{
+export declare function getBillingSummary(db: NodePgDatabase<any>, merchantId: string, year: number, month: number, pricePerRequest?: number): Promise<{
     merchantId: string;
     year: number;
     month: number;

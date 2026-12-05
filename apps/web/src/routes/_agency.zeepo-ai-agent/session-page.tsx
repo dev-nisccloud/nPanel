@@ -439,7 +439,7 @@ function SlideBarChart({ labels, values, colors, unit, fg, muted, accent }: {
         />
         <Bar dataKey="value" radius={[4, 4, 0, 0]}
           label={{ position: "top", fontSize: 9, fill: fg, fontFamily: '"DM Sans Variable", "DM Sans", sans-serif',
-                   formatter: (v: number) => `${v}${unit ?? ""}` }}>
+                   formatter: (label) => `${label ?? ""}${unit ?? ""}` }}>
           {data.map((_, i) => (
             <Cell key={i} fill={colors?.[i] ?? CHART_PALETTE[i % CHART_PALETTE.length] ?? accent} />
           ))}
@@ -456,7 +456,9 @@ function SlideDonutChart({ labels, values, colors, fg, accent }: {
   const total = values.reduce((a, b) => a + b, 0) || 1;
   const data = labels.map((l, i) => ({ name: l, value: values[i] ?? 0, pct: Math.round((values[i] ?? 0) / total * 100) }));
   const RADIAN = Math.PI / 180;
-  const renderLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, pct, name }: Record<string, number> & { name: string }) => {
+  const renderLabel = ({ cx = 0, cy = 0, midAngle = 0, innerRadius = 0, outerRadius = 0, pct = 0, name = "" }: {
+    cx?: number; cy?: number; midAngle?: number; innerRadius?: number; outerRadius?: number; pct?: number; name?: string;
+  }) => {
     const radius = innerRadius + (outerRadius - innerRadius) * 1.45;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
@@ -671,7 +673,7 @@ function PresentationSlideView({ slide, theme }: { slide: SlideData; theme: Pres
           {slide.subtitle && <p style={{ fontSize: "clamp(0.58rem, 1.3vw, 0.78rem)", color: muted, marginBottom: "4%", lineHeight: 1.4 }}>{slide.subtitle}</p>}
           <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
             {cd.type === "donut"
-              ? <SlideDonutChart labels={cd.labels} values={cd.values} colors={cd.colors} fg={fg} muted={muted} accent={accent} />
+              ? <SlideDonutChart labels={cd.labels} values={cd.values} colors={cd.colors} fg={fg} accent={accent} />
               : <SlideBarChart labels={cd.labels} values={cd.values} colors={cd.colors} unit={cd.unit} fg={fg} muted={muted} accent={accent} />
             }
           </div>
@@ -1275,7 +1277,7 @@ export default function ZeepoAiAgentSessionPage() {
         toolCalls: null,
         toolCallId: null,
         metadata: skillId ? { skillId } : null,
-        createdAt: new Date(),
+        createdAt: new Date().toISOString(),
       };
 
       utils.zeepoAgent.sessions.get.setData({ id: sid }, {
@@ -1303,8 +1305,9 @@ export default function ZeepoAiAgentSessionPage() {
       // Apply server session immediately so assistant + tool rows appear without waiting
       // for invalidate/refetch (avoids a blank frame where isPending is false but messages lag).
       if (sessionId && result?.data) {
+        const next = result.data;
         utils.zeepoAgent.sessions.get.setData({ id: sessionId }, (prev) =>
-          prev ? { ...prev, data: result.data } : prev,
+          prev ? { ...prev, data: next } : prev,
         );
       }
       void utils.zeepoAgent.sessions.get.invalidate({ id: sessionId! });
@@ -3203,7 +3206,7 @@ export default function ZeepoAiAgentSessionPage() {
                             canvas.width = viewport.width;
                             canvas.height = viewport.height;
                             const ctx = canvas.getContext("2d")!;
-                            await page.render({ canvasContext: ctx, viewport }).promise;
+                            await page.render({ canvas, viewport }).promise;
                             const pngBlob = await new Promise<Blob | null>(res => canvas.toBlob(res, "image/png"));
                             if (pngBlob) {
                               zip.file(`${slug}-slide-${String(i).padStart(2, "0")}.png`, pngBlob);

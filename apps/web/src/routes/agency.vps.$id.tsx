@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 import { VpsDetailPage } from "./agency.vps/_components/vps-detail-page";
-import React, { Component, ErrorInfo, ReactNode } from "react";
+import React, { Component, type ErrorInfo, type ReactNode } from "react";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
   constructor(props: { children: ReactNode }) {

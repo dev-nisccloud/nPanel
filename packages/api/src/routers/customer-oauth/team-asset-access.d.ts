@@ -1,5 +1,5 @@
 import { type SQL } from "drizzle-orm";
-import { type TeamPermissionKey } from "../../lib/team-permissions/assert";
+import type { TeamPermissionKey } from "../../lib/team-permissions/catalog";
 type SessionUser = {
     id: string;
     role?: string | null;

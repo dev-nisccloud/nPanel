@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/searchable-clean-list";
 import { ViewDetailsButton } from "@/components/ui/list-row-actions";
 import { trpc } from "@/utils/trpc";
+import { asError } from "@/lib/as-error";
 import {
 	formatRemainingTokenCount,
 	isProgressTrackedOneTime,
@@ -198,7 +199,7 @@ export function CustomerSubscriptionsTable({ onViewSubscription, onRenewSubscrip
 			totalCount={list?.length ?? 0}
 			isLoading={isLoading}
 			isError={isError}
-			error={(error as Error) ?? null}
+			error={asError(error)}
 			onRetry={() => refetch()}
 			searchPlaceholder="Search by service name or status..."
 			errorTitle="Failed to load subscriptions"

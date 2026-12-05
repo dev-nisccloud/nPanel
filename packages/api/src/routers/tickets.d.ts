@@ -18,9 +18,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             teamId?: string | undefined;
             assignedToId?: string | undefined;
-            status?: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED" | undefined;
+            status?: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
-            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS" | undefined;
+            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS" | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
         };
@@ -31,7 +31,7 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             lastMessageAt: Date | null;
             unreadCount: number;
             visibility: "CUSTOMER" | "AGENCY";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             subject?: string | null | undefined;
             customerName?: string | undefined;
@@ -59,9 +59,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             ticketNumber: string;
             subject: string | null;
             description: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
@@ -125,7 +125,7 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             subject?: string | undefined;
             description?: string | undefined;
-            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS" | undefined;
+            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
             source?: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE" | undefined;
             teamId?: string | undefined;
@@ -138,9 +138,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             ticketNumber: string;
             subject: string | null;
             description: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
@@ -205,9 +205,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             subject?: string | undefined;
             description?: string | undefined;
-            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS" | undefined;
+            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
-            status?: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED" | undefined;
+            status?: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING" | undefined;
             assignedToId?: string | null | undefined;
             internalNotes?: string | undefined;
             metadata?: unknown;
@@ -217,9 +217,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             ticketNumber: string;
             subject: string | null;
             description: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
@@ -436,9 +436,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             ticketNumber: string;
             subject: string | null;
             description: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
@@ -501,16 +501,16 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             ticketId: string;
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
         };
         output: {
             id: string;
             ticketNumber: string;
             subject: string | null;
             description: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
@@ -579,9 +579,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
             ticketNumber: string;
             subject: string | null;
             description: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-            status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
             source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
             createdById: string;
             teamId: string | null;
@@ -652,9 +652,9 @@ export declare const ticketsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 ticketNumber: string;
                 subject: string | null;
                 description: string | null;
-                type: "GENERAL" | "DOMAIN" | "HOSTING" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "ACCOUNT" | "EMAIL" | "WORDPRESS";
+                type: "GENERAL" | "DOMAIN" | "HOSTING" | "ACCOUNT" | "TECHNICAL" | "BILLING" | "FEATURE" | "BUG" | "EMAIL" | "WORDPRESS";
                 priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
-                status: "OPEN" | "CANCELLED" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
+                status: "OPEN" | "CLOSED" | "CANCELLED" | "IN_PROGRESS" | "RESOLVED" | "WAITING";
                 source: "WEB" | "EMAIL" | "API" | "CHAT" | "PHONE";
                 createdById: string;
                 teamId: string | null;

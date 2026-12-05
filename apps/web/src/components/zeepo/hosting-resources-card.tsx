@@ -90,9 +90,13 @@ function ResourceRow({ entry, isAgency }: { entry: AgentHostingResourceEntry; is
 				</div>
 				<div className="flex items-center gap-1.5 shrink-0">
 					{entry.sslEnabled ? (
-						<Shield className="h-3 w-3 text-emerald-500" title="SSL enabled" />
+						<span title="SSL enabled">
+							<Shield className="h-3 w-3 text-emerald-500" />
+						</span>
 					) : (
-						<ShieldOff className="h-3 w-3 text-muted-foreground" title="SSL disabled" />
+						<span title="SSL disabled">
+							<ShieldOff className="h-3 w-3 text-muted-foreground" />
+						</span>
 					)}
 					<StatusBadge status={entry.status} />
 				</div>

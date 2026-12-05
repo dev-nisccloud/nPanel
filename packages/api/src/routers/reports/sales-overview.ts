@@ -30,6 +30,7 @@ import {
 } from "@npanel/db/schema/products";
 import type { SalesReportOverview } from "./sales-overview-schemas";
 
+import { oneRelation } from "@npanel/db/one-relation";
 type BillingCycle = "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM";
 type NiscProductCategory = "CLOUD" | "MARKETING" | "CONSULTING" | "CUSTOM" | "AI";
 
@@ -111,7 +112,7 @@ export async function computeSalesReportOverview(params: {
 		}
 		// COMMISSION: no base in DB for now -> 0
 		mrrTotal += mrr;
-		const cat = sub.product.category as NiscProductCategory;
+		const cat = oneRelation(sub.product).category as NiscProductCategory;
 		const existing = mrrByCategoryMap.get(cat) ?? { mrr: 0, count: 0 };
 		mrrByCategoryMap.set(cat, {
 			mrr: existing.mrr + mrr,
@@ -272,7 +273,7 @@ export async function computeSalesReportOverview(params: {
 		const amount = Number.parseFloat(inv.amount ?? "0") || 0;
 		totalPaidInPeriod += amount;
 		const tid = inv.teamId ?? "__NO_TEAM__";
-		const name = inv.team?.name ?? "No company";
+		const name = oneRelation(inv.team)?.name ?? "No company";
 		const existing = teamAmounts.get(tid);
 		if (existing) {
 			existing.amount += amount;
@@ -312,7 +313,7 @@ export async function computeSalesReportOverview(params: {
 	for (const sub of activeSubs) {
 		if (sub.hostingType === "WEB_HOSTING") webHosting += 1;
 		if (sub.hostingType === "EMAIL_HOSTING") emailHosting += 1;
-		const pc = sub.product.category as NiscProductCategory;
+		const pc = oneRelation(sub.product).category as NiscProductCategory;
 		byCategory[pc] = (byCategory[pc] ?? 0) + 1;
 	}
 
@@ -428,8 +429,8 @@ export async function computeSalesReportOverview(params: {
 			mrr = monthlyValue(sub.agreedPrice, sub.billingCycle);
 		const pid = sub.productId;
 		const existing = productMrrMap.get(pid);
-		const cat = sub.product.category as NiscProductCategory;
-		const pName = sub.product.name ?? sub.productId;
+		const cat = oneRelation(sub.product).category as NiscProductCategory;
+		const pName = oneRelation(sub.product).name ?? sub.productId;
 		if (existing) {
 			existing.mrr += mrr;
 			existing.count += 1;
@@ -474,8 +475,8 @@ export async function computeSalesReportOverview(params: {
 		if (sub.pricingModel === FIXED && sub.agreedPrice)
 			mrr = monthlyValue(sub.agreedPrice, sub.billingCycle);
 		const planId = sub.productPlanId ?? `none-${sub.productId}`;
-		const planName = sub.productPlan?.name ?? "No plan";
-		const productName = sub.product?.name ?? "Unknown";
+		const planName = oneRelation(sub.productPlan)?.name ?? "No plan";
+		const productName = oneRelation(sub.product)?.name ?? "Unknown";
 		const existing = planMrrMap.get(planId);
 		if (existing) {
 			existing.mrr += mrr;
@@ -984,8 +985,8 @@ export async function computeSalesReportOverview(params: {
 	>();
 	for (const sub of newSubs) {
 		const pid = sub.productId;
-		const cat = sub.product.category as NiscProductCategory;
-		const name = sub.product.name ?? pid;
+		const cat = oneRelation(sub.product).category as NiscProductCategory;
+		const name = oneRelation(sub.product).name ?? pid;
 		const existing = newSubsByProductMap.get(pid);
 		if (existing) {
 			existing.count += 1;
@@ -1060,7 +1061,7 @@ export async function computeSalesReportOverview(params: {
 	});
 	const promoCountMap = new Map<string, number>();
 	for (const r of redeems) {
-		const code = r.promo?.code ?? "?";
+		const code = oneRelation(r.promo)?.code ?? "?";
 		promoCountMap.set(code, (promoCountMap.get(code) ?? 0) + 1);
 	}
 	const [ordersWithPromoCountRow] = await db
@@ -1144,7 +1145,7 @@ export async function computeSalesReportOverview(params: {
 		const cost = sub.agreedCost
 			? monthlyValue(sub.agreedCost, sub.billingCycle)
 			: 0;
-		const cat = sub.product.category as NiscProductCategory;
+		const cat = oneRelation(sub.product).category as NiscProductCategory;
 		const e = marginByCatMap.get(cat) ?? { revenue: 0, cost: 0, count: 0 };
 		marginByCatMap.set(cat, {
 			revenue: e.revenue + mrr,
@@ -1205,8 +1206,8 @@ export async function computeSalesReportOverview(params: {
 	}
 	const teamNames = new Map<string, string>();
 	for (const sub of activeSubs) {
-		if (sub.teamId && sub.team?.name)
-			teamNames.set(sub.teamId, sub.team.name);
+		const teamName = oneRelation(sub.team)?.name;
+		if (sub.teamId && teamName) teamNames.set(sub.teamId, teamName);
 	}
 	const topTeamsByMrr = Array.from(teamMrrNow.entries())
 		.sort((a, b) => b[1] - a[1])

@@ -16,7 +16,7 @@
  */
 
 import { nanoid } from "nanoid";
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import { eq, and, sql } from "@npanel/db";
 import { niscPaymentGatewayAccessLog } from "@npanel/db/schema/nisc-payment-gateway";
@@ -194,7 +194,7 @@ export function classifyStatusCode(statusCode: number): string {
  * });
  */
 export async function incrementAccessLog(
-  db: PostgresJsDatabase<any>,
+  db: NodePgDatabase<any>,
   data: AccessLogIncrement
 ): Promise<void> {
   const { year, month, day, hour, periodStart, periodEnd } = getCurrentHourBoundaries();
@@ -298,7 +298,7 @@ export async function incrementAccessLog(
  * @returns Aggregated stats for the month
  */
 export async function getMonthlyStats(
-  db: PostgresJsDatabase<any>,
+  db: NodePgDatabase<any>,
   merchantId: string,
   year: number,
   month: number
@@ -351,7 +351,7 @@ export async function getMonthlyStats(
  * @returns Stats for current month
  */
 export async function getCurrentMonthStats(
-  db: PostgresJsDatabase<any>,
+  db: NodePgDatabase<any>,
   merchantId: string
 ): Promise<AccessLogStats> {
   const now = new Date();
@@ -372,7 +372,7 @@ export async function getCurrentMonthStats(
  * @returns Aggregated stats for the day
  */
 export async function getDailyStats(
-  db: PostgresJsDatabase<any>,
+  db: NodePgDatabase<any>,
   merchantId: string,
   year: number,
   month: number,
@@ -448,7 +448,7 @@ export function calculateMonthlyBill(
  * @returns Billing summary
  */
 export async function getBillingSummary(
-  db: PostgresJsDatabase<any>,
+  db: NodePgDatabase<any>,
   merchantId: string,
   year: number,
   month: number,

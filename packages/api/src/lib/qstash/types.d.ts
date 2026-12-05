@@ -31,6 +31,7 @@ export interface CampaignSendJobResult {
  */
 export interface NiscOrderJobPayload {
     niscOrderId: string;
+    registrarBalanceRetry?: boolean;
 }
 /**
  * QStash job result for Nisc order processing

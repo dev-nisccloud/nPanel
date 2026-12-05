@@ -60,7 +60,7 @@ export function CreateSubscriptionForHostingDialog({
       plan: selectedProductId || "unknown",
       price: agreedPrice ? Number(agreedPrice) : 0,
       currency: agreedCurrency,
-      hosting_type: hostingType,
+      hosting_type: "web",
     });
 
       toast.success("Subscription created");

@@ -1,3 +1,5 @@
+/** Signs in ahead of a search; at most once every few minutes per process, never throws. */
+export declare function warmUpOpenProvider(): Promise<boolean>;
 export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
@@ -226,7 +228,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             data: {
                 id: string;
                 domain: string;
-                status: "ACTIVE" | "PENDING" | "EXPIRED" | "SUSPENDED" | "TRANSFERRING";
+                status: "ACTIVE" | "PENDING" | "SUSPENDED" | "EXPIRED" | "TRANSFERRING";
                 registrationDate: string;
                 expiryDate: string;
                 clientName: any;
@@ -502,7 +504,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
                 name: string;
                 extension: string;
             };
-            operation: "create" | "transfer" | "renew" | "restore";
+            operation: "create" | "renew" | "restore" | "transfer";
             period?: number | undefined;
             additional_data?: {
                 idn_script?: string | undefined;
@@ -540,7 +542,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
             meta: {
                 priced_at: string;
                 domain: string;
-                operation: "create" | "transfer" | "renew" | "restore";
+                operation: "create" | "renew" | "restore" | "transfer";
                 period: number;
             };
         };
@@ -708,7 +710,7 @@ export declare const openProviderDomainsRouter: import("@trpc/server").TRPCBuilt
                 state?: string | undefined;
             };
             applyToAll?: boolean | undefined;
-            role?: "owner" | "admin" | "tech" | "billing" | undefined;
+            role?: "owner" | "admin" | "billing" | "tech" | undefined;
             teamSlug?: string | undefined;
         };
         output: {

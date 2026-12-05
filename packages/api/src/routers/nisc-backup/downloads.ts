@@ -1,5 +1,5 @@
-import { protectedProcedure, router } from "../../trpc";
-import { Download, NiscBackupListResponse } from "../../types/nisc-backup";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
+import { type Download, type NiscBackupListResponse } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   extractList,
@@ -12,7 +12,7 @@ import {
 } from "./_helpers";
 
 export const niscBackupDownloadsRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       const data = await niscBackupCall<NiscBackupListResponse<Download>>(
@@ -21,18 +21,18 @@ export const niscBackupDownloadsRouter = router({
       );
       const downloads = sortByDateDesc(
         extractList(data, ["downloads", "items"]) as Download[],
-        (item) => (item as Record<string, unknown>).created,
+        (item) => item.created,
       );
       return { downloads, total: downloads.length };
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<Download>("getDownload", input);
     }),
 
-  manageNotes: protectedProcedure
+  manageNotes: niscBackupOwnerProcedure
     .input(z.object({
       _id: z.string(),
       notes: z.string(),
@@ -42,7 +42,7 @@ export const niscBackupDownloadsRouter = router({
     }),
 
   /** Queue a full backup snapshot for download (NiscBackup Downloads API shape). */
-  queueSnapshot: protectedProcedure
+  queueSnapshot: niscBackupAdminProcedure
     .input(z.object({
       snapshot_id: z.string(),
     }))

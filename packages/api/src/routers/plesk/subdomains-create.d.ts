@@ -15,6 +15,7 @@ export declare const subdomainsCreateRouter: import("@trpc/server").TRPCBuiltRou
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
+            siteId: number;
             parent: string;
             name: string;
             wwwRoot: string;

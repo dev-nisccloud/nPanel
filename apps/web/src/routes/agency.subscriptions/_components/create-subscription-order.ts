@@ -90,7 +90,7 @@ export const SERVICE_PRODUCTS: ServiceProductDef[] = [
 	},
 	{
 		id: "seo_reports",
-		label: "SEO & AI Search Optimisation",
+		label: "Ovnia Discover",
 		needsPlan: true,
 		needsDomain: false,
 		needsProvisionUser: false,

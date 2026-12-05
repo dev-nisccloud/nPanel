@@ -1,7 +1,3 @@
-/**
- * Facebook Pages imported for Social Media Ads.
- * Separate from ad accounts stored on customer_platform_asset.
- */
 export declare const customerOAuthFacebookPagesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
@@ -101,7 +97,7 @@ export declare const customerOAuthFacebookPagesRouter: import("@trpc/server").TR
             pageId: string;
             pageName: string;
             teamId: string | null;
-            teamName: any;
+            teamName: string | null;
         };
         meta: object;
         errorShape: {

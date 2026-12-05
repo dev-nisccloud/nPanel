@@ -24,6 +24,7 @@ function isLoopbackUrl(url: string): boolean {
 
 export async function enqueueZeepoAgentGeneration(
 	generationId: string,
+	options?: { delaySeconds?: number },
 ): Promise<ZeepoAgentJobResult> {
 	const url = getWorkerEndpoint();
 	if (!url) {
@@ -50,10 +51,15 @@ export async function enqueueZeepoAgentGeneration(
 			? Number(process.env.QSTASH_ZEEPO_AGENT_RETRIES) || 0
 			: undefined;
 
+	const delay =
+		options?.delaySeconds != null && options.delaySeconds > 0
+			? Math.floor(options.delaySeconds)
+			: undefined;
 	const result = await client.publishJSON({
 		url,
 		body: payload,
 		timeout,
+		...(delay !== undefined ? { delay } : {}),
 		...(retries !== undefined ? { retries } : {}),
 	});
 

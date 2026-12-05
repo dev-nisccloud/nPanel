@@ -12,13 +12,14 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardMetricStats } from "@/components/dashboard-metric-stats";
+import { keepPreviousData } from "@tanstack/react-query";
 import { trpc } from "@/utils/trpc";
 
 const REALTIME_QUERY_OPTIONS = {
-	placeholderData: (prev: unknown) => prev,
+	placeholderData: keepPreviousData,
 	refetchOnWindowFocus: false,
 	refetchOnMount: true,
-} as const;
+};
 
 function SectionCardsSkeleton() {
 	return (

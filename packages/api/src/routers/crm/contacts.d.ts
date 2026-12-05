@@ -29,24 +29,26 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             data: {
                 id: string;
-                title: string | null;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                fullName: string;
-                email: string | null;
-                phone: string | null;
-                city: string | null;
-                linkedinUrl: string | null;
                 isActive: boolean;
                 createdById: string;
-                firstName: string;
-                lastName: string;
-                whatsapp: string | null;
                 addressLine1: string | null;
                 addressLine2: string | null;
+                city: string | null;
                 state: string | null;
                 country: string | null;
                 postalCode: string | null;
+                title: string | null;
+                phone: string | null;
+                fullName: string;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                firstName: string;
+                lastName: string;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                whatsapp: string | null;
                 twitterUrl: string | null;
                 facebookUrl: string | null;
                 customFields: Record<string, any>;
@@ -64,8 +66,6 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 externalId: string | null;
                 externalSystem: string | null;
                 externalData: Record<string, any> | null;
-                syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-                lastSyncedAt: Date | null;
                 ownerId: string;
                 companyId: string | null;
                 mobilePhone: string | null;
@@ -73,20 +73,25 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 seniority: string | null;
                 leadSource: string | null;
                 leadStatus: string | null;
-                company: {
-                    id: any;
-                    name: any;
-                } | {
-                    id: any;
-                    name: any;
-                }[] | null;
-                deals: {
-                    id: any;
-                    name: any;
-                    amount: any;
-                }[];
                 tags: {
-                    [x: string]: any;
+                    id: string;
+                    createdAt: Date;
+                    tagId: string;
+                    contactId: string;
+                    tag: {
+                        id: string;
+                        name: string;
+                        color: string | null;
+                    };
+                }[];
+                company: {
+                    id: string;
+                    name: string;
+                } | null;
+                deals: {
+                    id: string;
+                    name: string;
+                    amount: string | null;
                 }[];
             }[];
             pagination: {
@@ -116,24 +121,26 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            title: string | null;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            fullName: string;
-            email: string | null;
-            phone: string | null;
-            city: string | null;
-            linkedinUrl: string | null;
             isActive: boolean;
             createdById: string;
-            firstName: string;
-            lastName: string;
-            whatsapp: string | null;
             addressLine1: string | null;
             addressLine2: string | null;
+            city: string | null;
             state: string | null;
             country: string | null;
             postalCode: string | null;
+            title: string | null;
+            phone: string | null;
+            fullName: string;
+            linkedinUrl: string | null;
+            lastSyncedAt: Date | null;
+            firstName: string;
+            lastName: string;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+            whatsapp: string | null;
             twitterUrl: string | null;
             facebookUrl: string | null;
             customFields: Record<string, any>;
@@ -151,8 +158,6 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-            lastSyncedAt: Date | null;
             ownerId: string;
             companyId: string | null;
             mobilePhone: string | null;
@@ -160,25 +165,135 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             seniority: string | null;
             leadSource: string | null;
             leadStatus: string | null;
-            company: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
-            owner: {
-                id: any;
-                name: any;
-                email: any;
-            } | {
-                id: any;
-                name: any;
-                email: any;
-            }[];
-            deals: {
-                [x: string]: any;
-            }[];
             tags: {
-                [x: string]: any;
+                id: string;
+                createdAt: Date;
+                tagId: string;
+                contactId: string;
+                tag: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    description: string | null;
+                    createdById: string;
+                    color: string | null;
+                };
+            }[];
+            company: {
+                id: string;
+                name: string;
+                email: string | null;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                createdById: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                phone: string | null;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                size: string | null;
+                industry: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                website: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                annualRevenue: string | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    summary?: string;
+                    keyTopics?: string[];
+                    sentiment?: "positive" | "neutral" | "negative";
+                    nextBestAction?: string;
+                    enrichedData?: Record<string, any>;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+            } | null;
+            owner: {
+                id: string;
+                name: string;
+                email: string;
+            };
+            deals: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                createdById: string;
+                amount: string | null;
+                currency: string;
+                lastSyncedAt: Date | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    winProbability?: number;
+                    riskFactors?: string[];
+                    opportunities?: string[];
+                    nextBestAction?: string;
+                    competitorAnalysis?: Record<string, any>;
+                    dealScore?: number;
+                    recommendedStage?: string;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+                companyId: string | null;
+                pipelineId: string;
+                probability: number | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
+                stageId: string;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
+                isClosed: boolean;
+                isWon: boolean;
+                lostReason: string | null;
+                pipeline: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                    description: string | null;
+                    isActive: boolean;
+                    createdById: string;
+                    isDefault: boolean;
+                    settings: import("@npanel/db/schema").CrmPipelineSettings;
+                    displayOrder: number;
+                };
+                stage: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                    description: string | null;
+                    isActive: boolean;
+                    color: string | null;
+                    displayOrder: number;
+                    aiConfig: {
+                        [key: string]: any;
+                        autoActions?: string[];
+                        requiredFields?: string[];
+                        suggestions?: string[];
+                    } | null;
+                    pipelineId: string;
+                    probability: number;
+                };
             }[];
         };
         meta: object;
@@ -221,24 +336,26 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            title: string | null;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            fullName: string;
-            email: string | null;
-            phone: string | null;
-            city: string | null;
-            linkedinUrl: string | null;
             isActive: boolean;
             createdById: string;
-            firstName: string;
-            lastName: string;
-            whatsapp: string | null;
             addressLine1: string | null;
             addressLine2: string | null;
+            city: string | null;
             state: string | null;
             country: string | null;
             postalCode: string | null;
+            title: string | null;
+            phone: string | null;
+            fullName: string;
+            linkedinUrl: string | null;
+            lastSyncedAt: Date | null;
+            firstName: string;
+            lastName: string;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+            whatsapp: string | null;
             twitterUrl: string | null;
             facebookUrl: string | null;
             customFields: Record<string, any>;
@@ -256,8 +373,6 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-            lastSyncedAt: Date | null;
             ownerId: string;
             companyId: string | null;
             mobilePhone: string | null;
@@ -268,24 +383,26 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         } | {
             reused: boolean;
             id: string;
-            title: string | null;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            fullName: string;
-            email: string | null;
-            phone: string | null;
-            city: string | null;
-            linkedinUrl: string | null;
             isActive: boolean;
             createdById: string;
-            firstName: string;
-            lastName: string;
-            whatsapp: string | null;
             addressLine1: string | null;
             addressLine2: string | null;
+            city: string | null;
             state: string | null;
             country: string | null;
             postalCode: string | null;
+            title: string | null;
+            phone: string | null;
+            fullName: string;
+            linkedinUrl: string | null;
+            lastSyncedAt: Date | null;
+            firstName: string;
+            lastName: string;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+            whatsapp: string | null;
             twitterUrl: string | null;
             facebookUrl: string | null;
             customFields: Record<string, any>;
@@ -303,8 +420,6 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-            lastSyncedAt: Date | null;
             ownerId: string;
             companyId: string | null;
             mobilePhone: string | null;
@@ -392,7 +507,7 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
             lastSyncedAt: Date | null;
             createdById: string;
             ownerId: string;
@@ -474,7 +589,7 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
             lastSyncedAt: Date | null;
             createdById: string;
             ownerId: string;
@@ -499,13 +614,13 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             createdAt: Date;
-            metadata: Record<string, any> | null;
-            action: string;
-            createdById: string;
             ipAddress: string | null;
             userAgent: string | null;
+            description: string | null;
+            createdById: string;
+            action: string;
+            metadata: Record<string, any> | null;
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             entityId: string;
             changes: {
@@ -514,12 +629,9 @@ export declare const contactsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 newValue: any;
             }[] | null;
             createdBy: {
-                id: any;
-                name: any;
-            } | {
-                id: any;
-                name: any;
-            }[];
+                id: string;
+                name: string;
+            };
         }[];
         meta: object;
         errorShape: {

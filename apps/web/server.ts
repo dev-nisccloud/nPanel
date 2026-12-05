@@ -7,6 +7,20 @@
 import { existsSync, readFileSync } from "fs";
 import { extname, join, normalize } from "path";
 
+declare global {
+	interface ImportMeta {
+		dir: string;
+	}
+}
+
+declare const Bun: {
+	serve(options: {
+		port?: number;
+		hostname?: string;
+		fetch: (request: Request) => Response | Promise<Response>;
+	}): unknown;
+};
+
 const API_TARGET = (process.env.VITE_SERVER_URL ?? "").replace(/\/+$/, "");
 if (!API_TARGET) {
   console.error("[web-server] VITE_SERVER_URL is required at runtime.");
@@ -138,7 +152,7 @@ function isLongLivedApiProxy(pathname: string, request: Request): boolean {
 function isExtendedTimeoutApiProxy(pathname: string): boolean {
   return (
     pathname.includes("pagespeedInsights") ||
-    pathname.includes("openProvider.tlds") ||
+    pathname.includes("registrar.tlds") ||
     pathname.startsWith("/api/hosting/phpmyadmin") ||
     pathname.startsWith("/api/hosting/db-webadmin")
   );

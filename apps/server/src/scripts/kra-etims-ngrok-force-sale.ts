@@ -1,3 +1,4 @@
+export {};
 /**
  * Live ngrok probes for a real Gava 000 on SAVE SALES, then dump fiscal of invc 3.
  * Does not start a local server.

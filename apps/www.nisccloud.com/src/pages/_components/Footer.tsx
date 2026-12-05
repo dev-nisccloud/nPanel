@@ -44,7 +44,7 @@ const footerSections: FooterSection[] = [
   {
     title: "Marketing & AI",
     links: [
-      { label: "SEO & AI Search Optimization", href: "/services/seo-ai-search" },
+      { label: "Ovnia Discover", href: "/services/seo-ai-search" },
       { label: "Nisc Outreach", href: "/services/email-marketing" },
       { label: "Zepo AI", href: "/services/zepo-ai" },
       { label: "AI Website Builder", href: "/services/ai-website-builder" },

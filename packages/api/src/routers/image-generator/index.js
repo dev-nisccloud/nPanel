@@ -11,6 +11,7 @@ import { z } from "zod";
 import { generateImageSchema, startGenerationSchema, startGenerationResponseSchema, updateVariationAfterUploadSchema, getGenerationsSchema, deleteGenerationSchema, getGenerationsResponseSchema, imageGeneratorVariationSchema, imageGeneratorGenerationSchema, generationStatusSchema, variationStatusSchema, getGenerationByIdSchema, } from "./schemas";
 import { enqueueImageGeneration } from "../../lib/qstash/image-generator";
 import { getAiImageGeneratorCreditsForTeam } from "../../lib/image-generator-credits";
+import { oneRelation } from "@npanel/db/one-relation";
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 async function isTeamMemberUser(teamId, userId) {
@@ -515,7 +516,7 @@ export const imageGeneratorRouter = router({
             throw new TRPCError({ code: "NOT_FOUND", message: "Variation not found" });
         }
         if (!isAgencySuperAdminRole(userRole) &&
-            variation.imageGeneratorGeneration.userId !== userId) {
+            oneRelation(variation.imageGeneratorGeneration).userId !== userId) {
             throw new TRPCError({ code: "FORBIDDEN", message: "Only the generation owner can modify it" });
         }
         await db

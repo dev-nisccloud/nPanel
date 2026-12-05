@@ -294,9 +294,9 @@ export declare const listActivitiesSchema: z.ZodObject<{
     search: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 export declare const taskStatusSchema: z.ZodEnum<{
+    completed: "completed";
     todo: "todo";
     in_progress: "in_progress";
-    completed: "completed";
     cancelled: "cancelled";
 }>;
 export declare const taskPrioritySchema: z.ZodEnum<{
@@ -309,9 +309,9 @@ export declare const createTaskSchema: z.ZodObject<{
     title: z.ZodString;
     description: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
+        completed: "completed";
         todo: "todo";
         in_progress: "in_progress";
-        completed: "completed";
         cancelled: "cancelled";
     }>>;
     priority: z.ZodDefault<z.ZodEnum<{
@@ -332,9 +332,9 @@ export declare const updateTaskSchema: z.ZodObject<{
     title: z.ZodOptional<z.ZodString>;
     description: z.ZodOptional<z.ZodNullable<z.ZodOptional<z.ZodString>>>;
     status: z.ZodOptional<z.ZodDefault<z.ZodEnum<{
+        completed: "completed";
         todo: "todo";
         in_progress: "in_progress";
-        completed: "completed";
         cancelled: "cancelled";
     }>>>;
     priority: z.ZodOptional<z.ZodDefault<z.ZodEnum<{
@@ -355,9 +355,9 @@ export declare const updateTaskSchema: z.ZodObject<{
 export declare const updateTaskStatusSchema: z.ZodObject<{
     id: z.ZodString;
     status: z.ZodEnum<{
+        completed: "completed";
         todo: "todo";
         in_progress: "in_progress";
-        completed: "completed";
         cancelled: "cancelled";
     }>;
 }, z.core.$strip>;
@@ -367,9 +367,9 @@ export declare const listTasksSchema: z.ZodObject<{
     dealId: z.ZodOptional<z.ZodString>;
     assignedToId: z.ZodOptional<z.ZodString>;
     status: z.ZodOptional<z.ZodEnum<{
+        completed: "completed";
         todo: "todo";
         in_progress: "in_progress";
-        completed: "completed";
         cancelled: "cancelled";
     }>>;
     priority: z.ZodOptional<z.ZodEnum<{
@@ -446,20 +446,20 @@ export declare const assignTagSchema: z.ZodObject<{
 export declare const fieldTypeSchema: z.ZodEnum<{
     number: "number";
     boolean: "boolean";
-    url: "url";
+    user: "user";
     date: "date";
     email: "email";
-    phone: "phone";
-    currency: "currency";
-    user: "user";
-    select: "select";
     text: "text";
+    select: "select";
+    currency: "currency";
+    phone: "phone";
+    url: "url";
+    percentage: "percentage";
+    rating: "rating";
     textarea: "textarea";
     decimal: "decimal";
     datetime: "datetime";
     multiselect: "multiselect";
-    percentage: "percentage";
-    rating: "rating";
     file: "file";
     relation: "relation";
 }>;
@@ -483,20 +483,20 @@ export declare const createCustomFieldDefinitionSchema: z.ZodObject<{
     fieldType: z.ZodEnum<{
         number: "number";
         boolean: "boolean";
-        url: "url";
+        user: "user";
         date: "date";
         email: "email";
-        phone: "phone";
-        currency: "currency";
-        user: "user";
-        select: "select";
         text: "text";
+        select: "select";
+        currency: "currency";
+        phone: "phone";
+        url: "url";
+        percentage: "percentage";
+        rating: "rating";
         textarea: "textarea";
         decimal: "decimal";
         datetime: "datetime";
         multiselect: "multiselect";
-        percentage: "percentage";
-        rating: "rating";
         file: "file";
         relation: "relation";
     }>;
@@ -519,20 +519,20 @@ export declare const updateCustomFieldDefinitionSchema: z.ZodObject<{
     fieldType: z.ZodOptional<z.ZodEnum<{
         number: "number";
         boolean: "boolean";
-        url: "url";
+        user: "user";
         date: "date";
         email: "email";
-        phone: "phone";
-        currency: "currency";
-        user: "user";
-        select: "select";
         text: "text";
+        select: "select";
+        currency: "currency";
+        phone: "phone";
+        url: "url";
+        percentage: "percentage";
+        rating: "rating";
         textarea: "textarea";
         decimal: "decimal";
         datetime: "datetime";
         multiselect: "multiselect";
-        percentage: "percentage";
-        rating: "rating";
         file: "file";
         relation: "relation";
     }>>;

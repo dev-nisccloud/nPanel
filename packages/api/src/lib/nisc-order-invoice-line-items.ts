@@ -172,7 +172,11 @@ export function resolveHostingServiceLabel(
 	return productName.trim() || "Hosting";
 }
 
-function resolveIdentifier(item: NiscOrderItemForInvoice): string {
+function resolveIdentifier(item: {
+	primaryDomain?: string | null;
+	description?: string | null;
+	productPlan?: { name: string } | null;
+}): string {
 	if (item.primaryDomain?.trim()) return item.primaryDomain.trim();
 	if (item.productPlan?.name?.trim()) return item.productPlan.name.trim();
 	if (item.description?.trim()) return item.description.trim();
@@ -224,7 +228,11 @@ export function buildRenewalReminderInvoiceLineCopy(input: {
  * Builds invoice line `name` (main line) and `description` (subscription period) for one order item.
  */
 export function buildNiscOrderInvoiceLineItemCopy(
-	item: NiscOrderItemForInvoice & { product: { name: string; serviceType?: string | null } },
+	item: Omit<NiscOrderItemForInvoice, "productId" | "metadata"> & {
+		productId?: string | null;
+		metadata?: unknown;
+		product: { name: string; serviceType?: string | null };
+	},
 	subscriptionStart: Date,
 ): NiscOrderInvoiceLineItemCopy {
 	const identifier = resolveIdentifier(item);

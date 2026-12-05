@@ -24,7 +24,7 @@ export type PricingSettings = {
 export type PricingBucket = "base" | "os" | "addons";
 
 export function useHivelocityPricing(productType: HivelocityProductType) {
-  const settingsQuery = trpc.hivelocityPricingSettings.get.useQuery({ productType });
+  const settingsQuery = trpc.vpsPricing.get.useQuery({ productType });
   const ratesQuery = trpc.currency.getExchangeRates.useQuery(
     { baseCurrency: "USD" },
     {
@@ -99,7 +99,10 @@ export function useHivelocityPricing(productType: HivelocityProductType) {
   }, []);
 
   const applyMarginFor = React.useCallback(
-    (bucket: PricingBucket, priceUsd: number) => {
+    (bucket: PricingBucket, priceUsd: number | null | undefined) => {
+      if (priceUsd == null || !Number.isFinite(priceUsd)) {
+        return { original: 0, final: 0, marginAmount: 0 };
+      }
       const s = settings;
       if (!s) return { original: priceUsd, final: priceUsd, marginAmount: 0 };
       return applyMarginWith(s[bucket], priceUsd);
@@ -107,12 +110,15 @@ export function useHivelocityPricing(productType: HivelocityProductType) {
     [applyMarginWith, settings],
   );
 
-  // Backwards-compatible helper (base margin).
-  const applyMargin = React.useCallback((priceUsd: number) => applyMarginFor("base", priceUsd), [applyMarginFor]);
+  // Backwards-compatible helper (base margin). A missing price stays zero, matching checkout.
+  const applyMargin = React.useCallback(
+    (priceUsd: number | null | undefined) => applyMarginFor("base", priceUsd),
+    [applyMarginFor],
+  );
 
   const toKes = React.useCallback(
-    (amountUsd: number) => {
-      if (!Number.isFinite(amountUsd) || usdToKesRate === null) return null;
+    (amountUsd: number | null | undefined) => {
+      if (amountUsd == null || !Number.isFinite(amountUsd) || usdToKesRate === null) return null;
       return ceilConvertedPrice(amountUsd * usdToKesRate);
     },
     [usdToKesRate],

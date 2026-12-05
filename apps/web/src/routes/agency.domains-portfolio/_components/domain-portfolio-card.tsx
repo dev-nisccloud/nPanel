@@ -35,7 +35,7 @@ import {
 export type DomainPortfolio = {
   id: string;
   domain: string;
-  status: "ACTIVE" | "EXPIRED" | "PENDING" | "SUSPENDED" | "TRANSFERRING";
+  status: "ACTIVE" | "EXPIRED" | "PENDING" | "SUSPENDED" | "TRANSFERRING" | "UPGRADED" | "DOWNGRADED" | "PROCESSING" | "FAILED" | "CANCELLED";
   registrationDate: Date | string;
   expiryDate: Date | string;
   clientName: string;

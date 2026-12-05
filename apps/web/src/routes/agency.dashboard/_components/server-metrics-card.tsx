@@ -20,6 +20,7 @@ import {
 	ChartLegendContent,
 	ChartTooltip,
 	ChartTooltipContent,
+	toChartTooltipItem,
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -188,7 +189,7 @@ export function ServerMetricsCard() {
 	const history = useMemo(() => {
 		const rows = data?.history ?? [];
 		const points = rows.map((row) => {
-			const captured = row.capturedAt instanceof Date ? row.capturedAt : new Date(row.capturedAt);
+			const captured = new Date(row.capturedAt);
 			return {
 				ts: captured.getTime(),
 				label: format(captured, "MMM d HH:mm"),
@@ -310,13 +311,23 @@ export function ServerMetricsCard() {
 											content={
 												<ChartTooltipContent
 													indicator="dot"
-													labelFormatter={(_, payload) =>
-														payload?.[0]?.payload?.label ?? "CPU load"
-													}
+													labelFormatter={(_, payload) => {
+														const point = payload?.[0]?.payload;
+														if (point && typeof point === "object" && "label" in point && typeof point.label === "string") {
+															return point.label;
+														}
+														return "CPU load";
+													}}
 												/>
 											}
 										/>
-										<ChartLegend content={<ChartLegendContent />} />
+										<ChartLegend
+											content={(props) => (
+												<ChartLegendContent
+													payload={props.payload?.map((item) => toChartTooltipItem(item))}
+												/>
+											)}
+										/>
 										<Line
 											type="natural"
 											dataKey="load1"

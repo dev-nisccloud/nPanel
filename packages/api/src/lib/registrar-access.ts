@@ -96,3 +96,96 @@ export async function assertCanManageRegistrarDomain(
 		throw new TRPCError({ code: "FORBIDDEN", message: "You do not have access to this domain." });
 	}
 }
+
+/**
+ * Domains this person can unlock or take a transfer code for.
+ * That is the buyer, the team creator, or a team member whose role is OWNER.
+ * HQ staff are not listed here; callers treat staff as allowed for every domain.
+ */
+export async function loadTransferableRegistrarDomains(userId: string): Promise<OwnedRegistrarDomains> {
+	const subscriptionOwner = or(
+		eq(niscClientSubscription.userId, userId),
+		eq(team.createdById, userId),
+		and(eq(teamMember.userId, userId), eq(teamMember.role, "OWNER")),
+	);
+	const domainOwner = or(
+		eq(domainTable.userId, userId),
+		eq(team.createdById, userId),
+		and(eq(teamMember.userId, userId), eq(teamMember.role, "OWNER")),
+	);
+
+	const [subscriptions, domains] = await Promise.all([
+		db
+			.select({
+				openProviderId: niscClientSubscription.openProviderId,
+				primaryDomain: niscClientSubscription.primaryDomain,
+			})
+			.from(niscClientSubscription)
+			.innerJoin(niscProduct, eq(niscClientSubscription.productId, niscProduct.id))
+			.leftJoin(team, eq(niscClientSubscription.teamId, team.id))
+			.leftJoin(
+				teamMember,
+				and(eq(teamMember.teamId, niscClientSubscription.teamId), eq(teamMember.userId, userId)),
+			)
+			.where(
+				and(
+					subscriptionOwner,
+					domainProductSqlFilter(),
+					isNull(niscClientSubscription.upgradedToSubscriptionId),
+					isNull(niscClientSubscription.downgradedToSubscriptionId),
+				),
+			),
+		db
+			.select({ openProviderId: domainTable.openProviderId, domainName: domainTable.domainName })
+			.from(domainTable)
+			.leftJoin(team, eq(domainTable.teamId, team.id))
+			.leftJoin(
+				teamMember,
+				and(eq(teamMember.teamId, domainTable.teamId), eq(teamMember.userId, userId)),
+			)
+			.where(domainOwner),
+	]);
+
+	const owned: OwnedRegistrarDomains = { openProviderIds: new Set(), names: new Set() };
+	for (const row of subscriptions) {
+		if (row.openProviderId != null && row.openProviderId > 0) owned.openProviderIds.add(row.openProviderId);
+		const name = normalizeDomainName(row.primaryDomain);
+		if (name) owned.names.add(name);
+	}
+	for (const row of domains) {
+		if (row.openProviderId > 0) owned.openProviderIds.add(row.openProviderId);
+		const name = normalizeDomainName(row.domainName);
+		if (name) owned.names.add(name);
+	}
+	return owned;
+}
+
+export type TransferAccessPurpose = "view" | "change" | "lock";
+
+const TRANSFER_ACCESS_MESSAGE: Record<TransferAccessPurpose, string> = {
+	view: "Only the account owner can see this transfer code. Ask the account owner to open it.",
+	change: "Only the account owner can change this transfer code. Ask the account owner if you need a new one.",
+	lock: "Only the account owner can lock or unlock this domain. Ask the account owner to change it.",
+};
+
+/**
+ * Hostinger lets a shared admin manage DNS, and only the account owner can unlock a domain
+ * or see its transfer code. The same rule applies to KeNIC and OpenProvider.
+ * HQ staff are the registrar operator, so they can. A teammate who can open the domain still cannot.
+ */
+export async function assertCanTransferRegistrarDomain(
+	userId: string,
+	ref: { openProviderId?: number | null; domainName?: string | null },
+	purpose: TransferAccessPurpose,
+): Promise<void> {
+	if (await userIsAgencyStaff(userId)) return;
+	await assertCanManageRegistrarDomain(userId, ref);
+
+	const transferable = await loadTransferableRegistrarDomains(userId);
+	if (!ownsDomain(transferable, ref)) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: TRANSFER_ACCESS_MESSAGE[purpose],
+		});
+	}
+}

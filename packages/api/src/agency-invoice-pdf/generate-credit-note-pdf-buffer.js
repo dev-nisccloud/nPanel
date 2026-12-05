@@ -1,5 +1,4 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import React from "react";
 import { Document, renderToBuffer } from "@react-pdf/renderer";
 import { AgencyInvoicePdfPage } from "./agency-invoice-pdf-page";
 import { buildCreditNotePdfDetails } from "./build-credit-note-pdf-details";

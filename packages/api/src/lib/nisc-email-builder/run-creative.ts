@@ -24,6 +24,7 @@ import {
 	mirrorNebBriefLogoIfNeeded,
 } from "./logo";
 import { runAnthropicOnReplicate } from "./replicate-llm";
+import { buildNebFailureMessage } from "./job-failure";
 import type { NebBrief } from "./types";
 
 const creativeDirectorSchema = z.object({
@@ -221,7 +222,7 @@ export async function runNebCreativeDesign(
 			.update(nebGenerationJob)
 			.set({
 				status: "FAILED",
-				errorMessage: msg.slice(0, 500),
+				errorMessage: buildNebFailureMessage(msg),
 				completedAt: new Date(),
 			})
 			.where(eq(nebGenerationJob.id, params.jobId));
@@ -299,7 +300,7 @@ ${params.userMessage}`,
 			.update(nebGenerationJob)
 			.set({
 				status: "FAILED",
-				errorMessage: msg.slice(0, 500),
+				errorMessage: buildNebFailureMessage(msg),
 				completedAt: new Date(),
 			})
 			.where(eq(nebGenerationJob.id, params.jobId));

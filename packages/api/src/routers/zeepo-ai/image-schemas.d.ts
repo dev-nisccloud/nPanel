@@ -4,16 +4,16 @@ export declare const generateImagesArgsSchema: z.ZodObject<{
     prompts: z.ZodOptional<z.ZodArray<z.ZodString>>;
     count: z.ZodDefault<z.ZodNumber>;
     aspect_ratio: z.ZodDefault<z.ZodEnum<{
-        "21:9": "21:9";
-        "16:9": "16:9";
-        "3:2": "3:2";
-        "5:4": "5:4";
         "1:1": "1:1";
-        "4:5": "4:5";
         "2:3": "2:3";
-        "9:16": "9:16";
+        "3:2": "3:2";
         "3:4": "3:4";
         "4:3": "4:3";
+        "4:5": "4:5";
+        "5:4": "5:4";
+        "9:16": "9:16";
+        "16:9": "16:9";
+        "21:9": "21:9";
     }>>;
     intent: z.ZodDefault<z.ZodEnum<{
         draft: "draft";
@@ -49,16 +49,16 @@ export declare const createImagePresentationArgsSchema: z.ZodObject<{
         imageUrl: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
     aspect_ratio: z.ZodDefault<z.ZodEnum<{
-        "21:9": "21:9";
-        "16:9": "16:9";
-        "3:2": "3:2";
-        "5:4": "5:4";
         "1:1": "1:1";
-        "4:5": "4:5";
         "2:3": "2:3";
-        "9:16": "9:16";
+        "3:2": "3:2";
         "3:4": "3:4";
         "4:3": "4:3";
+        "4:5": "4:5";
+        "5:4": "5:4";
+        "9:16": "9:16";
+        "16:9": "16:9";
+        "21:9": "21:9";
     }>>;
 }, z.core.$strip>;
 export type CreateImagePresentationArgs = z.infer<typeof createImagePresentationArgsSchema>;
@@ -83,7 +83,7 @@ export declare const saveZeepoAiEditedImageSchema: z.ZodObject<{
     }>>;
     label: z.ZodOptional<z.ZodString>;
     prompt: z.ZodOptional<z.ZodString>;
-    metadata: z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>;
+    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
 }, z.core.$strip>;
 export declare const STYLE_PRESETS: readonly ["watercolor", "oil_painting", "cinematic", "anime", "pixel_art", "neon", "pencil_sketch", "vintage"];
 export declare const styleTransferSchema: z.ZodObject<{

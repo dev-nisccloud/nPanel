@@ -3,6 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
+import { assertDnsRecordOnSite } from '../../lib/plesk/dns-record-access';
 /**
  * Build XML to delete a DNS record by ID
  */
@@ -52,9 +54,18 @@ export const dnsDeleteRouter = router({
     // Delete a DNS record
     delete: protectedProcedure
         .input(z.object({
-        recordId: z.number(),
+        siteId: z.number().int().positive(),
+        recordId: z.number().int().positive(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ input, ctx }) => {
+        await assertCanAccessPleskSite({
+            siteId: input.siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.dns",
+            access: "write",
+        });
+        await assertDnsRecordOnSite(input.siteId, input.recordId);
         try {
             // Check if required environment variables are set
             if (!process.env.PLESK_XML_ENDPOINT) {

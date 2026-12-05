@@ -114,7 +114,7 @@ export function DealNpanelCard({
           <p className="text-muted-foreground">Loading…</p>
         ) : status.isError ? (
           <p className="text-destructive">{status.error.message || "Could not load nPanel status."}</p>
-        ) : !team ? (
+        ) : !team || !data ? (
           <div className="flex flex-col gap-3">
             {data?.suggestedTeam ? (
               <>

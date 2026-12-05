@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Hosting resource tools for the Zeepo AI Agent.
  *
@@ -550,7 +551,7 @@ export async function agentGetHostingResources(params: {
 				trafficBytes: 0,
 				trafficFormatted: "-",
 				createdAt: sub.subscriptionDate?.toISOString() ?? null,
-				planName: sub.productPlan?.name ?? sub.name ?? null,
+				planName: oneRelation(sub.productPlan)?.name ?? sub.name ?? null,
 				hostingType: null,
 				billingCycle: sub.billingCycle ?? null,
 				expiryDate: sub.expiryDate?.toISOString() ?? null,

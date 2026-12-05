@@ -42,6 +42,7 @@ const sheetVariants = cva(
       },
       size: {
         default: "",
+        lg: "sm:!max-w-3xl",
         wide: "sm:!max-w-4xl",
         // Code / file editor: scales with viewport, leaves backdrop visible on large screens
         editor:

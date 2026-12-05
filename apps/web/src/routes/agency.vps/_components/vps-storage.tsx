@@ -65,75 +65,75 @@ export function VpsStorage({ deviceId, facilityCode }: VpsStorageProps) {
   const isTeamScoped = "teamSlug" in teamTrpc;
 
   // Queries
-  const volumesQuery = trpc.hivelocity.getVpsVolumes.useQuery({ deviceId, ...teamTrpc });
-  const schedulesQuery = trpc.hivelocity.getVpsSnapshotSchedules.useQuery({ deviceId, ...teamTrpc });
-  const snapshotsQuery = trpc.hivelocity.getVpsSnapshots.useQuery(
+  const volumesQuery = trpc.vps.getVpsVolumes.useQuery({ deviceId, ...teamTrpc });
+  const schedulesQuery = trpc.vps.getVpsSnapshotSchedules.useQuery({ deviceId, ...teamTrpc });
+  const snapshotsQuery = trpc.vps.getVpsSnapshots.useQuery(
     { facilityCode: facilityCode || "" },
     { enabled: !!facilityCode }
   );
 
   // Mutations
-  const createVolumeMutation = trpc.hivelocity.createVpsVolume.useMutation({
+  const createVolumeMutation = trpc.vps.createVpsVolume.useMutation({
     onSuccess: () => {
       toast.success("Volume creation task initiated");
-      utils.hivelocity.getVpsVolumes.invalidate({ deviceId, ...teamTrpc });
+      utils.vps.getVpsVolumes.invalidate({ deviceId, ...teamTrpc });
       setIsCreateVolumeOpen(false);
     },
     onError: (err) => toast.error(`Failed to create volume: ${err.message}`)
   });
 
-  const resizeVolumeMutation = trpc.hivelocity.resizeVpsVolume.useMutation({
+  const resizeVolumeMutation = trpc.vps.resizeVpsVolume.useMutation({
     onSuccess: () => {
       toast.success("Volume resize task initiated");
-      utils.hivelocity.getVpsVolumes.invalidate({ deviceId, ...teamTrpc });
+      utils.vps.getVpsVolumes.invalidate({ deviceId, ...teamTrpc });
       setIsResizeVolumeOpen(false);
     },
     onError: (err) => toast.error(`Failed to resize volume: ${err.message}`)
   });
 
-  const deleteVolumeMutation = trpc.hivelocity.deleteVpsVolume.useMutation({
+  const deleteVolumeMutation = trpc.vps.deleteVpsVolume.useMutation({
     onSuccess: () => {
       toast.success("Volume deletion task initiated");
-      utils.hivelocity.getVpsVolumes.invalidate({ deviceId, ...teamTrpc });
+      utils.vps.getVpsVolumes.invalidate({ deviceId, ...teamTrpc });
     },
     onError: (err) => toast.error(`Failed to delete volume: ${err.message}`)
   });
 
-  const createScheduleMutation = trpc.hivelocity.createVpsSnapshotSchedule.useMutation({
+  const createScheduleMutation = trpc.vps.createVpsSnapshotSchedule.useMutation({
     onSuccess: () => {
       toast.success("Snapshot schedule created successfully");
-      utils.hivelocity.getVpsSnapshotSchedules.invalidate({ deviceId, ...teamTrpc });
+      utils.vps.getVpsSnapshotSchedules.invalidate({ deviceId, ...teamTrpc });
       setIsCreateScheduleOpen(false);
     },
     onError: (err) => toast.error(`Failed to create schedule: ${err.message}`)
   });
 
-  const deleteScheduleMutation = trpc.hivelocity.deleteVpsSnapshotSchedule.useMutation({
+  const deleteScheduleMutation = trpc.vps.deleteVpsSnapshotSchedule.useMutation({
     onSuccess: () => {
       toast.success("Snapshot policy removed");
-      utils.hivelocity.getVpsSnapshotSchedules.invalidate({ deviceId, ...teamTrpc });
+      utils.vps.getVpsSnapshotSchedules.invalidate({ deviceId, ...teamTrpc });
     },
     onError: (err) => toast.error(`Failed to remove policy: ${err.message}`)
   });
 
-  const createSnapshotMutation = trpc.hivelocity.createVpsSnapshot.useMutation({
+  const createSnapshotMutation = trpc.vps.createVpsSnapshot.useMutation({
     onSuccess: () => {
       toast.success("Manual snapshot task initiated");
-      utils.hivelocity.getVpsSnapshots.invalidate({ facilityCode: facilityCode || "" });
+      utils.vps.getVpsSnapshots.invalidate({ facilityCode: facilityCode || "" });
       setIsCreateSnapshotOpen(false);
     },
     onError: (err) => toast.error(`Failed to create snapshot: ${err.message}`)
   });
 
-  const restoreSnapshotMutation = trpc.hivelocity.restoreVpsSnapshot.useMutation({
+  const restoreSnapshotMutation = trpc.vps.restoreVpsSnapshot.useMutation({
     onSuccess: () => toast.success("Volume restoration task initiated"),
     onError: (err) => toast.error(`Restoration failed: ${err.message}`)
   });
 
-  const deleteSnapshotMutation = trpc.hivelocity.deleteVpsSnapshot.useMutation({
+  const deleteSnapshotMutation = trpc.vps.deleteVpsSnapshot.useMutation({
     onSuccess: () => {
       toast.success("Snapshot deletion task initiated");
-      utils.hivelocity.getVpsSnapshots.invalidate({ facilityCode: facilityCode || "" });
+      utils.vps.getVpsSnapshots.invalidate({ facilityCode: facilityCode || "" });
     },
     onError: (err) => toast.error(`Deletion failed: ${err.message}`)
   });
@@ -150,7 +150,7 @@ export function VpsStorage({ deviceId, facilityCode }: VpsStorageProps) {
   const [snapshotName, setSnapshotName] = React.useState("");
   const [scheduleData, setScheduleData] = React.useState({
     volumeId: "",
-    intervalType: "DAILY" as const,
+    intervalType: "DAILY" as "HOURLY" | "DAILY" | "WEEKLY" | "MONTHLY",
     timezone: "UTC",
     hour: 0,
     minute: 0,
@@ -256,7 +256,7 @@ export function VpsStorage({ deviceId, facilityCode }: VpsStorageProps) {
                         </SelectContent>
                       </Select>
                     </div>
-                    <Alert variant="warning" className="bg-amber-500/5 border-amber-500/20 py-3">
+                    <Alert className="bg-amber-500/5 border-amber-500/20 py-3">
                       <AlertTriangle className="h-4 w-4 text-amber-600" />
                       <AlertDescription className="text-[10px] font-medium text-amber-700 leading-relaxed opacity-80">
                         Volumes are billed monthly regardless of the instance billing cycle. Data is persistent across reboots.
@@ -509,7 +509,11 @@ export function VpsStorage({ deviceId, facilityCode }: VpsStorageProps) {
                       <Label className="text-[10px] uppercase font-bold text-muted-foreground">Interval</Label>
                       <Select 
                         value={scheduleData.intervalType} 
-                        onValueChange={(v: any) => setScheduleData(prev => ({ ...prev, intervalType: v }))}
+                        onValueChange={(v) => {
+                          if (v === "HOURLY" || v === "DAILY" || v === "WEEKLY" || v === "MONTHLY") {
+                            setScheduleData((prev) => ({ ...prev, intervalType: v }));
+                          }
+                        }}
                       >
                         <SelectTrigger className="font-bold text-xs h-10">
                           <SelectValue />
@@ -820,7 +824,7 @@ export function VpsStorage({ deviceId, facilityCode }: VpsStorageProps) {
 }
 
 function AvailableSizesSelect({ volumeId, onSelect }: { volumeId: string; onSelect: (size: number) => void }) {
-  const query = trpc.hivelocity.getVpsVolumeAvailableSizes.useQuery({ volumeId }, { 
+  const query = trpc.vps.getVpsVolumeAvailableSizes.useQuery({ volumeId }, { 
     enabled: !!volumeId,
     retry: false
   });

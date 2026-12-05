@@ -9,7 +9,7 @@ type HostingProperty = { name?: string; value?: unknown };
 export function resolveHostingNiscBackupUsername(hostingData?: {
   gen_info?: { name?: string };
   hosting?: { vrt_hst?: { property?: HostingProperty[] } };
-}): string | undefined {
+} | null): string | undefined {
   const domain = hostingData?.gen_info?.name?.trim();
   if (domain) {
     const sld = domainSecondLevel(domain);

@@ -142,8 +142,10 @@ export async function getAuthoritativeFxRate(
 	const usdToSource = set.rates[source];
 	const usdToTarget = set.rates[target];
 	if (
+		usdToSource === undefined ||
 		!Number.isFinite(usdToSource) ||
 		usdToSource <= 0 ||
+		usdToTarget === undefined ||
 		!Number.isFinite(usdToTarget) ||
 		usdToTarget <= 0
 	) {

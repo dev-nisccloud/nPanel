@@ -105,7 +105,7 @@ function hivelocityRequirement(procedure: string): AgencyRequirement {
 }
 
 function serverTab(name: string): string {
-	if (/console|terminal|wsticket/i.test(name)) return "terminal";
+	if (/console|terminal|wsticket|sshhostkey/i.test(name)) return "terminal";
 	if (/metric/i.test(name)) return "metrics";
 	if (/volume|snapshot/i.test(name)) return "storage";
 	if (/ssh|password|cred|ipmi|whitelist/i.test(name)) return "access";
@@ -157,9 +157,9 @@ function crmRequirement(sub: string): AgencyRequirement {
 
 const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	plesk: (rest) => pleskRequirement(rest.split(".")[0] ?? ""),
-	hivelocity: (rest) => hivelocityRequirement(rest),
-	hivelocityPricingSettings: () => key("products.catalog"),
-	openProvider: () => key("domains.search_register"),
+	vps: (rest) => hivelocityRequirement(rest),
+	vpsPricing: () => key("products.catalog"),
+	registrar: () => key("domains.search_register"),
 	kenic: () => key("domains.search_register"),
 	domainTransfer: () => key("domains.transfer"),
 	nameserverGroups: () => key("domains.nameservers"),
@@ -171,6 +171,7 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	hostingPlans: () => key("hosting.order"),
 	wordpressSubscriptions: () => key("wordpress.list"),
 	niscBackup: (rest) => backupRequirement(rest.split(".")[0] ?? ""),
+	customerBackups: () => key("backup.list"),
 	socialMediaMarketing: () => moduleOf("social"),
 	customerOAuth: () =>
 		anyKeys([

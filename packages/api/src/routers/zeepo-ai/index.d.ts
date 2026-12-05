@@ -35,13 +35,13 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
+                metadata: unknown;
+                title: string | null;
             } | undefined;
             meta: object;
             errorShape: {
@@ -64,13 +64,13 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 sessions: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    metadata: unknown;
                     userId: string;
                     teamId: string | null;
+                    metadata: unknown;
+                    title: string | null;
                 }[];
                 page: number;
                 limit: number;
@@ -103,15 +103,15 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    metadata: unknown;
                     userId: string;
                     teamId: string | null;
-                    completedAt: Date | null;
-                    qstashMessageId: string | null;
-                    errorMessage: string | null;
-                    startedAt: Date | null;
+                    metadata: unknown;
                     messageId: string | null;
                     sessionId: string;
+                    errorMessage: string | null;
+                    completedAt: Date | null;
+                    qstashMessageId: string | null;
+                    startedAt: Date | null;
                     prompt: string | null;
                     provider: string;
                     modelId: string;
@@ -134,15 +134,15 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    metadata: unknown;
                     userId: string;
                     teamId: string | null;
-                    completedAt: Date | null;
-                    qstashMessageId: string | null;
-                    errorMessage: string | null;
-                    startedAt: Date | null;
+                    metadata: unknown;
                     messageId: string | null;
                     sessionId: string;
+                    errorMessage: string | null;
+                    completedAt: Date | null;
+                    qstashMessageId: string | null;
+                    startedAt: Date | null;
                     prompt: string | null;
                     provider: string;
                     modelId: string;
@@ -237,20 +237,20 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 session: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    metadata: unknown;
                     userId: string;
                     teamId: string | null;
+                    metadata: unknown;
+                    title: string | null;
                 };
                 messages: {
                     id: string;
+                    role: string;
                     status: string;
                     createdAt: Date;
                     metadata: unknown;
-                    role: string;
                     content: string | null;
                     toolCalls: unknown;
                     toolCallId: string | null;
@@ -266,15 +266,15 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    metadata: unknown;
                     userId: string;
                     teamId: string | null;
-                    completedAt: Date | null;
-                    qstashMessageId: string | null;
-                    errorMessage: string | null;
-                    startedAt: Date | null;
+                    metadata: unknown;
                     messageId: string | null;
                     sessionId: string;
+                    errorMessage: string | null;
+                    completedAt: Date | null;
+                    qstashMessageId: string | null;
+                    startedAt: Date | null;
                     prompt: string | null;
                     provider: string;
                     modelId: string;
@@ -287,24 +287,24 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                     parentGenerationId: string | null;
                 }[];
                 attachments: {
-                    url: string;
                     id: string;
                     name: string;
                     createdAt: Date;
-                    metadata: unknown;
                     userId: string;
+                    metadata: unknown;
                     messageId: string | null;
                     mimeType: string;
                     storageKey: string | null;
                     sessionId: string;
+                    url: string;
                     sizeBytes: number | null;
                 }[];
                 toolInvocations: {
                     id: string;
                     status: string;
                     createdAt: Date;
-                    result: unknown;
                     messageId: string | null;
+                    result: unknown;
                     toolName: string;
                 }[];
             };
@@ -417,7 +417,7 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
         feedback: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 messageId: string;
-                feedback: "like" | "dislike" | "clear";
+                feedback: "clear" | "like" | "dislike";
             };
             output: {
                 ok: boolean;
@@ -562,8 +562,8 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 id: string;
-                description: string | null;
                 createdAt: Date;
+                description: string | null;
                 balanceAfter: string;
                 operationType: string;
                 modelId: string | null;
@@ -590,7 +590,7 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                 limit?: number | undefined;
                 provider?: "google" | "all" | "anthropic" | undefined;
                 eventType?: "generation" | "all" | "other" | "chat_turn" | "image_edit" | undefined;
-                status?: "cancelled" | "failed" | "succeeded" | "partial" | "all" | undefined;
+                status?: "failed" | "succeeded" | "cancelled" | "partial" | "all" | undefined;
                 teamId?: string | undefined;
                 groupBy?: "user" | "team" | undefined;
                 surface?: "all" | "zeepo_ai" | "support_fab" | undefined;
@@ -691,21 +691,20 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
             input: void;
             output: {
                 id: string;
-                description: string | null;
                 name: string;
                 createdAt: Date;
                 updatedAt: Date;
-                currency: string | null;
-                metadata: unknown;
-                billingCycle: string | null;
-                price: string | null;
+                description: string | null;
                 isActive: boolean;
-                isDefault: boolean;
+                metadata: unknown;
+                currency: string | null;
+                price: string | null;
                 hidden: boolean;
                 sortOrder: number;
                 highlights: unknown;
                 productId: string;
                 pricingModel: string;
+                billingCycle: string | null;
                 setupFee: string | null;
                 cost: string | null;
                 costCurrency: string | null;
@@ -715,6 +714,7 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                 planFeatures: unknown;
                 isPopular: boolean;
                 isRecommended: boolean;
+                isDefault: boolean;
                 pleskServicePlanId: string | null;
                 pleskFilterId: string | null;
                 pleskIpAddress: string | null;
@@ -737,10 +737,6 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                 displayCurrency?: string | undefined;
             };
             output: {
-                data: Array<Record<string, unknown>>;
-                productId?: undefined;
-                productName?: undefined;
-            } | {
                 data: {
                     id: string;
                     name: string;
@@ -796,8 +792,8 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                 history: {
                     id: string;
                     createdAt: Date;
-                    metadata: unknown;
                     userId: string;
+                    metadata: unknown;
                     sessionId: string;
                     prompt: string | null;
                     provider: string | null;
@@ -833,7 +829,7 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                 operationType?: "style" | "instruction" | "original" | "erase" | "background_swap" | "upscale" | "text_edit" | "variation" | undefined;
                 label?: string | undefined;
                 prompt?: string | undefined;
-                metadata?: Record<PropertyKey, unknown> | undefined;
+                metadata?: Record<string, unknown> | undefined;
             };
             output: {
                 record: {
@@ -1206,12 +1202,12 @@ export declare const zeepoAiRouter: import("@trpc/server").TRPCBuiltRouter<{
                 teamId: string;
             };
             output: {
-                source: "generated" | "cache" | "fallback";
+                source: "cache" | "generated" | "fallback";
                 suggestions: {
                     id: string;
                     label: string;
                     starter: string;
-                    icon: "server" | "search" | "image" | "invoice" | "support" | "document" | "globe" | "calendar" | "mail" | "marketing";
+                    icon: "search" | "image" | "invoice" | "server" | "support" | "mail" | "marketing" | "document" | "globe" | "calendar";
                     enableSearch: boolean;
                 }[];
             };

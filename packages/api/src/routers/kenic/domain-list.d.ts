@@ -194,8 +194,6 @@ export declare const kenicDomainListRouter: import("@trpc/server").TRPCBuiltRout
                 trDate: any;
                 rgpStatuses: any[];
                 authInfoSet: boolean;
-                raw: string;
-                parsed: any;
             };
         };
         meta: object;

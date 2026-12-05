@@ -4,7 +4,7 @@ import { NISC_SEO_PLAN_IDS } from "@/lib/plan-catalog.ts";
  * SEO & AI Search Optimization: public names and plan-finder rules.
  * Prices and the two paid plans' scope come from the nPanel catalogue.
  */
-export const SEO_SERVICE_NAME = "SEO & AI Search Optimization";
+export const SEO_SERVICE_NAME = "Ovnia Discover";
 export const SEO_ROUTE = "/services/seo-ai-search";
 export const SEO_CHECKOUT_SERVICE_TYPE = "seo_reports";
 export const SEO_LEAD_SERVICE = "market";

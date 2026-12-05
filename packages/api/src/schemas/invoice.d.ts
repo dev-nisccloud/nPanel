@@ -27,6 +27,6 @@ export declare const invoiceLineItemCreateSchema: z.ZodObject<{
     price: z.ZodString;
     total: z.ZodString;
     billingCycle: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>>;
+    metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
 }, z.core.$strip>;
 export type InvoiceLineItemCreate = z.infer<typeof invoiceLineItemCreateSchema>;

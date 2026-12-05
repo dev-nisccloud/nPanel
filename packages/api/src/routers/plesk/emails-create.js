@@ -3,6 +3,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
 /**
  * Build XML to create a mail account for a given site ID
  */
@@ -122,7 +123,14 @@ export const emailsCreateRouter = router({
         outgoingMessagesLimit: z.number().int().min(0).max(120).optional(),
         description: z.string().optional(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ input, ctx }) => {
+        await assertCanAccessPleskSite({
+            siteId: input.siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.mail",
+            access: "write",
+        });
         try {
             // DEBUG: sanitized payload preview (mask password)
             try {

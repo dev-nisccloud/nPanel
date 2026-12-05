@@ -5,16 +5,21 @@ import {
 	persistReplicateOutputToUploadThing,
 	ReplicatePersistError,
 } from "../lib/replicate-uploadthing-persist";
+import { readVerifiedReplicateBody } from "./replicate-signature";
 
 export async function handleZeepoCanvasWebhook(c: Context) {
 	try {
+		const verified = await readVerifiedReplicateBody(c.req.raw);
+		if (!verified.ok) {
+			return c.json({ error: verified.error }, 401);
+		}
 		const generationId = c.req.query("generationId");
 
 		if (!generationId) {
 			return c.json({ error: "Missing generationId in query params" }, 400);
 		}
 
-		const body = await c.req.json();
+		const body = verified.body;
 		const status = body.status; // 'succeeded', 'failed', 'canceled'
 
 		if (!status) {

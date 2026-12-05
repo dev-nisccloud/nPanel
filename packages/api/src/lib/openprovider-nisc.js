@@ -37,15 +37,6 @@ function logOpenProviderResponse(params) {
         rawResponse: params.rawResponse,
     });
 }
-const PROFILE_REQUIRED = [
-    "firstName",
-    "lastName",
-    "address",
-    "city",
-    "country",
-    "postalCode",
-    "phone",
-];
 export async function ensureOpenProviderAndRegisterDomain(params) {
     let ownerUser;
     let integration = null;

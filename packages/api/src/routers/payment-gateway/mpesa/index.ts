@@ -25,6 +25,7 @@ import { applySuccessfulPaymentToInvoiceSafe } from "../../../lib/invoice-apply-
 import { computeCeilVatTotals } from "../../../lib/convert-price";
 import { assertCustomerOrderMeetsPriceFloor } from "../../../lib/customer-order-price-floor";
 import { storedOrderSubtotalExVat } from "../../../lib/stored-order-intent";
+import { assertStkPhoneAllowed } from "../../../lib/rate-limit";
 
 const isAgencyUserRole = (role: string | null | undefined) =>
 	role === "AGENCY_USER" || role === "AGENCY_ADMIN" || role === "AGENCY_SUPER_ADMIN";
@@ -229,6 +230,7 @@ export const mpesaRouter = router({
 						? checkoutTotalIncVat
 						: requestedAmount;
 
+				await assertStkPhoneAllowed(input.phoneNumber);
 				// Create M-Pesa client
 				const mpesaClient = createMpesaClientFromEnv();
 

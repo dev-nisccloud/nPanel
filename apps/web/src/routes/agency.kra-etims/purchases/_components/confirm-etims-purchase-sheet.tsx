@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Plus, Trash2 } from "lucide-react";
@@ -90,7 +90,7 @@ export function ConfirmETimsPurchaseSheet({
 	mirrored?: MirroredPurchase | null;
 }) {
 	const form = useForm<FormData>({
-		resolver: zodResolver(formSchema),
+		resolver: zodFormResolver(formSchema),
 		defaultValues: emptyForm(),
 	});
 	const { fields, append, remove } = useFieldArray({ control: form.control, name: "lines" });

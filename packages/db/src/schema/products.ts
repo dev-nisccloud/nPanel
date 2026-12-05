@@ -1,3 +1,4 @@
+import { sealedText } from "./secret-text";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
@@ -246,11 +247,11 @@ export const niscClientSubscription = pgTable(
     pleskFilterId: text("plesk_filter_id"),
     pleskOwnerId: text("plesk_owner_id"),
     pleskFtpLogin: text("plesk_ftp_login"),
-    pleskFtpPassword: text("plesk_ftp_password"),
+    pleskFtpPassword: sealedText("plesk_ftp_password"),
     hostingType: text("hosting_type"),
 
     openProviderId: integer("open_provider_id"),
-    domainAuthCode: text("domain_auth_code"),
+    domainAuthCode: sealedText("domain_auth_code"),
     nameserverGroupId: text("nameserver_group_id"),
 
     wpInstallationId: integer("wp_installation_id"),

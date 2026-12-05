@@ -19,7 +19,7 @@ export function useUserName(userId: string | null | undefined) {
   );
 
   return {
-    name: data?.name || userId || "- ",
+    name: typeof data?.name === "string" && data.name ? data.name : userId || "- ",
     isLoading,
   };
 }

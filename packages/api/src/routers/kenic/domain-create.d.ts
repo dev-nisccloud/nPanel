@@ -41,7 +41,6 @@ export declare const kenicDomainCreateRouter: import("@trpc/server").TRPCBuiltRo
             domain: string;
             crDate: string | null;
             exDate: string | null;
-            raw: string;
         };
         meta: object;
         errorShape: {

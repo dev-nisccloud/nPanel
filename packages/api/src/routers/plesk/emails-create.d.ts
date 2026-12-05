@@ -18,7 +18,7 @@ export declare const emailsCreateRouter: import("@trpc/server").TRPCBuiltRouter<
             siteId: number;
             name: string;
             password: string;
-            passwordType?: "plain" | "crypt" | "md5" | "sha256" | "sha512" | undefined;
+            passwordType?: "sha256" | "plain" | "crypt" | "md5" | "sha512" | undefined;
             mailbox?: {
                 enabled?: boolean | undefined;
                 quota?: number | undefined;

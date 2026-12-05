@@ -155,9 +155,9 @@ function crmRequirement(sub) {
 }
 const NAMESPACE_RULES = {
     plesk: (rest) => pleskRequirement(rest.split(".")[0] ?? ""),
-    hivelocity: (rest) => hivelocityRequirement(rest),
-    hivelocityPricingSettings: () => key("products.catalog"),
-    openProvider: () => key("domains.search_register"),
+    vps: (rest) => hivelocityRequirement(rest),
+    vpsPricing: () => key("products.catalog"),
+    registrar: () => key("domains.search_register"),
     kenic: () => key("domains.search_register"),
     domainTransfer: () => key("domains.transfer"),
     nameserverGroups: () => key("domains.nameservers"),
@@ -243,6 +243,8 @@ const NAMESPACE_RULES = {
     ipRecords: () => key("hosting.overview"),
     objectStorage: () => ({ type: "anyGranted" }),
     niscStorage: () => key("storage.browse"),
+    mailboxAssignment: () => key("hosting.mail"),
+    assignedMailbox: () => ({ type: "allow" }),
 };
 export function resolveAgencyProcedure(path) {
     if (ALWAYS_ALLOW_EXACT.has(path))

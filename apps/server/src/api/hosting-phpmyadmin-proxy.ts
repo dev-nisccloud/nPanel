@@ -23,10 +23,6 @@ const FRAME_BUST_NOOP = `/* nPanel: keep phpMyAdmin in the iframe and undo click
 const CHROME_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
-type TlsFetchInit = RequestInit & {
-  tls?: { rejectUnauthorized?: boolean };
-};
-
 const HOP_BY_HOP = new Set([
   "connection",
   "keep-alive",
@@ -292,16 +288,13 @@ async function requireProxyUser(c: Context): Promise<string | null> {
 }
 
 async function fetchPlesk(url: string, init: RequestInit = {}): Promise<PleskFetchResult> {
-  // Bun's undici build uses native fetch and ignores Agent rejectUnauthorized.
-  // Plesk's cert hostname does not match orion.nisccloud.com.
   const response = await fetch(url, {
     method: init.method || "GET",
     headers: init.headers,
     body: init.body,
     signal: init.signal,
     redirect: "manual",
-    tls: { rejectUnauthorized: false },
-  } as TlsFetchInit);
+  });
 
   const headers = new Headers();
   response.headers.forEach((value, key) => {
@@ -435,7 +428,7 @@ export async function bootstrapPhpMyAdminEmbed(
     headers.set("cache-control", "no-store, no-cache, must-revalidate");
 
     console.log("[phpMyAdmin bootstrap] document", {
-      finalUrl: finalUrl.href,
+      finalPath: finalUrl.pathname,
       status: result.status,
       cookies: setCookies.length,
     });
@@ -538,7 +531,6 @@ export async function handlePhpMyAdminProxy(c: Context) {
     path: restPath,
     incomingCookiesLen: incomingCookies?.length ?? 0,
     pleskCookiesLen: cookie?.length ?? 0,
-    cookiePreview: cookie?.slice(0, 200),
   });
   if (cookie) outgoing.set("cookie", cookie);
 

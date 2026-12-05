@@ -75,6 +75,7 @@ export function WordPressBackupsTab({ installationId }: { installationId: string
       {taskUrl ? (
         <WpTaskProgress
           taskUrl={taskUrl}
+          installationId={id}
           onComplete={() => {
             refetch();
             setTaskUrl(null);

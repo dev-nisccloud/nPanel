@@ -17,7 +17,7 @@ function UsageMeter({ label, used, limit, hint }: { label: string; used: number;
         </span>
       </div>
       <Progress value={percent} className="h-1.5" />
-      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

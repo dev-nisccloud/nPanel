@@ -9,7 +9,7 @@ export async function POST(request: Request) {
 			session: null,
 		});
 
-		const result = await caller.openProvider.domains.checkAvailability(input);
+		const result = await caller.registrar.domains.checkAvailability(input);
 
 		return Response.json(result);
 	} catch (error) {

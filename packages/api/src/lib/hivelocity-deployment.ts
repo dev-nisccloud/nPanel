@@ -121,6 +121,7 @@ function extractDeviceIdFromDeviceList(
 	}
 
 	const first = rows[0];
+	if (!first) return null;
 	const id = Number(first.deviceId ?? first.id);
 	return Number.isFinite(id) && id > 0 ? id : null;
 }

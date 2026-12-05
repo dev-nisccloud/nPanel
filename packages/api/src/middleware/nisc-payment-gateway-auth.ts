@@ -20,16 +20,15 @@
 
 import type { Request, Response, NextFunction } from "express";
 
-import { db, eq, and } from "@npanel/db";
+import { db, eq } from "@npanel/db";
 import {
   niscPaymentGatewayApiKey,
   niscPaymentGatewayMerchant,
 } from "@npanel/db/schema/nisc-payment-gateway";
 import {
-  validateApiKeyFormat,
-  verifyApiKey,
-  ApiKeyError,
-  maskApiKeyPartial,
+	validateApiKeyFormat,
+	verifyApiKey,
+	maskApiKeyPartial,
 } from "../lib/nisc-payment-gateway-api-key";
 
 // =============================================================================
@@ -98,7 +97,7 @@ function extractApiKey(req: Request): string | null {
   const parts = authHeader.split(" ");
   if (parts.length !== 2 || parts[0] !== "Bearer") return null;
 
-  return parts[1];
+  return parts[1] ?? null;
 }
 
 /**
@@ -112,13 +111,15 @@ function extractIpAddress(req: Request): string {
   const forwarded = req.headers["x-forwarded-for"];
   if (forwarded) {
     const ips = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-    return ips.split(",")[0].trim();
+    if (!ips) return "unknown";
+    return (ips.split(",")[0] ?? "").trim();
   }
 
   // Check X-Real-IP header (nginx)
   const realIp = req.headers["x-real-ip"];
   if (realIp) {
-    return Array.isArray(realIp) ? realIp[0] : realIp;
+    const resolved = Array.isArray(realIp) ? realIp[0] : realIp;
+    if (resolved) return resolved;
   }
 
   // Fallback to direct connection

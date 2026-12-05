@@ -17,7 +17,7 @@ export function useSeoProjects(search?: string) {
 
   useEffect(() => {
     if (query.error) {
-      toast.error(query.error.message || "Failed to load SEO projects.");
+      toast.error(query.error.message || "Failed to load projects.");
     }
   }, [query.error]);
 

@@ -3,8 +3,8 @@ import { storefrontCartQuoteInputSchema } from "./storefront-cart-pricing";
 export declare const storefrontCartQuoteRequestSchema: z.ZodObject<{
     handoff: z.ZodOptional<z.ZodString>;
     currency: z.ZodDefault<z.ZodEnum<{
-        USD: "USD";
         KES: "KES";
+        USD: "USD";
     }>>;
     billingCountry: z.ZodOptional<z.ZodString>;
     main: z.ZodOptional<z.ZodObject<{

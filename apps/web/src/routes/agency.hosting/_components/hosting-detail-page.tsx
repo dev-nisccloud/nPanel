@@ -342,6 +342,7 @@ export function HostingDetailPage({ subscriptionId }: HostingDetailPageProps) {
 
             <TabsContent value="subdomains" className="mt-10">
               <SubdomainsTable
+                siteId={hostingData.id}
                 domainName={hostingData.gen_info?.name || ""}
                 openCreateSheet={createIntentTab === "subdomains"}
                 onCreateSheetOpened={clearCreateIntent}

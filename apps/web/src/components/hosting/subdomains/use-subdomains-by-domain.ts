@@ -59,10 +59,11 @@ function transformPleskSubdomainsToComponent(
 /**
  * Custom hook to fetch subdomains by domain name
  */
-export function useSubdomainsByDomain(domainName: string) {
+export function useSubdomainsByDomain(domainName: string, siteId: number) {
   const query = trpc.plesk.subdomains.getByParentDomain.useQuery(
-    { domain: domainName },
+    { domain: domainName, siteId },
     {
+      enabled: siteId > 0 && domainName.trim().length > 0,
       staleTime: 10 * 60 * 1000, // 10 minutes
       gcTime: 30 * 60 * 1000, // 30 minutes
       refetchOnWindowFocus: false,

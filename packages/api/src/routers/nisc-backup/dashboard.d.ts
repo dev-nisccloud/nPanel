@@ -1,4 +1,4 @@
-import { DashboardDetails, SystemInfo } from "../../types/nisc-backup";
+import { type DashboardDetails, type SystemInfo } from "../../types/nisc-backup";
 export declare const niscBackupDashboardRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

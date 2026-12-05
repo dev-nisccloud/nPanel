@@ -2,7 +2,7 @@
  * Browser-safe helpers for Nisc order invoice UI (no DB or Node imports).
  */
 
-export type NiscInvoiceBillingSource = "team_billing" | "user_profile";
+export type NiscInvoiceBillingSource = "team_billing" | "user_profile" | "team_owners";
 
 export type NiscOrderInvoiceMetadata = {
 	status: "created" | "skipped";
@@ -46,7 +46,9 @@ function parseInvoiceMetadata(metadata: unknown): NiscOrderInvoiceMetadata | nul
 		invoiceId: typeof inv.invoiceId === "string" ? inv.invoiceId : undefined,
 		invoiceNumber: typeof inv.invoiceNumber === "string" ? inv.invoiceNumber : undefined,
 		source:
-			inv.source === "team_billing" || inv.source === "user_profile"
+			inv.source === "team_billing" ||
+			inv.source === "user_profile" ||
+			inv.source === "team_owners"
 				? inv.source
 				: undefined,
 		emailed: typeof inv.emailed === "boolean" ? inv.emailed : undefined,

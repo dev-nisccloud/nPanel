@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Readable } from "node:stream";
 import { Client, enterPassiveModeIPv4 } from "basic-ftp";
+import { assertSharedHostingFtpTarget } from "./ftp-target";
 import archiver from "archiver";
 
 export const FTP_PUBLIC_ERROR_MESSAGE =
@@ -107,6 +108,7 @@ function contentDisposition(filename: string): string {
 }
 
 export async function connectFtp(credentials: FtpDownloadCredentials): Promise<Client> {
+	assertSharedHostingFtpTarget(credentials.host, credentials.port);
 	const client = new Client(credentials.timeout || 30_000);
 	client.prepareTransfer = enterPassiveModeIPv4;
 	await client.access({
@@ -114,7 +116,7 @@ export async function connectFtp(credentials: FtpDownloadCredentials): Promise<C
 		port: credentials.port,
 		user: credentials.user,
 		password: credentials.password,
-		secure: credentials.secure,
+		secure: true,
 	});
 	return client;
 }
@@ -295,7 +297,7 @@ async function streamFile(
 			"X-Content-Type-Options": "nosniff",
 		});
 		if (typeof size === "number" && size >= 0) headers.set("Content-Length", String(size));
-		return new Response(Readable.toWeb(pass) as ReadableStream, { status: 200, headers });
+		return new Response(Readable.toWeb(pass) as unknown as ReadableStream, { status: 200, headers });
 	} catch (error) {
 		client?.close();
 		return failureResponse(error, revealDetails);
@@ -356,7 +358,7 @@ async function streamFolder(ticket: FtpDownloadTicket, revealDetails: boolean): 
 			}
 		})();
 
-		return new Response(Readable.toWeb(pass) as ReadableStream, {
+		return new Response(Readable.toWeb(pass) as unknown as ReadableStream, {
 			status: 200,
 			headers: {
 				"Content-Type": "application/zip",

@@ -75,10 +75,6 @@ export declare const zeepoAgentBillingRouter: import("@trpc/server").TRPCBuiltRo
             displayCurrency?: string | undefined;
         };
         output: {
-            data: Array<Record<string, unknown>>;
-            productId?: undefined;
-            productName?: undefined;
-        } | {
             data: {
                 id: string;
                 name: string;

@@ -160,7 +160,6 @@ export const kenicDomainCreateRouter = router({
 					domain: name ?? input.name,
 					crDate: crDate ?? null,
 					exDate: exDate ?? null,
-					raw: createResponseXml,
 				};
 			} catch (error) {
 				if (error instanceof TRPCError) throw error;

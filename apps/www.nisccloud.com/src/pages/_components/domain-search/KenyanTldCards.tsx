@@ -12,7 +12,8 @@ import {
 import { usePricing } from "@/lib/domain-search/pricing-context.tsx";
 import { kenicItemToDomainSearchResult } from "@/lib/domain-search/to-domain-search-result.ts";
 import type { DomainSearchResult } from "@/lib/domain-search/types.ts";
-import { DomainResultList, DomainResultRow } from "./DomainResultRow.tsx";
+import { isConfirmedTaken } from "@/lib/domain-search/taken-reason.ts";
+import { DomainResultList, DomainResultRow, TakenDomainsLine } from "./DomainResultRow.tsx";
 import { useCurrency } from "@/components/providers/currency.tsx";
 import { convertKesForDisplay } from "@/lib/currency.ts";
 
@@ -187,7 +188,7 @@ export function KenyanTldCards({
         </p>
       )}
       <DomainResultList>
-        {list.map((item) => {
+        {list.filter((item) => !isConfirmedTaken(item.available, item.reason)).map((item) => {
           const createCalc = getPricingInfo(item.domain, item.createPrice ?? 0, item.currency ?? "KES");
           const createFinal = createCalc.finalPrice;
           const currency = item.currency ?? "KES";
@@ -227,6 +228,9 @@ export function KenyanTldCards({
           );
         })}
       </DomainResultList>
+      <TakenDomainsLine
+        domains={list.filter((item) => isConfirmedTaken(item.available, item.reason)).map((item) => item.domain)}
+      />
     </section>
   );
 }

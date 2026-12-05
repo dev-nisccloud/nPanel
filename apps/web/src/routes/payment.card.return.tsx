@@ -119,7 +119,7 @@ export default function CardPaymentReturnPage() {
 	if (sessionPending) {
 		return (
 			<div className="flex min-h-[50vh] items-center justify-center">
-				<Spinner variant="ellipsis" size={40} />
+				<Spinner size={40} />
 			</div>
 		);
 	}
@@ -157,7 +157,7 @@ export default function CardPaymentReturnPage() {
 		<div className="mx-auto max-w-md px-4 py-16 text-center space-y-4">
 			{(phase === "polling" || phase === "creating") && (
 				<>
-					<Spinner variant="ellipsis" size={48} className="mx-auto text-primary" />
+					<Spinner size={48} />
 					<p className="font-medium text-foreground">
 						{phase === "creating"
 							? invoiceReturnPath

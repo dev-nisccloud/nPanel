@@ -82,7 +82,13 @@ export async function generateImagen4Ultra(
 	}
 
 	if (result.status !== "succeeded") {
-		throw new Error(result.error ?? `Imagen prediction ${result.status}: ${result.id}`);
+		const detail =
+			typeof result.error === "string"
+				? result.error
+				: result.error
+					? JSON.stringify(result.error)
+					: `${result.status}: ${result.id}`;
+		throw new Error(`Imagen prediction ${detail}`);
 	}
 
 	const replicateUrl = extractImageUrl(result.output);

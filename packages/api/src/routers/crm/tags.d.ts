@@ -22,9 +22,9 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             data: {
                 id: string;
-                description: string | null;
                 name: string;
                 createdAt: Date;
+                description: string | null;
                 createdById: string;
                 color: string | null;
             }[];
@@ -55,9 +55,9 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             name: string;
             createdAt: Date;
+            description: string | null;
             createdById: string;
             color: string | null;
         };
@@ -81,9 +81,9 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             name: string;
             createdAt: Date;
+            description: string | null;
             createdById: string;
             color: string | null;
         } | undefined;
@@ -153,8 +153,8 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             createdAt: Date;
-            companyId: string;
             tagId: string;
+            companyId: string;
         } | undefined;
         meta: object;
         errorShape: {
@@ -196,8 +196,8 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             createdAt: Date;
-            contactId: string;
             tagId: string;
+            contactId: string;
         } | undefined;
         meta: object;
         errorShape: {
@@ -239,8 +239,8 @@ export declare const tagsRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: string;
             createdAt: Date;
-            dealId: string;
             tagId: string;
+            dealId: string;
         } | undefined;
         meta: object;
         errorShape: {

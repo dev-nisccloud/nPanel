@@ -37,7 +37,7 @@ export function NameserversTab({ domain }: NameserversTabProps) {
   const [isEditingNameservers, setIsEditingNameservers] = React.useState(false);
   const [nameservers, setNameservers] = React.useState<NameserverEntry[]>(initial);
 
-  const updateNameserversMutation = trpc.openProvider.domains.update.useMutation({
+  const updateNameserversMutation = trpc.registrar.domains.update.useMutation({
     onSuccess: () => {
       captureEvent("domain_nameservers_updated", { provider: "openprovider" });
       toast.success("Nameservers updated successfully");

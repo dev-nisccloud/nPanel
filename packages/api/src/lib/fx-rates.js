@@ -114,8 +114,10 @@ export async function getAuthoritativeFxRate(sourceCurrency, targetCurrency) {
     const set = await getRateSet();
     const usdToSource = set.rates[source];
     const usdToTarget = set.rates[target];
-    if (!Number.isFinite(usdToSource) ||
+    if (usdToSource === undefined ||
+        !Number.isFinite(usdToSource) ||
         usdToSource <= 0 ||
+        usdToTarget === undefined ||
         !Number.isFinite(usdToTarget) ||
         usdToTarget <= 0) {
         throw new Error(`Authoritative FX rate unavailable for ${source}/${target}`);

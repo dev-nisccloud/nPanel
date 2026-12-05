@@ -33,6 +33,7 @@ import { isAgencyRole } from "./customer-oauth/agency-access";
 import { getEtimsContext } from "../lib/etims-config";
 import { eTimsItem } from "@npanel/db/schema/etims";
 
+import { oneRelation } from "@npanel/db/one-relation";
 // --- Catalogue pricing tables (SEO, social media) ---------------------------
 
 const catalogPricingOutputSchema = z.object({
@@ -695,7 +696,7 @@ export const productsRouter = router({
                 },
             });
             const result = relations
-                .filter((r) => !r.addOnProduct.hidden)
+                .filter((r) => !oneRelation(r.addOnProduct).hidden)
                 .map((r) => ({
                 product: mapProduct(r.addOnProduct),
                 plans: (r.addOnProduct as any).plans.map(mapPlan),
@@ -1116,12 +1117,23 @@ export const productsRouter = router({
         )
         .query(async () => {
             const cached = await getCached<{
-                productFeatures: Array<{ key: string; label: string }>;
+                productFeatures: Array<{ key: string; label: string; description?: string }>;
                 products: Array<{
                     id: string;
                     name: string;
                     description: string | null;
-                    plans: unknown[];
+                    plans: Array<{
+                        id: string;
+                        name: string;
+                        niscPrice: string | null;
+                        niscCurrency: string;
+                        billingCycle: string;
+                        isPopular: boolean;
+                        isRecommended: boolean;
+                        productId: string;
+                        productName: string;
+                        featureValues: Array<{ available: boolean; valueOverride: string | null }>;
+                    }>;
                 }>;
             }>(digitalMarketingUpsellKey());
             if (cached != null) return cached;
@@ -2211,7 +2223,7 @@ export const productsRouter = router({
             let normalisedFeatures: Array<{ key: string; available: boolean; valueOverride?: string }> | undefined;
             if (input.planFeatures !== undefined) {
                 normalisedFeatures = normalisePlanFeatures(
-                    existing.product.features as Array<{ key: string; label: string; description?: string }>,
+                    oneRelation(existing.product).features as Array<{ key: string; label: string; description?: string }>,
                     input.planFeatures,
                 );
             }

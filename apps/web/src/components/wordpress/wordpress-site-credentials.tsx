@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import * as z from "zod";
 import {
   AlertTriangle,
@@ -254,7 +254,7 @@ export function WordPressSiteCredentials({ installationId }: WordPressSiteCreden
     : "";
 
   const form = useForm<AccountSettingsFormValues>({
-    resolver: zodResolver(accountSettingsSchema),
+    resolver: zodFormResolver(accountSettingsSchema),
     defaultValues: {
       login: "",
       password: "",
@@ -340,7 +340,11 @@ export function WordPressSiteCredentials({ installationId }: WordPressSiteCreden
     updateAccountMutation.mutate({
       installationId: installationIdNumber,
       ...(loginChanged ? { login: values.login } : {}),
-      ...(passwordChanged ? { password: trimmedPassword } : hasPassword && credentials.password ? { retainPassword: credentials.password } : {}),
+      ...(passwordChanged
+        ? { password: trimmedPassword }
+        : hasPassword && credentials?.password
+          ? { retainPassword: credentials.password }
+          : {}),
       ...(emailChanged ? { email: values.email.trim() } : {}),
       ...(languageChanged ? { language: values.language } : {}),
     });

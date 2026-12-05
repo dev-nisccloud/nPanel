@@ -3,6 +3,20 @@
  * Handles OAuth flow initiation, callback, and reconnection
  */
 import { type MetaUserProfile } from "../../lib/meta-oauth-provider";
+/** What the account picker may see. The page token stays on the server. */
+type PublicSelectableAsset = {
+    platformAssetId: string;
+    assetType: string;
+    name: string;
+    username: string | null;
+    profilePictureUrl: string | null;
+    description: string | null;
+    businessId: string | null;
+    businessName: string | null;
+    metadata: {
+        currency?: unknown;
+    } | null;
+};
 export declare const customerOAuthAuthRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
@@ -85,7 +99,7 @@ export declare const customerOAuthAuthRouter: import("@trpc/server").TRPCBuiltRo
             assetPlatform?: "meta_facebook" | "meta_instagram" | undefined;
         };
         output: {
-            assets: unknown[];
+            assets: PublicSelectableAsset[];
             expiresAt: Date | null;
         };
         meta: object;
@@ -150,3 +164,4 @@ export declare const customerOAuthAuthRouter: import("@trpc/server").TRPCBuiltRo
         };
     }>;
 }>>;
+export {};

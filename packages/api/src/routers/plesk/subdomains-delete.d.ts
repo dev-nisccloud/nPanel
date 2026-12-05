@@ -15,6 +15,8 @@ export declare const subdomainsDeleteRouter: import("@trpc/server").TRPCBuiltRou
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
+            siteId: number;
+            parent: string;
             id?: number | undefined;
             name?: string | undefined;
         };

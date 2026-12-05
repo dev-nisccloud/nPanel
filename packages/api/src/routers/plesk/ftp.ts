@@ -7,6 +7,8 @@ import archiver from "archiver";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { Client, FileInfo, enterPassiveModeIPv4 } from "basic-ftp";
+import { assertSharedHostingFtpTarget, FtpTargetRejectedError } from "../../lib/plesk/ftp-target";
+import { resolveOwnedFtpLogin } from "../../lib/plesk/ftp-account";
 import { posix } from "path";
 
 import {
@@ -23,10 +25,14 @@ import {
 } from "../../lib/plesk/ftp-transfer";
 import { protectedProcedure, router } from "../../trpc";
 
-const ftpViewerRole = new AsyncLocalStorage<string | null>();
+const ftpActor = new AsyncLocalStorage<{ userId: string; role: string | null } | null>();
 
 const ftpProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  return ftpViewerRole.run(ctx.session?.user?.role ?? null, () => next());
+  const userId = ctx.session?.user?.id;
+  if (!userId) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Authentication required" });
+  }
+  return ftpActor.run({ userId, role: ctx.session?.user?.role ?? null }, () => next());
 });
 
 /** Fallback when the failure is unexpected. Known FTP failures get a specific message. */
@@ -205,11 +211,18 @@ function ftpDetail(error: unknown): string {
   return [code, text].filter((part) => part && part.trim()).join(": ").replace(/\s+/g, " ").trim().slice(0, 500);
 }
 
-function ftpUserError(error: unknown, role = ftpViewerRole.getStore()): TRPCError {
+function ftpUserError(error: unknown, role = ftpActor.getStore()?.role): TRPCError {
   const reveal = role?.trim().toUpperCase() === "AGENCY_SUPER_ADMIN";
   console.error("FTP operation failed:", error);
   if (error instanceof TRPCError) {
-    if (reveal) return error;
+    if (
+      reveal ||
+      error.code === "BAD_REQUEST" ||
+      error.code === "FORBIDDEN" ||
+      error.code === "UNAUTHORIZED"
+    ) {
+      return error;
+    }
     return new TRPCError({
       code: error.code,
       message: FTP_USER_ERROR_MESSAGE,
@@ -227,10 +240,10 @@ function ftpUserError(error: unknown, role = ftpViewerRole.getStore()): TRPCErro
 const ftpConnectionSchema = z.object({
   host: z.string().min(1, "Host is required"),
   port: z.number().min(1).max(65535).default(21),
-  user: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
-  secure: z.boolean().default(true), // Default to FTPS
-  timeout: z.number().min(1000).default(300000), // 5 minutes default for large files
+  secure: z.boolean().default(true),
+  timeout: z.number().min(1000).default(300000),
+  /** Plesk webspace id. The server loads that account's FTP login. The browser does not send it. */
+  pleskSubscriptionId: z.string().min(1),
 });
 
 // File/Directory Info Schema
@@ -356,19 +369,32 @@ const fileInfoRequestSchema = z.object({
 });
 
 // Helper function to create FTP client
+function requireSharedHostingFtp(host: string, port: number) {
+  try {
+    assertSharedHostingFtpTarget(host, port);
+  } catch (error) {
+    if (error instanceof FtpTargetRejectedError) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+    }
+    throw error;
+  }
+}
+
 async function createFtpClient(credentials: z.infer<typeof ftpConnectionSchema>) {
-  const client = new Client(credentials.timeout);
+  const owned = await authoritativeFtpCredentials(credentials);
+  requireSharedHostingFtp(owned.host, owned.port);
+  const client = new Client(owned.timeout);
   // Some servers reset TLS data sockets on EPSV/IPv6.
   // Force passive IPv4 mode for more stable transfers.
   client.prepareTransfer = enterPassiveModeIPv4;
   
   try {
     await client.access({
-      host: credentials.host,
-      port: credentials.port,
-      user: credentials.user,
-      password: credentials.password,
-      secure: credentials.secure,
+      host: owned.host,
+      port: owned.port,
+      user: owned.user,
+      password: owned.password,
+      secure: owned.secure,
     });
     
     return client;
@@ -386,6 +412,8 @@ async function reconnectFtpClient(
   client: Client,
   credentials: z.infer<typeof ftpConnectionSchema>
 ) {
+  const owned = await authoritativeFtpCredentials(credentials);
+  requireSharedHostingFtp(owned.host, owned.port);
   try {
     client.close();
   } catch {
@@ -393,11 +421,11 @@ async function reconnectFtpClient(
   }
 
   await client.access({
-    host: credentials.host,
-    port: credentials.port,
-    user: credentials.user,
-    password: credentials.password,
-    secure: credentials.secure,
+    host: owned.host,
+    port: owned.port,
+    user: owned.user,
+    password: owned.password,
+    secure: owned.secure,
   });
 }
 
@@ -530,7 +558,11 @@ function formatUnixMode(permissions: unknown): string {
         if (execute === "x" || execute === "s" || execute === "t") mode += 1;
         return mode;
       };
-      return `${value(symbolic[1])}${value(symbolic[2])}${value(symbolic[3])}`;
+      const owner = symbolic[1];
+      const group = symbolic[2];
+      const other = symbolic[3];
+      if (!owner || !group || !other) return "644";
+      return `${value(owner)}${value(group)}${value(other)}`;
     }
   }
 
@@ -613,13 +645,23 @@ async function removeDirectoryRecursive(
   }
 }
 
-function ftpCredentials(credentials: z.infer<typeof ftpConnectionSchema>) {
+async function authoritativeFtpCredentials(credentials: z.infer<typeof ftpConnectionSchema>) {
+  const actor = ftpActor.getStore();
+  if (!actor?.userId) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Authentication required" });
+  }
+  const owned = await resolveOwnedFtpLogin({
+    pleskSubscriptionId: credentials.pleskSubscriptionId,
+    userId: actor.userId,
+    role: actor.role,
+  });
   return {
     host: credentials.host,
     port: credentials.port,
-    user: credentials.user,
-    password: credentials.password,
-    secure: credentials.secure,
+    user: owned.user,
+    password: owned.password,
+    // The password is the stored subscription password, so it never goes over plain FTP.
+    secure: true,
     timeout: Math.max(credentials.timeout, 300_000),
   };
 }
@@ -1036,20 +1078,11 @@ export const ftpRouter = router({
   // Upload file (server-side)
   upload: ftpProcedure
     .input(uploadSchema)
-    .mutation(async ({ input }) => {
-      const client = await createFtpClient(input.credentials);
-      
-      try {
-        await uploadWithRetry(client, input.credentials, input.localPath, input.remotePath);
-        return {
-          success: true,
-          message: `File uploaded successfully to ${input.remotePath}`,
-        };
-      } catch (error) {
-        throw ftpUserError(error);
-      } finally {
-        client.close();
-      }
+    .mutation(async () => {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Upload the file from your browser. The server does not read a path on its own disk.",
+      });
     }),
 
   // Mint a short-lived upload URL. The browser PUTs the raw file to that URL.
@@ -1079,7 +1112,7 @@ export const ftpRouter = router({
           uid: userId,
           remotePath,
           maxBytes: input.size,
-          credentials: ftpCredentials(input.credentials),
+          credentials: await authoritativeFtpCredentials(input.credentials),
         });
         return { success: true as const, url, remotePath, filename: fileName };
       } catch (error) {
@@ -1090,20 +1123,11 @@ export const ftpRouter = router({
   // Download file
   download: ftpProcedure
     .input(downloadSchema)
-    .mutation(async ({ input }) => {
-      const client = await createFtpClient(input.credentials);
-      
-      try {
-        await downloadWithRetry(client, input.credentials, input.localPath, input.remotePath);
-        return {
-          success: true,
-          message: `File downloaded successfully to ${input.localPath}`,
-        };
-      } catch (error) {
-        throw ftpUserError(error);
-      } finally {
-        client.close();
-      }
+    .mutation(async () => {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Download the file in your browser. The server does not write a path on its own disk.",
+      });
     }),
 
   // Rename file or directory
@@ -1470,14 +1494,7 @@ export const ftpRouter = router({
           kind: "file",
           filename,
           remotePath,
-          credentials: {
-            host: input.credentials.host,
-            port: input.credentials.port,
-            user: input.credentials.user,
-            password: input.credentials.password,
-            secure: input.credentials.secure,
-            timeout: Math.max(input.credentials.timeout, 300_000),
-          },
+          credentials: await authoritativeFtpCredentials(input.credentials),
         });
         return { success: true as const, url, filename };
       } catch (error) {
@@ -1515,7 +1532,7 @@ export const ftpRouter = router({
           filename,
           remotePath,
           folderName: input.folderName,
-          credentials: ftpCredentials(input.credentials),
+          credentials: await authoritativeFtpCredentials(input.credentials),
         });
         return { success: true as const, url, filename };
       } catch (error) {
@@ -1558,7 +1575,7 @@ export const ftpRouter = router({
           filename,
           remotePath,
           maxBytes,
-          credentials: ftpCredentials(input.credentials),
+          credentials: await authoritativeFtpCredentials(input.credentials),
         });
         return { success: true as const, url, filename };
       } catch (error) {
@@ -1595,7 +1612,7 @@ export const ftpRouter = router({
           kind: "preview",
           filename,
           remotePath,
-          credentials: ftpCredentials(input.credentials),
+          credentials: await authoritativeFtpCredentials(input.credentials),
         });
         return { success: true as const, url, filename };
       } catch (error) {
@@ -1651,7 +1668,7 @@ export const ftpRouter = router({
           extractTo,
           overwrite: input.overwrite,
           maxBytes,
-          credentials: ftpCredentials(input.credentials),
+          credentials: await authoritativeFtpCredentials(input.credentials),
         });
         return { success: true as const, url };
       } catch (error) {

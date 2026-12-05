@@ -59,7 +59,7 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                         itemPrice: string;
                         itemSubtotal: string;
                         productPlanId?: string | null | undefined;
-                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "CUSTOM" | "TRIENNIALLY" | "QUADRENNIALLY" | "ONE_TIME" | undefined;
+                        billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | "CUSTOM" | "ONE_TIME" | undefined;
                         primaryDomain?: string | undefined;
                         description?: string | undefined;
                         domainSubscriptionId?: string | undefined;
@@ -171,7 +171,7 @@ export declare const paymentGatewayRouter: import("@trpc/server").TRPCBuiltRoute
                 countryCode: string;
                 amount: number;
                 productDescription: string;
-                currency?: "USD" | "EUR" | "GBP" | "KES" | "TZS" | "UGX" | undefined;
+                currency?: "KES" | "USD" | "EUR" | "GBP" | "TZS" | "UGX" | undefined;
                 productType?: "Service" | "Product" | undefined;
                 paymentTimeLimit?: string | undefined;
                 teamId?: string | undefined;

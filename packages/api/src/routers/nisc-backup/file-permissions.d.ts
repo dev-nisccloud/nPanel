@@ -1,4 +1,4 @@
-import { FilePermission, NiscBackupListResponse } from "../../types/nisc-backup";
+import { type FilePermission, type NiscBackupListResponse } from "../../types/nisc-backup";
 export declare const niscBackupFilePermissionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

@@ -129,7 +129,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             limit?: number | undefined;
             offset?: number | undefined;
             status?: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED" | undefined;
-            gateway?: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | undefined;
+            gateway?: "MPESA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | "JENGA" | undefined;
             teamId?: string | undefined;
             unassignedOnly?: boolean | undefined;
         };
@@ -140,7 +140,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
                 teamId: string | null;
                 userName: string | null;
                 teamName: string | null;
-                gateway: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
+                gateway: "MPESA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | "JENGA";
                 status: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "REFUNDED" | "SUCCESS" | "PARTIALLY_REFUNDED";
                 amount: string;
                 currency: string;
@@ -177,7 +177,7 @@ export declare const paymentTransactionsRouter: import("@trpc/server").TRPCBuilt
             teamId: string | null;
             userName: string | null;
             teamName: string | null;
-            gateway: "MPESA" | "OTHER" | "JENGA" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE";
+            gateway: "MPESA" | "OTHER" | "STRIPE" | "PAYPAL" | "FLUTTERWAVE" | "JENGA";
             gatewayStatus: string | null;
             gatewayMessage: string | null;
             gatewayTransactionId: string | null;

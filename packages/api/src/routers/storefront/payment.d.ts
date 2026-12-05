@@ -51,7 +51,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             storefrontToken: string;
             cart: {
                 handoff?: string | undefined;
-                currency?: "USD" | "KES" | undefined;
+                currency?: "KES" | "USD" | undefined;
                 billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
@@ -93,12 +93,13 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             };
             quoteToken: string;
             email: string;
+            captchaToken?: string | undefined;
         };
         output: {
             reference: string;
             accessCode: string;
             amount: number;
-            currency: "USD" | "KES";
+            currency: "KES" | "USD";
         };
         meta: object;
         errorShape: {
@@ -144,7 +145,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             phone: string;
             cart: {
                 handoff?: string | undefined;
-                currency?: "USD" | "KES" | undefined;
+                currency?: "KES" | "USD" | undefined;
                 billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
@@ -185,6 +186,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
                 } | undefined;
             };
             quoteToken: string;
+            captchaToken?: string | undefined;
         };
         output: {
             checkoutRequestId: string;
@@ -268,7 +270,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             storefrontToken: string;
             cart: {
                 handoff?: string | undefined;
-                currency?: "USD" | "KES" | undefined;
+                currency?: "KES" | "USD" | undefined;
                 billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
@@ -321,12 +323,7 @@ export declare const storefrontPaymentRouter: import("@trpc/server").TRPCBuiltRo
             returnOrigin: string;
             returnPath?: string | undefined;
         };
-        output: {
-            orderReference: string;
-            checkoutUrl: string;
-            paymentData: Record<string, string>;
-            message: string;
-        };
+        output: never;
         meta: object;
         errorShape: {
             message: string;

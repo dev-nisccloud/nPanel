@@ -1,3 +1,4 @@
+export {};
 const BASE = (process.env.ETIMS_CERT_NGROK_URL ?? "https://ffe3-197-232-51-43.ngrok-free.app").replace(/\/$/, "");
 const AUDITOR = { regrId: "Admin", regrNm: "Admin", modrId: "Admin", modrNm: "Admin" };
 const ITEMS = ["KE1NTBA0000001", "KE1NTBA0000002"];

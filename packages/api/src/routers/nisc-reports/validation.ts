@@ -1,17 +1,16 @@
 import { z } from "zod";
-import { and, count, eq, inArray, isNotNull, sum } from "@npanel/db";
+import { and, count, eq, inArray, isNotNull } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice, invoiceTransaction } from "@npanel/db/schema/invoicing";
 import { protectedProcedure, router } from "../../trpc";
 import { reportFiltersSchema, toNum } from "./filters";
 import { buildReportEntityScope, resolveReportReadScope } from "./access";
-import { 
-  INVOICE_REPORT_STATUSES, 
-  OPEN_AR_STATUSES,
-  fetchCompletedPaymentsByInvoice,
-  invoiceOutstandingAmount,
-  invoiceIssuedInPeriod,
-  sumCollectedCash,
+import {
+	OPEN_AR_STATUSES,
+	fetchCompletedPaymentsByInvoice,
+	invoiceOutstandingAmount,
+	invoiceIssuedInPeriod,
+	sumCollectedCash,
 } from "./metrics";
 
 /**
@@ -211,7 +210,7 @@ export const niscValidationRouter = router({
       const draftPayments = await fetchCompletedPaymentsByInvoice(draftIds);
       
       let draftsWithPayments = 0;
-      for (const [invId, paidAmt] of draftPayments.entries()) {
+      for (const [, paidAmt] of draftPayments.entries()) {
         if (paidAmt > 0) {
           draftsWithPayments += 1;
         }

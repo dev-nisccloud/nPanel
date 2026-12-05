@@ -50,7 +50,7 @@ export const niscEmailMarketingSesUsageRouter = router({
         .object({
           limit: z.number().int().min(1).max(200).optional().default(100),
         })
-        .default({}),
+        .default({ limit: 100 }),
     )
     .query(async ({ ctx, input }) => {
       assertAgencyReadAccess((ctx.session?.user as any)?.role as string | undefined);

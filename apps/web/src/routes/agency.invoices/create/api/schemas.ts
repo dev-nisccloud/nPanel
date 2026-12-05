@@ -163,6 +163,28 @@ export const invoiceDetailSchema = invoiceSummarySchema.extend({
 	template: nullableJson,
 	topBlock: nullableJson,
 	bottomBlock: nullableJson,
+	kraInvoiceNumber: nullableString,
+	kraReceiptNumber: nullableString,
+	kraSignature: nullableString,
+	kraQrCode: nullableString,
+	kraVerifiedDate: nullableDate,
+	kraStatus: z
+		.enum([
+			"NOT_APPLICABLE",
+			"PENDING",
+			"SUBMITTING",
+			"SYNCED",
+			"FAILED",
+			"SKIPPED",
+			"VERIFIED",
+		])
+		.nullable()
+		.optional(),
+	kraError: nullableString,
+	kraSubmittedAt: nullableDate,
+	kraLastAttemptAt: nullableDate,
+	kraAttemptCount: z.number().int().min(0).nullable().optional(),
+	kraVerificationUrl: nullableString,
 });
 export type InvoiceDetail = z.infer<typeof invoiceDetailSchema>;
 

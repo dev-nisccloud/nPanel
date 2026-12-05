@@ -216,7 +216,8 @@ function DomainUpsellInner({
               price?: DomainSearchResult["price"];
             }>;
           };
-        }>("openProvider.domains.checkAvailability", {
+          meta?: { pricesIncludeMargin?: boolean };
+        }>("registrar.domains.checkAvailability", {
           name: nameForOpenProvider(label),
           extensions,
           with_price: true,
@@ -229,6 +230,7 @@ function DomainUpsellInner({
           reason: r.reason,
           price: r.price,
         }));
+        if (res.meta?.pricesIncludeMargin) return raw;
         return calculatePricesBatch(raw).catch(() => raw);
       };
 

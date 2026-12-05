@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm, useFieldArray } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -160,10 +160,8 @@ export function AddEditHostingPlanSheet({
   });
 
   // Use different schema based on edit mode
-  const formSchema = isEditing ? editFormSchema : createFormSchema;
-  
   const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodFormResolver(createFormSchema),
     defaultValues: {
       name: "",
       description: "",

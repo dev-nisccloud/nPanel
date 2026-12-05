@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Grant new customers a free Starter Zeepo AI Agent subscription with welcome tokens.
  * No order or invoice - subscription is created directly at $0.
@@ -110,7 +111,7 @@ export async function provisionZeepoCustomerSignupWelcome(params: {
 
 	await db.insert(niscClientSubscription).values({
 		id: subId,
-		name: `${plan.product?.name ?? "Zeepo AI Agent"} - ${plan.name}`,
+		name: `${oneRelation(plan.product)?.name ?? "Zeepo AI Agent"} - ${plan.name}`,
 		description: "Free welcome subscription for new customer sign-up",
 		userId: params.userId,
 		teamId: params.teamId,

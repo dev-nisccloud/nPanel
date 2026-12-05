@@ -32,6 +32,7 @@ import { buildCreditNoteKraInsertFields, mapCreditNoteKraDetailFields, } from ".
 import { processCreditNoteKraSync, } from "../../lib/credit-note-kra-sync";
 import { COMPANY_LOGO_URL } from "../../lib/company-branding";
 import { activityLogSchema, creditNoteInputSchema, creditNoteOutputSchema, creditNoteDetailSchema, creditNoteListFiltersSchema, creditNoteListResponseSchema, creditNoteSummarySchema, issueCreditNoteInputSchema, refundInvoiceInputSchema, invoiceCreateInputSchema, invoiceDetailSchema, invoiceLineItemOutputSchema, invoiceListFiltersSchema, invoiceListResponseSchema, invoicePaymentStatusSchema, invoiceStatusSchema, invoiceSummarySchema, invoiceTeamsSummaryFiltersSchema, invoiceTeamsSummaryResponseSchema, invoiceTeamSummarySchema, invoiceTransactionInputSchema, invoiceTransactionOutputSchema, invoiceUpdateInputSchema, nextInvoiceNumberSchema, nullableStringSchema, submitInvoiceSchema, updatePaymentInputSchema, applyCheckoutPaymentInputSchema, } from "./schemas";
+import { oneRelation } from "@npanel/db/one-relation";
 const isAgencyUser = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role);
 const isAgencySuperAdmin = (role) => role === "AGENCY_SUPER_ADMIN";
 // // Unused function commented out
@@ -579,7 +580,7 @@ async function reconcileInvoicePaymentFromNiscOrder(tx, inv) {
         ? parseInvoiceMoney(linkedOrder.metadata.amountPaid)
         : 0;
     const paymentSucceeded = !!paymentRow && (paymentRow.status ?? "").trim().toUpperCase() === "SUCCESS";
-    const gatewayPaid = roundInvoiceMoney(paymentSucceeded
+    const gatewayPaid = roundInvoiceMoney(paymentSucceeded && paymentRow
         ? parseInvoiceMoney(paymentRow.paidAmount || paymentRow.amount)
         : metadataPaid);
     const invoiceTotal = roundInvoiceMoney(parseInvoiceMoney(inv.amount));
@@ -930,7 +931,7 @@ async function fetchCreditNoteDetail(tx, creditNoteId) {
             message: "Credit note not found.",
         });
     }
-    const invoiceLines = cn.invoice?.lineItems;
+    const invoiceLines = oneRelation(cn.invoice)?.lineItems;
     if (Array.isArray(invoiceLines)) {
         await stampInvoiceLineProductTaxBands(invoiceLines);
     }
@@ -1191,7 +1192,6 @@ export const invoicingRouter = router({
         const alreadyPaid = paymentState.paid;
         const totalAmountNum = Number.parseFloat(inv.amount ?? "0") || 0;
         const remainingBefore = Math.max(0, Math.round((totalAmountNum - alreadyPaid) * 100) / 100);
-        const totalAmount = inv.amount ?? "0";
         const amountToRecord = input.type === "COMPLETE"
             ? String(remainingBefore > 0 ? remainingBefore : totalAmountNum)
             : (input.amountPaid ?? "0").trim();
@@ -2456,6 +2456,8 @@ export const invoicingRouter = router({
         }
         const creditNoteId = crypto.randomUUID();
         const now = new Date();
+        // Captured after the guard above so the narrowing survives into the transaction closure.
+        const invoiceAmount = inv.amount;
         await db.transaction(async (tx) => {
             const creditNumber = await generateNextCreditNoteNumber(tx);
             await tx.insert(creditNote).values({
@@ -2464,7 +2466,7 @@ export const invoicingRouter = router({
                 teamId: inv.teamId,
                 creditNumber,
                 status: "ISSUED",
-                amount: inv.amount,
+                amount: invoiceAmount,
                 currency: inv.currency ?? "KES",
                 reason: stringOrNull(input.reason),
                 note: stringOrNull(input.note),
@@ -2480,7 +2482,7 @@ export const invoicingRouter = router({
             await tx
                 .update(invoice)
                 .set({
-                creditedAmount: inv.amount,
+                creditedAmount: invoiceAmount,
                 updatedAt: now,
             })
                 .where(eq(invoice.id, input.invoiceId));

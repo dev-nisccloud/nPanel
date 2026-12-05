@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { and, count, eq, inArray, isNotNull, sum } from "@npanel/db";
+import { and, count, eq, inArray, isNotNull } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice, invoiceTransaction } from "@npanel/db/schema/invoicing";
 import { protectedProcedure, router } from "../../trpc";
 import { reportFiltersSchema, toNum } from "./filters";
 import { buildReportEntityScope, resolveReportReadScope } from "./access";
-import { INVOICE_REPORT_STATUSES, OPEN_AR_STATUSES, fetchCompletedPaymentsByInvoice, invoiceOutstandingAmount, invoiceIssuedInPeriod, sumCollectedCash, } from "./metrics";
+import { OPEN_AR_STATUSES, fetchCompletedPaymentsByInvoice, invoiceOutstandingAmount, invoiceIssuedInPeriod, sumCollectedCash, } from "./metrics";
 /**
  * Data Validation Router - helps identify discrepancies in NISC reports
  * This endpoint performs consistency checks on the data to ensure accuracy.
@@ -158,7 +158,7 @@ export const niscValidationRouter = router({
         const draftIds = draftInvoices.map(i => i.id);
         const draftPayments = await fetchCompletedPaymentsByInvoice(draftIds);
         let draftsWithPayments = 0;
-        for (const [invId, paidAmt] of draftPayments.entries()) {
+        for (const [, paidAmt] of draftPayments.entries()) {
             if (paidAmt > 0) {
                 draftsWithPayments += 1;
             }

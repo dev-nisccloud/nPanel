@@ -76,7 +76,7 @@ function defaultBlockFromCurrent(current: any, prefix: "" | "os" | "addons"): Ma
   };
 }
 
-function parseErrors(parsed: z.SafeParseReturnType<FormState, FormState>) {
+function parseErrors(parsed: ReturnType<typeof formSchema.safeParse>) {
   if (parsed.success) return {};
   const next: Record<string, string> = {};
   for (const issue of parsed.error.issues) {
@@ -179,25 +179,25 @@ export function HivelocityPricingMarginCard({
   description?: string;
 }) {
   const utils = trpc.useUtils();
-  const settingsQuery = trpc.hivelocityPricingSettings.get.useQuery({ productType });
+  const settingsQuery = trpc.vpsPricing.get.useQuery({ productType });
 
-  const upsertMutation = trpc.hivelocityPricingSettings.upsert.useMutation({
+  const upsertMutation = trpc.vpsPricing.upsert.useMutation({
     onSuccess: () => {
       captureEvent("hivelocity_pricing_settings_updated", {
         margin_changed: true,
         product_type: productType,
       });
       toast.success("Pricing margin saved");
-      utils.hivelocityPricingSettings.get.invalidate({ productType });
+      utils.vpsPricing.get.invalidate({ productType });
       setOpen(false);
     },
     onError: (e) => toast.error(e.message || "Failed to save pricing margin"),
   });
 
-  const deleteMutation = trpc.hivelocityPricingSettings.delete.useMutation({
+  const deleteMutation = trpc.vpsPricing.delete.useMutation({
     onSuccess: () => {
       toast.success("Pricing margin deleted");
-      utils.hivelocityPricingSettings.get.invalidate({ productType });
+      utils.vpsPricing.get.invalidate({ productType });
     },
     onError: (e) => toast.error(e.message || "Failed to delete pricing margin"),
   });

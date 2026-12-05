@@ -6,6 +6,7 @@ import { executeCampaignSend } from "@npanel/api/lib/campaign-send-executor";
 import { sendEmail } from "@npanel/api/lib/email";
 import { renderCampaignCompletedEmail } from "@npanel/api/lib/email-templates";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 import { randomUUID } from "node:crypto";
 
 interface CampaignSendPayload {
@@ -27,7 +28,7 @@ export async function handleSendCampaignEmails(c: Context) {
 
 	let body: CampaignSendPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		return c.json({ error: "Invalid JSON body" }, 400);
 	}

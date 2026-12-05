@@ -93,7 +93,7 @@ export function UserViewDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-6" hideClose>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-6" showCloseButton={false}>
           <DialogHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div>

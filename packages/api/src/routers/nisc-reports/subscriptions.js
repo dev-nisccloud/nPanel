@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { and, addDays, count, desc, eq, gte, inArray, isNull, lte } from "@npanel/db";
+import { and, count, desc, eq, gte, inArray, isNull, lte } from "@npanel/db";
 import { db } from "@npanel/db";
-import { niscClientSubscription, niscClientSubscriptionRenewal, niscProduct, } from "@npanel/db/schema/products";
+import { niscClientSubscription, } from "@npanel/db/schema/products";
 import { protectedProcedure, router } from "../../trpc";
 import { reportFiltersSchema, toNum } from "./filters";
 import { differenceInDays } from "date-fns";
 import { buildReportEntityScope, resolveReportReadScope } from "./access";
 import { countSubscriptionsActiveAtDate, mrrDeltaBetweenSubscriptions, subscriptionMrr, } from "./metrics";
-const FIXED = "FIXED";
+import { oneRelation } from "@npanel/db/one-relation";
 const ACTIVE = "ACTIVE";
 const CANCELLED = "CANCELLED";
 const EXPIRED = "EXPIRED";
@@ -47,7 +47,7 @@ export const niscSubscriptionsRouter = router({
         const byClientMap = new Map();
         let totalMrr = 0;
         for (const s of subs) {
-            const cat = s.product?.category ?? "CUSTOM";
+            const cat = oneRelation(s.product)?.category ?? "CUSTOM";
             if (productCategories?.length && !productCategories.includes(cat))
                 continue;
             const mrr = subscriptionMrr(s);
@@ -57,7 +57,7 @@ export const niscSubscriptionsRouter = router({
             ce.count += 1;
             byCatMap.set(cat, ce);
             const tid = s.teamId ?? "__none__";
-            const tname = s.team?.name ?? "Unknown";
+            const tname = oneRelation(s.team)?.name ?? "Unknown";
             const te = byClientMap.get(tid) ?? { teamName: tname, mrr: 0, count: 0 };
             te.mrr += mrr;
             te.count += 1;
@@ -194,7 +194,7 @@ export const niscSubscriptionsRouter = router({
         });
         const map = new Map();
         for (const s of subs) {
-            const cat = s.product?.category;
+            const cat = oneRelation(s.product)?.category;
             if (productCategories?.length && cat && !productCategories.includes(cat))
                 continue;
             const mrr = subscriptionMrr(s);
@@ -229,7 +229,7 @@ export const niscSubscriptionsRouter = router({
         total: z.number(),
     }))
         .query(async ({ input, ctx }) => {
-        const { teamIds, subscriptionStatuses, productCategories, page, pageSize } = input;
+        const { teamIds, subscriptionStatuses, page, pageSize } = input;
         const scope = await resolveReportReadScope({
             userId: ctx.session.user.id,
             role: ctx.session.user.role,

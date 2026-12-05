@@ -173,16 +173,9 @@ export async function validateAndRefreshIdleSessionById(
     return fail("ua_mismatch");
   }
 
-  if (boundUa && !requestUa) {
-    await logUaMismatch({
-      userId: row.userId,
-      sessionId,
-      boundUserAgent: boundUa,
-      requestUserAgent: null,
-      ipAddress: requestIp,
-    });
-    return fail("ua_mismatch");
-  }
+  // A missing User-Agent is not a different browser. Proxies, prefetch, and
+  // server-side session reads often omit it. Deleting the session here logged
+  // people out while they were away from the panel.
 
   let effectiveBoundUa = boundUa;
   if (!boundUa && requestUa) {

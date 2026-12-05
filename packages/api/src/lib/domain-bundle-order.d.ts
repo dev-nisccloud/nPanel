@@ -18,9 +18,9 @@ export type OrderItemForBundleInvoice = {
     productId?: string | null;
     itemPrice: string;
     itemSubtotal: string;
-    primaryDomain: string | null | undefined;
-    description: string | null | undefined;
-    metadata: unknown;
+    primaryDomain?: string | null;
+    description?: string | null;
+    metadata?: unknown;
     product: {
         id?: string;
         name: string;
@@ -29,7 +29,7 @@ export type OrderItemForBundleInvoice = {
     productPlan: {
         name: string;
     } | null;
-    billingCycle: string | null | undefined;
+    billingCycle?: string | null;
 };
 export type DomainBundleInvoiceGroup = {
     bundleId: string;
@@ -48,5 +48,5 @@ export declare function buildDomainBundleInvoiceLineName(domains: string[]): str
 export declare function buildDomainBundleKraItemName(domains: string[]): string;
 export declare function buildDomainBundleInvoiceLineDescription(domains: string[], subscriptionPeriod: string): string;
 export declare function orderItemsIncludeDomainBundle(items: Array<{
-    metadata: unknown;
+    metadata?: unknown;
 }>): boolean;

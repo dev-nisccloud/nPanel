@@ -655,9 +655,9 @@ export function SubscriptionRenewalDialog({
 								<Label>Payment Method</Label>
 								<PaymentMethodAccordion
 									value={paymentMethod}
-									onValueChange={setPaymentMethod}
-									type="single"
-									collapsible
+									onValueChange={(value) => {
+										if (typeof value === "string") setPaymentMethod(value);
+									}}
 								>
 									<PaymentMethodOption 
 										value="mpesa"

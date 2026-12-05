@@ -9,7 +9,6 @@ import { LinkedInErrorHandler } from './linkedin-error-handler';
 export class LinkedInAdsClient {
     config;
     debugEnabled;
-    static unsupportedStrategyCache = new Set();
     constructor(config) {
         const envApiVersion = process.env.LINKEDIN_MARKETING_API_VERSION ||
             process.env.LINKEDIN_API_VERSION;
@@ -44,9 +43,6 @@ export class LinkedInAdsClient {
         return (status === 422 ||
             code === 'UNSUPPORTED_CREATIVE_TYPE' ||
             message.includes('Unsupported Creative Type'));
-    }
-    toLinkedInList(values) {
-        return `List(${values.join(',')})`;
     }
     toLinkedInListEncoded(values) {
         // Keep List(...) syntax, but encode each item (URNs contain ":" which often must be encoded in query params).
@@ -86,16 +82,6 @@ export class LinkedInAdsClient {
         const e = dateRange.end;
         return `(start:(year:${s.year},month:${s.month},day:${s.day}),end:(year:${e.year},month:${e.month},day:${e.day}))`;
     }
-    flattenAnalyticsDateRange(dateRange) {
-        return {
-            'dateRange.start.year': dateRange.start.year,
-            'dateRange.start.month': dateRange.start.month,
-            'dateRange.start.day': dateRange.start.day,
-            'dateRange.end.year': dateRange.end.year,
-            'dateRange.end.month': dateRange.end.month,
-            'dateRange.end.day': dateRange.end.day,
-        };
-    }
     ensureUrn(value, type) {
         if (value.startsWith('urn:li:'))
             return value;
@@ -132,18 +118,6 @@ export class LinkedInAdsClient {
         if (!this.debugEnabled)
             return;
         console.log(`[LinkedInAds Debug] ${event}`, payload);
-    }
-    makeStrategyCacheKey(endpoint, strategy, accountIdOrUrn) {
-        const normalizedAccount = accountIdOrUrn ? this.extractAccountId(accountIdOrUrn) : 'global';
-        return `${this.config.apiVersion}::${endpoint}::${normalizedAccount}::${strategy}`;
-    }
-    isStrategyUnsupported(endpoint, strategy, accountIdOrUrn) {
-        return LinkedInAdsClient.unsupportedStrategyCache.has(this.makeStrategyCacheKey(endpoint, strategy, accountIdOrUrn));
-    }
-    markStrategyUnsupported(endpoint, strategy, accountIdOrUrn) {
-        const key = this.makeStrategyCacheKey(endpoint, strategy, accountIdOrUrn);
-        LinkedInAdsClient.unsupportedStrategyCache.add(key);
-        this.debugLog('strategy-marked-unsupported', { endpoint, strategy, accountIdOrUrn });
     }
     /**
      * Make HTTP request to LinkedIn Marketing API
@@ -319,17 +293,6 @@ export class LinkedInAdsClient {
      * GET /rest/adAccountsV2
      */
     async getAdAccounts(options) {
-        const defaultFields = [
-            'id',
-            'name',
-            'currency',
-            'timezone',
-            'status',
-            'accountStatus',
-            'servingStatuses',
-            'reference',
-            'type',
-        ];
         const tryStrategy = async (name, params) => {
             try {
                 const response = await this.makeRequest('GET', '/rest/adAccounts', params);
@@ -357,7 +320,6 @@ export class LinkedInAdsClient {
         // LinkedIn adAccounts finder in this tenant/version rejects comma-projected `fields`
         // as a literal field token (e.g. "id%2Cname..."). To ensure stable retrieval,
         // fetch without projection and map needed fields in router layer.
-        const baseFields = (options?.fields || defaultFields).join(',');
         // Strategy 1 (primary): finder search without explicit criteria (LinkedIn docs: returns all accessible)
         const s1 = await tryStrategy('finder-search-all', {
             q: 'search',
@@ -403,7 +365,7 @@ export class LinkedInAdsClient {
      * Get ad account details
      * GET /rest/adAccountsV2/{id}
      */
-    async getAdAccountDetails(accountId, fields) {
+    async getAdAccountDetails(accountId, _fields) {
         const normalizedAccountId = this.extractAccountId(accountId);
         return this.makeRequest('GET', `/rest/adAccounts/${normalizedAccountId}`);
     }
@@ -412,16 +374,6 @@ export class LinkedInAdsClient {
      * GET /rest/adCampaignGroupsV2
      */
     async getCampaignGroups(accountUrn, options) {
-        const defaultFields = [
-            'id',
-            'name',
-            'status',
-            'account',
-            'runSchedule',
-            'campaignGroupStatus',
-            'created',
-            'lastModified',
-        ];
         const accountId = this.extractAccountId(accountUrn);
         const endpoint = `/rest/adAccounts/${accountId}/adCampaignGroups`;
         // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups
@@ -527,17 +479,6 @@ export class LinkedInAdsClient {
      * GET /rest/adCreativesV2
      */
     async getCreatives(campaignUrn, accountIdOrUrn, options) {
-        const defaultFields = [
-            'id',
-            'name',
-            'status',
-            'campaign',
-            'type',
-            'changeAuditStamps',
-            'variables',
-            'created',
-            'lastModified',
-        ];
         const accountId = this.extractAccountId(accountIdOrUrn);
         const endpoint = `/rest/adAccounts/${accountId}/creatives`;
         const normalizedCampaignUrn = this.ensureUrn(campaignUrn, 'CAMPAIGN');

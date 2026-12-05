@@ -19,3 +19,19 @@ export declare function assertCanManageRegistrarDomain(userId: string, ref: {
     openProviderId?: number | null;
     domainName?: string | null;
 }): Promise<void>;
+/**
+ * Domains this person can unlock or take a transfer code for.
+ * That is the buyer, the team creator, or a team member whose role is OWNER.
+ * HQ staff are not listed here; callers treat staff as allowed for every domain.
+ */
+export declare function loadTransferableRegistrarDomains(userId: string): Promise<OwnedRegistrarDomains>;
+export type TransferAccessPurpose = "view" | "change" | "lock";
+/**
+ * Hostinger lets a shared admin manage DNS, and only the account owner can unlock a domain
+ * or see its transfer code. The same rule applies to KeNIC and OpenProvider.
+ * HQ staff are the registrar operator, so they can. A teammate who can open the domain still cannot.
+ */
+export declare function assertCanTransferRegistrarDomain(userId: string, ref: {
+    openProviderId?: number | null;
+    domainName?: string | null;
+}, purpose: TransferAccessPurpose): Promise<void>;

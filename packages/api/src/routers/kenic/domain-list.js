@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, isNotNull, isNull, like } from "@npanel/db";
 import { db } from "@npanel/db";
 import { protectedProcedure, agencyStaffProcedure, router } from "../../trpc";
-import { assertCanManageRegistrarDomain } from "../../lib/registrar-access";
+import { assertCanManageRegistrarDomain, assertCanTransferRegistrarDomain } from "../../lib/registrar-access";
 import { niscClientSubscription, niscProduct } from "@npanel/db/schema/products";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { team as teamTable } from "@npanel/db/schema/teams";
@@ -120,7 +120,8 @@ export const kenicDomainListRouter = router({
         try {
             const config = getKenicEppConfig(true);
             socket = await createConnection(config);
-            await readFrame(socket); // Greeting
+            const epp = socket;
+            await readFrame(epp); // Greeting
             sendFrame(socket, buildLoginXml(config.username, config.password));
             const loginResXml = (await readFrame(socket)).toString("utf8");
             const loginResult = getEppResult(parser.parse(loginResXml));
@@ -177,8 +178,8 @@ export const kenicDomainListRouter = router({
                     return null;
                 if (contactCache.has(id))
                     return contactCache.get(id) ?? null;
-                sendFrame(socket, buildContactInfoXml(id));
-                const contactResXml = (await readFrame(socket)).toString("utf8");
+                sendFrame(epp, buildContactInfoXml(id));
+                const contactResXml = (await readFrame(epp)).toString("utf8");
                 const contactParsed = parser.parse(contactResXml);
                 const contactResult = getEppResult(contactParsed);
                 const info = contactResult.code === "1000"
@@ -247,8 +248,8 @@ export const kenicDomainListRouter = router({
                         }
                         return true;
                     })()),
-                    raw: infoResXml,
-                    parsed: infoData,
+                    // The registry's raw reply is not sent to the browser: it holds the stored
+                    // authorization value, which only the owner may see through getAuthCode.
                 },
             };
         }
@@ -358,7 +359,7 @@ export const kenicDomainListRouter = router({
         locked: z.boolean(),
     }))
         .mutation(async ({ ctx, input }) => {
-        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+        await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "lock");
         let socket;
         try {
             const config = getKenicEppConfig(true);
@@ -411,7 +412,7 @@ export const kenicDomainListRouter = router({
     getAuthCode: protectedProcedure
         .input(z.object({ domain: z.string().min(1) }))
         .query(async ({ ctx, input }) => {
-        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+        await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "view");
         const domain = input.domain.trim();
         const rows = await db
             .select({
@@ -455,7 +456,7 @@ export const kenicDomainListRouter = router({
     regenerateAuthCode: protectedProcedure
         .input(z.object({ domain: z.string().min(1) }))
         .mutation(async ({ ctx, input }) => {
-        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+        await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "change");
         try {
             const domain = input.domain.trim();
             const authCode = await setKenicDomainAuthCode(domain);
@@ -490,7 +491,7 @@ export const kenicDomainListRouter = router({
         authCode: z.string().min(1).max(128),
     }))
         .mutation(async ({ ctx, input }) => {
-        await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+        await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "change");
         try {
             const domain = input.domain.trim();
             const trimmed = input.authCode.trim();

@@ -41,9 +41,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            primaryDomain: string;
             createdById: string;
             teamId: string | null;
+            primaryDomain: string;
             locationCode: number;
             locationName: string;
             languageCode: string;
@@ -107,9 +107,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            primaryDomain: string;
             createdById: string;
             teamId: string | null;
+            primaryDomain: string;
             locationCode: number;
             locationName: string;
             languageCode: string;
@@ -119,6 +119,31 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             ga4PropertyId: string | null;
             archivedAt: Date | null;
         };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Staff search for a team to link. Teams without a plan or room are returned so the reason can be shown. */
+    searchTeamsForLink: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            search: string;
+        };
+        output: {
+            id: string;
+            name: string;
+            slug: string;
+            hasSeoPlan: boolean;
+            websitesUsed: number;
+            websitesLimit: number | null;
+        }[];
         meta: object;
         errorShape: {
             message: string;
@@ -150,9 +175,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            primaryDomain: string;
             createdById: string;
             teamId: string | null;
+            primaryDomain: string;
             locationCode: number;
             locationName: string;
             languageCode: string;
@@ -194,9 +219,9 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            primaryDomain: string;
             createdById: string;
             teamId: string | null;
+            primaryDomain: string;
             locationCode: number;
             locationName: string;
             languageCode: string;
@@ -240,13 +265,13 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
     keywordResearch: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             projectId: string;
-            mode: "ideas" | "suggestions" | "related" | "for_site";
+            mode: "suggestions" | "ideas" | "related" | "for_site";
             seeds: string[];
             limit?: number | undefined;
         };
         output: {
             items: unknown[];
-            mode: "ideas" | "suggestions" | "related" | "for_site";
+            mode: "suggestions" | "ideas" | "related" | "for_site";
         };
         meta: object;
         errorShape: {
@@ -306,7 +331,17 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            metrics: any;
+            metrics: {
+                domain: string;
+                organicTraffic: number | null;
+                organicKeywords: number | null;
+                pos1Keywords: number | null;
+                pos2_3Keywords: number | null;
+                pos4_10Keywords: number | null;
+                pos11_20Keywords: number | null;
+                hasData: boolean;
+                fetchedAt: string;
+            };
             rankedKeywords: {
                 keyword: string;
                 position: number | null;
@@ -322,8 +357,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
                 traffic: number | null;
             }[];
             id: string;
-            payload: unknown;
             target: string;
+            payload: unknown;
             projectId: string;
             capturedAt: Date;
             organicTraffic: number | null;
@@ -498,10 +533,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             name: string;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             projectId: string;
         }[];
         meta: object;
@@ -524,10 +559,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             name: string;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
             projectId: string;
         } | undefined;
         meta: object;
@@ -553,8 +588,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
             updatedAt: Date;
             notes: string | null;
-            tags: string[];
             source: string;
+            tags: string[];
             locationCode: number | null;
             languageCode: string | null;
             projectId: string;
@@ -727,13 +762,13 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             limit?: number | undefined;
         };
         output: {
-            url: string | null;
             id: string;
             projectId: string;
             rankKeywordId: string;
             checkedAt: Date;
             rankAbsolute: number | null;
             rankGroup: number | null;
+            url: string | null;
             serpFeatures: string[];
             aiOverview: boolean;
             serpSnapshot: unknown;
@@ -756,17 +791,17 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            summary: unknown;
             status: string;
             createdAt: Date;
-            completedAt: Date | null;
+            summary: unknown;
             errorMessage: string | null;
-            startedAt: Date | null;
+            completedAt: Date | null;
             projectId: string;
             targetUrl: string;
             maxPages: number;
             vendorTaskId: string | null;
             score: number | null;
+            startedAt: Date | null;
         }[];
         meta: object;
         errorShape: {
@@ -810,33 +845,33 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             run: {
                 id: string;
-                summary: unknown;
                 status: string;
                 createdAt: Date;
-                completedAt: Date | null;
+                summary: unknown;
                 errorMessage: string | null;
-                startedAt: Date | null;
+                completedAt: Date | null;
                 projectId: string;
                 targetUrl: string;
                 maxPages: number;
                 vendorTaskId: string | null;
                 score: number | null;
+                startedAt: Date | null;
             };
             issues: {
-                url: string | null;
-                id: string;
                 title: string;
+                category: "link" | "content" | "technical";
+                id: string;
                 description: string | null;
-                category: string;
                 projectId: string;
+                url: string | null;
                 auditRunId: string;
                 severity: string;
                 evidence: unknown;
             }[];
             pages: {
-                url: string;
                 id: string;
                 projectId: string;
+                url: string;
                 score: number | null;
                 auditRunId: string;
                 statusCode: number | null;
@@ -878,11 +913,11 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            value: string;
             id: string;
             createdAt: Date;
-            entityType: string;
+            value: string;
             projectId: string;
+            entityType: string;
         }[];
         meta: object;
         errorShape: {
@@ -925,7 +960,7 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             platform?: "google" | "chat_gpt" | undefined;
         };
         output: {
-            items: unknown[] | null;
+            items: unknown;
         };
         meta: object;
         errorShape: {
@@ -945,8 +980,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            payload: unknown;
             platform: string | null;
+            payload: unknown;
             projectId: string;
             capturedAt: Date;
         } | null;
@@ -1159,10 +1194,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             id: string;
             name: string;
             createdAt: Date;
+            config: unknown;
             projectId: string;
             enabled: boolean;
             ruleType: string;
-            config: unknown;
         }[];
         meta: object;
         errorShape: {
@@ -1198,15 +1233,36 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
         };
     }>;
+    setAlertRuleEnabled: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            ruleId: string;
+            enabled: boolean;
+        };
+        output: {
+            id: string;
+            enabled: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
     listAlertEvents: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             projectId: string;
         };
         output: {
-            message: string | null;
             id: string;
-            title: string;
             createdAt: Date;
+            title: string;
+            message: string | null;
             payload: unknown;
             projectId: string;
             severity: string;
@@ -1231,23 +1287,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             title: string;
         };
         output: {
-            id: `${string}-${string}-${string}-${string}-${string}`;
-            payload: {
-                project: {
-                    name: string;
-                    domain: string;
-                    location: string;
-                };
-                domain: {} | null;
-                backlinks: {} | null;
-                audit: {
-                    score: number | null;
-                    status: string;
-                    summary: unknown;
-                } | null;
-                ai: {} | null;
-                generatedAt: string;
-            };
+            id: string;
+            payload: Record<string, unknown>;
         };
         meta: object;
         errorShape: {
@@ -1267,8 +1308,8 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            title: string;
             createdAt: Date;
+            title: string;
             payload: unknown;
             projectId: string;
             reportType: string;
@@ -1644,10 +1685,10 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            url: string;
             id: string;
             createdAt: Date;
             projectId: string;
+            url: string;
             traffic: number | null;
             keywords: {
                 keyword: string;
@@ -1729,13 +1770,21 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             id: `${string}-${string}-${string}-${string}-${string}`;
             projectId: string;
-            type: string;
-            category: string;
+            type: "opportunity" | "task" | "quick_win" | "anomaly";
+            category: "link" | "content" | "keyword" | "technical" | "local";
             title: string;
             description: string;
-            impact: string;
-            effort: string;
+            impact: "low" | "medium" | "high";
+            effort: "low" | "medium" | "high";
             priority: number;
+            metadata: Record<string, unknown>;
+            pageUrl: string | null;
+            evidence: Record<string, unknown> | null;
+            businessRelevance: string | null;
+            proposedImprovement: string | null;
+            automationEligibility: "manual" | "fix_object" | "not_applicable";
+            status: string;
+            sourceAuditRunId: string | null;
         }[];
         meta: object;
         errorShape: {
@@ -1754,20 +1803,27 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             projectId: string;
         };
         output: {
-            type: string;
             id: string;
-            title: string;
-            description: string;
+            status: string;
             createdAt: Date;
+            description: string;
             metadata: unknown;
-            category: string;
-            completed: number;
+            title: string;
+            type: string;
             priority: number | null;
+            category: string;
             projectId: string;
+            evidence: unknown;
             impact: string | null;
             effort: string | null;
             actionUrl: string | null;
             dismissed: number;
+            completed: number;
+            pageUrl: string | null;
+            businessRelevance: string | null;
+            proposedImprovement: string | null;
+            automationEligibility: string;
+            sourceAuditRunId: string | null;
         }[];
         meta: object;
         errorShape: {
@@ -1894,6 +1950,430 @@ export declare const seoSuiteRouter: import("@trpc/server").TRPCBuiltRouter<{
             alertThreshold: number;
             alertSent: number;
         } | undefined;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    seoWorkspaceOverview: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            projectId: string;
+        };
+        output: {
+            health: {
+                auditRunId: string;
+                score: number | null;
+                completedAt: Date | null;
+                summary: unknown;
+            } | null;
+            schedules: {
+                label: string;
+                id: string;
+                teamId: string;
+                workflowType: string;
+                subjectType: string;
+                subjectId: string;
+                cadence: string;
+                timezone: string;
+                runHour: number;
+                status: string;
+                config: unknown;
+                nextRunAt: Date | null;
+                lastRunAt: Date | null;
+                lastRunStatus: string | null;
+                consecutiveFailures: number;
+                maxAttempts: number;
+                timeoutSeconds: number;
+                createdById: string | null;
+                pausedAt: Date | null;
+                pausedById: string | null;
+                pauseReason: string | null;
+                cancelledAt: Date | null;
+                cancelledById: string | null;
+                createdAt: Date;
+                updatedAt: Date;
+            }[];
+            nextRun: {
+                workflowType: string;
+                at: Date | null;
+            } | null;
+            findings: number;
+            fixes: Record<string, number>;
+            thisMonth: {
+                succeeded: number;
+                failed: number;
+                skipped: number;
+                credits: number;
+                providerUnits: number;
+            };
+            workflowTypes: {
+                type: string;
+                label: string;
+                credits: number;
+                cadences: readonly ("weekly" | "monthly" | "daily" | "every_3_days")[];
+                defaultCadence: "weekly" | "monthly" | "daily" | "every_3_days";
+            }[];
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    listWorkflowRuns: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            projectId: string;
+            limit?: number | undefined;
+        };
+        output: {
+            id: string;
+            scheduleId: string | null;
+            teamId: string;
+            workflowType: string;
+            subjectType: string;
+            subjectId: string;
+            scheduledFor: Date;
+            trigger: string;
+            status: string;
+            attempt: number;
+            maxAttempts: number;
+            leaseExpiresAt: Date | null;
+            nextAttemptAt: Date | null;
+            deadlineAt: Date | null;
+            skipReason: string | null;
+            error: string | null;
+            result: unknown;
+            estimatedUnits: number;
+            reservedUnits: number;
+            providerUnits: number;
+            providerCostEstimate: number | null;
+            creditReservation: unknown;
+            queueMessageId: string | null;
+            requestedById: string | null;
+            startedAt: Date | null;
+            finishedAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    upsertWorkflowSchedule: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            projectId: string;
+            workflowType: string;
+            cadence: string;
+            timezone?: string | undefined;
+            runHour?: number | undefined;
+        };
+        output: {
+            id: string;
+            status: string;
+            createdAt: Date;
+            updatedAt: Date;
+            config: unknown;
+            createdById: string | null;
+            teamId: string;
+            lastRunAt: Date | null;
+            nextRunAt: Date | null;
+            subjectType: string;
+            subjectId: string;
+            cancelledById: string | null;
+            cancelledAt: Date | null;
+            workflowType: string;
+            cadence: string;
+            timezone: string;
+            runHour: number;
+            lastRunStatus: string | null;
+            consecutiveFailures: number;
+            maxAttempts: number;
+            timeoutSeconds: number;
+            pausedAt: Date | null;
+            pausedById: string | null;
+            pauseReason: string | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    setWorkflowScheduleState: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            scheduleId: string;
+            action: "cancel" | "resume" | "pause";
+            reason?: string | undefined;
+        };
+        output: {
+            id: string;
+            status: string;
+            createdAt: Date;
+            updatedAt: Date;
+            config: unknown;
+            createdById: string | null;
+            teamId: string;
+            lastRunAt: Date | null;
+            nextRunAt: Date | null;
+            subjectType: string;
+            subjectId: string;
+            cancelledById: string | null;
+            cancelledAt: Date | null;
+            workflowType: string;
+            cadence: string;
+            timezone: string;
+            runHour: number;
+            lastRunStatus: string | null;
+            consecutiveFailures: number;
+            maxAttempts: number;
+            timeoutSeconds: number;
+            pausedAt: Date | null;
+            pausedById: string | null;
+            pauseReason: string | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Queues one run now through the same checks, credits and worker as a scheduled run. */
+    runWorkflowNow: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            projectId: string;
+            workflowType: string;
+        };
+        output: {
+            error: string | null;
+            id: string;
+            status: string;
+            createdAt: Date;
+            updatedAt: Date;
+            teamId: string;
+            result: unknown;
+            startedAt: Date | null;
+            scheduledFor: Date;
+            finishedAt: Date | null;
+            skipReason: string | null;
+            subjectType: string;
+            subjectId: string;
+            requestedById: string | null;
+            estimatedUnits: number;
+            workflowType: string;
+            maxAttempts: number;
+            scheduleId: string | null;
+            trigger: string;
+            attempt: number;
+            leaseExpiresAt: Date | null;
+            nextAttemptAt: Date | null;
+            deadlineAt: Date | null;
+            reservedUnits: number;
+            providerUnits: number;
+            providerCostEstimate: number | null;
+            creditReservation: unknown;
+            queueMessageId: string | null;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    listSeoFixes: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            projectId: string;
+            status?: "open" | "all" | undefined;
+        };
+        output: {
+            id: string;
+            teamId: string;
+            projectId: string;
+            fixType: string;
+            targetUrl: string;
+            targetRef: string;
+            sourceAuditRunId: string | null;
+            recommendationId: string | null;
+            finding: string;
+            currentValue: string | null;
+            proposedValue: string | null;
+            proposalSource: string;
+            evidence: unknown;
+            risk: string;
+            requiresApproval: boolean;
+            executionEligibility: string;
+            verificationRequirement: string;
+            status: string;
+            businessProfileVersion: number | null;
+            decidedById: string | null;
+            decidedAt: Date | null;
+            decisionNote: string | null;
+            aiActionId: string | null;
+            verification: unknown;
+            resolvedByAuditRunId: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    decideSeoFix: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            fixId: string;
+            decision: "reject" | "accept";
+            note?: string | undefined;
+        };
+        output: {
+            id: string;
+            teamId: string;
+            projectId: string;
+            fixType: string;
+            targetUrl: string;
+            targetRef: string;
+            sourceAuditRunId: string | null;
+            recommendationId: string | null;
+            finding: string;
+            currentValue: string | null;
+            proposedValue: string | null;
+            proposalSource: string;
+            evidence: unknown;
+            risk: string;
+            requiresApproval: boolean;
+            executionEligibility: string;
+            verificationRequirement: string;
+            status: string;
+            businessProfileVersion: number | null;
+            decidedById: string | null;
+            decidedAt: Date | null;
+            decisionNote: string | null;
+            aiActionId: string | null;
+            verification: unknown;
+            resolvedByAuditRunId: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    editSeoFixProposal: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            fixId: string;
+            proposedValue: string;
+        };
+        output: {
+            id: string;
+            teamId: string;
+            projectId: string;
+            fixType: string;
+            targetUrl: string;
+            targetRef: string;
+            sourceAuditRunId: string | null;
+            recommendationId: string | null;
+            finding: string;
+            currentValue: string | null;
+            proposedValue: string | null;
+            proposalSource: string;
+            evidence: unknown;
+            risk: string;
+            requiresApproval: boolean;
+            executionEligibility: string;
+            verificationRequirement: string;
+            status: string;
+            businessProfileVersion: number | null;
+            decidedById: string | null;
+            decidedAt: Date | null;
+            decisionNote: string | null;
+            aiActionId: string | null;
+            verification: unknown;
+            resolvedByAuditRunId: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /** Who did what on this project's automation: schedules, runs and fix decisions. */
+    listAutomationActivity: import("@trpc/server").TRPCQueryProcedure<{
+        input: {
+            projectId: string;
+            limit?: number | undefined;
+        };
+        output: {
+            id: string;
+            subjectType: string;
+            subjectId: string;
+            actorKind: string;
+            actorName: string | null;
+            event: string;
+            message: string | null;
+            data: unknown;
+            createdAt: Date;
+        }[];
         meta: object;
         errorShape: {
             message: string;

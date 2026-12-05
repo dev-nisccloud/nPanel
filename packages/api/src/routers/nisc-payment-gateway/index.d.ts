@@ -79,12 +79,12 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
-                    notes: string | null;
-                    metadata: unknown;
                     userId: string;
                     createdById: string;
                     teamId: string | null;
-                    businessName: string | null;
+                    metadata: unknown;
+                    closedAt: Date | null;
+                    notes: string | null;
                     settings: {
                         webhookUrl?: string;
                         webhookSecret?: string;
@@ -92,7 +92,7 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                         notificationEmails?: string[];
                         ipWhitelist?: string[];
                     };
-                    closedAt: Date | null;
+                    businessName: string | null;
                     merchantName: string;
                     merchantEmail: string;
                     merchantPhone: string | null;
@@ -116,7 +116,7 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                status?: "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED" | undefined;
+                status?: "ACTIVE" | "PENDING" | "CLOSED" | "SUSPENDED" | undefined;
                 teamIds?: string[] | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;
@@ -276,7 +276,7 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
         updateStatus: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+                status: "ACTIVE" | "CLOSED" | "SUSPENDED";
                 reason?: string | undefined;
             };
             output: {
@@ -530,10 +530,10 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                     id: string;
                     name: string;
                     createdAt: Date;
-                    metadata: unknown;
+                    expiresAt: Date | null;
                     isActive: boolean;
                     createdById: string;
-                    expiresAt: Date | null;
+                    metadata: unknown;
                     permissions: string[];
                     keyHash: string;
                     lastUsedAt: Date | null;

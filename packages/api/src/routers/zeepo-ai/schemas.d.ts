@@ -32,9 +32,9 @@ export declare const updateSessionTitleSchema: z.ZodObject<{
 export declare const messageFeedbackSchema: z.ZodObject<{
     messageId: z.ZodString;
     feedback: z.ZodEnum<{
+        clear: "clear";
         like: "like";
         dislike: "dislike";
-        clear: "clear";
     }>;
 }, z.core.$strip>;
 export declare const registerAttachmentSchema: z.ZodObject<{
@@ -77,9 +77,9 @@ export declare const listUsageActivitySchema: z.ZodObject<{
         image_edit: "image_edit";
     }>>;
     status: z.ZodDefault<z.ZodEnum<{
-        cancelled: "cancelled";
         failed: "failed";
         succeeded: "succeeded";
+        cancelled: "cancelled";
         partial: "partial";
         all: "all";
     }>>;

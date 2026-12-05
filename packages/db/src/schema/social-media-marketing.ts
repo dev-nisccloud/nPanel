@@ -1,3 +1,4 @@
+import { sealedText } from "./secret-text";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -26,9 +27,9 @@ export const socialMediaIntegration = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
 
-    accessToken: text("access_token").notNull(),
+    accessToken: sealedText("access_token").notNull(),
     accessTokenExpiresAt: timestamp("access_token_expires_at"),
-    refreshToken: text("refresh_token"),
+    refreshToken: sealedText("refresh_token"),
     refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
 
     scope: text("scope"),
@@ -64,7 +65,7 @@ export const socialMediaPageToken = pgTable(
     pagePicture: text("page_picture"),
     pageCategory: text("page_category"),
 
-    accessToken: text("access_token").notNull(),
+    accessToken: sealedText("access_token").notNull(),
     accessTokenExpiresAt: timestamp("access_token_expires_at"),
     isActive: boolean("is_active").default(true).notNull(),
     lastTokenRefreshAt: timestamp("last_token_refresh_at"),

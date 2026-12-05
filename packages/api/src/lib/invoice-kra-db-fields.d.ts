@@ -21,7 +21,7 @@ export declare function buildInvoiceKraInsertFields(input?: KraFieldInput): {
     kraSignature: string | null;
     kraQrCode: string | null;
     kraVerifiedDate: Date | null;
-    kraStatus: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED";
+    kraStatus: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED";
     kraError: string | null;
     kraSubmittedAt: Date | null;
     kraLastAttemptAt: Date | null;
@@ -38,7 +38,7 @@ export declare function mapInvoiceKraDetailFields(invoice: KraFieldInput & {
     kraReceiptNumber: string | null;
     kraSignature: string | null;
     kraVerifiedDate: Date | null;
-    kraStatus: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SKIPPED" | "SUBMITTING" | "VERIFIED" | null;
+    kraStatus: "PENDING" | "NOT_APPLICABLE" | "SYNCED" | "FAILED" | "SUBMITTING" | "SKIPPED" | "VERIFIED" | null;
     kraError: string | null;
     kraSubmittedAt: Date | null;
     kraLastAttemptAt: Date | null;

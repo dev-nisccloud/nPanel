@@ -10,6 +10,7 @@ import { readCacheJson, writeCacheJson } from "./redis-cache";
 import { getRedisClient } from "./redis";
 import { ZEEPO_AI_AGENT_PLAN_IDS, ZEEPO_AI_AGENT_PRODUCT_ID } from "./zeepo-agent-billing";
 import { ZEEPO_AI_PLAN_IDS, ZEEPO_AI_PRODUCT_ID } from "./zeepo-ai-billing";
+import { oneRelation } from "@npanel/db/one-relation";
 const NAIROBI_TZ = "Africa/Nairobi";
 const GENERATED_TTL_SEC = 60 * 60 * 26;
 const FALLBACK_TTL_SEC = 60 * 10;
@@ -317,8 +318,8 @@ async function loadSnapshot(teamId) {
         productId: sub.productId,
         productPlanId: sub.productPlanId,
         name: sub.name,
-        productName: sub.product?.name ?? null,
-        planName: sub.productPlan?.name ?? null,
+        productName: oneRelation(sub.product)?.name ?? null,
+        planName: oneRelation(sub.productPlan)?.name ?? null,
     }))
         .map((sub) => {
         const due = describeDue(sub.nextRenewalDate ?? sub.expiryDate, today);
@@ -326,8 +327,8 @@ async function loadSnapshot(teamId) {
             ? `delivery ${sub.progressStatus}${typeof sub.progressPercent === "number" ? ` ${sub.progressPercent}%` : ""}`
             : null;
         const title = uniqueParts([
-            sub.product?.name,
-            sub.productPlan?.name,
+            oneRelation(sub.product)?.name,
+            oneRelation(sub.productPlan)?.name,
             sub.name,
             sub.primaryDomain,
         ]);

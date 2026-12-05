@@ -124,6 +124,24 @@ interface MetaGraphError {
   };
 }
 
+function metaJsonObject(value: unknown): Record<string, any> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as Record<string, any>;
+}
+
+function metaGraphError(value: unknown, status: number): MetaGraphError {
+  const body = metaJsonObject(value);
+  const error = body.error;
+  if (error && typeof error === "object") return body as MetaGraphError;
+  return {
+    error: {
+      message: "Meta request failed",
+      type: "unknown",
+      code: status,
+    },
+  };
+}
+
 type MetaFetchBudget = { rateLimited: boolean };
 
 type InsightApiRow = {
@@ -313,7 +331,7 @@ function isMetaRateLimit(error: unknown): boolean {
  * Meta provider client for OAuth and API operations
  */
 export class MetaOAuthProvider {
-  private readonly apiVersion: string;
+  readonly apiVersion: string;
   private readonly graphBaseUrl: string;
 
   constructor() {
@@ -361,25 +379,35 @@ export class MetaOAuthProvider {
         throw await this.handleErrorResponse(shortTokenRes);
       }
 
-      const shortTokenData = await shortTokenRes.json();
+      const shortTokenData = metaJsonObject(await shortTokenRes.json());
+      const shortAccessToken = shortTokenData.access_token;
+      if (typeof shortAccessToken !== "string" || !shortAccessToken) {
+        throw new Error("Meta did not return an access token");
+      }
 
       // Step 2: Exchange for long-lived token (60 days)
       const longTokenUrl = new URL(getCustomerMetaTokenUrl());
       longTokenUrl.searchParams.set("grant_type", "fb_exchange_token");
       longTokenUrl.searchParams.set("client_id", this.getAppId());
       longTokenUrl.searchParams.set("client_secret", this.getAppSecret());
-      longTokenUrl.searchParams.set("fb_exchange_token", shortTokenData.access_token);
+      longTokenUrl.searchParams.set("fb_exchange_token", shortAccessToken);
 
       const longTokenRes = await fetch(longTokenUrl.toString());
       if (!longTokenRes.ok) {
         throw await this.handleErrorResponse(longTokenRes);
       }
 
-      const longTokenData = await longTokenRes.json();
+      const longTokenData = metaJsonObject(await longTokenRes.json());
+      const longAccessToken = longTokenData.access_token;
+      if (typeof longAccessToken !== "string" || !longAccessToken) {
+        throw new Error("Meta did not return a long-lived access token");
+      }
+      const expiresIn =
+        typeof longTokenData.expires_in === "number" ? longTokenData.expires_in : 5184000;
 
       return {
-        accessToken: longTokenData.access_token,
-        expiresIn: longTokenData.expires_in || 5184000, // 60 days default
+        accessToken: longAccessToken,
+        expiresIn,
         tokenType: "Bearer",
       };
     } catch (error) {
@@ -805,23 +833,6 @@ export class MetaOAuthProvider {
   }
 
   /**
-   * Fetch Business Managers
-   */
-  private async fetchBusinesses(accessToken: string): Promise<MetaPlatformAsset[]> {
-    const businesses = await this.fetchBusinessesInternal(accessToken);
-
-    return businesses.map((business) => ({
-      platformAssetId: business.id,
-      assetType: "meta_business_manager",
-      name: business.name,
-      profilePictureUrl: business.picture?.data?.url,
-      capabilities: {
-        can_manage_business: true,
-      },
-    }));
-  }
-
-  /**
    * Internal: Fetch businesses as raw data
    */
   private async fetchBusinessesInternal(
@@ -976,7 +987,7 @@ export class MetaOAuthProvider {
    */
   private async handleErrorResponse(response: Response): Promise<MetaProviderError> {
     try {
-      const errorData: MetaGraphError = await response.json();
+      const errorData = metaGraphError(await response.json(), response.status);
       const details = classifyMetaError(errorData.error);
       return new MetaProviderError(details);
     } catch {
@@ -1304,9 +1315,18 @@ export class MetaOAuthProvider {
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
     url.searchParams.set("access_token", accessToken);
     const response = await fetch(url.toString());
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok || body?.error) {
-      throw new Error(body?.error?.message || "Facebook Page request failed");
+    const raw: unknown = await response.json().catch(() => ({}));
+    const body = metaJsonObject(raw);
+    const graphError = body.error;
+    if (!response.ok || graphError) {
+      const message =
+        graphError &&
+        typeof graphError === "object" &&
+        "message" in graphError &&
+        typeof graphError.message === "string"
+          ? graphError.message
+          : "Facebook Page request failed";
+      throw new Error(message);
     }
     return body;
   }

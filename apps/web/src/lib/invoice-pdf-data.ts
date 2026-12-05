@@ -8,7 +8,7 @@ import type {
 	InvoiceItemDetails,
 	PaymentDetails,
 	InvoiceTerms,
-} from "@/routes/agency.invoices.create.types";
+} from "@/routes/agency.invoices/create/types";
 
 import { COMPANY_LOGO_URL } from "@npanel/api/lib/company-branding";
 

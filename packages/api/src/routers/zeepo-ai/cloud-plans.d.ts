@@ -15,7 +15,7 @@ export declare const zeepoAiCloudPlansRouter: import("@trpc/server").TRPCBuiltRo
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            kind: "vps" | "vds" | "dedicated";
+            kind: "dedicated" | "vds" | "vps";
             search?: string | undefined;
             limit?: number | undefined;
             cursor?: number | undefined;

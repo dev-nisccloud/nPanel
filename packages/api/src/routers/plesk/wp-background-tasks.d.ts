@@ -1,3 +1,9 @@
+/** What the cancel button gets back; `message` is only set when cancel is not supported. */
+type CancelTaskResult = {
+    cancelled: boolean;
+    cancelSupported: boolean;
+    message?: string;
+};
 export declare const wpBackgroundTasksRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
@@ -17,10 +23,10 @@ export declare const wpBackgroundTasksRouter: import("@trpc/server").TRPCBuiltRo
     getByUrl: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             taskUrl: string;
+            installationId: number;
         };
         output: {
             task: import("../../lib/plesk/wp-meta-parser").WpTaskPayload | null;
-            raw: any;
         };
         meta: object;
         errorShape: {
@@ -35,25 +41,15 @@ export declare const wpBackgroundTasksRouter: import("@trpc/server").TRPCBuiltRo
         };
     }>;
     /**
-  
      * Attempt to cancel a running task. WP Toolkit may not support cancel on all task types;
-  
      * returns cancelSupported: false when the server rejects the request.
-  
      */
     cancelByUrl: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             taskUrl: string;
+            installationId: number;
         };
-        output: {
-            cancelled: boolean;
-            cancelSupported: boolean;
-            message?: undefined;
-        } | {
-            cancelled: boolean;
-            cancelSupported: boolean;
-            message: string;
-        };
+        output: CancelTaskResult;
         meta: object;
         errorShape: {
             message: string;
@@ -67,3 +63,4 @@ export declare const wpBackgroundTasksRouter: import("@trpc/server").TRPCBuiltRo
         };
     }>;
 }>>;
+export {};

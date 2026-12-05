@@ -1,15 +1,15 @@
-import { protectedProcedure, router } from "../../trpc";
+import { router, niscBackupAdminProcedure } from "../../trpc";
 import { sendNiscBackupRequest } from "../../lib/nisc-backup/client";
-import { DashboardDetails, SystemInfo } from "../../types/nisc-backup";
+import { type DashboardDetails, type SystemInfo } from "../../types/nisc-backup";
 import { z } from "zod";
 import { niscBackupCall } from "./_helpers";
 
 export const niscBackupDashboardRouter = router({
-  getDetails: protectedProcedure.query(async () => {
+  getDetails: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall<DashboardDetails>("getDashboardDetails");
   }),
 
-  testConnection: protectedProcedure.query(async () => {
+  testConnection: niscBackupAdminProcedure.query(async () => {
     const result = await sendNiscBackupRequest<SystemInfo>("getInfo");
     return {
       success: result.success,
@@ -20,11 +20,11 @@ export const niscBackupDashboardRouter = router({
     };
   }),
 
-  getInfo: protectedProcedure.query(async () => {
+  getInfo: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall<SystemInfo>("getInfo");
   }),
 
-  getStatistics: protectedProcedure
+  getStatistics: niscBackupAdminProcedure
     .input(z.object({
       range: z.string().optional().default("7d"),
     }))
@@ -32,7 +32,7 @@ export const niscBackupDashboardRouter = router({
       return niscBackupCall("getStatistics", { range: input.range });
     }),
 
-  listShowcase: protectedProcedure.query(async () => {
+  listShowcase: niscBackupAdminProcedure.query(async () => {
     return niscBackupCall("listShowcase");
   }),
 });

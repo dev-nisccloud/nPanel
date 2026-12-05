@@ -4,18 +4,52 @@
  */
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { eq, and, lt, desc, inArray } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import { router, protectedProcedure } from "../../trpc";
 import { customerOAuthConnection, customerOAuthState, customerOAuthActivityLog, customerPlatformAsset, } from "@npanel/db/schema";
 import { MetaOAuthProvider, getAllMetaScopes, getFacebookPageScopes, MetaProviderError } from "../../lib/meta-oauth-provider";
 import { encryptToken, decryptToken, generateStateToken, } from "../../lib/oauth-encryption";
-import { createOAuthError, logOAuthError, isSuperAdmin, } from "../../lib/oauth-error-handler";
+import { createOAuthError, isSuperAdmin, } from "../../lib/oauth-error-handler";
 import { exchangeGoogleCode, googleAuthorizeUrl, listGoogleSelectableAssets, } from "./google";
 import { exchangeLinkedInCode, LINKEDIN_ADS_SCOPES, linkedInAuthorizeUrl, listLinkedInSelectableAssets, } from "./linkedin";
 const metaProvider = new MetaOAuthProvider();
-function publicAsset(asset) {
-    const { accountAccessToken: _pageToken, ...rest } = asset;
-    return rest;
+function textOrNull(value) {
+    return typeof value === "string" ? value : null;
+}
+function publicSelectableAsset(asset) {
+    const record = asset;
+    const platformAssetId = record.platformAssetId;
+    const name = record.name;
+    const assetType = record.assetType;
+    if (typeof platformAssetId !== "string" || typeof name !== "string" || typeof assetType !== "string") {
+        return null;
+    }
+    const metadata = record.metadata;
+    const currency = metadata && typeof metadata === "object" && "currency" in metadata
+        ? metadata.currency
+        : undefined;
+    return {
+        platformAssetId,
+        assetType,
+        name,
+        username: textOrNull(record.username),
+        profilePictureUrl: textOrNull(record.profilePictureUrl),
+        description: textOrNull(record.description),
+        businessId: textOrNull(record.businessId),
+        businessName: textOrNull(record.businessName),
+        metadata: currency === undefined ? null : { currency },
+    };
+}
+function publicSelectableAssets(assets) {
+    const result = [];
+    for (const asset of assets) {
+        if (!asset || typeof asset !== "object")
+            continue;
+        const pub = publicSelectableAsset(asset);
+        if (pub)
+            result.push(pub);
+    }
+    return result;
 }
 const metaAssetLoads = new Map();
 function loadMetaAssets(connectionId, accessToken, surface) {
@@ -536,7 +570,7 @@ export const customerOAuthAuthRouter = router({
             })
                 .where(eq(customerOAuthConnection.id, input.connectionId));
             return {
-                assets: availableAssets.map(publicAsset),
+                assets: publicSelectableAssets(availableAssets),
                 expiresAt: connection.selectionExpiresAt,
             };
         }
@@ -551,7 +585,7 @@ export const customerOAuthAuthRouter = router({
                 cachedAssets &&
                 cachedAssets.length > 0) {
                 return {
-                    assets: cachedAssets.map(publicAsset),
+                    assets: publicSelectableAssets(cachedAssets),
                     expiresAt: connection.selectionExpiresAt,
                 };
             }

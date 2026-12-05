@@ -26,11 +26,11 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
             data: {
                 json: string;
                 id: string;
-                description: string | null;
                 name: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                description: string | null;
                 teamId: string | null;
                 isPublic: boolean;
                 thumbnailUrl: string | null;
@@ -63,11 +63,11 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
             data: {
                 json: string;
                 id: string;
-                description: string | null;
                 name: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                description: string | null;
                 teamId: string | null;
                 isPublic: boolean;
                 thumbnailUrl: string | null;
@@ -222,12 +222,12 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
+                result: unknown;
+                errorMessage: string | null;
                 completedAt: Date | null;
                 qstashMessageId: string | null;
-                errorMessage: string | null;
-                startedAt: Date | null;
                 payload: unknown;
-                result: unknown;
+                startedAt: Date | null;
                 clientVersion: number | null;
                 designId: string;
                 operationType: string;
@@ -260,12 +260,12 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
+                result: unknown;
+                errorMessage: string | null;
                 completedAt: Date | null;
                 qstashMessageId: string | null;
-                errorMessage: string | null;
-                startedAt: Date | null;
                 payload: unknown;
-                result: unknown;
+                startedAt: Date | null;
                 clientVersion: number | null;
                 designId: string;
                 operationType: string;
@@ -335,11 +335,11 @@ export declare const emailBuilderRouter: import("@trpc/server").TRPCBuiltRouter<
             data: {
                 json: string;
                 id: string;
-                description: string | null;
                 name: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                description: string | null;
                 teamId: string | null;
                 isPublic: boolean;
                 thumbnailUrl: string | null;

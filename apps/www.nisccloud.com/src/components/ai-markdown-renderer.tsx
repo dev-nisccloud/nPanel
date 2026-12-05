@@ -5,10 +5,27 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { cn } from '@/lib/utils.ts';
 
+function isTrustedChatImageUrl(value: string | null): boolean {
+    if (!value) return false;
+    try {
+        const url = new URL(value.trim());
+        const host = url.hostname.toLowerCase().replace(/\.$/, "");
+        if (url.protocol !== "https:") return false;
+        if (url.username || url.password) return false;
+        if (url.port && url.port !== "443") return false;
+        return host === "storage.nisccloud.com";
+    } catch {
+        return false;
+    }
+}
+
 // DOMPurify needs a DOM; during the build-time prerender it is unsupported and nothing is rendered.
 if (DOMPurify.isSupported) {
     DOMPurify.addHook('afterSanitizeAttributes', (node) => {
         if (node.tagName === 'A') node.setAttribute('rel', 'noopener noreferrer');
+        if (node.tagName === 'IMG' && !isTrustedChatImageUrl(node.getAttribute('src'))) {
+            node.parentNode?.removeChild(node);
+        }
     });
 }
 

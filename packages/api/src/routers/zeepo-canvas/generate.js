@@ -1,7 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "@npanel/db";
 import { randomUUID } from "node:crypto";
-import { z } from "zod";
 import { db } from "@npanel/db";
 import { zeepoCanvasGeneration, zeepoCanvasActivityLog } from "@npanel/db/schema/zeepo-canvas";
 import { protectedProcedure, router } from "../../trpc";
@@ -9,6 +8,7 @@ import { startGenerationSchema, getGenerationSchema, getGenerationsByNodeSchema,
 // Ensure this file exists in packages/api/src/lib/qstash/zeepo-canvas.ts next.
 import { enqueueZeepoCanvasGeneration } from "../../lib/qstash/zeepo-canvas";
 import { redactReplicateHostedUrlsDeep } from "../../lib/replicate-hosted-url";
+import { assertCanReadZeepoGeneration, assertCanReadZeepoProject } from "../../lib/zeepo-canvas-access";
 export const zeepoCanvasGenerateRouter = router({
     start: protectedProcedure
         .input(startGenerationSchema)
@@ -17,15 +17,20 @@ export const zeepoCanvasGenerateRouter = router({
         if (!userId) {
             throw new TRPCError({ code: "UNAUTHORIZED" });
         }
+        const project = await assertCanReadZeepoProject({
+            projectId: input.projectId,
+            userId,
+            role: ctx.session?.user?.role,
+        });
         const now = new Date();
         const generationId = randomUUID();
         // 1. Create the generation record in "QUEUED" state
         await db.insert(zeepoCanvasGeneration).values({
             id: generationId,
-            projectId: input.projectId,
+            projectId: project.id,
             nodeId: input.nodeId,
             userId,
-            teamId: input.teamId ?? null,
+            teamId: project.teamId,
             modelCategory: input.modelCategory,
             modelId: input.modelId,
             prompt: input.prompt ?? null,
@@ -89,6 +94,11 @@ export const zeepoCanvasGenerateRouter = router({
         if (!userId) {
             throw new TRPCError({ code: "UNAUTHORIZED" });
         }
+        await assertCanReadZeepoGeneration({
+            generationId: input.generationId,
+            userId,
+            role: ctx.session?.user?.role,
+        });
         const generation = await db.query.zeepoCanvasGeneration.findFirst({
             where: eq(zeepoCanvasGeneration.id, input.generationId),
         });
@@ -111,6 +121,11 @@ export const zeepoCanvasGenerateRouter = router({
         if (!userId) {
             throw new TRPCError({ code: "UNAUTHORIZED" });
         }
+        await assertCanReadZeepoProject({
+            projectId: input.projectId,
+            userId,
+            role: ctx.session?.user?.role,
+        });
         const generations = await db.query.zeepoCanvasGeneration.findMany({
             where: and(eq(zeepoCanvasGeneration.projectId, input.projectId), eq(zeepoCanvasGeneration.nodeId, input.nodeId)),
             orderBy: [desc(zeepoCanvasGeneration.createdAt)],

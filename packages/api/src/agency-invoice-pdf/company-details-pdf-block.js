@@ -9,7 +9,6 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * Fix: one `Text` node with newline-separated lines. Vertical rhythm is **only** `lineHeight`
  * inside that run (no flex between rows).
  */
-import * as React from "react";
 import { Text, View } from "@react-pdf/renderer";
 import { pdfContainers, pdfInvoiceMeta, pdfPartyEmphasis } from "./pdf-styles";
 function buildBillToLines(input) {

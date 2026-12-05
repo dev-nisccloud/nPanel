@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 
 async function updateWpThemeStatus(installationId: number, slug: string, status: boolean) {
   const endpoint = `/v1/installations/${installationId}/themes/${slug}/status`;
@@ -14,7 +15,7 @@ async function updateWpThemeStatus(installationId: number, slug: string, status:
 }
 
 export const wpThemesStatusRouter = router({
-  setStatus: protectedProcedure
+  setStatus: wpInstallationProcedure
     .input(z.object({ installationId: z.number(), slug: z.string(), status: z.boolean() }))
     .mutation(async ({ input }) => {
       const data = await updateWpThemeStatus(input.installationId, input.slug, input.status);

@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@npanel/ui/components/cn";
+import { cn } from "@npanel/ui/lib/utils/cn";
 import { useFormContext } from "react-hook-form";
 
 type Props = {

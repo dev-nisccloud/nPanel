@@ -5,24 +5,24 @@ export declare const zeepoHomeSuggestionSchema: z.ZodObject<{
     label: z.ZodString;
     starter: z.ZodString;
     icon: z.ZodEnum<{
-        server: "server";
         search: "search";
         image: "image";
         invoice: "invoice";
+        server: "server";
         support: "support";
+        mail: "mail";
+        marketing: "marketing";
         document: "document";
         globe: "globe";
         calendar: "calendar";
-        mail: "mail";
-        marketing: "marketing";
     }>;
     enableSearch: z.ZodBoolean;
 }, z.core.$strip>;
 export type ZeepoHomeSuggestion = z.infer<typeof zeepoHomeSuggestionSchema>;
 export declare const zeepoHomeSuggestionsResultSchema: z.ZodObject<{
     source: z.ZodEnum<{
-        generated: "generated";
         cache: "cache";
+        generated: "generated";
         fallback: "fallback";
     }>;
     suggestions: z.ZodArray<z.ZodObject<{
@@ -30,16 +30,16 @@ export declare const zeepoHomeSuggestionsResultSchema: z.ZodObject<{
         label: z.ZodString;
         starter: z.ZodString;
         icon: z.ZodEnum<{
-            server: "server";
             search: "search";
             image: "image";
             invoice: "invoice";
+            server: "server";
             support: "support";
+            mail: "mail";
+            marketing: "marketing";
             document: "document";
             globe: "globe";
             calendar: "calendar";
-            mail: "mail";
-            marketing: "marketing";
         }>;
         enableSearch: z.ZodBoolean;
     }, z.core.$strip>>;

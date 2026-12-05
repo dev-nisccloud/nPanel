@@ -1,12 +1,8 @@
 import { z } from "zod";
 import { XMLParser } from "fast-xml-parser";
-import { protectedProcedure, router } from "../../trpc";
-import { assertAgencySuperAdmin } from "../../lib/domain-transfer-access";
+import { infraAdminProcedure, router } from "../../trpc";
 
-const healthCheckProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-    await assertAgencySuperAdmin(ctx.session.user.id);
-    return next();
-});
+const healthCheckProcedure = infraAdminProcedure;
 import { sendPleskXmlRequest } from "../../lib/plesk/xml-client";
 import { sendPleskRestRequest } from "../../lib/plesk/rest-client";
 
@@ -26,8 +22,6 @@ export const pleskHealthCheckRouter = router({
 				// Check environment variables
 				const hasXmlEndpoint = !!process.env.PLESK_XML_ENDPOINT;
 				const hasSecretKey = !!process.env.PLESK_SECRET_KEY;
-				const hasUsername = !!process.env.PLESK_XML_USERNAME;
-				const hasPassword = !!process.env.PLESK_XML_PASSWORD;
 
 				if (!hasXmlEndpoint) {
 					return {
@@ -36,21 +30,17 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_xml_endpoint: false,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 						},
 					};
 				}
 
-				if (!hasSecretKey && !(hasUsername && hasPassword)) {
+				if (!hasSecretKey) {
 					return {
 						status: "error",
-						message: "Plesk authentication credentials not configured. Set either PLESK_SECRET_KEY or both PLESK_XML_USERNAME and PLESK_XML_PASSWORD",
+						message: "Plesk authentication credentials not configured. Set PLESK_SECRET_KEY",
 						details: {
 							has_xml_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 						},
 					};
 				}
@@ -78,8 +68,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_xml_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: true,
 							is_auth_error: isAuthError,
@@ -94,8 +82,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_xml_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: false,
 							is_auth_error: true,
@@ -111,8 +97,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_xml_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: false,
 							is_auth_error: false,
@@ -131,8 +115,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_xml_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: false,
 							is_auth_error: false,
@@ -153,8 +135,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_xml_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							error_code: errorCode,
 							error_text: errorText,
 							response_time_ms: duration,
@@ -172,8 +152,6 @@ export const pleskHealthCheckRouter = router({
 					details: {
 						has_xml_endpoint: true,
 						has_secret_key: hasSecretKey,
-						has_username: hasUsername,
-						has_password: hasPassword,
 						response_time_ms: duration,
 						is_host_unreachable: false,
 						is_auth_error: false,
@@ -204,8 +182,6 @@ export const pleskHealthCheckRouter = router({
 				// Check environment variables
 				const hasRestEndpoint = !!process.env.PLESK_REST_ENDPOINT;
 				const hasSecretKey = !!process.env.PLESK_SECRET_KEY;
-				const hasUsername = !!process.env.PLESK_XML_USERNAME;
-				const hasPassword = !!process.env.PLESK_XML_PASSWORD;
 
 				if (!hasRestEndpoint) {
 					return {
@@ -214,21 +190,17 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_rest_endpoint: false,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 						},
 					};
 				}
 
-				if (!hasSecretKey && !(hasUsername && hasPassword)) {
+				if (!hasSecretKey) {
 					return {
 						status: "error",
-						message: "Plesk authentication credentials not configured. Set either PLESK_SECRET_KEY or both PLESK_XML_USERNAME and PLESK_XML_PASSWORD",
+						message: "Plesk authentication credentials not configured. Set PLESK_SECRET_KEY",
 						details: {
 							has_rest_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 						},
 					};
 				}
@@ -248,8 +220,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_rest_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: true,
 							is_auth_error: result.isAuthError,
@@ -265,8 +235,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_rest_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: false,
 							is_auth_error: true,
@@ -282,8 +250,6 @@ export const pleskHealthCheckRouter = router({
 						details: {
 							has_rest_endpoint: true,
 							has_secret_key: hasSecretKey,
-							has_username: hasUsername,
-							has_password: hasPassword,
 							response_time_ms: duration,
 							is_host_unreachable: result.isHostUnreachable,
 							is_auth_error: result.isAuthError,
@@ -300,8 +266,6 @@ export const pleskHealthCheckRouter = router({
 					details: {
 						has_rest_endpoint: true,
 						has_secret_key: hasSecretKey,
-						has_username: hasUsername,
-						has_password: hasPassword,
 						response_time_ms: duration,
 						is_host_unreachable: false,
 						is_auth_error: false,
@@ -334,8 +298,6 @@ export const pleskHealthCheckRouter = router({
 				(async () => {
 					const hasXmlEndpoint = !!process.env.PLESK_XML_ENDPOINT;
 					const hasSecretKey = !!process.env.PLESK_SECRET_KEY;
-					const hasUsername = !!process.env.PLESK_XML_USERNAME;
-					const hasPassword = !!process.env.PLESK_XML_PASSWORD;
 
 					if (!hasXmlEndpoint) {
 						return {
@@ -344,7 +306,7 @@ export const pleskHealthCheckRouter = router({
 						};
 					}
 
-					if (!hasSecretKey && !(hasUsername && hasPassword)) {
+					if (!hasSecretKey) {
 						return {
 							status: "error",
 							message: "Plesk XML authentication not configured",
@@ -420,8 +382,6 @@ export const pleskHealthCheckRouter = router({
 				(async () => {
 					const hasRestEndpoint = !!process.env.PLESK_REST_ENDPOINT;
 					const hasSecretKey = !!process.env.PLESK_SECRET_KEY;
-					const hasUsername = !!process.env.PLESK_XML_USERNAME;
-					const hasPassword = !!process.env.PLESK_XML_PASSWORD;
 
 					if (!hasRestEndpoint) {
 						return {
@@ -430,7 +390,7 @@ export const pleskHealthCheckRouter = router({
 						};
 					}
 
-					if (!hasSecretKey && !(hasUsername && hasPassword)) {
+					if (!hasSecretKey) {
 						return {
 							status: "error",
 							message: "Plesk REST authentication not configured",
@@ -491,8 +451,6 @@ export const pleskHealthCheckRouter = router({
 					has_xml_endpoint: !!process.env.PLESK_XML_ENDPOINT,
 					has_rest_endpoint: !!process.env.PLESK_REST_ENDPOINT,
 					has_secret_key: !!process.env.PLESK_SECRET_KEY,
-					has_username: !!process.env.PLESK_XML_USERNAME,
-					has_password: !!process.env.PLESK_XML_PASSWORD,
 				},
 			};
 		}),

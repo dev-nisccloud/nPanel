@@ -44,6 +44,8 @@ function sanitizeSaveItem(item: Record<string, unknown> & {
     pkgUnitCd: string;
     qtyUnitCd: string;
     orgnNatCd: string;
+    taxTyCd: string;
+    dftPrc: number;
     itemStdNm?: string | null;
     sftyQty?: number | null;
     grpPrcL5?: number | null;

@@ -1,13 +1,15 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { type UseFormProps, useForm } from "react-hook-form";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
+import { type FieldValues, type UseFormProps, useForm } from "react-hook-form";
 import type { z } from "zod";
 
-export const useZodForm = <T extends z.ZodType<any, any>>(
+type Parsed<T extends z.ZodType> = z.output<T> extends FieldValues ? z.output<T> : never;
+
+export const useZodForm = <T extends z.ZodType>(
   schema: T,
-  options?: Omit<UseFormProps<z.infer<T>>, "resolver">,
+  options?: Omit<UseFormProps<Parsed<T>>, "resolver">,
 ) => {
-  return useForm<z.infer<T>>({
-    resolver: zodResolver(schema),
+  return useForm<Parsed<T>>({
+    resolver: zodFormResolver(schema),
     ...options,
   });
 };

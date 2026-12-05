@@ -1,20 +1,19 @@
 import { Context } from "hono";
+import { rejectUnlessInfra } from "./infra-http-auth";
 
 /**
- * Basic Plesk connection test
+ * Basic Plesk connection test. Infrastructure administrators only.
  */
 export async function handleTestPleskConnection(c: Context) {
+  const denied = await rejectUnlessInfra(c);
+  if (denied) return denied;
+
   try {
     const PLESK_XML_ENDPOINT = process.env.PLESK_XML_ENDPOINT;
-    const PLESK_SECRET_KEY = process.env.PLESK_SECRET_KEY;
-    const PLESK_XML_USERNAME = process.env.PLESK_XML_USERNAME;
-    const PLESK_XML_PASSWORD = process.env.PLESK_XML_PASSWORD;
 
     const envCheck = {
       PLESK_XML_ENDPOINT: !!PLESK_XML_ENDPOINT,
-      PLESK_SECRET_KEY: !!PLESK_SECRET_KEY,
-      PLESK_XML_USERNAME: !!PLESK_XML_USERNAME,
-      PLESK_XML_PASSWORD: !!PLESK_XML_PASSWORD,
+      PLESK_SECRET_KEY: !!process.env.PLESK_SECRET_KEY,
     };
 
     let connectivityTest = null;

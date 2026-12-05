@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 /**
  * Visual brand color analysis using Puppeteer
  * Samples actual rendered colors from DOM elements

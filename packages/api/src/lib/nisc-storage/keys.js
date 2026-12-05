@@ -39,7 +39,8 @@ export function normalizeStoragePrefix(input) {
     if (parts.some((part) => part.length === 0 || part === "." || part === ".." || part.length > 255)) {
         return null;
     }
-    if (parts[0] === INTERNAL_OBJECT_PREFIX || parts[0].startsWith("_nisc-"))
+    const head = parts[0];
+    if (!head || head === INTERNAL_OBJECT_PREFIX || head.startsWith("_nisc-"))
         return null;
     return parts.join("/");
 }

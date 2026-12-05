@@ -16,7 +16,7 @@ import {
 	resolveStorefrontCartQuoteInput,
 	storefrontCartQuoteRequestSchema,
 } from "../../lib/storefront-cart-resolve";
-import { signStorefrontPriceQuote } from "../../lib/storefront-price-quote";
+import { signStorefrontPriceQuote, storefrontQuoteExpiresAt } from "../../lib/storefront-price-quote";
 import { getTrustedCountryCodeSync } from "@npanel/location";
 
 const createHandoffInputSchema = storefrontCartHandoffPayloadSchema.omit({
@@ -61,10 +61,7 @@ export const storefrontCartRouter = router({
 			return {
 				...quote,
 				quoteToken,
-				quoteExpiresAt: Math.min(
-					Date.now() + 15 * 60 * 1000,
-					quote.fxExpiresAt,
-				),
+				quoteExpiresAt: storefrontQuoteExpiresAt(quote.fxExpiresAt),
 			};
 		}),
 });

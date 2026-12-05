@@ -31,7 +31,7 @@ export function AuthRightPanelCarousel() {
           src={item.imageSrc}
           alt=""
           className={[
-            "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+            "absolute inset-0 h-full w-full object-cover object-[15%_center] transition-opacity duration-700",
             idx === activeIndex ? "opacity-100" : "opacity-0",
           ].join(" ")}
         />

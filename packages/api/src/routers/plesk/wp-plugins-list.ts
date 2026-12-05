@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 
 /**
  * Get the list of plugins for a WordPress installation
@@ -97,7 +98,7 @@ async function getWpPluginCatalog(installationId: number, options: {
 
 export const wpPluginsListRouter = router({
   // Get plugins for a WordPress installation
-  getByInstallationId: protectedProcedure
+  getByInstallationId: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       try {
@@ -135,7 +136,7 @@ export const wpPluginsListRouter = router({
     }),
 
   // Get plugin catalog for a WordPress installation
-  getCatalog: protectedProcedure
+  getCatalog: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       page: z.number().optional(),

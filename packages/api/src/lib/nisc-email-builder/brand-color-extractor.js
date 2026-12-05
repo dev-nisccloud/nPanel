@@ -112,7 +112,7 @@ function colorDistance(rgb1, rgb2) {
 }
 function rgbToLab(rgb) {
     // RGB to XYZ
-    let [r, g, b] = rgb.map((v) => {
+    const [r = 0, g = 0, b = 0] = rgb.map((v) => {
         v = v / 255;
         return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
     });
@@ -162,7 +162,7 @@ export function clusterColors(colors, threshold = 20) {
  * Calculate color saturation (0-1)
  */
 export function colorSaturation(rgb) {
-    const [r, g, b] = rgb.map((v) => v / 255);
+    const [r = 0, g = 0, b = 0] = rgb.map((v) => v / 255);
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     if (max === 0)

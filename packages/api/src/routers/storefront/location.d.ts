@@ -33,7 +33,7 @@ export declare const storefrontLocationRouter: import("@trpc/server").TRPCBuiltR
     }>;
     displayFx: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            currency: "USD" | "KES";
+            currency: "KES" | "USD";
         };
         output: {
             rate: number;

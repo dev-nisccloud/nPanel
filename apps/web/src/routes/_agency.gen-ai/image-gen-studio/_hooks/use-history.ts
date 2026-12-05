@@ -28,7 +28,7 @@ export const useHistory = ({ canvas, saveCallback }: UseHistoryProps) => {
   const save = useCallback((skip = false) => {
     if (!canvas) return;
 
-    const currentState = canvas.toJSON(JSON_KEYS);
+    const currentState = canvas.toObject(JSON_KEYS);
     const json = JSON.stringify(currentState);
 
     if (!skip && !skipSave.current) {
@@ -38,7 +38,10 @@ export const useHistory = ({ canvas, saveCallback }: UseHistoryProps) => {
 
     const workspace = canvas
       .getObjects()
-      .find((object) => object.name === "clip");
+      .find((object) => {
+        if (!("name" in object)) return false;
+        return object.name === "clip";
+      });
     const height = workspace?.height || 0;
     const width = workspace?.width || 0;
 
@@ -52,14 +55,15 @@ export const useHistory = ({ canvas, saveCallback }: UseHistoryProps) => {
   const undo = useCallback(() => {
     if (canUndo()) {
       skipSave.current = true;
-      canvas?.clear().renderAll();
+      canvas?.clear();
+      canvas?.renderAll();
 
       const previousIndex = historyIndex - 1;
       const previousState = JSON.parse(
         canvasHistory.current[previousIndex]
       );
 
-      canvas?.loadFromJSON(previousState, () => {
+      void canvas?.loadFromJSON(previousState).then(() => {
         canvas.renderAll();
         setHistoryIndex(previousIndex);
         skipSave.current = false;
@@ -70,14 +74,15 @@ export const useHistory = ({ canvas, saveCallback }: UseHistoryProps) => {
   const redo = useCallback(() => {
     if (canRedo()) {
       skipSave.current = true;
-      canvas?.clear().renderAll();
+      canvas?.clear();
+      canvas?.renderAll();
 
       const nextIndex = historyIndex + 1;
       const nextState = JSON.parse(
         canvasHistory.current[nextIndex]
       );
 
-      canvas?.loadFromJSON(nextState, () => {
+      void canvas?.loadFromJSON(nextState).then(() => {
         canvas.renderAll();
         setHistoryIndex(nextIndex);
         skipSave.current = false;

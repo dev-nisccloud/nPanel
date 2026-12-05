@@ -16,6 +16,7 @@ export declare const subdomainsRouter: import("@trpc/server").TRPCBuiltRouter<{
     getByParentDomain: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             domain: string;
+            siteId: number;
         };
         output: {
             raw: string;

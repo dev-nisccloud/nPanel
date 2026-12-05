@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import * as z from "zod";
 import { toast } from "@/components/ui/sonner";
 import { Loader2 } from "lucide-react";
@@ -56,7 +56,7 @@ export function PasswordProtectionDialog({
   const isActive = Boolean(protection?.data?.status);
 
   const form = useForm<z.infer<typeof passwordProtectionSchema>>({
-    resolver: zodResolver(passwordProtectionSchema),
+    resolver: zodFormResolver(passwordProtectionSchema),
     defaultValues: { username: "", password: "" },
   });
 

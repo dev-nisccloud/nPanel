@@ -1,5 +1,5 @@
 import { buildEtimsReceiptVerifyUrl, extractRcptSignFromKraResponse, isEtimsReceiptVerifyUrl, normalizeEtimsReceiptVerifyUrl, parseKraSdcDateTime, resolveInvoiceEtimsVerificationUrl, } from "./etims-receipt-url";
-import { buildCuInvoiceNo, dashEvery4, extractSdcIdFromKraBody, formatKraSdcDateTimeFull, formatScuDateTimeParts, formatTisDateTimeParts, kraReceiptLabel, kraSdcStampToCompact, parseKraSdcStamp, } from "./etims-scu-print";
+import { dashEvery4, extractSdcIdFromKraBody, formatKraSdcDateTimeFull, formatScuDateTimeParts, formatTisDateTimeParts, kraReceiptLabel, kraSdcStampToCompact, parseKraSdcStamp, } from "./etims-scu-print";
 function readKraResponseBody(kraSyncResponse) {
     if (!kraSyncResponse || typeof kraSyncResponse !== "object")
         return null;
@@ -149,19 +149,19 @@ export function buildKraPersistFieldsFromManual(parts) {
         return null;
     const fiscal = buildEtimsFiscalFieldsFromManual(parts);
     return {
-        kraSignature: fiscal.rcptSign,
-        kraReceiptNumber: fiscal.curRcptNo,
-        kraVerificationUrl: fiscal.verificationUrl,
-        kraQrCode: fiscal.verificationUrl,
+        kraSignature: fiscal.rcptSign ?? null,
+        kraReceiptNumber: fiscal.curRcptNo ?? null,
+        kraVerificationUrl: fiscal.verificationUrl ?? null,
+        kraQrCode: fiscal.verificationUrl ?? null,
         kraVerifiedDate: parseKraSdcDateTime(fiscal.sdcDateTime),
         ...(fiscal.rcptSign ? { kraStatus: "SYNCED" } : {}),
         kraSyncResponse: {
-            sdcId: fiscal.sdcId,
-            sdcDateTime: fiscal.sdcDateTime,
-            intrlData: fiscal.intrlData,
-            curRcptNo: fiscal.curRcptNo,
-            totRcptNo: fiscal.totRcptNo,
-            rcptSign: fiscal.rcptSign,
+            sdcId: fiscal.sdcId ?? null,
+            sdcDateTime: fiscal.sdcDateTime ?? null,
+            intrlData: fiscal.intrlData ?? null,
+            curRcptNo: fiscal.curRcptNo ?? null,
+            totRcptNo: fiscal.totRcptNo ?? null,
+            rcptSign: fiscal.rcptSign ?? null,
         },
     };
 }
@@ -215,30 +215,30 @@ export function ensureEtimsPrintFields(fields, extras) {
     if (!fields)
         return emptyEtimsFiscalFields(extras);
     const next = assembleFiscalFields({
-        rcptSign: fields.rcptSign,
-        intrlData: fields.intrlData,
-        curRcptNo: fields.curRcptNo,
-        totRcptNo: fields.totRcptNo,
-        sdcDateTime: fields.sdcDateTime,
+        rcptSign: fields.rcptSign ?? null,
+        intrlData: fields.intrlData ?? null,
+        curRcptNo: fields.curRcptNo ?? null,
+        totRcptNo: fields.totRcptNo ?? null,
+        sdcDateTime: fields.sdcDateTime ?? null,
         verificationUrl: fields.verificationUrl && isEtimsReceiptVerifyUrl(fields.verificationUrl)
             ? normalizeEtimsReceiptVerifyUrl(fields.verificationUrl)
             : null,
-        sdcId: extras?.sdcId ?? fields.sdcId,
+        sdcId: extras?.sdcId ?? fields.sdcId ?? null,
     }, {
         isCreditNote: extras?.isCreditNote,
-        tisReceiptNumber: extras?.tisReceiptNumber ?? fields.tisReceiptNumber,
+        tisReceiptNumber: extras?.tisReceiptNumber ?? fields.tisReceiptNumber ?? null,
         tisIssuedAt: extras?.tisIssuedAt ?? null,
-        originalCuInvoiceNo: extras?.originalCuInvoiceNo ?? fields.originalCuInvoiceNo,
-        itemCount: extras?.itemCount ?? fields.itemCount,
-        sdcId: extras?.sdcId ?? fields.sdcId,
-        salesTyCd: extras?.salesTyCd ?? fields.salesTyCd,
+        originalCuInvoiceNo: extras?.originalCuInvoiceNo ?? fields.originalCuInvoiceNo ?? null,
+        itemCount: extras?.itemCount ?? fields.itemCount ?? null,
+        sdcId: extras?.sdcId ?? fields.sdcId ?? null,
+        salesTyCd: extras?.salesTyCd ?? fields.salesTyCd ?? null,
     });
     return {
         ...next,
-        tisDate: next.tisDate ?? fields.tisDate,
-        tisTime: next.tisTime ?? fields.tisTime,
-        scuDate: next.scuDate ?? fields.scuDate,
-        scuTime: next.scuTime ?? fields.scuTime,
+        tisDate: next.tisDate ?? fields.tisDate ?? null,
+        tisTime: next.tisTime ?? fields.tisTime ?? null,
+        scuDate: next.scuDate ?? fields.scuDate ?? null,
+        scuTime: next.scuTime ?? fields.scuTime ?? null,
     };
 }
 /** KRA fiscal footer fields for credit notes (same shape as invoices). */

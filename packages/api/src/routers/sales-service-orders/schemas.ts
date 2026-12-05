@@ -1,4 +1,6 @@
 import { z } from "zod";
+
+const serializedDate = z.union([z.date(), z.string()]);
 import { serviceOrderPublicShareSchema } from "./public-fields";
 
 export const serviceOrderStatusSchema = z.enum([
@@ -42,8 +44,8 @@ export type ServiceOrderLineInput = z.infer<typeof serviceOrderLineInputSchema>;
 
 export const serviceOrderLineOutputSchema = serviceOrderLineInputSchema.extend({
 	id: z.string().uuid(),
-	createdAt: z.date(),
-	updatedAt: z.date(),
+	createdAt: serializedDate,
+	updatedAt: serializedDate,
 });
 
 export const serviceOrderActivityLogSchema = z.object({
@@ -52,7 +54,7 @@ export const serviceOrderActivityLogSchema = z.object({
 	action: z.string(),
 	description: optionalText,
 	metadata: nullableJsonSchema,
-	createdAt: z.date(),
+	createdAt: serializedDate,
 });
 
 const serviceOrderWriteFields = {
@@ -104,8 +106,8 @@ export const serviceOrderSummarySchema = z.object({
 	amount: optionalText,
 	subtotal: optionalText,
 	currency: z.string(),
-	createdAt: z.date(),
-	updatedAt: z.date(),
+	createdAt: serializedDate,
+	updatedAt: serializedDate,
 });
 
 export const serviceOrderDetailSchema = serviceOrderSummarySchema.extend({
@@ -117,8 +119,8 @@ export const serviceOrderDetailSchema = serviceOrderSummarySchema.extend({
 	taxPercentage: z.number().min(0).max(100).optional().nullable(),
 	vat: optionalText,
 	discount: optionalText,
-	issueDate: z.date().nullable(),
-	validUntil: z.date().nullable(),
+	issueDate: serializedDate.nullable(),
+	validUntil: serializedDate.nullable(),
 	paymentTerms: optionalText,
 	preparedBy: optionalText,
 	note: optionalText,
@@ -163,7 +165,7 @@ export const serviceOrderCustomerSummarySchema = z.object({
 	customerEmail: optionalText,
 	orderCount: z.number().int().nonnegative(),
 	openCount: z.number().int().nonnegative(),
-	lastOrderAt: z.date().nullable(),
+	lastOrderAt: serializedDate.nullable(),
 });
 
 export const serviceOrderCustomersSummaryFiltersSchema = z.object({

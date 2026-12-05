@@ -25,8 +25,8 @@ export type NiscOrderStatus = z.infer<typeof niscOrderStatusSchema>;
 export declare const niscOrderItemStatusSchema: z.ZodEnum<{
     PENDING: "PENDING";
     PROCESSING: "PROCESSING";
-    FAILED: "FAILED";
     PROVISIONED: "PROVISIONED";
+    FAILED: "FAILED";
     SKIPPED: "SKIPPED";
 }>;
 export type NiscOrderItemStatus = z.infer<typeof niscOrderItemStatusSchema>;
@@ -112,9 +112,9 @@ export declare const hivelocityItemMetadataSchema: z.ZodObject<{
     totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     productType: z.ZodOptional<z.ZodEnum<{
-        DEDICATED_SERVERS: "DEDICATED_SERVERS";
         VPS: "VPS";
         VDS: "VDS";
+        DEDICATED_SERVERS: "DEDICATED_SERVERS";
     }>>;
     invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -169,9 +169,9 @@ export declare const orderItemMetadataSchema: z.ZodPreprocess<z.ZodUnion<readonl
     totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     productType: z.ZodOptional<z.ZodEnum<{
-        DEDICATED_SERVERS: "DEDICATED_SERVERS";
         VPS: "VPS";
         VDS: "VDS";
+        DEDICATED_SERVERS: "DEDICATED_SERVERS";
     }>>;
     invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -257,9 +257,9 @@ export declare const createOrderItemSchema: z.ZodObject<{
         totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
         usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
         productType: z.ZodOptional<z.ZodEnum<{
-            DEDICATED_SERVERS: "DEDICATED_SERVERS";
             VPS: "VPS";
             VDS: "VDS";
+            DEDICATED_SERVERS: "DEDICATED_SERVERS";
         }>>;
         invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
@@ -349,9 +349,9 @@ export declare const createOrderInputSchema: z.ZodObject<{
             totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             productType: z.ZodOptional<z.ZodEnum<{
-                DEDICATED_SERVERS: "DEDICATED_SERVERS";
                 VPS: "VPS";
                 VDS: "VDS";
+                DEDICATED_SERVERS: "DEDICATED_SERVERS";
             }>>;
             invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 id: z.ZodString;

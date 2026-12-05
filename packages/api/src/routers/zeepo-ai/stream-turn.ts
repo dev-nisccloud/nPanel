@@ -28,6 +28,7 @@ import {
 	assertCustomerCanUseZeepoAi,
 	assertZeepoAiTeamAccess,
 } from "../../lib/zeepo-ai-access";
+import { assertAllowedZeepoAiMediaUrl, isAllowedZeepoAiMediaUrl } from "../../lib/zeepo-ai-media-url";
 import {
 	assertZeepoAiCanStartTurn,
 	creditZeepoAiTokens,
@@ -77,6 +78,7 @@ import {
 	stripZeepoAiOpsToolResultForModel,
 } from "./ops-tools";
 import { maybeAutoTitleZeepoAiSession } from "./title";
+import { getBusinessContext } from "../../lib/business-profile-service";
 
 export type ZeepoAiStreamEvent =
 	| { type: "message_start"; userMessageId: string; assistantMessageId: string; modelId: string }
@@ -424,7 +426,7 @@ function tryParseClarifyingQuestionsPartial(
 						...(q.allow_upload === true ? { allow_upload: true as const } : {}),
 					};
 				})
-				.filter((q): q is ParsedClarifyingQuestion => Boolean(q));
+				.flatMap((q): ParsedClarifyingQuestion[] => (q ? [q] : []));
 			return mapped.length > 0 ? mapped : null;
 		}
 	} catch {
@@ -775,11 +777,16 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 				})
 			: [];
 	const selectedAttachments = attachments.filter((a) => attachmentIds.includes(a.id));
+	for (const att of selectedAttachments) {
+		assertAllowedZeepoAiMediaUrl(att.url, "Attachment");
+	}
 
-	const allSessionAttachments = await db.query.zeepoAiAttachment.findMany({
-		where: eq(zeepoAiAttachment.sessionId, sessionId),
-		columns: { id: true, url: true, name: true, mimeType: true, messageId: true },
-	});
+	const allSessionAttachments = (
+		await db.query.zeepoAiAttachment.findMany({
+			where: eq(zeepoAiAttachment.sessionId, sessionId),
+			columns: { id: true, url: true, name: true, mimeType: true, messageId: true },
+		})
+	).filter((att) => isAllowedZeepoAiMediaUrl(att.url));
 
 	const [sessionGenerations, sessionToolInvocations] = await Promise.all([
 		db.query.zeepoAiGeneration.findMany({
@@ -797,7 +804,7 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 		Array<{ id: string; url: string; name: string; mimeType: string }>
 	>();
 	for (const att of allSessionAttachments) {
-		if (!att.messageId) continue;
+		if (!att.messageId || !isAllowedZeepoAiMediaUrl(att.url)) continue;
 		const list = attachmentsByMessageId.get(att.messageId) ?? [];
 		list.push(att);
 		attachmentsByMessageId.set(att.messageId, list);
@@ -935,6 +942,13 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 		systemParts.push(
 			buildZeepoAiSupportOverlayPrompt(isGuestSupport || !teamId ? "guest" : "customer"),
 		);
+	}
+	if (teamId && !isGuestSupport) {
+		try {
+			systemParts.push((await getBusinessContext(teamId)).text);
+		} catch (e) {
+			console.warn("[zeepo-ai] business profile unavailable", e instanceof Error ? e.message : e);
+		}
 	}
 
 	const assetsBlock = buildZeepoAiSessionAssetsBlock(allSessionAttachments);

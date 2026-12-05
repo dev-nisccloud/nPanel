@@ -57,6 +57,7 @@ export const whoisRouter = router({
                 nameservers: [],
                 dnssec: null,
                 dsData: [],
+                events: [],
                 rdapUrl: null,
                 error: outcome.reason instanceof Error ? outcome.reason.message : "Lookup failed",
             };

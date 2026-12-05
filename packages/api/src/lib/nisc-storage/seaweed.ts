@@ -548,7 +548,7 @@ export async function putStoredObjectBody(params: {
 		new PutObjectCommand({
 			Bucket: params.bucket,
 			Key: params.key,
-			Body: Readable.fromWeb(params.body as import("node:stream/web").ReadableStream),
+			Body: Readable.fromWeb(params.body as unknown as import("node:stream/web").ReadableStream),
 			ContentType: params.contentType,
 			ContentLength: params.contentLength,
 		}),

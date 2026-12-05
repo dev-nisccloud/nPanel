@@ -52,8 +52,6 @@ export declare const publicProcedure: import("@trpc/server").TRPCProcedureBuilde
     code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
 }>;
 export declare const protectedProcedure: import("@trpc/server").TRPCProcedureBuilder<Context, object, {
-    ipAddress: string | null | undefined;
-    userAgent: string | null;
     session: {
         user: import("./context").SessionUser;
         session: {
@@ -67,6 +65,8 @@ export declare const protectedProcedure: import("@trpc/server").TRPCProcedureBui
             userAgent?: string | null | undefined | undefined;
         };
     };
+    ipAddress: string | null | undefined;
+    userAgent: string | null;
     apiKey: {
         id: string;
         permissions: string[];
@@ -95,8 +95,6 @@ export declare const protectedProcedure: import("@trpc/server").TRPCProcedureBui
     code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
 }>;
 export declare const agencyStaffProcedure: import("@trpc/server").TRPCProcedureBuilder<Context, object, {
-    ipAddress: string | null | undefined;
-    userAgent: string | null;
     session: {
         user: import("./context").SessionUser;
         session: {
@@ -110,6 +108,8 @@ export declare const agencyStaffProcedure: import("@trpc/server").TRPCProcedureB
             userAgent?: string | null | undefined | undefined;
         };
     };
+    ipAddress: string | null | undefined;
+    userAgent: string | null;
     apiKey: {
         id: string;
         permissions: string[];

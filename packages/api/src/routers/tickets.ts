@@ -19,6 +19,7 @@ import {
 } from "../lib/support-guest-session";
 import { supportGuestSession } from "@npanel/db/schema/support-guest-sessions";
 
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // TYPESCRIPT TYPES - Independent from Prisma, mirroring database structure
 // ============================================================================
@@ -277,6 +278,10 @@ function extractGuestContact(metadata: unknown): {
   };
 }
 
+function asTicketVisibility(value: unknown): "CUSTOMER" | "AGENCY" {
+  return value === "AGENCY" ? "AGENCY" : "CUSTOMER";
+}
+
 function transformTicket(ticket: any) {
   const guestContact = extractGuestContact(ticket.metadata);
   return {
@@ -292,7 +297,7 @@ function transformTicket(ticket: any) {
     teamId: ticket.teamId,
     assignedToId: ticket.assignedToId,
     customerUserId: ticket.customerUserId ?? null,
-    visibility: ticket.visibility === "AGENCY" ? "AGENCY" : "CUSTOMER",
+    visibility: asTicketVisibility(ticket.visibility),
     lastMessageId: ticket.lastMessageId,
     lastMessageAt: ticket.lastMessageAt,
     lastMessagePreview: ticket.lastMessagePreview,
@@ -374,7 +379,7 @@ function transformTicketListItem(ticket: any, isAgency: boolean) {
     unreadCount: isAgency ? ticket.unreadCount : ticket.customerUnreadCount,
     status: ticket.status as TicketStatusType,
     priority: ticket.priority as TicketPriorityType,
-    visibility: ticket.visibility === "AGENCY" ? "AGENCY" : "CUSTOMER",
+    visibility: asTicketVisibility(ticket.visibility),
   };
 
   if (isAgency) {
@@ -1206,15 +1211,15 @@ export const ticketsRouter = router({
             .set(
               isAgency
                 ? {
-                    unreadCount: Math.max(0, t.unreadCount - 1),
+                    unreadCount: Math.max(0, oneRelation(t).unreadCount - 1),
                     updatedAt: now,
                   }
                 : {
-                    customerUnreadCount: Math.max(0, t.customerUnreadCount - 1),
+                    customerUnreadCount: Math.max(0, oneRelation(t).customerUnreadCount - 1),
                     updatedAt: now,
                   },
             )
-            .where(eq(ticket.id, t.id));
+            .where(eq(ticket.id, oneRelation(t).id));
         }
 
         const msg = await tx.query.ticketMessage.findFirst({

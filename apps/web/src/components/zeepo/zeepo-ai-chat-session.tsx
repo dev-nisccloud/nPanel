@@ -346,9 +346,7 @@ export function ZeepoAiChatSessionPage() {
     setSession({
       id: sessionQuery.data.session.id,
       title: sessionQuery.data.session.title ?? "New chat",
-      updatedAt: sessionQuery.data.session.updatedAt.toISOString?.()
-        ? sessionQuery.data.session.updatedAt.toISOString()
-        : String(sessionQuery.data.session.updatedAt),
+      updatedAt: String(sessionQuery.data.session.updatedAt),
       messages,
       generations,
     });
@@ -396,9 +394,7 @@ export function ZeepoAiChatSessionPage() {
       setSession({
         id: fresh.session.id,
         title: fresh.session.title ?? "New chat",
-        updatedAt: fresh.session.updatedAt.toISOString?.()
-          ? fresh.session.updatedAt.toISOString()
-          : String(fresh.session.updatedAt),
+        updatedAt: String(fresh.session.updatedAt),
         messages,
         generations,
       });
@@ -1066,7 +1062,7 @@ export function ZeepoAiChatSessionPage() {
       const lastAsst = [...msgs].reverse().find((m) => m.role === "assistant");
       const handoffMatches =
         Boolean(lastUser?.content?.trim()) &&
-        lastUser!.content.trim() === handoff.content.trim();
+        lastUser?.content?.trim() === handoff.content.trim();
       const needsResume =
         handoffMatches &&
         (!lastAsst ||
@@ -1105,9 +1101,9 @@ export function ZeepoAiChatSessionPage() {
           const msgs = fresh.messages;
           const lastUser = [...msgs].reverse().find((m) => m.role === "user");
           const lastAsst = [...msgs].reverse().find((m) => m.role === "assistant");
+          const lastUserText = lastUser?.content?.trim() ?? "";
           const handoffMatches =
-            Boolean(lastUser?.content?.trim()) &&
-            lastUser!.content.trim() === handoff.content.trim();
+            lastUserText.length > 0 && lastUserText === handoff.content.trim();
           const needsResume =
             handoffMatches &&
             lastUser &&

@@ -30,6 +30,49 @@ export declare const customerOAuthAssetsRouter: import("@trpc/server").TRPCBuilt
         } | undefined;
         output: {
             assetAccessToken: undefined;
+            id: string;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            description: string | null;
+            isActive: boolean;
+            teamId: string | null;
+            metadata: unknown;
+            permissions: unknown;
+            currency: string | null;
+            usageCount: number;
+            lastUsedAt: Date | null;
+            platform: string;
+            businessName: string | null;
+            profilePictureUrl: string | null;
+            lastVerifiedAt: Date | null;
+            connectionId: string;
+            username: string | null;
+            verificationError: string | null;
+            assetType: string;
+            platformAssetId: string;
+            platformParentId: string | null;
+            assetTokenExpiresAt: Date | null;
+            parentAssetId: string | null;
+            businessId: string | null;
+            capabilities: unknown;
+            limits: unknown;
+            timezone: string | null;
+            spendLimit: string | null;
+            amountSpent: string | null;
+            balance: string | null;
+            accountStatus: string | null;
+            isVerified: boolean;
+            healthScore: number | null;
+            lastPostAt: Date | null;
+            lastCampaignAt: Date | null;
+            connection: {
+                id: string;
+                status: string;
+                platform: string;
+                displayName: string | null;
+            };
         }[];
         meta: object;
         errorShape: {
@@ -52,8 +95,83 @@ export declare const customerOAuthAssetsRouter: import("@trpc/server").TRPCBuilt
         };
         output: {
             assetAccessToken: undefined;
-            connection: any;
+            connection: {
+                accessToken: undefined;
+                refreshToken: undefined;
+                id: string;
+                email: string | null;
+                status: string;
+                createdAt: Date;
+                updatedAt: Date;
+                userId: string;
+                teamId: string | null;
+                createdBy: string | null;
+                platform: string;
+                tokenType: string | null;
+                lastError: string | null;
+                platformUserId: string;
+                platformBusinessId: string | null;
+                tokenExpiresAt: Date | null;
+                scopes: string[] | null;
+                displayName: string | null;
+                profilePictureUrl: string | null;
+                requiresReconnect: boolean;
+                lastVerifiedAt: Date | null;
+                lastRefreshAt: Date | null;
+                errorCount: number;
+                awaitingAccountSelection: boolean;
+                selectionExpiresAt: Date | null;
+                selectionData: unknown;
+            };
             usageCount: number;
+            id: string;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            description: string | null;
+            isActive: boolean;
+            teamId: string | null;
+            metadata: unknown;
+            permissions: unknown;
+            currency: string | null;
+            lastUsedAt: Date | null;
+            platform: string;
+            businessName: string | null;
+            profilePictureUrl: string | null;
+            lastVerifiedAt: Date | null;
+            connectionId: string;
+            username: string | null;
+            verificationError: string | null;
+            assetType: string;
+            platformAssetId: string;
+            platformParentId: string | null;
+            assetTokenExpiresAt: Date | null;
+            parentAssetId: string | null;
+            businessId: string | null;
+            capabilities: unknown;
+            limits: unknown;
+            timezone: string | null;
+            spendLimit: string | null;
+            amountSpent: string | null;
+            balance: string | null;
+            accountStatus: string | null;
+            isVerified: boolean;
+            healthScore: number | null;
+            lastPostAt: Date | null;
+            lastCampaignAt: Date | null;
+            mappings: {
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                lastSyncedAt: Date | null;
+                assetId: string;
+                metaAdsAccountId: string | null;
+                targetTable: string | null;
+                targetId: string | null;
+                syncStatus: string;
+                syncError: string | null;
+            }[];
         };
         meta: object;
         errorShape: {
@@ -166,9 +284,54 @@ export declare const customerOAuthAssetsRouter: import("@trpc/server").TRPCBuilt
      */
     getByType: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
-        output: {
-            [x: string]: any;
-        };
+        output: Record<string, (Omit<{
+            id: string;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            description: string | null;
+            isActive: boolean;
+            teamId: string | null;
+            metadata: unknown;
+            permissions: unknown;
+            currency: string | null;
+            usageCount: number;
+            lastUsedAt: Date | null;
+            platform: string;
+            businessName: string | null;
+            profilePictureUrl: string | null;
+            lastVerifiedAt: Date | null;
+            connectionId: string;
+            username: string | null;
+            verificationError: string | null;
+            assetType: string;
+            platformAssetId: string;
+            platformParentId: string | null;
+            assetAccessToken: string | null;
+            assetTokenExpiresAt: Date | null;
+            parentAssetId: string | null;
+            businessId: string | null;
+            capabilities: unknown;
+            limits: unknown;
+            timezone: string | null;
+            spendLimit: string | null;
+            amountSpent: string | null;
+            balance: string | null;
+            accountStatus: string | null;
+            isVerified: boolean;
+            healthScore: number | null;
+            lastPostAt: Date | null;
+            lastCampaignAt: Date | null;
+            connection: {
+                id: string;
+                status: string;
+                platform: string;
+                displayName: string | null;
+            };
+        }, "assetAccessToken"> & {
+            assetAccessToken: undefined;
+        })[]>;
         meta: object;
         errorShape: {
             message: string;
@@ -189,10 +352,10 @@ export declare const customerOAuthAssetsRouter: import("@trpc/server").TRPCBuilt
             assetId: string;
         };
         output: {
-            assetId: any;
-            assetName: any;
-            teamId: any;
-            teamName: any;
+            assetId: string;
+            assetName: string;
+            teamId: string | null;
+            teamName: string | null;
         };
         meta: object;
         errorShape: {

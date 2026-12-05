@@ -1,7 +1,7 @@
 export declare const zeepoAgentProcedure: import("@trpc/server").TRPCProcedureBuilder<import("../..").Context, object, {
+    session: import("../..").Session;
     ipAddress: string | null | undefined;
     userAgent: string | null;
-    session: import("../..").Session;
     apiKey: {
         id: string;
         permissions: string[];
