@@ -37,7 +37,7 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "check-types": "NODE_OPTIONS='--max-old-space-size=8192' turbo check-types",
+    "check-types": "turbo run check-types --ui=stream --concurrency=1 --output-logs=full --log-order=stream",
     "typecheck": "NODE_OPTIONS='--max-old-space-size=8192' tsc --noEmit",
     "typecheck:ratchet": "bun scripts/typecheck-ratchet.ts",
     "dev:web": "turbo -F web dev",
