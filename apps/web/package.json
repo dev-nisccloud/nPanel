@@ -8,7 +8,7 @@
     "dev": "react-router dev --host :: --port 5175",
     "start": "bun run server.ts",
     "typecheck": "react-router typegen && tsc",
-    "check-types": "react-router typegen && node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false",
+    "check-types": "react-router typegen && node --max-old-space-size=6656 ../../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false",
     "generate-pwa-assets": "pwa-assets-generator"
   },
   "dependencies": {
