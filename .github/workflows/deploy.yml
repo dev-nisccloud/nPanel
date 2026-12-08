@@ -366,7 +366,7 @@ jobs:
               -e DATABASE_URL="postgresql://npanel:${{ secrets.DB_PASSWORD }}@postgres:5432/npanel?sslmode=disable" \
               -v /home/nisccloud/nPanel:/app \
               -w /app \
-              oven/bun:1.3.4 \
+              oven/bun:1.4.5 \
               sh -c "bun install --frozen-lockfile --ignore-scripts && bun run --cwd packages/db db:migrate"
 
             echo "✅ Production database migrations completed"
