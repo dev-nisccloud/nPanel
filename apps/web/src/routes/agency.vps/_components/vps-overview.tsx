@@ -84,17 +84,17 @@ export function VpsOverview({
   const [editHostname, setEditHostname] = React.useState(deviceData.hostname || "");
 
   // New Queries
-  const servicesQuery = trpc.hivelocity.getDeviceServices.useQuery({
+  const servicesQuery = trpc.vps.getDeviceServices.useQuery({
     deviceId: deviceData.deviceId,
     ...teamTrpc,
   });
-  const upgradesQuery = trpc.hivelocity.getVpsUpgrades.useQuery({
+  const upgradesQuery = trpc.vps.getVpsUpgrades.useQuery({
     deviceId: deviceData.deviceId,
     ...teamTrpc,
   });
 
   const currentProductId = Number((deviceData as { productId?: number }).productId);
-  const currentProductQuery = trpc.hivelocity.getProduct.useQuery(
+  const currentProductQuery = trpc.vps.getProduct.useQuery(
     { productId: currentProductId },
     { enabled: Number.isFinite(currentProductId) && currentProductId > 0 },
   );
@@ -103,7 +103,7 @@ export function VpsOverview({
   const [RebootDialog, confirmReboot] = useConfirm("Reboot instance?", "This will perform a safe reboot of your VPS instance. Any unsaved data in memory will be lost. Are you sure you want to proceed?");
   const [UpdateIdentityDialog, confirmUpdateIdentity] = useConfirm("Update instance identity?", "This will change the label and hostname of your VPS instance. Are you sure you want to proceed?");
 
-  const powerStatusQuery = trpc.hivelocity.getDevicePowerStatus.useQuery(
+  const powerStatusQuery = trpc.vps.getDevicePowerStatus.useQuery(
     { deviceId: deviceData.deviceId, ...teamTrpc },
     { 
       initialData: { success: true, data: { powerStatus: deviceData.powerStatus, pendingAction: null } },
@@ -120,26 +120,26 @@ export function VpsOverview({
   const powerStatusRaw = (powerStatusQuery.data?.data as any)?.powerStatus || deviceData.powerStatus;
   const powerStatus = typeof powerStatusRaw === 'object' ? powerStatusRaw.status : powerStatusRaw;
 
-  const updateMutation = trpc.hivelocity.updateDevice.useMutation({
+  const updateMutation = trpc.vps.updateDevice.useMutation({
     onSuccess: () => {
       toast.success("Device updated successfully");
       setIsEditing(false);
-      utils.hivelocity.getDeviceDetails.invalidate({ deviceId: deviceData.deviceId, ...teamTrpc });
+      utils.vps.getDeviceDetails.invalidate({ deviceId: deviceData.deviceId, ...teamTrpc });
     },
     onError: (err) => {
       toast.error(`Failed to update device: ${err.message}`);
     }
   });
 
-  const powerMutation = trpc.hivelocity.devicePowerAction.useMutation({
+  const powerMutation = trpc.vps.devicePowerAction.useMutation({
     onSuccess: (_, variables) => {
       const action = variables.action;
       if (action === "reboot") captureEvent("server_restarted", { server_type: "vps" });
       else if (action === "off") captureEvent("server_powered_off", { server_type: "vps" });
       else if (action === "on") captureEvent("server_powered_on", { server_type: "vps" });
       toast.success(`Power action '${variables.action}' triggered successfully`);
-      utils.hivelocity.getDeviceDetails.invalidate({ deviceId: deviceData.deviceId, ...teamTrpc });
-      utils.hivelocity.getDevicePowerStatus.invalidate({ deviceId: deviceData.deviceId, ...teamTrpc });
+      utils.vps.getDeviceDetails.invalidate({ deviceId: deviceData.deviceId, ...teamTrpc });
+      utils.vps.getDevicePowerStatus.invalidate({ deviceId: deviceData.deviceId, ...teamTrpc });
       setTimeout(() => powerStatusQuery.refetch(), 1000);
     },
     onError: (err) => {
@@ -574,7 +574,7 @@ export function VpsOverview({
                         <div className="bg-primary/5 border border-primary/10 rounded-xl p-3 px-5 text-right min-w-[120px]">
                            <p className="text-[10px] text-muted-foreground uppercase font-bold mb-0.5">Recurring</p>
                            <p className="text-xl font-bold text-primary">
-                             {formatMoney(finalDisplayPrice, displayCurrency)}
+                             {formatMoney(finalDisplayPrice ?? 0, displayCurrency)}
                            </p>
                            <div className="flex flex-col items-end gap-0.5 mt-1">
                               {showPricingBreakdown ? (

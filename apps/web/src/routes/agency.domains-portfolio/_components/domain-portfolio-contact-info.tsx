@@ -183,7 +183,7 @@ function ContactAddressBlock({ address }: { address: NonNullable<PortfolioContac
 }
 
 function useOpenProviderContact(handle: string | undefined, enabled: boolean) {
-  return trpc.openProvider.customers.getByHandle.useQuery(
+  return trpc.registrar.customers.getByHandle.useQuery(
     { handle: handle! },
     {
       enabled: enabled && !!handle,
@@ -222,7 +222,7 @@ export function DomainPortfolioContactInfo({
   const showEdit = canEdit && (isSuperAdmin || !allowReplace);
   const isKenic = source === "kenic";
   const domainId = Number.parseInt(String(domain.id), 10);
-  const liveHandlesQuery = trpc.openProvider.domains.getHandles.useQuery(
+  const liveHandlesQuery = trpc.registrar.domains.getHandles.useQuery(
     { domainId: Number.isFinite(domainId) ? domainId : 0 },
     { enabled: !isKenic && Number.isFinite(domainId) && domainId > 0, staleTime: 60_000 },
   );

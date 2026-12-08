@@ -39,6 +39,12 @@ export const aiAction = pgTable("ai_action", {
     failureReason: text("failure_reason"),
     verification: jsonb("verification"),
     providerRefs: jsonb("provider_refs"),
+    /** Units the provider reported, next to the estimate the approver saw. */
+    actualUnits: integer("actual_units"),
+    /** workflow_run that produced or carried out this action, if any. */
+    workflowRunId: text("workflow_run_id"),
+    /** not_applicable | available | rolled_back | rollback_failed */
+    rollbackStatus: text("rollback_status"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
     approvedAt: timestamp("approved_at"),
@@ -53,6 +59,7 @@ export const aiAction = pgTable("ai_action", {
     index("ai_action_action_type_idx").on(table.actionType),
     index("ai_action_subject_idx").on(table.subjectType, table.subjectId),
     index("ai_action_created_at_idx").on(table.createdAt),
+    index("ai_action_workflow_run_id_idx").on(table.workflowRunId),
     uniqueIndex("ai_action_team_idempotency_idx")
         .on(table.teamId, table.idempotencyKey)
         .where(sql `${table.idempotencyKey} IS NOT NULL`),

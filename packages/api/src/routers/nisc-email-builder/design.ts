@@ -12,13 +12,13 @@ import { teamMember } from "@npanel/db/schema/teams";
 import { protectedProcedure, router } from "../../trpc";
 import {
 	assertDesignAccess,
-	assertDesignReadAccess,
 	assertDesignMutateAccess,
 	buildNebDesignListWhere,
 	isAgencySuperAdminRole,
 	isAgencyUserRole,
 } from "./access";
 import { stripEditorArtifactsFromHtml } from "../../lib/nisc-email-builder/html-sanitize-for-save";
+import { getLatestNebFailure } from "../../lib/nisc-email-builder/job-failure";
 import { processEmailHtml } from "../../lib/nisc-email-builder/pipeline";
 import {
 	assertCanLinkNiscEmResource,
@@ -182,7 +182,13 @@ export const nebDesignRouter = router({
 
 		if (!design) throw new TRPCError({ code: "NOT_FOUND" });
 
-		return design;
+		// Why the last build failed, so the page can say more than a red "Failed" badge.
+		const lastFailure =
+			design.aiStatus === "FAILED" || design.workflowPhase === "FAILED"
+				? await getLatestNebFailure(design.id)
+				: null;
+
+		return { ...design, lastFailure };
 	}),
 
 	updateMeta: protectedProcedure

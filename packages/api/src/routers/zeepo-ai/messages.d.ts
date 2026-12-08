@@ -16,7 +16,7 @@ export declare const zeepoAiMessagesRouter: import("@trpc/server").TRPCBuiltRout
     feedback: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             messageId: string;
-            feedback: "like" | "dislike" | "clear";
+            feedback: "clear" | "like" | "dislike";
         };
         output: {
             ok: boolean;

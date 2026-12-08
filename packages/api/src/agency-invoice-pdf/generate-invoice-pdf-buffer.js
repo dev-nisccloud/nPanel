@@ -2,7 +2,6 @@ import { jsx as _jsx } from "react/jsx-runtime";
 /**
  * Agency invoice PDF - same layout as agency.invoices.$id download (PdfDetails + buildInvoicePdfDetails).
  */
-import React from "react";
 import { Document, renderToBuffer } from "@react-pdf/renderer";
 import { AgencyInvoicePdfPage } from "./agency-invoice-pdf-page";
 import { buildInvoicePdfDetails } from "./build-invoice-pdf-details";

@@ -373,7 +373,7 @@ export async function fetchImageAsRef(
 		const mime = header?.match(/data:([^;]+)/)?.[1] ?? "image/png";
 		return { dataBase64: b64 ?? "", mimeType: mime };
 	}
-	const res = await fetch(url, { signal: opts?.signal });
+	const res = await fetch(url, { signal: opts?.signal, redirect: "error" });
 	if (!res.ok) throw new Error(`Failed to fetch reference image (${res.status})`);
 	const mime = res.headers.get("content-type")?.split(";")[0]?.trim() ?? "image/png";
 	const buf = Buffer.from(await res.arrayBuffer());

@@ -189,10 +189,7 @@ export function ZeepoAiImageEditPanel({
         operationType: r.operationType,
         label: r.label ?? r.operationType,
         prompt: r.prompt ?? undefined,
-        createdAt:
-          r.createdAt instanceof Date
-            ? r.createdAt.toISOString()
-            : String(r.createdAt),
+        createdAt: String(r.createdAt),
       })),
     );
     const latest = rows[rows.length - 1];

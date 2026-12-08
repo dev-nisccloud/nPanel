@@ -964,7 +964,6 @@ export async function dispatchNiscEmEmailQueueWithDebug(params?: {
       );
     });
   }, LOCK_HEARTBEAT_MS);
-  // @ts-expect-error - node setInterval has unref; browsers don't. We're on node.
   heartbeatTimer.unref?.();
 
   const errorCounts = new Map<string, number>();

@@ -1,12 +1,13 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { trpc } from "@/utils/trpc";
 
 const REALTIME_QUERY_OPTIONS = {
-	placeholderData: (prev: unknown) => prev,
+	placeholderData: keepPreviousData,
 	refetchOnWindowFocus: false,
 	refetchOnMount: true,
-} as const;
+};
 
 const ALL_TIME_REPORT_FILTERS = {
 	from: new Date(2000, 0, 1),
@@ -54,7 +55,7 @@ function formatKenicBalance(opts: {
 }
 
 export function useAgencyDashboardMetrics() {
-	const openProviderDomains = trpc.openProvider.domains.list.useQuery(
+	const openProviderDomains = trpc.registrar.domains.list.useQuery(
 		{ limit: 1000, offset: 0, with_customer_info: false },
 		{ ...REALTIME_QUERY_OPTIONS, retry: false },
 	);
@@ -70,7 +71,7 @@ export function useAgencyDashboardMetrics() {
 		REALTIME_QUERY_OPTIONS,
 	);
 	const quotations = trpc.quotations.getSummary.useQuery(undefined, REALTIME_QUERY_OPTIONS);
-	const openProviderBalance = trpc.openProvider.reseller.getBalance.useQuery(undefined, {
+	const openProviderBalance = trpc.registrar.reseller.getBalance.useQuery(undefined, {
 		...REALTIME_QUERY_OPTIONS,
 		retry: false,
 	});

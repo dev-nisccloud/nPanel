@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { request, Agent } from 'undici';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 const PLESK_REST_ENDPOINT_V2 = process.env.PLESK_REST_ENDPOINT_V2 ??
     (process.env.PLESK_REST_ENDPOINT
         ? process.env.PLESK_REST_ENDPOINT.replace('/api/modules/wp-toolkit', '') + '/api/v2'
@@ -78,7 +79,7 @@ async function sendPleskV2Request(endpoint, method = 'GET', body) {
 }
 export const wpInstallRouter = router({
     // Install WordPress via CLI endpoint
-    install: protectedProcedure
+    install: wpInstallationProcedure
         .input(z.object({
         domainName: z.string().min(1, "Domain name is required"),
         username: z.string().min(1, "Username is required"),

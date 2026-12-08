@@ -1,4 +1,3 @@
-import React from "react";
 import { View } from "@react-pdf/renderer";
 import type { EtimsFiscalFields, PaymentDetails } from "../types";
 import { EtimsFiscalFooterPdf } from "./etims-fiscal-footer-pdf";

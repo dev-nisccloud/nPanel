@@ -1,4 +1,4 @@
-import { ScrollArea } from "@npanel/ui/components/ui/scroll-area";
+import { ScrollArea } from "@npanel/ui/components/scroll-area";
 import type { Invoice } from "../../types";
 import { EditorContent } from "./components/editor-content";
 import { LineItems } from "./components/line-items";
@@ -36,13 +36,12 @@ export function HtmlTemplate({ data, width, height }: Props) {
 
   return (
     <ScrollArea
-      className="bg-background border border-border w-full md:w-auto h-full [&>div]:h-full"
+      className="bg-background border border-border w-full md:w-auto h-full [&>div]:h-full [&_[data-slot=scroll-area-scrollbar]]:hidden"
       style={{
         width: "100%",
         maxWidth: width,
         height,
       }}
-      hideScrollbar
     >
       <div
         className="p-4 sm:p-6 md:p-8 h-full flex flex-col"

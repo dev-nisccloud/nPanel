@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
@@ -68,7 +68,7 @@ export function PipelineFormSheet({
   const createStage = trpc.crm.pipelines.createStage.useMutation();
 
   const form = useForm<PipelineFormValues>({
-    resolver: zodResolver(pipelineFormSchema),
+    resolver: zodFormResolver(pipelineFormSchema),
     defaultValues: {
       name: "",
       description: "",

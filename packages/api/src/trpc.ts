@@ -10,6 +10,12 @@ import { formatUserFacingErrorMessage, isAgencySuperAdminRole } from "./lib/user
 import type { Context } from "./context";
 import { assertAgencyProcedureAccess } from "./lib/agency-permissions/assert";
 import { userIsAgencyStaff } from "./lib/domain-transfer-access";
+import {
+  assertInfraAccess,
+  infraCallerFromContext,
+  niscBackupEnabled,
+  type InfraTier,
+} from "./lib/infra-access";
 
 export type { Context } from "./context";
 
@@ -96,7 +102,8 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, path }) => {
 /**
  * Global logging middleware that captures request details and pushes them to a background buffer.
  */
-const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+  const rawInput = await getRawInput();
   const start = performance.now();
   
   try {
@@ -221,7 +228,8 @@ const authenticatedProcedure = publicProcedure.use(async ({ ctx, next }) => {
  * AGENCY_SUPER_ADMIN is root access and is not checked.
  * Customer users are unchanged.
  */
-const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+  const rawInput = await getRawInput();
   const user = ctx.session?.user;
   if (user?.id && user.role !== "AGENCY_SUPER_ADMIN") {
     await assertAgencyProcedureAccess({
@@ -255,3 +263,32 @@ const agencyStaffGuard = t.middleware(async ({ ctx, next }) => {
 });
 
 export const agencyStaffProcedure = protectedProcedure.use(agencyStaffGuard);
+
+function infraGuard(tier: InfraTier) {
+  return t.middleware(async ({ ctx, next }) => {
+    await assertInfraAccess(infraCallerFromContext(ctx), tier);
+    return next();
+  });
+}
+
+/** Explicitly listed infrastructure administrators only. See lib/infra-access.ts. */
+export const infraAdminProcedure = authenticatedProcedure.use(infraGuard("admin"));
+export const infraOwnerProcedure = authenticatedProcedure.use(infraGuard("owner"));
+
+const niscBackupSwitch = t.middleware(async ({ next }) => {
+  if (!niscBackupEnabled()) {
+    throw new TRPCError({
+      code: "SERVICE_UNAVAILABLE",
+      message: "Backup management is temporarily disabled.",
+    });
+  }
+  return next();
+});
+
+/** The kill switch runs before the infrastructure check so a disabled service reveals nothing. */
+export const niscBackupAdminProcedure = authenticatedProcedure
+  .use(niscBackupSwitch)
+  .use(infraGuard("admin"));
+export const niscBackupOwnerProcedure = authenticatedProcedure
+  .use(niscBackupSwitch)
+  .use(infraGuard("owner"));

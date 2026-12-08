@@ -43,11 +43,15 @@ export function useDatabasesBySiteId(siteId: number) {
     {
       enabled: siteId > 0,
       ...queryOptions,
-      retry: (failureCount, error: { data?: { code?: string } }) => {
-        if (error?.data?.code === "UNAUTHORIZED") return false;
-        if (error?.data?.code === "SERVICE_UNAVAILABLE") return false;
-        if (error?.data?.code === "NOT_FOUND") return false;
-        if (error?.data?.code === "FORBIDDEN") return false;
+      retry: (failureCount, error) => {
+        const data = error.data;
+        const code =
+          data && typeof data === "object" && "code" in data && typeof data.code === "string"
+            ? data.code
+            : undefined;
+        if (code === "UNAUTHORIZED" || code === "SERVICE_UNAVAILABLE" || code === "NOT_FOUND" || code === "FORBIDDEN") {
+          return false;
+        }
         return failureCount < 3;
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/searchable-clean-list";
 import { ViewDetailsButton } from "@/components/ui/list-row-actions";
 import { trpc } from "@/utils/trpc";
+import { asError } from "@/lib/as-error";
 import { toast } from "@/components/ui/sonner";
 import { captureEvent } from "@/lib/posthog";
 import { authClient } from "@/lib/auth-client";
@@ -256,7 +257,7 @@ export function SubscriptionsTable({
 				totalCount={list?.length ?? 0}
 				isLoading={isLoading}
 				isError={isError}
-				error={(error as Error) ?? null}
+				error={asError(error)}
 				onRetry={() => refetch()}
 				searchPlaceholder="Search by service, organization, status..."
 				errorTitle="Failed to load subscriptions"

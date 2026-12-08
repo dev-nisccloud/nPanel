@@ -5,7 +5,7 @@
  * that hold campaigns.
  */
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { request } from "undici";
 import { z } from "zod";
 import { customerPlatformAsset } from "@npanel/db/schema";
@@ -88,7 +88,7 @@ function todayYmd() {
     return new Date().toISOString().slice(0, 10);
 }
 function shiftYmd(ymd, days) {
-    const [year, month, day] = ymd.split("-").map(Number);
+    const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = ymd.split("-").map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));
     date.setUTCDate(date.getUTCDate() + days);
     return date.toISOString().slice(0, 10);
@@ -105,7 +105,7 @@ function digits(value) {
     const raw = String(value ?? "");
     const fromResource = raw.match(/customers\/(\d+)/);
     if (fromResource)
-        return fromResource[1];
+        return fromResource[1] ?? "";
     return raw.replace(/\D/g, "");
 }
 function assertId(value) {
@@ -175,8 +175,12 @@ function overlapDays(since, until, start, end) {
     const to = end && end < until ? end : until;
     if (to < from)
         return 0;
-    const [fromYear, fromMonth, fromDay] = from.split("-").map(Number);
-    const [toYear, toMonth, toDay] = to.split("-").map(Number);
+    const [fromYear = Number.NaN, fromMonth = Number.NaN, fromDay = Number.NaN] = from
+        .split("-")
+        .map(Number);
+    const [toYear = Number.NaN, toMonth = Number.NaN, toDay = Number.NaN] = to
+        .split("-")
+        .map(Number);
     const span = Date.UTC(toYear, toMonth - 1, toDay) - Date.UTC(fromYear, fromMonth - 1, fromDay);
     return Math.floor(span / 86_400_000) + 1;
 }
@@ -766,14 +770,18 @@ export const customerOAuthGoogleRouter = router({
                 const urls = row.ad_group_ad?.ad?.final_urls;
                 const finalUrl = Array.isArray(urls) ? urls.find((url) => typeof url === "string") : null;
                 const list = adsByGroup.get(groupId) ?? [];
+                const adInsights = insightView(adInsight.get(`${groupId}:${adId}`) ?? emptyTotals());
+                if (!adInsights)
+                    continue;
+                const adName = row.ad_group_ad?.ad?.name;
                 list.push({
                     id: adId,
-                    name: row.ad_group_ad?.ad?.name || `Ad ${adId}`,
+                    name: typeof adName === "string" && adName ? adName : `Ad ${adId}`,
                     status: mapped(CAMPAIGN_STATUS, row.ad_group_ad?.status),
                     type: row.ad_group_ad?.ad?.type ? String(row.ad_group_ad.ad.type) : null,
                     finalUrl: typeof finalUrl === "string" ? finalUrl : null,
                     media: null,
-                    insights: insightView(adInsight.get(`${groupId}:${adId}`) ?? emptyTotals()),
+                    insights: adInsights,
                 });
                 adsByGroup.set(groupId, list);
             }
@@ -790,6 +798,9 @@ export const customerOAuthGoogleRouter = router({
                     : "";
                 const assetName = typeof row.asset?.name === "string" ? row.asset.name : "";
                 const list = assetsByGroup.get(groupId) ?? [];
+                const assetInsights = insightView(assetInsight.get(`${groupId}:${assetId}`) ?? emptyTotals());
+                if (!assetInsights)
+                    continue;
                 list.push({
                     id: assetId,
                     name: text || videoTitle || assetName || fieldType || `Asset ${assetId}`,
@@ -797,7 +808,7 @@ export const customerOAuthGoogleRouter = router({
                     type: fieldType || (row.asset?.type ? plainLabel(row.asset.type) : null),
                     finalUrl: null,
                     media: assetMedia(row),
-                    insights: insightView(assetInsight.get(`${groupId}:${assetId}`) ?? emptyTotals()),
+                    insights: assetInsights,
                 });
                 assetsByGroup.set(groupId, list);
             }

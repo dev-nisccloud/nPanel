@@ -7,24 +7,18 @@ import { type LinkedInApiConfig } from "./linkedin-client";
 export declare class LinkedInAdsClient {
     private config;
     private debugEnabled;
-    private static unsupportedStrategyCache;
     constructor(config: LinkedInApiConfig);
     private extractAccountId;
     private normalizeElements;
     private isUnsupportedCreativePreviewError;
-    private toLinkedInList;
     private toLinkedInListEncoded;
     private toQueryValue;
     private buildAdAnalyticsQuery;
     private formatAnalyticsDateRange;
-    private flattenAnalyticsDateRange;
     private ensureUrn;
     private maskAccessToken;
     private safeSerialize;
     private debugLog;
-    private makeStrategyCacheKey;
-    private isStrategyUnsupported;
-    private markStrategyUnsupported;
     /**
      * Make HTTP request to LinkedIn Marketing API
      */
@@ -62,7 +56,7 @@ export declare class LinkedInAdsClient {
      * Get ad account details
      * GET /rest/adAccountsV2/{id}
      */
-    getAdAccountDetails(accountId: string, fields?: string[]): Promise<{
+    getAdAccountDetails(accountId: string, _fields?: string[]): Promise<{
         id: string;
         name?: string;
         currency?: string;

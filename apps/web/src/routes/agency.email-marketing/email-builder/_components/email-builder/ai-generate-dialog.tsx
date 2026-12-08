@@ -1,6 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import * as z from "zod";
 import { Sparkles, Loader2 } from "lucide-react";
 import {
@@ -83,7 +83,7 @@ export function AiGenerateDialog({ designId, open, onOpenChange }: AiGenerateDia
     const [step, setStep] = React.useState(1);
     const [tempColor, setTempColor] = React.useState("#000000");
     const form = useForm<AiFormValues>({
-        resolver: zodResolver(aiFormSchema),
+        resolver: zodFormResolver(aiFormSchema),
         defaultValues: {
             companyName: "",
             productName: "",
@@ -107,7 +107,7 @@ export function AiGenerateDialog({ designId, open, onOpenChange }: AiGenerateDia
             toast.success("AI is now building your email. This may take a minute.");
             onOpenChange(false);
             // Invalidate so the parent page picks up the PROCESSING status immediately
-            trpcContext.emailBuilder.getDesign.invalidate(designId);
+            trpcContext.emailBuilder.get.invalidate({ id: designId });
         },
         onError: (error) => {
             toast.error(error.message || "Failed to start AI generation");
@@ -121,9 +121,9 @@ export function AiGenerateDialog({ designId, open, onOpenChange }: AiGenerateDia
             productName: values.productName,
             emailType: values.emailType,
             brandColors: values.brandColors,
-            audience: values.audienceType === "Other" ? values.otherAudience : values.audienceType,
-            goal: values.goalType === "Other" ? values.otherGoal : values.goalType,
-            tone: values.toneType === "Other" ? values.otherTone : values.toneType,
+            audience: (values.audienceType === "Other" ? values.otherAudience : values.audienceType) ?? "",
+            goal: (values.goalType === "Other" ? values.otherGoal : values.goalType) ?? "",
+            tone: (values.toneType === "Other" ? values.otherTone : values.toneType) ?? "",
             imageCount: parseInt(values.imageDensity),
             instructions: values.instructions,
         });

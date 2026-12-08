@@ -72,6 +72,7 @@ export function SmartUpdatesSheet({
       {taskUrl ? (
         <WpTaskProgress
           taskUrl={taskUrl}
+          installationId={installationId}
           onComplete={() => {
             utils.plesk.wordpress.getById.invalidate({ id: installationId });
             utils.plesk.wpFeatures.getSmartUpdateResult.invalidate({ installationId });

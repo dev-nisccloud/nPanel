@@ -58,7 +58,7 @@ export declare const zeepoAiImageEditsRouter: import("@trpc/server").TRPCBuiltRo
             operationType?: "style" | "instruction" | "original" | "erase" | "background_swap" | "upscale" | "text_edit" | "variation" | undefined;
             label?: string | undefined;
             prompt?: string | undefined;
-            metadata?: Record<PropertyKey, unknown> | undefined;
+            metadata?: Record<string, unknown> | undefined;
         };
         output: {
             record: {

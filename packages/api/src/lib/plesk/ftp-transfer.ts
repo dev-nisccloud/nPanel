@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { createWriteStream, existsSync, rmSync, statSync } from "node:fs";
+import { createWriteStream, existsSync, openSync, readSync, closeSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { PassThrough, Readable, Transform } from "node:stream";
@@ -15,6 +15,7 @@ import {
 	openFtpTicket,
 	sealFtpTicket,
 } from "./ftp-download";
+import { blockedPageContent, blockedUploadName, pageNeedsContentCheck } from "./publish-safety";
 
 const TICKET_TTL_MS = 5 * 60 * 1000;
 export const FTP_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
@@ -129,6 +130,11 @@ export async function receiveFtpUpload(
 
 	const remotePath = safeRemotePath(ticket.remotePath);
 	if (!remotePath || remotePath === "/") return jsonError(FTP_PUBLIC_ERROR_MESSAGE, 400);
+	const nameBlock = blockedUploadName(remotePath);
+	if (nameBlock) {
+		console.error("[publish] refused file type:", remotePath);
+		return jsonError(nameBlock, 422);
+	}
 
 	const tempFile = join(tmpdir(), `ftp-upload-${Date.now()}-${randomBytes(6).toString("hex")}`);
 	let client: Client | null = null;
@@ -154,12 +160,23 @@ export async function receiveFtpUpload(
 				callback(null, chunk);
 			},
 		});
-		await pipeline(Readable.fromWeb(body), limit, createWriteStream(tempFile));
+		await pipeline(
+			Readable.fromWeb(body as unknown as import("node:stream/web").ReadableStream<Uint8Array>),
+			limit,
+			createWriteStream(tempFile),
+		);
 		if (seen !== ticket.maxBytes) {
 			throw new FtpTransferError(
 				400,
 				revealDetails ? "Upload size did not match the declared file size." : FTP_PUBLIC_ERROR_MESSAGE,
 			);
+		}
+		if (pageNeedsContentCheck(remotePath)) {
+			const contentBlock = blockedPageContent(remotePath, readFilePrefix(tempFile));
+			if (contentBlock) {
+				console.error("[publish] refused page:", remotePath);
+				throw new FtpTransferError(422, contentBlock);
+			}
 		}
 
 		client = await connectFtp(ticket.credentials);
@@ -188,6 +205,34 @@ export async function receiveFtpUpload(
 			console.error("Failed to cleanup FTP upload temp file:", error);
 		}
 	}
+}
+
+function readFilePrefix(filePath: string, max = 65_536): string {
+	const handle = openSync(filePath, "r");
+	try {
+		const buffer = Buffer.alloc(max);
+		const bytesRead = readSync(handle, buffer, 0, max, 0);
+		return buffer.subarray(0, bytesRead).toString("utf8");
+	} finally {
+		closeSync(handle);
+	}
+}
+
+async function readZipPrefix(zipfile: ZipFile, entry: Entry, max = 65_536): Promise<string> {
+	const source = await zipfile.openReadStreamPromise(entry);
+	const chunks: Buffer[] = [];
+	let total = 0;
+	try {
+		for await (const chunk of source) {
+			const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+			chunks.push(buffer);
+			total += buffer.length;
+			if (total >= max) break;
+		}
+	} finally {
+		source.destroy();
+	}
+	return Buffer.concat(chunks).subarray(0, max).toString("utf8");
 }
 
 function remoteDir(path: string): string {
@@ -286,6 +331,7 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 	let zipfile: ZipFile | null = null;
 	try {
 		client = await connectFtp(ticket.credentials);
+		const ftp = client;
 		let zipSize: number | undefined;
 		try {
 			zipSize = await client.size(zipPath);
@@ -349,6 +395,26 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 			planned.push({ entry, relative, directory });
 		}
 
+		for (const item of planned) {
+			if (item.directory) continue;
+			const nameBlock = blockedUploadName(item.relative);
+			if (nameBlock) {
+				console.error("[publish] refused archive entry:", item.relative);
+				return jsonError(nameBlock, 422);
+			}
+		}
+		for (const item of planned) {
+			if (item.directory || !pageNeedsContentCheck(item.relative)) continue;
+			const contentBlock = blockedPageContent(
+				item.relative,
+				await readZipPrefix(zipfile, item.entry),
+			);
+			if (contentBlock) {
+				console.error("[publish] refused archive page:", item.relative);
+				return jsonError(contentBlock, 422);
+			}
+		}
+
 		const directories = new Set<string>([extractTo]);
 		for (const item of planned) {
 			const remoteFile = `${extractTo}/${item.relative}`.replace(/\/+/g, "/");
@@ -369,7 +435,7 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 			let names = existingNames.get(parent);
 			if (!names) {
 				try {
-					const entries = await client.list(parent);
+					const entries = await ftp.list(parent);
 					names = new Set(entries.filter((entry) => !entry.isDirectory).map((entry) => entry.name));
 				} catch {
 					names = new Set();
@@ -389,7 +455,7 @@ export async function runFtpExtract(ticket: FtpExtractTicket, revealDetails: boo
 					noteFailure(remoteFile);
 					continue;
 				}
-				await uploadZipEntry(client, zipfile, item.entry, remoteFile, maxBytes);
+				await uploadZipEntry(ftp, zipfile, item.entry, remoteFile, maxBytes);
 				extractedCount += 1;
 			} catch (error) {
 				if (error instanceof FtpTransferError) throw error;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Mail } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
@@ -64,7 +64,7 @@ export function ProfileForm() {
   });
 
   const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodFormResolver(profileFormSchema),
     values: userInfo
       ? {
           name: userInfo.name,

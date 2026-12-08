@@ -12,16 +12,19 @@ export async function handleMyIp(c: Context) {
     if (!response.ok) {
       throw new Error(`Failed to fetch IP: ${response.statusText}`);
     }
-    const data = await response.json();
+    const data: unknown = await response.json();
+    const ip =
+      data && typeof data === "object" && "ip" in data && typeof data.ip === "string"
+        ? data.ip
+        : null;
 
-    // Store the IP record in the database
-    if (data.ip) {
+    if (ip) {
       await db.insert(ipRecords).values({
-        ipAddress: data.ip,
+        ipAddress: ip,
       });
     }
 
-    return c.json(data);
+    return c.json({ ip });
   } catch (error: any) {
     console.error("[diagnostic][my-ip] error:", error);
     return c.json(

@@ -1,28 +1,28 @@
 import type { CreditNoteDetail, InvoiceDetail } from "../routers/invoicing/schemas";
 import type { InvoiceKraStatus } from "./invoice-kra-status";
 export type EtimsFiscalFields = {
-    rcptSign: string | null;
-    intrlData: string | null;
-    curRcptNo: string | null;
-    totRcptNo: string | null;
-    sdcDateTime: string | null;
+    rcptSign?: string | null;
+    intrlData?: string | null;
+    curRcptNo?: string | null;
+    totRcptNo?: string | null;
+    sdcDateTime?: string | null;
     /** Human-readable control unit date-time for the PDF footer. */
-    sdcDateTimeDisplay: string | null;
-    verificationUrl: string | null;
-    sdcId: string | null;
-    receiptLabel: string | null;
-    cuInvoiceNo: string | null;
-    intrlDataDashed: string | null;
-    rcptSignDashed: string | null;
-    scuDate: string | null;
-    scuTime: string | null;
-    tisReceiptNumber: string | null;
-    tisDate: string | null;
-    tisTime: string | null;
-    originalCuInvoiceNo: string | null;
-    itemCount: number | null;
+    sdcDateTimeDisplay?: string | null;
+    verificationUrl?: string | null;
+    sdcId?: string | null;
+    receiptLabel?: string | null;
+    cuInvoiceNo?: string | null;
+    intrlDataDashed?: string | null;
+    rcptSignDashed?: string | null;
+    scuDate?: string | null;
+    scuTime?: string | null;
+    tisReceiptNumber?: string | null;
+    tisDate?: string | null;
+    tisTime?: string | null;
+    originalCuInvoiceNo?: string | null;
+    itemCount?: number | null;
     /** OSCU sales type: N normal, C copy, P proforma, T training. */
-    salesTyCd: string | null;
+    salesTyCd?: string | null;
 };
 export type EtimsFiscalExtractExtras = {
     isCreditNote?: boolean;
@@ -85,7 +85,7 @@ export declare function extractEtimsFiscalFieldsFromInvoice(invoice: Pick<Invoic
     } | null;
 }, extras?: EtimsFiscalExtractExtras): EtimsFiscalFields;
 /** Fill dashed CU/TIS print fields when a stored fiscal payload is missing them. */
-export declare function ensureEtimsPrintFields(fields: EtimsFiscalFields | null | undefined, extras?: EtimsFiscalExtractExtras): EtimsFiscalFields;
+export declare function ensureEtimsPrintFields(fields: Partial<EtimsFiscalFields> | null | undefined, extras?: EtimsFiscalExtractExtras): EtimsFiscalFields;
 /** KRA fiscal footer fields for credit notes (same shape as invoices). */
 export declare function extractEtimsFiscalFieldsFromCreditNote(creditNote: Pick<CreditNoteDetail, "kraStatus" | "kraSignature" | "kraReceiptNumber" | "kraVerificationUrl" | "kraQrCode" | "kraSyncResponse" | "kraVerifiedDate"> & {
     kraSyncPayload?: unknown;
@@ -103,6 +103,6 @@ export type EtimsFiscalFooterField = {
     value: string;
 };
 /** Fiscal footer fields in display order (labels rendered bold with a colon). */
-export declare function getEtimsFiscalFooterFields(fields: Pick<EtimsFiscalFields, "sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign" | "intrlDataDashed" | "rcptSignDashed">): EtimsFiscalFooterField[];
+export declare function getEtimsFiscalFooterFields(fields: Pick<EtimsFiscalFields, "sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign"> & Partial<Pick<EtimsFiscalFields, "intrlDataDashed" | "rcptSignDashed">>): EtimsFiscalFooterField[];
 /** @deprecated Use {@link getEtimsFiscalFooterFields} for styled rendering. */
 export declare function formatEtimsFiscalFooterPrimaryLine(fields: Pick<EtimsFiscalFields, "sdcDateTime" | "sdcDateTimeDisplay" | "intrlData" | "rcptSign">): string;

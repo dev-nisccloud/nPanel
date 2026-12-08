@@ -7,15 +7,14 @@ import { connectAndReceiveGreeting } from "../../lib/epp/epp-client";
 
 /**
  * KENIC EPP greeting router.
- * Connect to the registry and receive the server greeting to inspect
- * capabilities and response format before implementing login/domain commands.
+ * Connect to the registry and confirm the server greeting arrived.
+ * The greeting itself stays on the server.
  */
 export const kenicGreetingRouter = router({
 	/**
-	 * Connect to KENIC EPP server and return the server greeting.
-	 * No login is required for the greeting; it is sent immediately on connect.
-	 * Use this to see actual capabilities and response structure for building
-	 * the rest of the EPP routes.
+	 * Connect to KENIC EPP and confirm the server greeting arrived.
+	 * No login is required; the greeting is sent immediately on connect.
+	 * The greeting itself stays on the server. No screen calls this.
 	 */
 	getGreeting: protectedProcedure
 		.input(z.object({}).optional().default({}))
@@ -48,21 +47,17 @@ export const kenicGreetingRouter = router({
 				}
 
 				const parser = new XMLParser({ ignoreAttributes: false });
-				let parsed: unknown;
 				try {
-					parsed = parser.parse(xml);
-				} catch (parseError) {
-					return {
-						raw: xml,
-						parsed: null,
-						parseError: parseError instanceof Error ? parseError.message : String(parseError),
-						configUsed: { host, port, timeoutMs, tlsServername: tlsServername ?? null },
-					};
+					parser.parse(xml);
+				} catch {
+					throw new TRPCError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: "The registry greeting could not be read",
+					});
 				}
 
 				return {
-					raw: xml,
-					parsed,
+					received: true,
 					configUsed: { host, port, timeoutMs, tlsServername: tlsServername ?? null },
 				};
 			} catch (error) {

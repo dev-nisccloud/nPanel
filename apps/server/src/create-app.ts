@@ -8,6 +8,7 @@ import { TRPCError } from "@trpc/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { redactRequestLog } from "./lib/redact-request-log";
 import { createRouteHandler } from "uploadthing/server";
 import { ourFileRouter } from "./api/uploadthing";
 import { createBunWebSocket } from "hono/bun";
@@ -35,6 +36,7 @@ import { handleInvoiceKraSync } from "./api/workers/invoice-kra-sync";
 import { handleSeoSuiteRankCheck } from "./api/workers/seo-suite-rank";
 import { handleSeoSuiteAudit } from "./api/workers/seo-suite-audit";
 import { handleSubscriptionRenewalReminders } from "./api/workers/subscription-renewal-reminders";
+import { handleWorkflowDispatch, handleWorkflowRun } from "./api/workers/workflow";
 
 import { handleCustomerOAuthCallback } from "./api/customer-oauth-callback";
 import { handleHealth } from "./api/health";
@@ -153,7 +155,9 @@ export function createApp(options: CreateAppOptions = {}) {
     }),
   );
 
-  app.use(logger());
+  app.use(logger((message, ...rest) => {
+    console.log(redactRequestLog(message), ...rest);
+  }));
   app.use("*", async (c, next) => {
     if (!readClientIpFromHeaders(c.req.raw.headers)) {
       try {
@@ -306,6 +310,8 @@ export function createApp(options: CreateAppOptions = {}) {
     app.on(["POST"], "/api/workers/invoice-kra-sync*", handleInvoiceKraSync);
     app.on(["POST"], "/api/workers/seo-suite-rank*", handleSeoSuiteRankCheck);
     app.on(["POST"], "/api/workers/seo-suite-audit*", handleSeoSuiteAudit);
+    app.on(["POST"], "/api/workers/workflow-dispatch*", handleWorkflowDispatch);
+    app.on(["POST"], "/api/workers/workflow-run*", handleWorkflowRun);
     app.on(
       ["POST"],
       "/api/workers/subscription-renewal-reminders*",

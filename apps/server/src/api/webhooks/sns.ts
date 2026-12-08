@@ -1,5 +1,6 @@
 import { Context } from "hono";
 import { persistNiscEmEmailEventFromSnsNotification } from "@npanel/api/lib/nisc-em-sns-webhook";
+import { verifySnsMessageSignature } from "@npanel/api/lib/sns-message-signature";
 
 /**
  * AWS SNS Webhook Handler
@@ -13,18 +14,18 @@ export async function handleSnsWebhook(c: Context) {
   try {
     const rawBody = await req.text();
 
-    console.log("[Webhook][SNS] Incoming request");
-    console.log("[Webhook][SNS] Headers:", Object.fromEntries(req.headers.entries()));
-
     let body: Record<string, unknown>;
     try {
       body = JSON.parse(rawBody) as Record<string, unknown>;
     } catch {
-      console.warn("[Webhook][SNS] Body is not valid JSON:", rawBody);
       return c.json({ received: true, reason: "invalid_json" }, 200);
     }
 
-    console.log("[Webhook][SNS] Body:", JSON.stringify(body, null, 2));
+    const authentic = await verifySnsMessageSignature(body);
+    if (!authentic) {
+      console.error("[Webhook][SNS] Signature check failed");
+      return c.json({ error: "Invalid webhook signature" }, 401);
+    }
 
     const messageType = body["Type"] as string | undefined;
 

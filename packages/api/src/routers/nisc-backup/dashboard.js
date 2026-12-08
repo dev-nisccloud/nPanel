@@ -1,6 +1,6 @@
 import { protectedProcedure, router } from "../../trpc";
 import { sendNiscBackupRequest } from "../../lib/nisc-backup/client";
-import { DashboardDetails, SystemInfo } from "../../types/nisc-backup";
+import {} from "../../types/nisc-backup";
 import { z } from "zod";
 import { niscBackupCall } from "./_helpers";
 export const niscBackupDashboardRouter = router({

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { and, avg, count, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql, sum } from "@npanel/db";
+import { and, count, desc, gte, inArray, lte } from "@npanel/db";
 import { db } from "@npanel/db";
-import { invoice, invoiceTransaction, creditNote, invoiceActivityLog } from "@npanel/db/schema/invoicing";
+import { invoice, creditNote } from "@npanel/db/schema/invoicing";
 import { protectedProcedure, router } from "../../trpc";
 import { reportFiltersSchema, toNum } from "./filters";
 import { differenceInDays } from "date-fns";

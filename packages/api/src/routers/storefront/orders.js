@@ -20,6 +20,7 @@ import { z } from "zod";
 import { and, eq } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscOrder, niscOrderItem } from "@npanel/db/schema/nisc-orders";
+import { sealSecret, sealTransferCodeMetadata } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
 import { publicProcedure, router } from "../../trpc";
@@ -31,6 +32,7 @@ import { resolveStorefrontCartQuoteInput, storefrontCartQuoteRequestSchema, } fr
 import { buildStorefrontCartOrderLines } from "../../lib/storefront-cart-order-lines";
 import { storefrontBillingCycleSchema } from "../../lib/storefront-cart-pricing";
 import { verifyStorefrontPriceQuote } from "../../lib/storefront-price-quote";
+import { isKenicDomain } from "../../lib/epp/kenic-tlds";
 // ---------------------------------------------------------------------------
 // Helpers (mirrors nisc-service-orders.ts)
 // ---------------------------------------------------------------------------
@@ -181,15 +183,8 @@ export const storefrontOrdersRouter = router({
                 });
             }
             const domainName = line.primaryDomain.trim().toLowerCase();
-            const transferProvider = line.metadata?.transferProvider ??
-                (resolvedCart.main.transferProvider ?? null);
-            const provider = transferProvider === "kenic"
-                ? "KENIC"
-                : transferProvider === "openprovider"
-                    ? "OPENPROVIDER"
-                    : domainName.endsWith(".ke") || domainName.includes(".co.ke")
-                        ? "KENIC"
-                        : "OPENPROVIDER";
+            // The registrar follows the domain. The checkout link cannot choose it.
+            const provider = isKenicDomain(domainName) ? "KENIC" : "OPENPROVIDER";
             const requestId = crypto.randomUUID();
             await db.insert(domainTransferRequest).values({
                 id: requestId,
@@ -197,10 +192,8 @@ export const storefrontOrdersRouter = router({
                 authCode,
                 provider,
                 status: "PENDING",
-                providerPriceAmount: resolvedCart.main.providerPriceAmount != null
-                    ? String(resolvedCart.main.providerPriceAmount)
-                    : null,
-                providerPriceCurrency: resolvedCart.main.providerPriceCurrency ?? null,
+                providerPriceAmount: null,
+                providerPriceCurrency: null,
                 customerPriceAmount: String(line.itemPrice),
                 customerPriceCurrency: currency,
                 teamId,
@@ -247,7 +240,7 @@ export const storefrontOrdersRouter = router({
                     total: String(quote.total),
                     currency,
                     sourceSubtotal: String(quote.sourceSubtotal),
-                    sourceTotal: String("sourceTotal" in quote ? quote.sourceTotal : quote.total),
+                    sourceTotal: String(quote.sourceTotal ?? quote.total),
                     sourceCurrency: quote.sourceCurrency,
                     fxRate: String(quote.fxRate),
                     fxProvider: quote.fxProvider,
@@ -267,10 +260,10 @@ export const storefrontOrdersRouter = router({
                     const transferRequest = transferRequestByLineIndex.get(i);
                     const metadata = transferRequest != null
                         ? {
-                            transferAuthCode: transferRequest.authCode,
+                            transferAuthCode: sealSecret(transferRequest.authCode),
                             domainTransferRequestId: transferRequest.id,
                         }
-                        : line.metadata;
+                        : sealTransferCodeMetadata(line.metadata);
                     await trx.insert(niscOrderItem).values({
                         id: crypto.randomUUID(),
                         niscOrderId: orderId,

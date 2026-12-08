@@ -130,6 +130,7 @@ export async function ensureKenicIntegration(ownerId, createdBy, options) {
             throw new Error("User or profile not found. Complete your profile information and retry.");
         }
         profile = {
+            email: userRow.email,
             firstName: userRow.firstName,
             lastName: userRow.lastName,
             address: userRow.address,
@@ -203,7 +204,6 @@ export async function ensureKenicIntegration(ownerId, createdBy, options) {
         if (contactResult.code !== EPP_CODE_SUCCESS && contactResult.code !== EPP_CODE_OBJECT_EXISTS) {
             throw new Error(`KENIC contact create failed: ${contactResult.msg}`);
         }
-        const now = new Date();
         const resolvedId = contactResult.code === EPP_CODE_SUCCESS
             ? getResData(contactParsed)?.["contact:creData"]?.["contact:id"] ?? contactId
             : contactId;

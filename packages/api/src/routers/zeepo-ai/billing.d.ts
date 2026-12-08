@@ -60,8 +60,8 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: {
             id: string;
-            description: string | null;
             createdAt: Date;
+            description: string | null;
             balanceAfter: string;
             operationType: string;
             modelId: string | null;
@@ -92,7 +92,7 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             limit?: number | undefined;
             provider?: "google" | "all" | "anthropic" | undefined;
             eventType?: "generation" | "all" | "other" | "chat_turn" | "image_edit" | undefined;
-            status?: "cancelled" | "failed" | "succeeded" | "partial" | "all" | undefined;
+            status?: "failed" | "succeeded" | "cancelled" | "partial" | "all" | undefined;
             teamId?: string | undefined;
             groupBy?: "user" | "team" | undefined;
             surface?: "all" | "zeepo_ai" | "support_fab" | undefined;
@@ -193,21 +193,20 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
         input: void;
         output: {
             id: string;
-            description: string | null;
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            currency: string | null;
-            metadata: unknown;
-            billingCycle: string | null;
-            price: string | null;
+            description: string | null;
             isActive: boolean;
-            isDefault: boolean;
+            metadata: unknown;
+            currency: string | null;
+            price: string | null;
             hidden: boolean;
             sortOrder: number;
             highlights: unknown;
             productId: string;
             pricingModel: string;
+            billingCycle: string | null;
             setupFee: string | null;
             cost: string | null;
             costCurrency: string | null;
@@ -217,6 +216,7 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             planFeatures: unknown;
             isPopular: boolean;
             isRecommended: boolean;
+            isDefault: boolean;
             pleskServicePlanId: string | null;
             pleskFilterId: string | null;
             pleskIpAddress: string | null;
@@ -243,10 +243,6 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             displayCurrency?: string | undefined;
         };
         output: {
-            data: Array<Record<string, unknown>>;
-            productId?: undefined;
-            productName?: undefined;
-        } | {
             data: {
                 id: string;
                 name: string;

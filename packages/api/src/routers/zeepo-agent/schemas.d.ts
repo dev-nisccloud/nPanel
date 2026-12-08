@@ -69,7 +69,7 @@ export declare const saveEditedImageSchema: z.ZodObject<{
     }>>;
     label: z.ZodOptional<z.ZodString>;
     prompt: z.ZodOptional<z.ZodString>;
-    metadata: z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>;
+    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
 }, z.core.$strip>;
 export declare const STYLE_PRESETS: readonly ["watercolor", "oil_painting", "cinematic", "anime", "pixel_art", "neon", "pencil_sketch", "vintage"];
 export type StylePreset = (typeof STYLE_PRESETS)[number];

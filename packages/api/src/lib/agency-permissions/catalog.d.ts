@@ -21,6 +21,6 @@ export declare const AGENCY_PERMISSION_MODULES: {
 export declare function isAgencyPermissionKey(value: string): value is AgencyPermissionKey;
 export declare function agencyPermissionLabel(key: string): string;
 export declare function agencyAccessSatisfies(granted: AgencyPermissionAccess | string | undefined, required: AgencyPermissionGrantedAccess): boolean;
-export declare function agencyModuleAccessSatisfies(permissions: Record<string, string>, modulePrefix: string, required: AgencyPermissionGrantedAccess): boolean;
+export declare function agencyModuleAccessSatisfies(permissions: Partial<Record<string, string>>, modulePrefix: string, required: AgencyPermissionGrantedAccess): boolean;
 export declare function allAgencyWritePermissions(): Record<AgencyPermissionKey, AgencyPermissionGrantedAccess>;
 export declare function keysForModule(moduleId: AgencyPermissionModuleId): AgencyPermissionKey[];

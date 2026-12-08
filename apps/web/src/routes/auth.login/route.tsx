@@ -6,12 +6,14 @@ import { Link, useSearchParams } from "react-router";
 import { toast } from "@/components/ui/sonner";
 import { persistPendingAuthRedirect } from "@/lib/auth-redirect";
 
+import { AuthCard } from "@/routes/auth/_components/auth-card";
 import { LoginForm } from "@/routes/auth/_components/login-form";
 import { GoogleButton } from "@/routes/auth/_components/social-auth/google-button";
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const [showCredentialsChrome, setShowCredentialsChrome] = useState(true);
+  const [isBusy, setIsBusy] = useState(false);
   const authSearch = searchParams.toString();
   const registerHref = authSearch ? `/auth/register?${authSearch}` : "/auth/register";
 
@@ -40,7 +42,7 @@ export default function LoginPage() {
   }, [searchParams]);
 
   return (
-    <>
+    <AuthCard busy={isBusy}>
       <div className="flex w-full flex-col gap-6">
         {showCredentialsChrome ? (
           <div className="space-y-2 text-left">
@@ -53,16 +55,16 @@ export default function LoginPage() {
             </p>
           </div>
         ) : null}
-        <LoginForm onChromeVisibilityChange={setShowCredentialsChrome} />
+        <LoginForm onChromeVisibilityChange={setShowCredentialsChrome} onBusyChange={setIsBusy} />
         {showCredentialsChrome ? (
           <div className="space-y-4">
             <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
-              <span className="relative z-10 bg-background px-2 text-muted-foreground">or sign in with</span>
+              <span className="relative z-10 bg-card px-2 text-muted-foreground">or sign in with</span>
             </div>
-            <GoogleButton variant="outline" className="h-12 w-full" />
+            <GoogleButton variant="outline" className="h-12 w-full" disabled={isBusy} />
           </div>
         ) : null}
       </div>
-    </>
+    </AuthCard>
   );
 }

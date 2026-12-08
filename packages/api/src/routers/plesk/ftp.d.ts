@@ -16,8 +16,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
     testConnection: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             host: string;
-            user: string;
-            password: string;
+            pleskSubscriptionId: string;
             port?: number | undefined;
             secure?: boolean | undefined;
             timeout?: number | undefined;
@@ -43,8 +42,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -80,8 +78,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -107,8 +104,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -135,8 +131,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -167,8 +162,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -176,10 +170,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             localPath: string;
             remotePath: string;
         };
-        output: {
-            success: boolean;
-            message: string;
-        };
+        output: never;
         meta: object;
         errorShape: {
             message: string;
@@ -196,8 +187,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -228,8 +218,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -237,10 +226,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             remotePath: string;
             localPath: string;
         };
-        output: {
-            success: boolean;
-            message: string;
-        };
+        output: never;
         meta: object;
         errorShape: {
             message: string;
@@ -257,8 +243,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -286,8 +271,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -321,8 +305,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -354,8 +337,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -388,8 +370,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -416,8 +397,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -444,8 +424,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -472,8 +451,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -501,8 +479,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -530,8 +507,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -560,8 +536,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -590,8 +565,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -619,8 +593,7 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;

@@ -27,7 +27,7 @@ export function useSaveNebHtmlContent() {
 					...old,
 					htmlContent: variables.html,
 					saveStatus: "SAVING" as const,
-					updatedAt: new Date(),
+					updatedAt: new Date().toISOString(),
 				};
 			});
 
@@ -50,7 +50,7 @@ export function useSaveNebHtmlContent() {
 					...old,
 					saveStatus: "SAVE_FAILED" as const,
 					lastSaveError: error.message,
-					updatedAt: new Date(),
+					updatedAt: new Date().toISOString(),
 				};
 			});
 		},

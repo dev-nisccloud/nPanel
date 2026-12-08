@@ -36,12 +36,12 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
                     userId: string;
                     teamId: string | null;
+                    title: string | null;
                 } | undefined;
             };
             meta: object;
@@ -65,14 +65,14 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
                     userId: string;
                     teamId: string | null;
+                    title: string | null;
                 }[];
-                total: any;
+                total: number;
                 page: number;
                 limit: number;
             };
@@ -95,14 +95,21 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
                     userId: string;
                     teamId: string | null;
+                    title: string | null;
                     messages: {
-                        [x: string]: any;
+                        id: string;
+                        role: string;
+                        createdAt: Date;
+                        metadata: unknown;
+                        content: string | null;
+                        toolCalls: unknown;
+                        toolCallId: string | null;
+                        sessionId: string;
                     }[];
                 };
             };
@@ -189,14 +196,21 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    title: string | null;
                     status: string;
                     createdAt: Date;
                     updatedAt: Date;
                     userId: string;
                     teamId: string | null;
+                    title: string | null;
                     messages: {
-                        [x: string]: any;
+                        id: string;
+                        role: string;
+                        createdAt: Date;
+                        metadata: unknown;
+                        content: string | null;
+                        toolCalls: unknown;
+                        toolCallId: string | null;
+                        sessionId: string;
                     }[];
                 } | undefined;
                 lastAssistantPreview: string;
@@ -240,7 +254,7 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
                 generationId?: string | undefined;
                 parentId?: string | undefined;
                 maskDataUrl?: string | undefined;
-                outputFormat?: "webp" | "png" | undefined;
+                outputFormat?: "png" | "webp" | undefined;
                 resolution?: "1 MP" | "2 MP" | undefined;
             };
             output: {
@@ -374,8 +388,8 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
                 history: {
                     id: string;
                     createdAt: Date;
-                    metadata: unknown;
                     userId: string;
+                    metadata: unknown;
                     sessionId: string;
                     prompt: string | null;
                     operationType: string;
@@ -406,7 +420,7 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
                 operationType?: "style" | "instruction" | "original" | "erase" | "background_swap" | "upscale" | "text_edit" | "variation" | undefined;
                 label?: string | undefined;
                 prompt?: string | undefined;
-                metadata?: Record<PropertyKey, unknown> | undefined;
+                metadata?: Record<string, unknown> | undefined;
             };
             output: {
                 record: {
@@ -443,7 +457,7 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
                 style: "anime" | "cinematic" | "watercolor" | "oil_painting" | "pixel_art" | "neon" | "pencil_sketch" | "vintage";
                 parentId?: string | undefined;
                 customPrompt?: string | undefined;
-                outputFormat?: "webp" | "png" | undefined;
+                outputFormat?: "png" | "webp" | undefined;
                 resolution?: "1 MP" | "2 MP" | undefined;
             };
             output: {
@@ -620,7 +634,7 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
                 imageUrl: string;
                 parentId?: string | undefined;
                 prompt?: string | undefined;
-                outputFormat?: "webp" | "png" | undefined;
+                outputFormat?: "png" | "webp" | undefined;
             };
             output: {
                 variations: ({
@@ -697,8 +711,8 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 data: {
                     id: string;
-                    description: string | null;
                     createdAt: Date;
+                    description: string | null;
                     balanceAfter: string;
                     operationType: string;
                     direction: string;
@@ -722,10 +736,6 @@ export declare const zeepoAgentRouter: import("@trpc/server").TRPCBuiltRouter<{
                 displayCurrency?: string | undefined;
             };
             output: {
-                data: Array<Record<string, unknown>>;
-                productId?: undefined;
-                productName?: undefined;
-            } | {
                 data: {
                     id: string;
                     name: string;

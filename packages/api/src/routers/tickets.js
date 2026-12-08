@@ -9,6 +9,7 @@ import { team, teamMember } from "@npanel/db/schema/teams";
 import { ticket, ticketActivityLog, ticketAttachment, ticketMessage, } from "@npanel/db/schema/tickets";
 import { clearSupportGuestCookie, loadActiveGuestSession, } from "../lib/support-guest-session";
 import { supportGuestSession } from "@npanel/db/schema/support-guest-sessions";
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS - Independent from database schema (no shared types)
 // ============================================================================
@@ -211,6 +212,9 @@ function extractGuestContact(metadata) {
         phone: contact?.phone?.trim() || null,
     };
 }
+function asTicketVisibility(value) {
+    return value === "AGENCY" ? "AGENCY" : "CUSTOMER";
+}
 function transformTicket(ticket) {
     const guestContact = extractGuestContact(ticket.metadata);
     return {
@@ -226,7 +230,7 @@ function transformTicket(ticket) {
         teamId: ticket.teamId,
         assignedToId: ticket.assignedToId,
         customerUserId: ticket.customerUserId ?? null,
-        visibility: ticket.visibility === "AGENCY" ? "AGENCY" : "CUSTOMER",
+        visibility: asTicketVisibility(ticket.visibility),
         lastMessageId: ticket.lastMessageId,
         lastMessageAt: ticket.lastMessageAt,
         lastMessagePreview: ticket.lastMessagePreview,
@@ -306,7 +310,7 @@ function transformTicketListItem(ticket, isAgency) {
         unreadCount: isAgency ? ticket.unreadCount : ticket.customerUnreadCount,
         status: ticket.status,
         priority: ticket.priority,
-        visibility: ticket.visibility === "AGENCY" ? "AGENCY" : "CUSTOMER",
+        visibility: asTicketVisibility(ticket.visibility),
     };
     if (isAgency) {
         // For agency: show customer name (prefer guest contact from landing FAB)
@@ -1002,14 +1006,14 @@ export const ticketsRouter = router({
                     .update(ticket)
                     .set(isAgency
                     ? {
-                        unreadCount: Math.max(0, t.unreadCount - 1),
+                        unreadCount: Math.max(0, oneRelation(t).unreadCount - 1),
                         updatedAt: now,
                     }
                     : {
-                        customerUnreadCount: Math.max(0, t.customerUnreadCount - 1),
+                        customerUnreadCount: Math.max(0, oneRelation(t).customerUnreadCount - 1),
                         updatedAt: now,
                     })
-                    .where(eq(ticket.id, t.id));
+                    .where(eq(ticket.id, oneRelation(t).id));
             }
             const msg = await tx.query.ticketMessage.findFirst({
                 where: eq(ticketMessage.id, input.messageId),

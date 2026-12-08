@@ -115,7 +115,7 @@ const PLATFORM_PATHS = [
     accent: "text-foreground",
     surface: "bg-foreground/[0.04]",
     links: [
-      { label: "SEO & AI Search", href: "/services/seo-ai-search" },
+      { label: "Ovnia Discover", href: "/services/seo-ai-search" },
       { label: "Paid advertising", href: "/services/paid-ads" },
       { label: "Social media", href: "/services/social-media" },
       { label: "Nisc Outreach", href: "/services/email-marketing" },

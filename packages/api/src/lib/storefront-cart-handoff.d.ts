@@ -47,4 +47,9 @@ export declare function handoffPayloadToQuoteMain(payload: StorefrontCartHandoff
     billingCycle: StorefrontBillingCycle;
     locationName?: string;
     bundleDomains?: string[];
+    transferProvider?: "kenic" | "openprovider";
+    providerPriceAmount?: number;
+    providerPriceCurrency?: string;
+    customerPriceAmount?: number;
+    customerPriceCurrency?: string;
 };

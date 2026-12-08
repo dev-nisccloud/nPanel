@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Authoritative storefront cart pricing  never trust URL or client-supplied amounts.
  */
@@ -143,7 +144,7 @@ function serviceTypeToHivelocityProductType(serviceType) {
     return null;
 }
 /** Derive monthly/yearly KES from a plan's stored price + billing cycle. */
-export function derivePlanPricingKes(niscPrice, planBillingCycle, checkoutCycle) {
+export function derivePlanPricingKes(niscPrice, planBillingCycle, _checkoutCycle) {
     if (!niscPrice)
         return { monthly: 0, yearly: 0 };
     const price = Number.parseFloat(niscPrice);
@@ -226,7 +227,7 @@ export async function resolveNiscPlanQuote(planId, billingCycle) {
             currency: true,
         },
     });
-    if (!plan?.product || plan.product.hidden || !plan.product.isActive) {
+    if (!plan?.product || oneRelation(plan.product).hidden || !oneRelation(plan.product).isActive) {
         throw new TRPCError({
             code: "NOT_FOUND",
             message: "The selected plan is no longer available.",
@@ -451,19 +452,14 @@ export async function resolveMainLineQuote(main, hivelocity) {
                 message: "Domain transfer requires a domain name.",
             });
         }
-        const amount = main.customerPriceAmount;
-        if (amount == null || !Number.isFinite(amount) || amount <= 0) {
-            throw new TRPCError({
-                code: "BAD_REQUEST",
-                message: "Invalid transfer price. Please restart checkout from the transfer page.",
-            });
-        }
+        // Registry or reseller fee, plus margin, in KES. The amount on the handoff is ignored.
+        const yearly = await resolveDomainTransferUpsellPriceKes(domain);
         return {
             monthly: 0,
-            yearly: Math.round(amount),
+            yearly,
             planName: domain,
             productName: productName || "Domain Transfer",
-            currency: main.customerPriceCurrency?.trim() || "KES",
+            currency: "KES",
         };
     }
     if (main.serviceType === "domain_registration") {

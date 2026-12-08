@@ -37,9 +37,9 @@ export default function DedicatedServersPage() {
 	const [dialogIntent, setDialogIntent] = React.useState<"buy_now" | "add_to_cart">("buy_now");
 	const [filter, setFilter] = React.useState<DedicatedFilter>(DEFAULT_FILTER);
 
-	const facilitiesQuery = trpc.hivelocity.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
+	const facilitiesQuery = trpc.vps.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
 
-	const plansQuery = trpc.hivelocity.getDedicatedServerPlans.useInfiniteQuery(
+	const plansQuery = trpc.vps.getDedicatedServerPlans.useInfiniteQuery(
 		{
 			location,
 			include_custom: includeCustom === "true",

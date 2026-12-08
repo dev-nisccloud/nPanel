@@ -98,7 +98,7 @@ export function DomainDetailPage({ domainId }: DomainDetailPageProps) {
     return parts.length > 1 ? parts[0] : name;
   }, [isAgency, subscriptionById?.primaryDomain, subscriptionById?.openProviderId]);
 
-  const { data: customerDomainsData, isLoading: isLoadingCustomerDomain } = trpc.openProvider.domains.list.useQuery(
+  const { data: customerDomainsData, isLoading: isLoadingCustomerDomain } = trpc.registrar.domains.list.useQuery(
     {
       domain_name_pattern: domainNamePattern,
       limit: 100,
@@ -168,7 +168,7 @@ export function DomainDetailPage({ domainId }: DomainDetailPageProps) {
   );
 
   // Agency view: fetch domains list from OpenProvider
-  const { data: domainsData, isLoading: isLoadingDomains } = trpc.openProvider.domains.list.useQuery(
+  const { data: domainsData, isLoading: isLoadingDomains } = trpc.registrar.domains.list.useQuery(
     {
       limit: 1000,
       offset: 0,

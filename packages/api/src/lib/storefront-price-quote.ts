@@ -5,7 +5,12 @@ import type {
 	StorefrontCartQuoteInput,
 } from "./storefront-cart-pricing";
 
-const QUOTE_TTL_MS = 15 * 60 * 1000;
+/** How long the signed checkout total stays valid. Matches the exchange-rate cache, not a countdown. */
+const QUOTE_TTL_MS = 6 * 60 * 60 * 1000;
+
+export function storefrontQuoteExpiresAt(fxExpiresAt: number, now = Date.now()): number {
+	return Math.min(now + QUOTE_TTL_MS, fxExpiresAt);
+}
 const ALGORITHM = "sha256";
 
 const quotePayloadSchema = z.object({
@@ -70,7 +75,7 @@ export function signStorefrontPriceQuote(
 		taxRate: quote.taxRate,
 		taxEvidenceMismatch: quote.taxEvidenceMismatch,
 		iat: now,
-		exp: Math.min(now + QUOTE_TTL_MS, quote.fxExpiresAt),
+		exp: storefrontQuoteExpiresAt(quote.fxExpiresAt, now),
 	};
 	const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
 	return `${body}.${sign(body)}`;

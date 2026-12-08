@@ -6,8 +6,16 @@
  *
  *   bun run etims:certification:probe
  */
+import { createRequire } from "node:module";
 import { fetchCmcKeyFromCertDb } from "./load-etims-cert-env";
-import { request } from "undici";
+
+const require = createRequire(import.meta.url);
+const { request } = require("undici") as {
+    request: (
+        url: string,
+        options?: { method?: string; headers?: Record<string, string>; body?: string },
+    ) => Promise<{ statusCode: number; body: { text(): Promise<string> } }>;
+};
 
 const PRE_PATHS = {
     init: "/selectInitOsdcInfo",
@@ -27,7 +35,7 @@ const LEGACY = "https://etims-api-sbx.kra.go.ke/etims-api";
 const DEV = "https://sbx.kra.go.ke/etims-oscu/api/v1";
 const TOKEN_URL = "https://sbx.kra.go.ke/v1/token/generate";
 
-type Paths = typeof PRE_PATHS;
+type Paths = { [K in keyof typeof PRE_PATHS]: string };
 
 async function getToken(consumerKey: string, consumerSecret: string) {
     const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString("base64");

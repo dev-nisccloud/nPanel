@@ -31,6 +31,7 @@ import {
   formatNumber,
   parseCommaList,
   type SeoProject,
+  SEO_TOUCH_TARGETS
 } from "./seo-suite-utils";
 
 interface AdvancedKeywordsTabProps {
@@ -174,7 +175,6 @@ export function AdvancedKeywordsTab({ projectId }: AdvancedKeywordsTabProps) {
             <Button
               onClick={handleIntentAnalysis}
               disabled={bulkIntent.isPending}
-              size="sm"
             >
               {bulkIntent.isPending ? (
                 <>
@@ -206,13 +206,11 @@ export function AdvancedKeywordsTab({ projectId }: AdvancedKeywordsTabProps) {
                         <TableCell>
                           <Badge
                             variant={
-                              item.intent === "informational"
-                                ? "secondary"
+                              item.intent === "transactional"
+                                ? "default"
                                 : item.intent === "commercial"
-                                  ? "default"
-                                  : item.intent === "transactional"
-                                    ? "destructive"
-                                    : "outline"
+                                  ? "secondary"
+                                  : "outline"
                             }
                           >
                             {item.intent}
@@ -247,7 +245,6 @@ export function AdvancedKeywordsTab({ projectId }: AdvancedKeywordsTabProps) {
             <Button
               onClick={handleDifficultyAnalysis}
               disabled={bulkDifficulty.isPending}
-              size="sm"
             >
               {bulkDifficulty.isPending ? (
                 <>
@@ -370,7 +367,7 @@ export function AdvancedKeywordsTab({ projectId }: AdvancedKeywordsTabProps) {
       </Tabs>
 
       <Dialog open={clusterOpen} onOpenChange={setClusterOpen}>
-        <DialogContent>
+        <DialogContent className={SEO_TOUCH_TARGETS}>
           <DialogHeader>
             <DialogTitle>Create Keyword Cluster</DialogTitle>
             <DialogDescription>

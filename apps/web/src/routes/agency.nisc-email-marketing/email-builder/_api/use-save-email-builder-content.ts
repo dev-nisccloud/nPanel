@@ -34,7 +34,7 @@ export function useSaveEmailBuilderContent() {
                             ...old.data,
                             json: variables.json,
                             saveStatus: "SAVING" as const,
-                            updatedAt: new Date(),
+                            updatedAt: new Date().toISOString(),
                         },
                     };
                 }

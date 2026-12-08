@@ -18,6 +18,28 @@ type SelectableAsset = {
         account_status: string;
     };
 };
+type GoogleAdView = {
+    id: string;
+    name: string;
+    status: string;
+    type: string | null;
+    finalUrl: string | null;
+    media: {
+        kind: "image" | "video";
+        url: string;
+        previewUrl: string;
+    } | null;
+    insights: {
+        impressions: number;
+        clicks: number;
+        spend: number;
+        ctr: string;
+        cpc: number | null;
+        conversions: number;
+        results: number;
+        costPerResult: number | null;
+    };
+};
 export declare function googleAuthorizeUrl(redirectUri: string, state: string): string;
 export declare function exchangeGoogleCode(code: string, redirectUri: string): Promise<{
     accessToken: string;
@@ -144,7 +166,7 @@ export declare const customerOAuthGoogleRouter: import("@trpc/server").TRPCBuilt
                     results: number;
                     costPerResult: number | null;
                 } | null;
-                ads: Record<string, unknown>[];
+                ads: GoogleAdView[];
             }[] | {
                 id: string;
                 name: any;
@@ -161,7 +183,7 @@ export declare const customerOAuthGoogleRouter: import("@trpc/server").TRPCBuilt
                     results: number;
                     costPerResult: number | null;
                 } | null;
-                ads: Record<string, unknown>[];
+                ads: GoogleAdView[];
             }[];
         };
         meta: object;

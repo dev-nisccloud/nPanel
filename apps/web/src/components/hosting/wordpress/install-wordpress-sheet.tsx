@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -115,7 +115,7 @@ export function InstallWordPressSheet({
 
   const domainName = hostingData.gen_info?.name || "";
 
-  const { data: subdomainsData, isLoading: isLoadingSubdomains } = useSubdomainsByDomain(domainName);
+  const { data: subdomainsData, isLoading: isLoadingSubdomains } = useSubdomainsByDomain(domainName, hostingData.id);
 
   const domainOptions = React.useMemo(() => {
     const options: Array<{ value: string; label: string; type: "domain" | "subdomain" }> = [
@@ -139,7 +139,7 @@ export function InstallWordPressSheet({
   }, [domainName, subdomainsData]);
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       domainName: domainName,
       username: "admin",

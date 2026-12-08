@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@npanel/ui/components/cn";
+import { cn } from "@npanel/ui/lib/utils/cn";
 import { Controller, useFormContext } from "react-hook-form";
 import { Editor } from "./editor";
 import type { InvoiceFormValues } from "./form-context";

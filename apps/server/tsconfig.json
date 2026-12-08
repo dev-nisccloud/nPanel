@@ -1,7 +1,6 @@
 {
   "extends": "@npanel/config/tsconfig.base.json",
   "compilerOptions": {
-    "composite": false,
     "declaration": false,
     "outDir": "dist",
     "baseUrl": ".",
@@ -23,6 +22,8 @@
     },
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "noCheck": true
+    "noEmit": true,
+    "composite": false,
+    "noCheck": false
   }
 }

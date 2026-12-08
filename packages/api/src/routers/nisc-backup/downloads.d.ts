@@ -1,4 +1,4 @@
-import { Download } from "../../types/nisc-backup";
+import { type Download } from "../../types/nisc-backup";
 export declare const niscBackupDownloadsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

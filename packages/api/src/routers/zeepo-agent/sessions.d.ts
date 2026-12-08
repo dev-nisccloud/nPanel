@@ -21,12 +21,12 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
         output: {
             data: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
+                title: string | null;
             } | undefined;
         };
         meta: object;
@@ -50,14 +50,14 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
         output: {
             data: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
+                title: string | null;
             }[];
-            total: any;
+            total: number;
             page: number;
             limit: number;
         };
@@ -80,14 +80,21 @@ export declare const zeepoAgentSessionsRouter: import("@trpc/server").TRPCBuiltR
         output: {
             data: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
+                title: string | null;
                 messages: {
-                    [x: string]: any;
+                    id: string;
+                    role: string;
+                    createdAt: Date;
+                    metadata: unknown;
+                    content: string | null;
+                    toolCalls: unknown;
+                    toolCallId: string | null;
+                    sessionId: string;
                 }[];
             };
         };

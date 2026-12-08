@@ -7,7 +7,7 @@
  * Customer view – reads nisc_client_subscription rows scoped to the session team
  *                 (same source as the /$slug/domains-portfolio page).
  */
-import { and, desc, eq, ilike, inArray, isNotNull, like } from "@npanel/db";
+import { and, desc, eq, inArray, isNotNull, like } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscClientSubscription, niscProduct } from "@npanel/db/schema/products";
 import { user as userTable } from "@npanel/db/schema/auth";

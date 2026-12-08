@@ -20,13 +20,13 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
         };
         output: {
             id: string;
-            title: string | null;
             status: string;
             createdAt: Date;
             updatedAt: Date;
-            metadata: unknown;
             userId: string;
             teamId: string | null;
+            metadata: unknown;
+            title: string | null;
         } | undefined;
         meta: object;
         errorShape: {
@@ -49,13 +49,13 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
         output: {
             sessions: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
+                metadata: unknown;
+                title: string | null;
             }[];
             page: number;
             limit: number;
@@ -88,15 +88,15 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
-                completedAt: Date | null;
-                qstashMessageId: string | null;
-                errorMessage: string | null;
-                startedAt: Date | null;
+                metadata: unknown;
                 messageId: string | null;
                 sessionId: string;
+                errorMessage: string | null;
+                completedAt: Date | null;
+                qstashMessageId: string | null;
+                startedAt: Date | null;
                 prompt: string | null;
                 provider: string;
                 modelId: string;
@@ -119,15 +119,15 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
-                completedAt: Date | null;
-                qstashMessageId: string | null;
-                errorMessage: string | null;
-                startedAt: Date | null;
+                metadata: unknown;
                 messageId: string | null;
                 sessionId: string;
+                errorMessage: string | null;
+                completedAt: Date | null;
+                qstashMessageId: string | null;
+                startedAt: Date | null;
                 prompt: string | null;
                 provider: string;
                 modelId: string;
@@ -222,20 +222,20 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
         output: {
             session: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
+                metadata: unknown;
+                title: string | null;
             };
             messages: {
                 id: string;
+                role: string;
                 status: string;
                 createdAt: Date;
                 metadata: unknown;
-                role: string;
                 content: string | null;
                 toolCalls: unknown;
                 toolCallId: string | null;
@@ -251,15 +251,15 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
-                completedAt: Date | null;
-                qstashMessageId: string | null;
-                errorMessage: string | null;
-                startedAt: Date | null;
+                metadata: unknown;
                 messageId: string | null;
                 sessionId: string;
+                errorMessage: string | null;
+                completedAt: Date | null;
+                qstashMessageId: string | null;
+                startedAt: Date | null;
                 prompt: string | null;
                 provider: string;
                 modelId: string;
@@ -272,24 +272,24 @@ export declare const zeepoAiSessionsRouter: import("@trpc/server").TRPCBuiltRout
                 parentGenerationId: string | null;
             }[];
             attachments: {
-                url: string;
                 id: string;
                 name: string;
                 createdAt: Date;
-                metadata: unknown;
                 userId: string;
+                metadata: unknown;
                 messageId: string | null;
                 mimeType: string;
                 storageKey: string | null;
                 sessionId: string;
+                url: string;
                 sizeBytes: number | null;
             }[];
             toolInvocations: {
                 id: string;
                 status: string;
                 createdAt: Date;
-                result: unknown;
                 messageId: string | null;
+                result: unknown;
                 toolName: string;
             }[];
         };

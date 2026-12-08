@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, desc } from "@npanel/db";
-import { nebAsset, nebDesign, nebDesignVersion, nebGenerationJob, nebMessage, nebSession, } from "@npanel/db/schema/nisc-email-builder";
+import { nebAsset, nebDesign, nebDesignVersion, nebGenerationJob, } from "@npanel/db/schema/nisc-email-builder";
 import Replicate from "replicate";
 import { env } from "@npanel/env/server";
 import { NEB_DIRECT_HTML_MODEL, NEB_HTML_MODEL, NEB_REVISION_MODEL } from "./constants";

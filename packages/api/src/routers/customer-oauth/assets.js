@@ -109,7 +109,7 @@ export const customerOAuthAssetsRouter = router({
                 accessToken: undefined,
                 refreshToken: undefined,
             },
-            usageCount: usageStatsResult.count,
+            usageCount: usageStatsResult?.count ?? 0,
         };
     }),
     /**

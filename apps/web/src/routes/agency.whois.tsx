@@ -29,11 +29,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
-import { trpc } from "@/utils/trpc";
+import { trpc, type RouterOutputs } from "@/utils/trpc";
 
 // ── Type ─────────────────────────────────────────────────────────────────────
 
-type WhoisData = NonNullable<ReturnType<typeof trpc.whois.lookup.useQuery>["data"]>;
+type WhoisData = RouterOutputs["whois"]["lookup"];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -180,7 +180,7 @@ function SectionHeading({
 	icon: Icon,
 	label,
 }: {
-	icon: React.ElementType;
+	icon: React.ComponentType<{ className?: string }>;
 	label: string;
 }) {
 	return (

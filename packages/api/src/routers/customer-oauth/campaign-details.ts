@@ -5,10 +5,8 @@
  */
 
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { customerPlatformAsset } from "@npanel/db/schema";
 import { MetaAdsApiError, MetaAdsClient } from "../../lib/meta-ads-client";
 import { decryptToken } from "../../lib/oauth-encryption";
 import { protectedProcedure } from "../../trpc";
@@ -258,7 +256,7 @@ async function batchPages(
   items: BatchItem[],
   limitByName: Record<string, number>,
 ): Promise<Map<string, BatchResult>> {
-  const collected = new Map<string, any[]>();
+  const collected = new Map<string, any[] | Extract<BatchResult, { ok: false }>>();
   let pending = items;
 
   for (let page = 0; page < 4 && pending.length > 0; page += 1) {
@@ -269,7 +267,7 @@ async function batchPages(
       const result = batch.get(item.name);
       if (!result) continue;
       if (page === 0 && !result.ok) {
-        collected.set(item.name, result as any);
+        collected.set(item.name, result);
         continue;
       }
       if (!result.ok) continue;
@@ -315,7 +313,7 @@ const detailsInput = z.object({
 });
 
 function withPublisherBreakdown(
-  query: Record<string, unknown>,
+  query: NonNullable<BatchItem["query"]>,
   publisherPlatform?: "instagram",
   breakdowns: string[] = [],
 ) {
@@ -412,7 +410,7 @@ async function openCampaign(
     timeRange = { since: since > until ? until : since, until };
   } else {
     const chartSince = campaignRaw.start_time
-      ? String(campaignRaw.start_time).split("T")[0]
+      ? (String(campaignRaw.start_time).split("T")[0] ?? today)
       : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     timeRange = {
       since: chartSince > today ? today : chartSince,
@@ -429,12 +427,14 @@ async function openCampaign(
     limit: insightLimit,
   };
 
+  const accountHeader = header.get("account");
+
   return {
     asset,
     client,
     accountId,
     campaignRaw,
-    accountRaw: header.get("account")?.ok ? header.get("account")!.data : null,
+    accountRaw: accountHeader?.ok ? accountHeader.data : null,
     timeRange,
     summaryWindow,
     chartQuery,

@@ -98,7 +98,7 @@ export default function Index() {
           }}
           managed={{
             points: [
-              "SEO & AI Search plans delivered by our specialists every month",
+              "Ovnia Discover plans delivered by our specialists every month",
               "Managed advertising, social media and website maintenance",
               "Server management as a checkout add-on where the server offers it",
             ],

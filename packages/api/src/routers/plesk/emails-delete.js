@@ -3,6 +3,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
 /**
  * Build XML to delete a mail account for a given site ID
  */
@@ -55,7 +56,14 @@ export const emailsDeleteRouter = router({
         siteId: z.number(),
         name: z.string(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ input, ctx }) => {
+        await assertCanAccessPleskSite({
+            siteId: input.siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.mail",
+            access: "write",
+        });
         try {
             // Check if required environment variables are set
             if (!process.env.PLESK_XML_ENDPOINT) {

@@ -13,12 +13,13 @@ import { normalizeWpToolkitTaskUrl } from "@/lib/wp-task-url";
 
 interface WpTaskProgressProps {
   taskUrl: string | null;
+  installationId: number;
   onComplete?: () => void;
   onDismiss?: () => void;
   className?: string;
 }
 
-export function WpTaskProgress({ taskUrl, onComplete, onDismiss, className }: WpTaskProgressProps) {
+export function WpTaskProgress({ taskUrl, installationId, onComplete, onDismiss, className }: WpTaskProgressProps) {
   const {
     task,
     taskGone,
@@ -29,9 +30,10 @@ export function WpTaskProgress({ taskUrl, onComplete, onDismiss, className }: Wp
     displayProgress,
     cancel,
     isCancelling,
+    error,
     cancelResult,
     terminal,
-  } = useWpBackgroundTask(taskUrl);
+  } = useWpBackgroundTask(taskUrl, installationId);
 
   const completedRef = React.useRef(false);
 
@@ -141,6 +143,10 @@ export function WpTaskProgress({ taskUrl, onComplete, onDismiss, className }: Wp
             <li key={i}>{err}</li>
           ))}
         </ul>
+      ) : null}
+
+      {error ? (
+        <p className="text-xs text-destructive">{error.message}</p>
       ) : null}
 
       {cancelResult && !cancelResult.cancelled && cancelResult.cancelSupported === false ? (

@@ -62,7 +62,7 @@ export function VpsMetrics({ deviceId }: VpsMetricsProps) {
   };
 
   const handleRefresh = async () => {
-    const promise = utils.hivelocity.getVpsMetrics.invalidate({ deviceId, ...teamTrpc });
+    const promise = utils.vps.getVpsMetrics.invalidate({ deviceId, ...teamTrpc });
     toast.promise(promise, {
       loading: "Synchronizing telemetry...",
       success: "Performance data synchronized",
@@ -183,7 +183,7 @@ function MetricChartCard({
     return () => observer.disconnect();
   }, []);
 
-  const { data, isLoading, isError, refetch } = trpc.hivelocity.getVpsMetrics.useQuery(
+  const { data, isLoading, isError, refetch } = trpc.vps.getVpsMetrics.useQuery(
     {
       deviceId,
       metricType,

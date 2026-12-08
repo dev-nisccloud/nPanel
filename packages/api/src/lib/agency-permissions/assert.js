@@ -6,6 +6,7 @@ import { isAgencyUserRole } from "../team-permissions/assert";
 import { recordAgencyPermissionDenial } from "./audit";
 import { agencyAccessSatisfies, agencyModuleAccessSatisfies, agencyPermissionLabel, allAgencyWritePermissions, isAgencyPermissionKey, } from "./catalog";
 import { requiredAccessForProcedureType, resolveAgencyProcedure, } from "./procedure-rules";
+import { oneRelation } from "@npanel/db/one-relation";
 const CACHE_TTL_MS = 20_000;
 const cache = new Map();
 export function invalidateAgencyAccessCache(userId) {
@@ -85,7 +86,7 @@ export async function loadAgencyAccess(userId) {
     const unrestricted = userRes.role === "AGENCY_SUPER_ADMIN" || !userRes.agencyRole;
     const permissions = unrestricted
         ? permissionsWithoutHumanResources(allAgencyWritePermissions())
-        : grantsFromStoredRole(userRes.agencyRole?.permissions.map((row) => ({
+        : grantsFromStoredRole(oneRelation(userRes.agencyRole)?.permissions.map((row) => ({
             key: row.permission.key,
             access: row.access,
         })) ?? []);
@@ -93,8 +94,8 @@ export async function loadAgencyAccess(userId) {
         userId: userRes.id,
         userEmail: userRes.email ?? null,
         userRole: userRes.role,
-        agencyRoleId: userRes.agencyRole?.id ?? null,
-        agencyRoleName: userRes.agencyRole?.name ?? null,
+        agencyRoleId: oneRelation(userRes.agencyRole)?.id ?? null,
+        agencyRoleName: oneRelation(userRes.agencyRole)?.name ?? null,
         unrestricted,
         permissions,
     };

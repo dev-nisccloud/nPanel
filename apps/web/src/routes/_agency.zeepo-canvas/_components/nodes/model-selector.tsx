@@ -19,7 +19,7 @@ import {
   type TersaProvider,
 } from "@/routes/_agency.zeepo-canvas/_lib/providers";
 import { cn } from "@/routes/_agency.zeepo-canvas/_lib/utils";
-import type { PriceBracket } from "@/routes/_agency.zeepo-canvas/_providers/gateway/client";
+import type { PriceBracket } from "@/routes/_agency.zeepo-canvas/_lib/providers";
 import { Button } from "../ui/button";
 import {
   Command,
@@ -31,9 +31,15 @@ import {
 } from "../ui/command";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
-interface ModelSelectorProps {
+type SelectableModel = {
+  label: string;
+  chef: { id: string };
+  disabled?: boolean;
+};
+
+interface ModelSelectorProps<T extends SelectableModel> {
   id?: string;
-  options: Record<string, TersaModel>;
+  options: Record<string, T>;
   value: string;
   width?: number | string;
   className?: string;
@@ -91,7 +97,7 @@ const getCostBracketLabel = (bracket: PriceBracket) => {
   }
 };
 
-const getModelDisabled = (model: TersaModel) => {
+const getModelDisabled = (model: SelectableModel) => {
   if (model.disabled) {
     return true;
   }
@@ -122,7 +128,7 @@ const ModelIcon = ({
   return <chef.icon className={cn("size-4 shrink-0", className)} />;
 };
 
-export const ModelSelector = ({
+export const ModelSelector = <T extends SelectableModel>({
   id,
   value,
   options,
@@ -130,7 +136,7 @@ export const ModelSelector = ({
   className,
   onChange,
   disabled,
-}: ModelSelectorProps) => {
+}: ModelSelectorProps<T>) => {
   const [open, setOpen] = useState(false);
   const activeModel = options[value];
 
@@ -151,7 +157,7 @@ export const ModelSelector = ({
       acc[chef][modelId] = model;
       return acc;
     },
-    {} as Record<string, Record<string, TersaModel>>
+    {} as Record<string, Record<string, T>>
   );
 
   const sortedChefs = Object.keys(groupedOptions).sort((a, b) => {

@@ -9,9 +9,6 @@ const PLESK_REST_ENDPOINT =
   process.env.PLESK_REST_ENDPOINT ??
   'https://your-plesk-host:8443/api/modules/wp-toolkit';
 const PLESK_SECRET_KEY = process.env.PLESK_SECRET_KEY;
-// TEMPORARILY COMMENTED OUT - Testing secret key only authentication
-// const PLESK_XML_USERNAME = process.env.PLESK_XML_USERNAME ?? 'admin';
-// const PLESK_XML_PASSWORD = process.env.PLESK_XML_PASSWORD ?? 'your-password';
 
 // Connection pool for better performance
 const pleskRestAgent = new Agent({
@@ -75,23 +72,8 @@ export async function sendPleskRestRequest(
   console.log('Endpoint:', endpoint);
   console.log('Method:', method);
   console.log('Has SECRET_KEY:', !!PLESK_SECRET_KEY);
-  // TEMPORARILY COMMENTED OUT - Testing secret key only authentication
-  // console.log('Has USERNAME:', !!PLESK_XML_USERNAME);
-  // console.log('Has PASSWORD:', !!PLESK_XML_PASSWORD);
 
   const fullUrl = `${PLESK_REST_ENDPOINT}${endpoint}`;
-
-  // TEMPORARILY COMMENTED OUT - Testing secret key only authentication
-  // if (
-  //   !(
-  //     PLESK_REST_ENDPOINT &&
-  //     (PLESK_SECRET_KEY || (PLESK_XML_USERNAME && PLESK_XML_PASSWORD))
-  //   )
-  // ) {
-  //   throw new Error(
-  //     'Missing required Plesk environment variables. Set either PLESK_SECRET_KEY or both PLESK_XML_USERNAME and PLESK_XML_PASSWORD.'
-  //   );
-  // }
 
   // SECRET KEY ONLY - No fallback to basic auth
   if (!PLESK_REST_ENDPOINT) {
@@ -166,20 +148,6 @@ export async function sendPleskRestRequest(
       // This should not happen due to validation above, but kept for safety
       throw new Error('PLESK_SECRET_KEY is required. Basic auth is temporarily disabled for testing.');
     }
-
-    // TEMPORARILY COMMENTED OUT - Testing secret key only authentication
-    // if (PLESK_SECRET_KEY) {
-    //   console.log('Using SECRET_KEY authentication');
-    //   headers['X-API-Key'] = PLESK_SECRET_KEY;
-    // } else {
-    //   console.log('Using username/password authentication');
-    //   const authHeader =
-    //     'Basic ' +
-    //     Buffer.from('PLESK_XML_USERNAME:PLESK_XML_PASSWORD').toString(
-    //       'base64'
-    //     );
-    //   headers['Authorization'] = authHeader;
-    // }
 
     console.log('Making request to:', fullUrl);
     const startTime = Date.now();

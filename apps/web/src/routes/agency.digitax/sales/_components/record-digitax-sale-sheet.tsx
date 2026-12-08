@@ -3,7 +3,7 @@
 import { captureEvent } from "@/lib/posthog";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
@@ -61,7 +61,7 @@ export function RecordDigitaxSaleSheet({
   onSuccess?: () => void;
 }) {
   const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodFormResolver(formSchema),
     defaultValues: {
       sale_date: new Date().toISOString().split('T')[0],
       trader_invoice_number: `INV-${Math.floor(Math.random() * 1000000)}`,
@@ -117,6 +117,7 @@ export function RecordDigitaxSaleSheet({
     const cleanedItems = data.items.map(({ item_name, ...rest }) => rest);
     recordSale.mutate({
       ...data,
+      receipt_type_code: "S",
       items: cleanedItems,
       customer_name: data.customer_name || undefined,
       customer_tin: data.customer_tin || undefined,

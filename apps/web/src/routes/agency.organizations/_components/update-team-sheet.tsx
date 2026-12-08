@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -35,14 +35,14 @@ interface UpdateTeamSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   team: z.infer<typeof teamSchema> | null;
-  onUpdateOrganization: (teamId: number, team: Partial<z.infer<typeof teamSchema>>) => void;
+  onUpdateTeam: (teamId: number, team: Partial<z.infer<typeof teamSchema>>) => void;
 }
 
 export function UpdateTeamSheet({ open, onOpenChange, team, onUpdateTeam }: UpdateTeamSheetProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       teamName: "",
       createdBy: "",

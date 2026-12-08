@@ -8,7 +8,8 @@
     "./web": "./src/web.ts"
   },
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "check-types": "tsc --noEmit --pretty false --composite false --incremental false"
   },
   "dependencies": {
     "@t3-oss/env-core": "^0.13.1",

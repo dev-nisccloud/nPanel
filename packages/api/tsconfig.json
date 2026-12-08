@@ -8,7 +8,7 @@
     "rootDir": "src",
     "composite": false,
     "skipLibCheck": true,
-    "noCheck": true
+    "noCheck": false
   },
   "include": [
     "src/**/*.ts",

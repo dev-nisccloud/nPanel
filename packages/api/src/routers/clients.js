@@ -19,6 +19,7 @@ import { sendEmail } from "../lib/email";
 import { sendPleskXmlRequest } from "../lib/plesk/xml-client";
 import { XMLParser } from "fast-xml-parser";
 import { createOpenProviderClient, OpenProviderApiError } from "../lib/openprovider-client";
+import { forgetRevokedSessions, revokeSessionsIfAccountInactive } from "../lib/revoke-inactive-sessions";
 import { hasAnyUserExtraFieldUpdates, mapUserAdminFields, mapUserEmailPreferences, pickAdminFieldUpdates, pickEmailPreferenceUpdates, userAdminFieldsInputSchema, userAdminFieldsSchema, userEmailPreferencesInputSchema, userEmailPreferencesSchema, } from "../lib/user-extra-fields";
 // ============================================================================
 // ZOD SCHEMAS - Independent from database schema
@@ -454,8 +455,6 @@ export const clientsRouter = router({
                 email: input.email,
                 password: placeholderPassword,
                 name: input.name,
-                // Agency-created accounts bypass the public sign-up form; terms are implied.
-                acceptedTermsAndConditions: true,
             },
         });
         if (!signupResult) {
@@ -486,7 +485,8 @@ export const clientsRouter = router({
                 message: "User was created but could not be retrieved",
             });
         }
-        const createdUserId = updatedUser.id;
+        const createdUser = updatedUser;
+        const createdUserId = createdUser.id;
         const profile = input.profile;
         const profileFields = {
             firstName: trimToNull(profile?.firstName),
@@ -505,7 +505,8 @@ export const clientsRouter = router({
             const setupResult = await db.transaction(async (tx) => {
                 const now = new Date();
                 const extraFieldUpdates = {
-                    ...(input.role && input.role !== updatedUser.role ? { role: input.role } : {}),
+                    acceptedTermsAndConditions: true,
+                    ...(input.role && input.role !== createdUser.role ? { role: input.role } : {}),
                     ...pickEmailPreferenceUpdates(input),
                     ...pickAdminFieldUpdates(input),
                     ...(input.acceptedTermsAndConditions === undefined
@@ -864,7 +865,7 @@ export const clientsRouter = router({
             actionDescription = `Account unsuspended by admin: ${session.user.email}`;
         }
         // Batch: Update status and log activity in a transaction
-        await db.transaction(async (tx) => {
+        const revokedSessionIds = await db.transaction(async (tx) => {
             await tx
                 .update(user)
                 .set({
@@ -872,6 +873,7 @@ export const clientsRouter = router({
                 updatedAt: new Date(),
             })
                 .where(eq(user.id, input.userId));
+            const revoked = await revokeSessionsIfAccountInactive(tx, input.userId, input.status);
             await tx.insert(userActivityLog).values({
                 id: crypto.randomUUID(),
                 userId: input.userId,
@@ -887,7 +889,9 @@ export const clientsRouter = router({
                 userAgent: null,
                 createdAt: new Date(),
             });
+            return revoked;
         });
+        await forgetRevokedSessions(revokedSessionIds);
         return {
             success: true,
         };

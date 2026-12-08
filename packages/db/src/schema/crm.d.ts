@@ -86,7 +86,7 @@ export declare const crmCustomFieldDefinition: import("drizzle-orm/pg-core").PgT
             tableName: "crm_custom_field_definition";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "number" | "boolean" | "url" | "date" | "email" | "phone" | "currency" | "user" | "select" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "percentage" | "rating" | "file" | "relation";
+            data: "number" | "boolean" | "text" | "date" | "select" | "user" | "email" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
             driverParam: string;
             notNull: true;
             hasDefault: false;
@@ -754,7 +754,7 @@ export declare const crmCompany: import("drizzle-orm/pg-core").PgTableWithColumn
             tableName: "crm_company";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "synced" | "pending" | "failed" | "disabled";
+            data: "pending" | "failed" | "synced" | "disabled";
             driverParam: string;
             notNull: false;
             hasDefault: true;
@@ -1382,7 +1382,7 @@ export declare const crmContact: import("drizzle-orm/pg-core").PgTableWithColumn
             tableName: "crm_contact";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "synced" | "pending" | "failed" | "disabled";
+            data: "pending" | "failed" | "synced" | "disabled";
             driverParam: string;
             notNull: false;
             hasDefault: true;
@@ -2309,7 +2309,7 @@ export declare const crmDeal: import("drizzle-orm/pg-core").PgTableWithColumns<{
             tableName: "crm_deal";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "synced" | "pending" | "failed" | "disabled";
+            data: "pending" | "failed" | "synced" | "disabled";
             driverParam: string;
             notNull: false;
             hasDefault: true;
@@ -2779,7 +2779,7 @@ export declare const crmActivity: import("drizzle-orm/pg-core").PgTableWithColum
             tableName: "crm_activity";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "synced" | "pending" | "failed" | "disabled";
+            data: "pending" | "failed" | "synced" | "disabled";
             driverParam: string;
             notNull: false;
             hasDefault: true;
@@ -2922,7 +2922,7 @@ export declare const crmTask: import("drizzle-orm/pg-core").PgTableWithColumns<{
             tableName: "crm_task";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "todo" | "in_progress" | "completed" | "cancelled";
+            data: "completed" | "todo" | "in_progress" | "cancelled";
             driverParam: string;
             notNull: true;
             hasDefault: true;
@@ -3195,7 +3195,7 @@ export declare const crmTask: import("drizzle-orm/pg-core").PgTableWithColumns<{
             tableName: "crm_task";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "synced" | "pending" | "failed" | "disabled";
+            data: "pending" | "failed" | "synced" | "disabled";
             driverParam: string;
             notNull: false;
             hasDefault: true;

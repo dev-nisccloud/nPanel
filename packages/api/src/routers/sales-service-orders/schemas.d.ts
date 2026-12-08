@@ -3,9 +3,9 @@ export declare const serviceOrderStatusSchema: z.ZodEnum<{
     DRAFT: "DRAFT";
     SENT: "SENT";
     ACCEPTED: "ACCEPTED";
+    CANCELLED: "CANCELLED";
     EXPIRED: "EXPIRED";
     DECLINED: "DECLINED";
-    CANCELLED: "CANCELLED";
 }>;
 export type ServiceOrderStatus = z.infer<typeof serviceOrderStatusSchema>;
 export declare const serviceOrderLineInputSchema: z.ZodObject<{
@@ -32,8 +32,8 @@ export declare const serviceOrderLineOutputSchema: z.ZodObject<{
     total: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     id: z.ZodString;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
 }, z.core.$strip>;
 export declare const serviceOrderActivityLogSchema: z.ZodObject<{
     id: z.ZodString;
@@ -41,7 +41,7 @@ export declare const serviceOrderActivityLogSchema: z.ZodObject<{
     action: z.ZodString;
     description: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
-    createdAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
 }, z.core.$strip>;
 export declare const serviceOrderCreateInputSchema: z.ZodObject<{
     orderNumber: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
@@ -56,9 +56,9 @@ export declare const serviceOrderCreateInputSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>>;
     amount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     subtotal: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
@@ -103,9 +103,9 @@ export declare const serviceOrderUpdateInputSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>>;
     amount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     subtotal: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
@@ -147,15 +147,15 @@ export declare const serviceOrderSummarySchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>;
     amount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     subtotal: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     currency: z.ZodString;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
 }, z.core.$strip>;
 export declare const serviceOrderDetailSchema: z.ZodObject<{
     id: z.ZodString;
@@ -166,15 +166,15 @@ export declare const serviceOrderDetailSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>;
     amount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     subtotal: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     currency: z.ZodString;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     billingEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     phone: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     contactPerson: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
@@ -183,8 +183,8 @@ export declare const serviceOrderDetailSchema: z.ZodObject<{
     taxPercentage: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     vat: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     discount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-    issueDate: z.ZodNullable<z.ZodDate>;
-    validUntil: z.ZodNullable<z.ZodDate>;
+    issueDate: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
+    validUntil: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
     paymentTerms: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     preparedBy: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     note: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
@@ -193,18 +193,18 @@ export declare const serviceOrderDetailSchema: z.ZodObject<{
         enabled: z.ZodBoolean;
         fields: z.ZodArray<z.ZodEnum<{
             email: "email";
-            phone: "phone";
             billingEmail: "billingEmail";
-            contactPerson: "contactPerson";
             taxPercentage: "taxPercentage";
             discount: "discount";
             currency: "currency";
             issueDate: "issueDate";
+            note: "note";
+            phone: "phone";
+            companyName: "companyName";
+            contactPerson: "contactPerson";
             validUntil: "validUntil";
             paymentTerms: "paymentTerms";
             preparedBy: "preparedBy";
-            note: "note";
-            companyName: "companyName";
             items: "items";
             yourEmail: "yourEmail";
             yourName: "yourName";
@@ -245,8 +245,8 @@ export declare const serviceOrderDetailSchema: z.ZodObject<{
         total: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
         metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
         id: z.ZodString;
-        createdAt: z.ZodDate;
-        updatedAt: z.ZodDate;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+        updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     }, z.core.$strip>>;
     activityLogs: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -254,7 +254,7 @@ export declare const serviceOrderDetailSchema: z.ZodObject<{
         action: z.ZodString;
         description: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
         metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
-        createdAt: z.ZodDate;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
 export type ServiceOrderDetail = z.infer<typeof serviceOrderDetailSchema>;
@@ -264,19 +264,17 @@ export declare const serviceOrderPublicViewSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
-    phone: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-    orderNumber: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    token: z.ZodString;
+    billingEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     customerName: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     customerEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-    billingEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-    contactPerson: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-    token: z.ZodString;
     amount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     subtotal: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     tax: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
@@ -284,31 +282,48 @@ export declare const serviceOrderPublicViewSchema: z.ZodObject<{
     vat: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     discount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     currency: z.ZodString;
-    issueDate: z.ZodNullable<z.ZodDate>;
-    validUntil: z.ZodNullable<z.ZodDate>;
-    paymentTerms: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-    preparedBy: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    issueDate: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
     note: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     fromDetails: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     customerDetails: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
+    lineItems: z.ZodArray<z.ZodObject<{
+        position: z.ZodDefault<z.ZodNumber>;
+        category: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+        name: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+        primaryDomain: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+        quantity: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+        billingCycle: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+        price: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+        total: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+        metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
+        id: z.ZodString;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+        updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    }, z.core.$strip>>;
+    phone: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    orderNumber: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    linkedUserId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    contactPerson: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    validUntil: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
+    paymentTerms: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    preparedBy: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     authorization: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
-    metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     publicShare: z.ZodObject<{
         enabled: z.ZodBoolean;
         fields: z.ZodArray<z.ZodEnum<{
             email: "email";
-            phone: "phone";
             billingEmail: "billingEmail";
-            contactPerson: "contactPerson";
             taxPercentage: "taxPercentage";
             discount: "discount";
             currency: "currency";
             issueDate: "issueDate";
+            note: "note";
+            phone: "phone";
+            companyName: "companyName";
+            contactPerson: "contactPerson";
             validUntil: "validUntil";
             paymentTerms: "paymentTerms";
             preparedBy: "preparedBy";
-            note: "note";
-            companyName: "companyName";
             items: "items";
             yourEmail: "yourEmail";
             yourName: "yourName";
@@ -334,21 +349,6 @@ export declare const serviceOrderPublicViewSchema: z.ZodObject<{
             niscSignature: "niscSignature";
         }>>;
     }, z.core.$strip>;
-    linkedUserId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-    lineItems: z.ZodArray<z.ZodObject<{
-        position: z.ZodDefault<z.ZodNumber>;
-        category: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-        name: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-        primaryDomain: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-        quantity: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
-        billingCycle: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-        price: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-        total: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
-        metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
-        id: z.ZodString;
-        createdAt: z.ZodDate;
-        updatedAt: z.ZodDate;
-    }, z.core.$strip>>;
     editableFields: z.ZodArray<z.ZodString>;
 }, z.core.$strip>;
 export type ServiceOrderPublicView = z.infer<typeof serviceOrderPublicViewSchema>;
@@ -362,9 +362,9 @@ export declare const serviceOrderListFiltersSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>>;
     search: z.ZodOptional<z.ZodString>;
     customerGroupKey: z.ZodOptional<z.ZodString>;
@@ -381,15 +381,15 @@ export declare const serviceOrderListResponseSchema: z.ZodObject<{
             DRAFT: "DRAFT";
             SENT: "SENT";
             ACCEPTED: "ACCEPTED";
+            CANCELLED: "CANCELLED";
             EXPIRED: "EXPIRED";
             DECLINED: "DECLINED";
-            CANCELLED: "CANCELLED";
         }>;
         amount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
         subtotal: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
         currency: z.ZodString;
-        createdAt: z.ZodDate;
-        updatedAt: z.ZodDate;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+        updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     }, z.core.$strip>>;
     total: z.ZodNumber;
 }, z.core.$strip>;
@@ -399,7 +399,7 @@ export declare const serviceOrderCustomerSummarySchema: z.ZodObject<{
     customerEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     orderCount: z.ZodNumber;
     openCount: z.ZodNumber;
-    lastOrderAt: z.ZodNullable<z.ZodDate>;
+    lastOrderAt: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
 }, z.core.$strip>;
 export declare const serviceOrderCustomersSummaryFiltersSchema: z.ZodObject<{
     search: z.ZodOptional<z.ZodString>;
@@ -411,7 +411,7 @@ export declare const serviceOrderCustomersSummaryResponseSchema: z.ZodObject<{
         customerEmail: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
         orderCount: z.ZodNumber;
         openCount: z.ZodNumber;
-        lastOrderAt: z.ZodNullable<z.ZodDate>;
+        lastOrderAt: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 export declare const nextServiceOrderNumberSchema: z.ZodObject<{

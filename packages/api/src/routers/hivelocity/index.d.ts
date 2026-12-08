@@ -1285,7 +1285,18 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
             success: boolean;
             data: {
-                items: HivelocityAnyResource[];
+                items: (HivelocityAnyResource | {
+                    deviceId: number;
+                    id: number;
+                    resourceType: import("./team-hivelocity-access").TeamHivelocityResourceCategory;
+                    panelSuspended: true;
+                    subscriptionId: string;
+                    serviceLabel: string;
+                    reactivationAmount: number;
+                    reactivationCurrency: string;
+                    billingCycle: string | null;
+                    productId: string;
+                })[];
                 total: number;
                 nextCursor: number | null;
                 counts: {
@@ -1358,7 +1369,41 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             success: boolean;
-            data: object | null;
+            data: null;
+        } | {
+            success: boolean;
+            data: {
+                [x: string]: unknown;
+                name: string;
+                tags: string[];
+                deviceId?: number | undefined;
+                hostname?: string | undefined;
+                primaryIp?: string | undefined;
+                status?: string | undefined;
+                deviceType?: string | undefined;
+                deviceTypeGroup?: string | undefined;
+                powerStatus?: unknown;
+                location?: unknown;
+                billingInfo?: {
+                    period?: string | undefined;
+                    price?: number | undefined;
+                } | undefined;
+                displayedTags?: {
+                    key: string;
+                    value: any;
+                }[] | undefined;
+                isManaged?: boolean | null | undefined;
+                ipmiEnabled?: boolean | null | undefined;
+                hasCancellation?: boolean | null | undefined;
+                isReload?: boolean | null | undefined;
+                spsStatus?: string | undefined;
+                monitorsUp?: number | undefined;
+                monitorsTotal?: number | undefined;
+                servicePlan?: number | undefined;
+                productId?: number | undefined;
+                lastInvoiceId?: number | undefined;
+                createdDate?: string | undefined;
+            };
         };
         meta: object;
         errorShape: {
@@ -1384,7 +1429,42 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             success: boolean;
-            data: object | null;
+            data: null;
+        } | {
+            success: boolean;
+            data: {
+                [x: string]: unknown;
+                deviceId?: number | undefined;
+                id?: string | undefined;
+                hostname?: string | undefined;
+                status?: string | undefined;
+                primaryIp?: string | undefined;
+                vcpu?: number | undefined;
+                cpus?: number | undefined;
+                memory?: number | undefined;
+                disk?: number | undefined;
+                templateId?: string | undefined;
+                isoId?: string | null | undefined;
+                cloudInit?: string | null | undefined;
+                sshKeyIds?: number[] | undefined;
+                nics?: {
+                    [x: string]: unknown;
+                    ipAddress?: string | undefined;
+                    gateway?: string | undefined;
+                    netmask?: string | undefined;
+                    macAddress?: string | undefined;
+                    networkId?: string | undefined;
+                    networkName?: string | undefined;
+                    nicId?: string | undefined;
+                    nicName?: string | undefined;
+                }[] | undefined;
+                osName?: string | undefined;
+                facilityCode?: string | undefined;
+                networkId?: string | null | undefined;
+                hostId?: string | null | undefined;
+                storageId?: string | null | undefined;
+                createdAt?: string | null | undefined;
+            };
         };
         meta: object;
         errorShape: {
@@ -1671,7 +1751,7 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
             [x: string]: unknown;
             timezone: string;
             volumeId: string;
-            intervalType: "MONTHLY" | "DAILY" | "WEEKLY" | "HOURLY";
+            intervalType: "MONTHLY" | "DAILY" | "HOURLY" | "WEEKLY";
             maxSnapshots: number;
             facilityCode: string;
             day?: number | undefined;
@@ -2316,10 +2396,16 @@ export declare const hivelocityRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
     }>;
     /**
-     * Private: Get a short-lived ticket for authenticating cross-origin WebSockets.
+     * Short-lived ticket for the VPS SSH websocket.
+     * The ticket is bound to one device the caller is allowed to open.
      */
     getWsTicket: import("@trpc/server").TRPCMutationProcedure<{
-        input: void;
+        input: {
+            deviceId: number;
+        } & {
+            teamSlug?: string | undefined;
+            teamResourceCategory?: "vps" | "vds" | "dedicated" | undefined;
+        };
         output: {
             ticket: `${string}-${string}-${string}-${string}-${string}`;
         };

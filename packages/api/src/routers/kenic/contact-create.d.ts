@@ -51,14 +51,13 @@ export declare const kenicContactCreateRouter: import("@trpc/server").TRPCBuiltR
             authInfo?: string | undefined;
             disclose?: {
                 flag: 0 | 1;
-                elements?: ("name" | "email" | "voice" | "fax" | "org" | "addr")[] | undefined;
+                elements?: ("name" | "email" | "voice" | "addr" | "fax" | "org")[] | undefined;
             } | undefined;
         };
         output: {
             success: boolean;
             contactId: string;
             crDate: string | null;
-            raw: string;
         };
         meta: object;
         errorShape: {

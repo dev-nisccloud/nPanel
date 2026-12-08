@@ -59,16 +59,6 @@ function logOpenProviderResponse(params: {
 }
 
 
-const PROFILE_REQUIRED = [
-	"firstName",
-	"lastName",
-	"address",
-	"city",
-	"country",
-	"postalCode",
-	"phone",
-] as const;
-
 export type ManualRegistrantDetails = {
 	firstName: string;
 	lastName: string;
@@ -108,7 +98,7 @@ export async function ensureOpenProviderAndRegisterDomain(params: {
 	period?: number;
 	metadata?: unknown;
 }): Promise<EnsureOpenProviderResult> {
-	let ownerUser: { id: string | null; name: string; email: string; profile: ManualRegistrantDetails };
+	let ownerUser: { id: string | null; name: string; email: string; profile: Omit<ManualRegistrantDetails, "email"> };
 	let integration: {
 		id: string;
 		platformCustomerId: string;
@@ -607,7 +597,7 @@ export async function ensureOpenProviderAndTransferDomain(params: {
 	domainTransferRequestId?: string | null;
 	orderCreatedAt?: Date | null;
 }): Promise<EnsureOpenProviderTransferResult> {
-	let ownerUser: { id: string | null; name: string; email: string; profile: ManualRegistrantDetails };
+	let ownerUser: { id: string | null; name: string; email: string; profile: Omit<ManualRegistrantDetails, "email"> };
 	let integration: {
 		id: string;
 		platformCustomerId: string;

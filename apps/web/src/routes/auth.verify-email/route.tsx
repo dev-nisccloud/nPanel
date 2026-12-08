@@ -3,14 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { Globe, CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle, XCircle } from "lucide-react";
 
-import { APP_CONFIG } from "@/config/app-config";
 import { authClient } from "@/lib/auth-client";
 import { captureEvent } from "@/lib/posthog";
-import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
+import { AuthCard, AuthCardOverlay } from "@/routes/auth/_components/auth-card";
 
 type EmailChangeRequestType =
   | "change-email-confirmation"
@@ -176,24 +175,6 @@ export default function VerifyEmailPage() {
           : "Your email has been successfully verified. You will be redirected shortly.";
 
   const renderContent = () => {
-    if (isVerifying) {
-      return (
-        <div className="space-y-4 text-center">
-          <div className="flex justify-center">
-            <Spinner variant="ellipsis" className="text-primary" />
-          </div>
-          <h1 className="text-xl font-medium">
-            {requestType?.startsWith("change-email")
-              ? "Processing email change"
-              : "Verifying your email"}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Please wait while we process your request...
-          </p>
-        </div>
-      );
-    }
-
     if (verificationStatus === "success") {
       const continueHref =
         requestType === "change-email-confirmation"
@@ -201,82 +182,65 @@ export default function VerifyEmailPage() {
           : resolvePostVerifyRedirect(searchParams);
 
       return (
-        <div className="space-y-4 text-center">
-          <div className="flex justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900">
-              <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
-            </div>
+        <div className="space-y-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-300">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <CheckCircle aria-hidden className="size-7" />
           </div>
-          <h1 className="text-xl font-medium">{successTitle}</h1>
-          <p className="text-muted-foreground text-sm">{successDescription}</p>
-          <div className="pt-4">
-            <Link to={continueHref} className="text-primary hover:underline">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{successTitle}</h1>
+            <p className="text-sm text-muted-foreground">{successDescription}</p>
+          </div>
+          <Button className="h-12 w-full text-base" asChild>
+            <Link to={continueHref}>
               {requestType === "change-email-confirmation"
-                ? "Back to Login"
+                ? "Back to sign in"
                 : requestType === "change-email-verification"
                   ? "Continue to account"
                   : searchParams.get("redirect") === "/accept-invite" ||
                       (typeof sessionStorage !== "undefined" &&
                         sessionStorage.getItem("pendingInviteRedirect") === "/accept-invite")
-                    ? "Continue to Organization Invitation"
-                    : "Continue to Dashboard"}
+                    ? "Continue to organization invitation"
+                    : "Continue to your nPanel dashboard"}
             </Link>
-          </div>
+          </Button>
         </div>
       );
     }
 
     if (verificationStatus === "error") {
       return (
-        <div className="space-y-4 text-center">
-          <div className="flex justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
-              <XCircle className="h-8 w-8 text-red-600 dark:text-red-400" />
-            </div>
+        <div className="space-y-6 text-center">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <XCircle aria-hidden className="size-7" />
           </div>
-          <h1 className="text-xl font-medium">Verification failed</h1>
-          <p className="text-muted-foreground text-sm">{errorMessage}</p>
-          <div className="space-y-2 pt-4">
-            <Link to="/auth/register" className="block text-primary hover:underline">
-              Try registering again
-            </Link>
-            <Link to="/auth/login" className="block text-primary hover:underline">
-              Go to Login
-            </Link>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Verification failed</h1>
+            <p className="text-sm text-muted-foreground">{errorMessage}</p>
+          </div>
+          <div className="space-y-3">
+            <Button className="h-12 w-full text-base" asChild>
+              <Link to="/auth/login">Back to sign in</Link>
+            </Button>
+            <Button className="h-12 w-full text-base" variant="outline" asChild>
+              <Link to="/auth/register">Create an account again</Link>
+            </Button>
           </div>
         </div>
       );
     }
 
-    return null;
+    return <div aria-hidden className="min-h-56" />;
   };
 
   return (
-    <>
-      <div className="mx-auto flex w-full flex-col justify-center space-y-8 sm:w-[350px]">
-        {renderContent()}
-
-        {verificationStatus !== "success" && (
-          <>
-            <div className="relative flex items-center">
-              <div className="flex-1 border-t border-border" />
-              <span className="text-muted-foreground mx-4 text-xs">or</span>
-              <div className="flex-1 border-t border-border" />
-            </div>
-            <Button className="w-full" variant="outline" asChild>
-              <Link to="/auth/login">Back to Login</Link>
-            </Button>
-          </>
-        )}
-      </div>
-
-      <div className="absolute bottom-5 flex w-full justify-between px-10">
-        <div className="text-sm">{APP_CONFIG.copyright}</div>
-        <div className="flex items-center gap-1 text-sm">
-          <Globe className="size-4 text-muted-foreground" />
-          ENG
-        </div>
-      </div>
-    </>
+    <AuthCard busy={isVerifying || verificationStatus === "pending"}>
+      {renderContent()}
+      {verificationStatus === "pending" ? (
+        <AuthCardOverlay
+          title={requestType?.startsWith("change-email") ? "Processing your email change" : "Verifying your email"}
+          description="One moment."
+        />
+      ) : null}
+    </AuthCard>
   );
 }

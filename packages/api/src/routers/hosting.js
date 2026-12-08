@@ -11,6 +11,7 @@ import { team, teamMember } from "@npanel/db/schema/teams";
 import { XMLParser } from 'fast-xml-parser';
 import { sendPleskXmlRequest } from '../lib/plesk/xml-client';
 import * as crypto from "crypto";
+import { oneRelation } from "@npanel/db/one-relation";
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 async function ensureTeamReadAccess(teamId, userId, role) {
@@ -291,6 +292,12 @@ export const hostingRouter = router({
                     });
                 }
                 if (!isAgencyUserRole(role)) {
+                    if (!niscSub.teamId) {
+                        throw new TRPCError({
+                            code: "FORBIDDEN",
+                            message: "You do not have access to this resource",
+                        });
+                    }
                     await ensureTeamReadAccess(niscSub.teamId, session.user.id, role);
                 }
                 let pleskIdStr = null;
@@ -394,6 +401,13 @@ export const hostingRouter = router({
                 }
             }
         }
+        const resolvedPleskSubscriptionId = subscriptionIdNumber;
+        if (resolvedPleskSubscriptionId === undefined) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Hosting subscription not found",
+            });
+        }
         // Build XML request to fetch subscription from Plesk
         const buildSubscriptionGetByIdXml = (id) => {
             return `<?xml version="1.0" encoding="UTF-8"?>
@@ -425,7 +439,7 @@ export const hostingRouter = router({
                         message: "Server configuration error: PLESK_XML_ENDPOINT environment variable is not set",
                     });
                 }
-                const xmlRequest = buildSubscriptionGetByIdXml(subscriptionIdNumber);
+                const xmlRequest = buildSubscriptionGetByIdXml(resolvedPleskSubscriptionId);
                 const { xml, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(xmlRequest);
                 if (isHostUnreachable) {
                     throw new TRPCError({
@@ -761,147 +775,13 @@ export const hostingRouter = router({
     linkToTeam: protectedProcedure
         .input(linkToTeamInputSchema)
         .output(linkToTeamOutputSchema)
-        .mutation(async ({ ctx, input }) => {
+        .mutation(async () => {
+        // Direct team linking is disabled. The earlier implementation sat unreachable below this
+        // throw; it is in git history if linking is ever turned back on.
         throw new TRPCError({
             code: "BAD_REQUEST",
             message: "Direct team linking is disabled. Use subscription-based linking.",
         });
-        const session = ctx.session;
-        if (!session?.user?.id) {
-            throw new TRPCError({
-                code: "UNAUTHORIZED",
-                message: "You must be logged in to link subscriptions",
-            });
-        }
-        const userId = session.user.id;
-        const userRole = session.user.role;
-        // Verify team exists
-        const teamRows = await db
-            .select()
-            .from(team)
-            .where(eq(team.id, input.teamId))
-            .limit(1);
-        const teamRow = teamRows[0];
-        if (!teamRow) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "Team not found",
-            });
-        }
-        await ensureTeamMutationAccess(teamRow.id, userId, userRole);
-        // Check if subscription with this pleskFilterId already exists
-        const existingRows = await db
-            .select({ id: hostingSubscription.id })
-            .from(hostingSubscription)
-            .where(eq(hostingSubscription.pleskFilterId, input.pleskFilterId))
-            .limit(1);
-        const existingSubscription = existingRows[0];
-        if (existingSubscription) {
-            throw new TRPCError({
-                code: "BAD_REQUEST",
-                message: "A subscription with this Plesk Filter ID already exists",
-            });
-        }
-        // Get hosting plan - use provided one or find a default/active plan
-        let hostingPlanId;
-        if (input.hostingPlanId) {
-            // Verify the provided plan exists and is active
-            const planRows = await db
-                .select()
-                .from(hostingPlan)
-                .where(eq(hostingPlan.id, input.hostingPlanId))
-                .limit(1);
-            const providedPlan = planRows[0];
-            if (!providedPlan) {
-                throw new TRPCError({
-                    code: "NOT_FOUND",
-                    message: "Hosting plan not found",
-                });
-            }
-            if (!providedPlan.isActive) {
-                throw new TRPCError({
-                    code: "BAD_REQUEST",
-                    message: "Selected hosting plan is not active",
-                });
-            }
-            hostingPlanId = providedPlan.id;
-        }
-        else {
-            // Try to find a default plan matching the hosting type
-            const defaultPlanRows = await db
-                .select()
-                .from(hostingPlan)
-                .where(and(eq(hostingPlan.isDefault, true), eq(hostingPlan.isActive, true), eq(hostingPlan.hostingType, input.hostingType || "WEB_HOSTING")))
-                .limit(1);
-            const defaultPlan = defaultPlanRows[0];
-            if (!defaultPlan) {
-                // If no default plan, get any active plan of the same type
-                const anyPlanRows = await db
-                    .select()
-                    .from(hostingPlan)
-                    .where(and(eq(hostingPlan.isActive, true), eq(hostingPlan.hostingType, input.hostingType || "WEB_HOSTING")))
-                    .limit(1);
-                const anyPlan = anyPlanRows[0];
-                if (!anyPlan) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: "No hosting plan found. Please select a hosting plan or create one first.",
-                    });
-                }
-                hostingPlanId = anyPlan.id;
-            }
-            else {
-                hostingPlanId = defaultPlan.id;
-            }
-        }
-        // Create the subscription record
-        const insertedSub = await db
-            .insert(hostingSubscription)
-            .values({
-            id: crypto.randomUUID(),
-            hostingPlanId,
-            teamId: input.teamId,
-            provisionedBy: userId,
-            pleskFilterId: input.pleskFilterId,
-            hostingType: input.hostingType || "WEB_HOSTING",
-            billingCycle: input.billingCycle || "MONTHLY",
-            nextRenewalDate: input.nextRenewalDate ?? null,
-            expiryDate: input.expiryDate ?? null,
-            primaryDomain: input.primaryDomain ?? null,
-            notes: input.notes ?? null,
-            autoRenew: input.autoRenew,
-            status: "ACTIVE", // Default status for linked subscriptions
-            provisioningMethod: "MANUAL", // Since we're manually linking
-            operation: "PROVISION",
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        })
-            .returning();
-        const subscription = insertedSub[0];
-        if (!subscription) {
-            throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
-                message: "Failed to create hosting subscription",
-            });
-        }
-        // Log activity
-        await db.insert(hostingSubscriptionActivityLog).values({
-            id: crypto.randomUUID(),
-            hostingSubscriptionId: subscription.id,
-            userId: userId,
-            action: "LINK_TO_TEAM",
-            description: `Linked subscription to team: ${teamRow.name}`,
-            metadata: {
-                teamId: teamRow.id,
-                teamName: teamRow.name,
-                pleskFilterId: input.pleskFilterId,
-            },
-            createdAt: new Date(),
-        });
-        return {
-            success: true,
-            id: subscription.id,
-        };
     }),
     // Unlink subscription from team
     unlinkFromTeam: protectedProcedure
@@ -937,7 +817,7 @@ export const hostingRouter = router({
             });
         }
         await ensureTeamMutationAccess(subscription.teamId, userId, userRole);
-        const teamName = subscription.team?.name ?? "Unknown Team";
+        const teamName = oneRelation(subscription.team)?.name ?? "Unknown Team";
         const now = new Date();
         // Log activity - UserActivityLog (before deletion)
         await db.insert(userActivityLog).values({

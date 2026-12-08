@@ -6,6 +6,11 @@ import { teamMember } from "@npanel/db/schema/teams";
 import { assertTeamPermission, contextHasPermission, isAgencyUserRole, loadTeamPermissionContext, } from "../team-permissions/assert";
 import { StorageOperationError } from "./errors";
 import { grantAllows } from "./grants";
+function requireStorageTeamId(resource) {
+    if (!resource.teamId)
+        throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
+    return resource.teamId;
+}
 export function presentResource(row, options) {
     return {
         id: row.id,
@@ -64,10 +69,11 @@ export async function loadStorageAccess(actor, resourceId) {
     if (resource.status === "DELETED") {
         throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
     }
+    const teamId = requireStorageTeamId(resource);
     const [membership] = await db
         .select({ id: teamMember.id, role: teamMember.role })
         .from(teamMember)
-        .where(and(eq(teamMember.teamId, resource.teamId), eq(teamMember.userId, actor.userId)))
+        .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, actor.userId)))
         .limit(1);
     if (!membership)
         throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
@@ -92,7 +98,7 @@ export async function memberCanSeeStorage(access, actor) {
     if (access.grants.length > 0)
         return true;
     const ctx = await loadTeamPermissionContext({
-        teamId: access.resource.teamId,
+        teamId: requireStorageTeamId(access.resource),
         userId: actor.userId,
     });
     return ctx != null && contextHasPermission(ctx, "storage.list", "read");
@@ -117,7 +123,7 @@ export async function assertFileAccess(access, actor, capability, objectKey) {
     if (access.scope !== "member")
         return;
     await assertTeamPermission({
-        teamId: access.resource.teamId,
+        teamId: requireStorageTeamId(access.resource),
         userId: actor.userId,
         userRole: actor.role,
         key: "storage.files",

@@ -20,7 +20,7 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             description?: string | undefined;
             category?: string | undefined;
-            status?: "DRAFT" | "IN_REVIEW" | "APPROVED" | "ARCHIVED" | undefined;
+            status?: "DRAFT" | "APPROVED" | "IN_REVIEW" | "ARCHIVED" | undefined;
         };
         output: {
             id: string;
@@ -867,7 +867,7 @@ export declare const creativeAssetsRouter: import("@trpc/server").TRPCBuiltRoute
             name?: string | undefined;
             description?: string | undefined;
             category?: string | undefined;
-            status?: "DRAFT" | "IN_REVIEW" | "APPROVED" | "ARCHIVED" | undefined;
+            status?: "DRAFT" | "APPROVED" | "IN_REVIEW" | "ARCHIVED" | undefined;
             teamId?: string | undefined;
         };
         output: {

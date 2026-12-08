@@ -65,7 +65,7 @@ export function CreateSeoSubscriptionDialog(props: CreateSeoSubscriptionDialogPr
 				domain,
 				frequency: planName,
 			});
-			toast.success("SEO subscription created successfully");
+			toast.success("Ovnia Discover subscription created");
 			setOpen(false);
 			setTeamId("");
 			setProductPlanId("");
@@ -78,7 +78,7 @@ export function CreateSeoSubscriptionDialog(props: CreateSeoSubscriptionDialogPr
 			void utils.seoReports.listGa4Properties.invalidate();
 		},
 		onError: (error) => {
-			toast.error(error.message || "Failed to create SEO subscription");
+			toast.error(error.message || "Failed to create the Ovnia Discover subscription");
 		},
 	});
 
@@ -95,7 +95,7 @@ export function CreateSeoSubscriptionDialog(props: CreateSeoSubscriptionDialogPr
 			return;
 		}
 		if (!productPlanId) {
-			toast.error("Please select an SEO plan");
+			toast.error("Please select an Ovnia Discover plan");
 			return;
 		}
 		if (!managementFee.trim()) {
@@ -151,7 +151,7 @@ export function CreateSeoSubscriptionDialog(props: CreateSeoSubscriptionDialogPr
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent className="max-w-lg">
 					<DialogHeader>
-						<DialogTitle>Create SEO subscription - {integrationLabel}</DialogTitle>
+						<DialogTitle>Create Ovnia Discover subscription - {integrationLabel}</DialogTitle>
 						<DialogDescription>
 							Link this {props.scope === "SEARCH_CONSOLE" ? "Search Console property" : "GA4 property"} to an
 							organization. Search Console and GA4 are separate subscriptions.
@@ -160,7 +160,7 @@ export function CreateSeoSubscriptionDialog(props: CreateSeoSubscriptionDialogPr
 
 					<div className="space-y-4">
 						<div className="space-y-2">
-							<Label>SEO product & plan</Label>
+							<Label>Ovnia Discover plan</Label>
 							<Select
 								value={productPlanId}
 								onValueChange={setProductPlanId}

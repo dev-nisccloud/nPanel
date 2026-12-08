@@ -100,6 +100,18 @@ const STATUS_LABEL: Record<Opening["status"], string> = {
 	closed: "Closed",
 };
 
+function asOpening(role: Omit<Opening, "status"> & { status: string }): Opening | null {
+	if (
+		role.status !== "draft" &&
+		role.status !== "scheduled" &&
+		role.status !== "published" &&
+		role.status !== "closed"
+	) {
+		return null;
+	}
+	return { ...role, status: role.status };
+}
+
 function visibilityLabel(role: Opening) {
 	if (role.onWebsite) return "On the website";
 	if (role.status === "scheduled") return "Hidden until the open date";
@@ -335,23 +347,26 @@ export default function AgencyCareersPage() {
 				{list.error ? <p className="text-sm text-destructive">{list.error.message}</p> : null}
 
 				<ul className="grid gap-3">
-					{(list.data ?? []).map((role) => (
-						<li key={role.id} className="rounded-lg border bg-card p-4">
+					{(list.data ?? []).map((role) => {
+						const opening = asOpening(role);
+						if (!opening) return null;
+						return (
+						<li key={opening.id} className="rounded-lg border bg-card p-4">
 							<div className="flex flex-wrap items-start justify-between gap-3">
 								<div>
-									<p className="font-medium">{role.title}</p>
+									<p className="font-medium">{opening.title}</p>
 									<p className="mt-1 text-sm text-muted-foreground">
-										{role.location} · {role.employmentType} · {STATUS_LABEL[role.status]} · {visibilityLabel(role)}
+										{opening.location} · {opening.employmentType} · {STATUS_LABEL[opening.status]} · {visibilityLabel(opening)}
 									</p>
 									<p className="mt-1 text-sm text-muted-foreground">
-										{role.opensOn ? `Opens ${role.opensOn}` : "No open date"}
+										{opening.opensOn ? `Opens ${opening.opensOn}` : "No open date"}
 										{" · "}
-										{role.closesOn ? `Closes ${role.closesOn}` : "No close date"}
+										{opening.closesOn ? `Closes ${opening.closesOn}` : "No close date"}
 									</p>
-									{role.onWebsite ? (
+									{opening.onWebsite ? (
 										<a
 											className="mt-1 inline-block text-sm underline"
-											href={`${WEBSITE}/careers?role=${encodeURIComponent(role.slug)}`}
+											href={`${WEBSITE}/careers?role=${encodeURIComponent(opening.slug)}`}
 											target="_blank"
 											rel="noopener noreferrer"
 										>
@@ -360,17 +375,18 @@ export default function AgencyCareersPage() {
 									) : null}
 								</div>
 								<div className="flex gap-2">
-									<Button type="button" variant="outline" onClick={() => edit(role)}>
+									<Button type="button" variant="outline" onClick={() => edit(opening)}>
 										Edit
 									</Button>
-									<Button type="button" variant="outline" onClick={() => onRemove(role)} disabled={remove.isPending}>
+									<Button type="button" variant="outline" onClick={() => onRemove(opening)} disabled={remove.isPending}>
 										Remove
 									</Button>
 								</div>
 							</div>
-							<p className="mt-3 text-sm">{role.summary}</p>
+							<p className="mt-3 text-sm">{opening.summary}</p>
 						</li>
-					))}
+						);
+					})}
 				</ul>
 			</div>
 		</div>

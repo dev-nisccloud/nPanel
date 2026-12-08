@@ -157,7 +157,6 @@ export const kenicContactCreateRouter = router({
 					success: true,
 					contactId: contactId ?? input.id,
 					crDate: crDate ?? null,
-					raw: createResponseXml,
 				};
 			} catch (error) {
 				if (error instanceof TRPCError) throw error;

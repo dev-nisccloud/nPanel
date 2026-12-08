@@ -15,6 +15,7 @@ export declare const dnsDeleteRouter: import("@trpc/server").TRPCBuiltRouter<{
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
+            siteId: number;
             recordId: number;
         };
         output: {

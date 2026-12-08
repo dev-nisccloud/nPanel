@@ -46,7 +46,7 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
             primaryDomain?: string | undefined;
             cart?: {
                 handoff?: string | undefined;
-                currency?: "USD" | "KES" | undefined;
+                currency?: "KES" | "USD" | undefined;
                 billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
@@ -87,7 +87,7 @@ export declare const storefrontOrdersRouter: import("@trpc/server").TRPCBuiltRou
                 } | undefined;
             } | undefined;
             serverHostname?: string | undefined;
-            transferNameservers?: "nisc" | "keep" | undefined;
+            transferNameservers?: "keep" | "nisc" | undefined;
         };
         output: {
             orderId: string;

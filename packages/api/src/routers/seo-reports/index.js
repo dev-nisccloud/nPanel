@@ -258,15 +258,12 @@ export const seoReportsRouter = router({
             const [currentStats, prevStats, currentTotalsRow, prevTotalsRow, currentKeywords, currentPages, prevPages, currentCountries, currentDevices, currentAppearance, sitemaps] = gscResults;
             // Process GA4 Results if successful
             let ga4Current = [];
-            let ga4Prev = [];
             let ga4Pages = [];
             let ga4CurrentTotalsResponse;
             let ga4PrevTotalsResponse;
             if (ga4Results) {
                 if (ga4Results[0].status === 'fulfilled')
                     ga4Current = ga4Results[0].value?.rows || [];
-                if (ga4Results[1].status === 'fulfilled')
-                    ga4Prev = ga4Results[1].value?.rows || [];
                 if (ga4Results[2].status === 'fulfilled') {
                     ga4CurrentTotalsResponse = ga4Results[2].value;
                 }
@@ -546,8 +543,14 @@ export const seoReportsRouter = router({
         const scope = await resolveSeoTeamScopeAccess({ user, teamSlug: input?.teamSlug });
         const applyTeamFilter = (mapped) => (scope.mode === "open" ? mapped : filterManageableSitesForTeam(mapped, scope.resources));
         const cachedDirectory = googleSiteDirectoryCache.get("directory");
-        if (cachedDirectory)
-            return applyTeamFilter(cachedDirectory);
+        if (cachedDirectory) {
+            return applyTeamFilter(cachedDirectory.map((site) => ({
+                siteUrl: site.siteUrl,
+                permissionLevel: site.permissionLevel ?? null,
+                ga4PropertyId: site.ga4PropertyId ?? null,
+                ga4DisplayName: site.ga4DisplayName ?? null,
+            })));
+        }
         try {
             const gsc = new GoogleSearchConsoleClient();
             const ga4 = new GoogleAnalyticsClient();
@@ -565,12 +568,13 @@ export const seoReportsRouter = router({
                         return false;
                     return normalizeUrl(p.defaultUrl) === normalizedSiteUrl;
                 });
-                return {
+                const site = {
                     siteUrl: s.siteUrl || "",
                     permissionLevel: s.permissionLevel || null,
                     ga4PropertyId: matchedGa4?.propertyId || null,
-                    ga4DisplayName: matchedGa4?.displayName || null
+                    ga4DisplayName: matchedGa4?.displayName || null,
                 };
+                return site;
             });
             googleSiteDirectoryCache.set("directory", mapped);
             return applyTeamFilter(mapped);
@@ -660,7 +664,7 @@ export const seoReportsRouter = router({
         try {
             const ga4 = new GoogleAnalyticsClient();
             const prevPeriod = getPreviousPeriod(input.from, input.to);
-            const [ga4Current, ga4Prev, ga4CurrentTotals, ga4PrevTotals, ga4Pages, ga4Countries, ga4Devices] = await Promise.all([
+            const [ga4Current, , ga4CurrentTotals, ga4PrevTotals, ga4Pages, ga4Countries, ga4Devices] = await Promise.all([
                 ga4.getOrganicPerformance(input.ga4PropertyId, input.from, input.to),
                 ga4.getOrganicPerformance(input.ga4PropertyId, prevPeriod.from, prevPeriod.to),
                 ga4.getOrganicPeriodTotals(input.ga4PropertyId, input.from, input.to),
@@ -670,7 +674,6 @@ export const seoReportsRouter = router({
                 ga4.getTopDevices(input.ga4PropertyId, input.from, input.to),
             ]);
             const ga4CurrentRows = ga4Current?.rows ?? [];
-            const ga4PrevRows = ga4Prev?.rows ?? [];
             const currentGa4Summary = ga4OrganicSummaryFromRunReportResponse(ga4CurrentTotals);
             const prevGa4Summary = ga4OrganicSummaryFromRunReportResponse(ga4PrevTotals);
             const timeSeries = ga4CurrentRows.map((row) => {

@@ -4,12 +4,13 @@ import { emailBuilderDesign } from "@npanel/db/schema";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import Replicate from "replicate";
 import { verifySignature } from "../../lib/qstash-verify";
+import { getBusinessContext } from "@npanel/api/lib/business-profile-service";
 import { env } from "@npanel/env/server";
-import { 
-    AiContext, 
-    LLM_MODEL, 
-    buildSystemPrompt, 
-    buildUserPrompt 
+import {
+	type AiContext,
+	LLM_MODEL,
+	buildSystemPrompt,
+	buildUserPrompt,
 } from "../ai/email-builder-logic";
 
 export async function handleEmailBuilderAi(c: Context) {
@@ -65,7 +66,17 @@ export async function handleEmailBuilderAi(c: Context) {
 		const context = (design.aiContext as AiContext) ?? {};
 		const replicate = new Replicate({ auth: env.REPLICATE_API_TOKEN });
 
-		const systemPrompt = buildSystemPrompt(context);
+		let systemPrompt = buildSystemPrompt(context);
+		if (design.teamId) {
+			try {
+				const business = await getBusinessContext(design.teamId);
+				if (business.version > 0) {
+					systemPrompt += `\n\nThe organization's saved business profile follows. Use its facts for names, services, offers and voice. If the brand brief and the profile disagree, follow the brief for this email, but never make a claim the profile lists under "Never claim or imply".\n${business.text}`;
+				}
+			} catch (e) {
+				console.warn("[EmailBuilderAI] business profile unavailable", e instanceof Error ? e.message : e);
+			}
+		}
 		const userPrompt = buildUserPrompt(context);
 		const webhookUrl = env.REPLICATE_EMAIL_BUILDER_AI_WEBHOOK_URL;
 

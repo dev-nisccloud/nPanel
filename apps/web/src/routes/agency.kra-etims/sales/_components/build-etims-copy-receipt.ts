@@ -7,18 +7,28 @@ import {
 } from "../../_lib/etims-kra";
 import { isCreditNote, type EtimsSaleRecord } from "./etims-sale-utils";
 
+function kraTaxBand(value: unknown): "A" | "B" | "C" | "D" | "E" {
+	const code = typeof value === "string" ? value.toUpperCase() : "B";
+	if (code === "A" || code === "B" || code === "C" || code === "D" || code === "E") return code;
+	return "B";
+}
+
+function textOrNull(value: unknown): string | null {
+	return typeof value === "string" && value.trim() ? value : null;
+}
+
 function qtyUnitForKra(code?: unknown) {
 	const raw = String(code ?? "NO").trim() || "NO";
 	return raw === "U" ? "NO" : raw;
 }
 
 function mapCopyLine(line: Record<string, unknown>, idx: number) {
-	const taxTyCd = String(line.taxTyCd ?? "B");
+	const taxTyCd = kraTaxBand(line.taxTyCd);
 	const qty = Number(line.qty ?? 1) > 0 ? Number(line.qty ?? 1) : 1;
 	return {
 		itemSeq: idx + 1,
 		itemCd: String(line.itemCd ?? ""),
-		itemClsCd: line.itemClsCd ? String(line.itemClsCd) : undefined,
+		itemClsCd: line.itemClsCd ? String(line.itemClsCd) : "",
 		itemNm: String(line.itemNm ?? "Item"),
 		pkgUnitCd: String(line.pkgUnitCd ?? "OU"),
 		pkg: 1,
@@ -48,8 +58,8 @@ export function buildCopyReceiptPayload(sale: EtimsSaleRecord, invcNo: number) {
 		trdInvcNo: `COPY${invcNo}`,
 		invcNo,
 		orgInvcNo: creditNote ? Number(sale.orgInvcNo) || 0 : 0,
-		custTin: sale.custTin ?? null,
-		custNm: sale.custNm ?? null,
+		custTin: textOrNull(sale.custTin),
+		custNm: textOrNull(sale.custNm),
 		salesTyCd: "C" as const,
 		rcptTyCd: creditNote ? ("R" as const) : ("S" as const),
 		pmtTyCd: sale.pmtTyCd ?? "01",
@@ -69,7 +79,7 @@ export function buildCopyReceiptPayload(sale: EtimsSaleRecord, invcNo: number) {
 		remark: `Copy of invoice ${sale.invcNo}`,
 		...AUDITOR,
 		receipt: {
-			custTin: sale.custTin ?? receipt.custTin ?? null,
+			custTin: textOrNull(sale.custTin) ?? textOrNull(receipt.custTin),
 			custMblNo: receipt.custMblNo ? String(receipt.custMblNo) : null,
 			rcptPbctDt: dt14,
 			trdeNm: receipt.trdeNm ? String(receipt.trdeNm).slice(0, 20) : null,

@@ -14,7 +14,7 @@
  * SECURITY: Sanitize sensitive data before logging
  */
 
-import type { Request, Response, NextFunction } from "express";
+import type { Response, NextFunction } from "express";
 import { nanoid } from "nanoid";
 
 import { db } from "@npanel/db";
@@ -338,7 +338,7 @@ export function niscPaymentGatewayErrorLogger(
   err: Error,
   req: NiscPaymentGatewayRequest,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ): void {
   console.error("[Nisc Gateway Error]", {
     error: err.message,

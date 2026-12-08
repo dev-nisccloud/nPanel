@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { TRPCError } from "@trpc/server";
-import { auth } from "@npanel/auth";
+import { getVerifiedSession } from "../lib/verified-session";
 import { assertAgencyProcedureAccess } from "@npanel/api/lib/agency-permissions/assert";
 import { readCareerApplicationFile, submitCareerApplication } from "@npanel/api/lib/careers/applications";
 import { assertTurnstile } from "@npanel/api/lib/turnstile";
@@ -85,7 +85,7 @@ export async function handleCareerApply(c: Context) {
 }
 
 export async function handleCareerCvDownload(c: Context) {
-	const session = await auth.api.getSession({ headers: c.req.raw.headers });
+	const session = await getVerifiedSession(c.req.raw.headers);
 	const user = session?.user as { id: string; role?: string | null } | undefined;
 	if (!user) return c.json({ error: "Sign in required." }, 401);
 	try {
@@ -100,7 +100,9 @@ export async function handleCareerCvDownload(c: Context) {
 		const message = error instanceof TRPCError ? error.message : "You do not have access to human resources.";
 		return c.json({ error: message }, 403);
 	}
-	const file = await readCareerApplicationFile(c.req.param("id"));
+	const applicationId = c.req.param("id");
+	if (!applicationId) return c.json({ error: "Application not found." }, 404);
+	const file = await readCareerApplicationFile(applicationId);
 	if (!file) return c.json({ error: "Application not found." }, 404);
 	const downloadName = file.fileName.replace(/["\r\n]/g, "");
 	return new Response(new Uint8Array(file.bytes), {

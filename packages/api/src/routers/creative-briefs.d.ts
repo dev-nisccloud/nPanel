@@ -20,7 +20,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -87,7 +87,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -174,7 +174,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -261,7 +261,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -322,7 +322,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             comment?: string | undefined;
         };
         output: {
@@ -330,7 +330,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;

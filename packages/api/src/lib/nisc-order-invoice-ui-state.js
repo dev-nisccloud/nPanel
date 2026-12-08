@@ -14,7 +14,9 @@ function parseInvoiceMetadata(metadata) {
         status: inv.status,
         invoiceId: typeof inv.invoiceId === "string" ? inv.invoiceId : undefined,
         invoiceNumber: typeof inv.invoiceNumber === "string" ? inv.invoiceNumber : undefined,
-        source: inv.source === "team_billing" || inv.source === "user_profile"
+        source: inv.source === "team_billing" ||
+            inv.source === "user_profile" ||
+            inv.source === "team_owners"
             ? inv.source
             : undefined,
         emailed: typeof inv.emailed === "boolean" ? inv.emailed : undefined,

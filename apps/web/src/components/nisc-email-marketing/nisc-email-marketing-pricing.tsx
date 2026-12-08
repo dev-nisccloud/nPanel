@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { PricingTableWrapper } from "@/components/pricing-table-wrapper";
+import { PricingTableWrapper, type BuyNowPlan } from "@/components/pricing-table-wrapper";
 import { BuyNowDialog, type ServicePlanDetails } from "@/components/buy-now-dialog";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { trpc } from "@/utils/trpc";
@@ -23,7 +23,7 @@ export function NiscEmailMarketingPricing({ className }: NiscEmailMarketingPrici
 		trpc.products.getNiscEmailMarketingPlansForPricing.useQuery();
 
 	const handleBuyNow = React.useCallback(
-		(plan: { id: string; name: string; selectedBillingCycle?: "MONTHLY" | "YEARLY"; selectedPrice?: number; niscPrice?: string; niscCurrency?: string; billingCycle?: string; productId?: string }) => {
+		(plan: BuyNowPlan) => {
 			const billingCycle = plan.selectedBillingCycle || plan.billingCycle;
 			const price = plan.selectedPrice ?? parseFloat(plan.niscPrice || "0");
 
@@ -33,9 +33,9 @@ export function NiscEmailMarketingPricing({ className }: NiscEmailMarketingPrici
 				planType: "HOSTING",
 				subType: "EMAIL_MARKETING",
 				price,
-				currency: plan.niscCurrency || "KES",
+				currency: "niscCurrency" in plan ? plan.niscCurrency || "KES" : "KES",
 				billingCycle: (billingCycle ?? "MONTHLY") as "MONTHLY" | "YEARLY" | "BIENNIALLY",
-				productId: plan.productId,
+				productId: "productId" in plan ? plan.productId : undefined,
 			};
 
 			setSelectedPlan(planDetails);

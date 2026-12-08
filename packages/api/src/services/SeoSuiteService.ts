@@ -7,20 +7,27 @@
  * Based on OpenSEO's architecture patterns.
  */
 
-import { eq, and, desc, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@npanel/db";
 import {
-  seoSuiteProject,
-  seoSuiteDomainSnapshot,
-  seoSuiteSavedKeyword,
-  seoSuiteRankTracker,
-  seoSuiteRankResult,
-  seoSuiteBacklinkSnapshot,
-  seoSuiteAuditRun,
-  seoSuiteAuditPage,
+	seoSuiteBacklinkSnapshot,
+	seoSuiteDomainSnapshot,
+	seoSuiteRankKeyword,
+	seoSuiteRankResult,
+	seoSuiteRankTracker,
+	seoSuiteSavedKeyword,
 } from "@npanel/db/schema";
 import { TRPCError } from "@trpc/server";
 import { dataForSeoRequest, isDataForSeoConfigured } from "../lib/dataforseo-client";
+
+type LabsEnvelope = {
+	tasks?: Array<{ result?: any[] }>;
+};
+
+/** POST a DataForSEO live task. Paths are the v3 routes the rest of SEO Suite uses. */
+async function dataForSeoLive(path: string, body: unknown[]): Promise<LabsEnvelope> {
+	return dataForSeoRequest<LabsEnvelope>(path, { method: "POST", body });
+}
 import {
   mapDomainOverviewMetrics,
   mapRankedKeywords,
@@ -84,9 +91,33 @@ export async function getDomainOverview(input: {
     const age = Date.now() - new Date(cached.capturedAt).getTime();
     if (age < CACHE_TTL.domainOverview * 1000) {
       return {
-        metrics: cached.metrics as DomainOverviewMetrics,
-        rankedKeywords: (cached.rankedKeywords as RankedKeywordResult[]) ?? [],
-        pages: (cached.pages as PageResult[]) ?? [],
+        metrics: {
+          domain: cached.target,
+          organicTraffic: cached.organicTraffic,
+          organicKeywords: cached.organicKeywords,
+          backlinks: null,
+          referringDomains: null,
+          paidTraffic: null,
+          paidKeywords: null,
+          pos1Keywords: cached.pos1Count,
+          pos2_3Keywords: cached.pos2_3Count,
+          pos4_10Keywords: cached.pos4_10Count,
+          pos11_20Keywords: cached.pos11_20Count,
+          pos21_50Keywords: null,
+          pos51_100Keywords: null,
+          hasData: cached.hasData === 1,
+          fetchedAt: cached.capturedAt.toISOString(),
+        },
+        rankedKeywords: (cached.rankedKeywords ?? []).map((row) => ({
+          ...row,
+          relativeUrl: null,
+        })),
+        pages: (cached.pages ?? []).map((row) => ({
+          page: row.pageAddress,
+          relativePath: null,
+          organicTraffic: row.traffic,
+          keywords: row.keywordCount,
+        })),
       };
     }
   }
@@ -102,27 +133,20 @@ export async function getDomainOverview(input: {
   const target = normalizeDomainInput(input.domain, input.includeSubdomains);
 
   // Fetch domain rank overview
-  const overviewResponse = await dataForSeoRequest({
-    endpoint: "dataforseo_labs/v1/ranked_keywords/live",
-    method: "POST",
-    body: [
+  const overviewResponse = await dataForSeoLive("/v3/dataforseo_labs/google/ranked_keywords/live", [
       {
         target,
         location_code: locationCode,
         language_code: languageCode,
         limit: 1,
       },
-    ],
-  });
+    ]);
 
   const result = overviewResponse?.tasks?.[0]?.result?.[0];
   const metrics = mapDomainOverviewMetrics(result);
 
   // Fetch top ranked keywords
-  const keywordsResponse = await dataForSeoRequest({
-    endpoint: "dataforseo_labs/v1/ranked_keywords/live",
-    method: "POST",
-    body: [
+  const keywordsResponse = await dataForSeoLive("/v3/dataforseo_labs/google/ranked_keywords/live", [
       {
         target,
         location_code: locationCode,
@@ -130,18 +154,14 @@ export async function getDomainOverview(input: {
         limit: 100,
         order_by: ["ranked_serp_element.serp_item.etv,desc"],
       },
-    ],
-  });
+    ]);
 
   const rankedKeywords = mapRankedKeywords(
     keywordsResponse?.tasks?.[0]?.result?.[0]?.items ?? [],
   );
 
   // Fetch top pages
-  const pagesResponse = await dataForSeoRequest({
-    endpoint: "dataforseo_labs/v1/relevant_pages/live",
-    method: "POST",
-    body: [
+  const pagesResponse = await dataForSeoLive("/v3/dataforseo_labs/google/relevant_pages/live", [
       {
         target,
         location_code: locationCode,
@@ -149,8 +169,7 @@ export async function getDomainOverview(input: {
         limit: 50,
         order_by: ["metrics.organic.etv,desc"],
       },
-    ],
-  });
+    ]);
 
   const pages = mapPages(pagesResponse?.tasks?.[0]?.result?.[0]?.items ?? []);
 
@@ -159,9 +178,27 @@ export async function getDomainOverview(input: {
     id: crypto.randomUUID(),
     projectId: input.projectId,
     target: input.domain,
-    metrics: metrics as any,
-    rankedKeywords: rankedKeywords as any,
-    pages: pages as any,
+    organicTraffic: metrics.organicTraffic,
+    organicKeywords: metrics.organicKeywords,
+    pos1Count: metrics.pos1Keywords,
+    pos2_3Count: metrics.pos2_3Keywords,
+    pos4_10Count: metrics.pos4_10Keywords,
+    pos11_20Count: metrics.pos11_20Keywords,
+    hasData: metrics.hasData ? 1 : 0,
+    rankedKeywords: rankedKeywords.map((row) => ({
+      keyword: row.keyword,
+      position: row.position,
+      searchVolume: row.searchVolume,
+      traffic: row.traffic,
+      cpc: row.cpc,
+      keywordDifficulty: row.keywordDifficulty,
+      url: row.url,
+    })),
+    pages: pages.map((row) => ({
+      pageAddress: row.page,
+      keywordCount: row.keywords,
+      traffic: row.organicTraffic,
+    })),
     capturedAt: new Date(),
   });
 
@@ -193,10 +230,7 @@ export async function searchKeywords(input: {
   const languageCode = input.languageCode ?? "en";
   const limit = input.limit ?? 100;
 
-  const response = await dataForSeoRequest({
-    endpoint: "keywords_data/google_ads/keywords_for_keywords/live",
-    method: "POST",
-    body: [
+  const response = await dataForSeoLive("/v3/keywords_data/google_ads/keywords_for_keywords/live", [
       {
         keywords: [input.keyword],
         location_code: locationCode,
@@ -204,8 +238,7 @@ export async function searchKeywords(input: {
         limit,
         sort_by: "search_volume",
       },
-    ],
-  });
+    ]);
 
   const items = response?.tasks?.[0]?.result?.[0]?.items ?? [];
   return mapKeywordMetrics(items);
@@ -228,10 +261,7 @@ export async function getRelatedKeywords(input: {
   const languageCode = input.languageCode ?? "en";
   const limit = input.limit ?? 100;
 
-  const response = await dataForSeoRequest({
-    endpoint: "keywords_data/google_ads/keywords_for_keywords/live",
-    method: "POST",
-    body: [
+  const response = await dataForSeoLive("/v3/keywords_data/google_ads/keywords_for_keywords/live", [
       {
         keywords: [input.keyword],
         location_code: locationCode,
@@ -239,8 +269,7 @@ export async function getRelatedKeywords(input: {
         limit,
         sort_by: "search_volume",
       },
-    ],
-  });
+    ]);
 
   const items = response?.tasks?.[0]?.result?.[0]?.items ?? [];
   return mapKeywordMetrics(items);
@@ -277,11 +306,7 @@ export async function getBacklinksSummary(input: {
     });
   }
 
-  const response = await dataForSeoRequest({
-    endpoint: "backlinks/v1/summary/live",
-    method: "POST",
-    body: [{ target: input.target }],
-  });
+  const response = await dataForSeoLive("/v3/backlinks/summary/live", [{ target: input.target }]);
 
   const result = response?.tasks?.[0]?.result?.[0];
   const summary = mapBacklinksSummary(result);
@@ -310,18 +335,14 @@ export async function getBacklinks(input: {
     });
   }
 
-  const response = await dataForSeoRequest({
-    endpoint: "backlinks/v1/backlinks/live",
-    method: "POST",
-    body: [
+  const response = await dataForSeoLive("/v3/backlinks/backlinks/live", [
       {
         target: input.target,
         limit: input.limit ?? 100,
         offset: input.offset ?? 0,
         order_by: ["rank,desc"],
       },
-    ],
-  });
+    ]);
 
   const items = response?.tasks?.[0]?.result?.[0]?.items ?? [];
   return mapBacklinkItems(items);
@@ -339,18 +360,14 @@ export async function getReferringDomains(input: {
     });
   }
 
-  const response = await dataForSeoRequest({
-    endpoint: "backlinks/v1/referring_domains/live",
-    method: "POST",
-    body: [
+  const response = await dataForSeoLive("/v3/backlinks/referring_domains/live", [
       {
         target: input.target,
         limit: input.limit ?? 100,
         offset: input.offset ?? 0,
         order_by: ["backlinks,desc"],
       },
-    ],
-  });
+    ]);
 
   const items = response?.tasks?.[0]?.result?.[0]?.items ?? [];
   return mapReferringDomains(items);
@@ -366,11 +383,7 @@ export async function getBacklinksHistory(input: {
     });
   }
 
-  const response = await dataForSeoRequest({
-    endpoint: "backlinks/v1/history/live",
-    method: "POST",
-    body: [{ target: input.target }],
-  });
+  const response = await dataForSeoLive("/v3/backlinks/history/live", [{ target: input.target }]);
 
   const items = response?.tasks?.[0]?.result?.[0]?.items ?? [];
   return mapBacklinksHistory(items);
@@ -466,18 +479,23 @@ export async function createRankTracker(input: {
   locationCode?: number;
   languageCode?: string;
 }) {
+  const trackerId = crypto.randomUUID();
   const [tracker] = await db
     .insert(seoSuiteRankTracker)
     .values({
-      id: crypto.randomUUID(),
+      id: trackerId,
       projectId: input.projectId,
-      keyword: input.keyword,
-      targetUrl: input.targetUrl,
       locationCode: input.locationCode ?? 2840,
       languageCode: input.languageCode ?? "en",
-      createdAt: new Date(),
     })
     .returning();
+
+  await db.insert(seoSuiteRankKeyword).values({
+    id: crypto.randomUUID(),
+    trackerId,
+    projectId: input.projectId,
+    keyword: input.keyword,
+  });
 
   return tracker;
 }
@@ -485,12 +503,19 @@ export async function createRankTracker(input: {
 export async function getRankHistory(trackerId: string, days: number = 30) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
+  const keywords = await db
+    .select({ id: seoSuiteRankKeyword.id })
+    .from(seoSuiteRankKeyword)
+    .where(eq(seoSuiteRankKeyword.trackerId, trackerId));
+  const keywordIds = keywords.map((row) => row.id);
+  if (keywordIds.length === 0) return [];
+
   return await db.query.seoSuiteRankResult.findMany({
     where: and(
-      eq(seoSuiteRankResult.trackerId, trackerId),
-      sql`${seoSuiteRankResult.capturedAt} >= ${since}`,
+      inArray(seoSuiteRankResult.rankKeywordId, keywordIds),
+      sql`${seoSuiteRankResult.checkedAt} >= ${since}`,
     ),
-    orderBy: [desc(seoSuiteRankResult.capturedAt)],
+    orderBy: [desc(seoSuiteRankResult.checkedAt)],
   });
 }
 

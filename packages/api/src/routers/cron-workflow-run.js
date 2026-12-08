@@ -25,15 +25,44 @@ function defaultRunName(jobKey) {
     const min = String(now.getMinutes()).padStart(2, "0");
     return `Untitled workflow run (${label} – ${dd}-${mm}-${yyyy} ${hh}:${min})`;
 }
-async function getRunForUser(runId, userId) {
-    const rows = await db
-        .select()
-        .from(cronWorkflowRun)
-        .where(and(eq(cronWorkflowRun.id, runId), eq(cronWorkflowRun.createdById, userId)))
-        .limit(1);
-    return rows[0] ?? null;
-}
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
+function readCachedRun(raw) {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object")
+        return null;
+    const row = parsed;
+    if (typeof row.id !== "string" ||
+        typeof row.jobKey !== "string" ||
+        typeof row.name !== "string" ||
+        typeof row.status !== "string" ||
+        typeof row.createdById !== "string") {
+        return null;
+    }
+    const invoices = Array.isArray(row.invoices)
+        ? row.invoices.flatMap((item) => {
+            if (!item || typeof item !== "object")
+                return [];
+            const invoice = item;
+            if (typeof invoice.platform !== "string" || typeof invoice.invoiceId !== "string")
+                return [];
+            return [{ platform: invoice.platform, invoiceId: invoice.invoiceId }];
+        })
+        : [];
+    return {
+        id: row.id,
+        jobKey: row.jobKey,
+        name: row.name,
+        status: row.status,
+        version: typeof row.version === "number" ? row.version : 1,
+        graphStateJson: row.graphStateJson ?? null,
+        lastError: typeof row.lastError === "string" ? row.lastError : null,
+        teamId: typeof row.teamId === "string" ? row.teamId : null,
+        createdAt: typeof row.createdAt === "string" ? row.createdAt : "",
+        updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : "",
+        createdById: row.createdById,
+        invoices,
+    };
+}
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 async function getMemberTeamIds(userId) {
     const rows = await db
@@ -90,7 +119,7 @@ export const cronWorkflowRunRouter = router({
         limit: z.number().min(1).max(100).optional().default(50),
     })
         .optional()
-        .default({}))
+        .default({ limit: 50 }))
         .query(async ({ ctx, input }) => {
         const userId = ctx.session.user.id;
         const userRole = ctx.session.user.role;
@@ -166,12 +195,10 @@ export const cronWorkflowRunRouter = router({
         if (redis) {
             try {
                 const raw = await redis.get(cacheKey(input.id));
-                if (typeof raw === "string") {
-                    const parsed = JSON.parse(raw);
-                    if (isAgencyUserRole(userRole) ||
-                        parsed.createdById === userId) {
-                        return parsed;
-                    }
+                const cached = typeof raw === "string" ? readCachedRun(raw) : null;
+                if (cached &&
+                    (isAgencyUserRole(userRole) || cached.createdById === userId)) {
+                    return cached;
                 }
             }
             catch {

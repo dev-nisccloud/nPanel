@@ -1,8 +1,8 @@
 import { z } from "zod";
 export declare const aiChatStatusSchema: z.ZodEnum<{
     ACTIVE: "ACTIVE";
-    CLOSED: "CLOSED";
     ESCALATED: "ESCALATED";
+    CLOSED: "CLOSED";
 }>;
 export declare const aiChatMessageRoleSchema: z.ZodEnum<{
     user: "user";
@@ -32,8 +32,8 @@ export declare const aiChatSchema: z.ZodObject<{
     title: z.ZodNullable<z.ZodString>;
     status: z.ZodEnum<{
         ACTIVE: "ACTIVE";
-        CLOSED: "CLOSED";
         ESCALATED: "ESCALATED";
+        CLOSED: "CLOSED";
     }>;
     createdAt: z.ZodDate;
     updatedAt: z.ZodDate;
@@ -61,8 +61,8 @@ export declare const aiChatListItemSchema: z.ZodObject<{
     timestamp: z.ZodDate;
     status: z.ZodEnum<{
         ACTIVE: "ACTIVE";
-        CLOSED: "CLOSED";
         ESCALATED: "ESCALATED";
+        CLOSED: "CLOSED";
     }>;
 }, z.core.$strip>;
 export declare const getAiChatHistorySchema: z.ZodObject<{

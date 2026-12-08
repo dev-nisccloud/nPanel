@@ -21,17 +21,17 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
         output: {
             data: {
                 id: string;
-                description: string | null;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
+                isSystem: boolean;
                 isActive: boolean;
                 createdById: string;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 fieldName: string;
                 fieldLabel: string;
-                fieldType: "number" | "boolean" | "url" | "date" | "email" | "phone" | "currency" | "user" | "select" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "percentage" | "rating" | "file" | "relation";
+                fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
                 isRequired: boolean;
-                isSystem: boolean;
                 displayOrder: number;
                 fieldConfig: {
                     [key: string]: any;
@@ -74,7 +74,7 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             fieldName: string;
             fieldLabel: string;
-            fieldType: "number" | "boolean" | "url" | "date" | "email" | "phone" | "currency" | "user" | "select" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "percentage" | "rating" | "file" | "relation";
+            fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
             description?: string | null | undefined;
             isRequired?: boolean | undefined;
             displayOrder?: number | undefined;
@@ -83,17 +83,17 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
         };
         output: {
             id: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
+            isSystem: boolean;
             isActive: boolean;
             createdById: string;
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             fieldName: string;
             fieldLabel: string;
-            fieldType: "number" | "boolean" | "url" | "date" | "email" | "phone" | "currency" | "user" | "select" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "percentage" | "rating" | "file" | "relation";
+            fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
             isRequired: boolean;
-            isSystem: boolean;
             displayOrder: number;
             fieldConfig: {
                 [key: string]: any;
@@ -136,7 +136,7 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
             entityType?: "company" | "contact" | "deal" | "activity" | "task" | undefined;
             fieldName?: string | undefined;
             fieldLabel?: string | undefined;
-            fieldType?: "number" | "boolean" | "url" | "date" | "email" | "phone" | "currency" | "user" | "select" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "percentage" | "rating" | "file" | "relation" | undefined;
+            fieldType?: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation" | undefined;
             description?: string | null | undefined;
             isRequired?: boolean | undefined;
             displayOrder?: number | undefined;
@@ -148,7 +148,7 @@ export declare const customFieldsRouter: import("@trpc/server").TRPCBuiltRouter<
             entityType: "company" | "contact" | "deal" | "activity" | "task";
             fieldName: string;
             fieldLabel: string;
-            fieldType: "number" | "boolean" | "url" | "date" | "email" | "phone" | "currency" | "user" | "select" | "text" | "textarea" | "decimal" | "datetime" | "multiselect" | "percentage" | "rating" | "file" | "relation";
+            fieldType: "number" | "boolean" | "user" | "date" | "email" | "text" | "select" | "currency" | "phone" | "url" | "percentage" | "rating" | "textarea" | "decimal" | "datetime" | "multiselect" | "file" | "relation";
             description: string | null;
             isRequired: boolean;
             isActive: boolean;

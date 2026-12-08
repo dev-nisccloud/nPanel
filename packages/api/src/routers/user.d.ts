@@ -16,7 +16,7 @@ export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
     getDisplayCurrencyPreference: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
         output: {
-            currency: "USD" | "KES" | null;
+            currency: "KES" | "USD" | null;
             updatedAt: Date | null;
         };
         meta: object;
@@ -33,10 +33,10 @@ export declare const userRouter: import("@trpc/server").TRPCBuiltRouter<{
     }>;
     updateDisplayCurrencyPreference: import("@trpc/server").TRPCMutationProcedure<{
         input: {
-            currency: "USD" | "KES";
+            currency: "KES" | "USD";
         };
         output: {
-            currency: "USD" | "KES" | null;
+            currency: "KES" | "USD" | null;
             updatedAt: Date | null;
         };
         meta: object;

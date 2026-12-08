@@ -54,7 +54,7 @@ function ProtectBrandTabContent({ domainNameWithoutTld, isActive = true }: Prote
   });
 
   // Direct tRPC query for domain availability
-  const { data: searchData, isLoading, error } = trpc.openProvider.domains.checkAvailability.useQuery(
+  const { data: searchData, isLoading, error } = trpc.registrar.domains.checkAvailability.useQuery(
     {
       name: domainNameWithoutTld,
       extensions: BRAND_PROTECTION_TLDS,

@@ -302,7 +302,7 @@ export const TextTransform = ({
     <NodeLayout data={data} id={id} title={title} toolbar={toolbar} type={type}>
       <div className="nowheel flex flex-1 flex-col gap-4 overflow-auto rounded-t-3xl bg-secondary p-4" style={{ maxHeight: "400px" }}>
         {data.history?.length ? (
-          data.history.map((msg: any, i: number) => (
+          data.history.map((msg, i) => (
             <div
               key={i}
               className={`flex flex-col gap-1 ${msg.role === "user" ? "items-end" : "items-start"

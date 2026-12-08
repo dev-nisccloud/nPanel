@@ -1,0 +1,14 @@
+---
+description: Keep the Nisc Cloud task list, capability matrix, and changelog aligned with the code after every change.
+alwaysApply: true
+---
+
+# Keep the project docs current
+
+After a change to behavior, security, pricing, or a documented task, update the living docs in the same piece of work.
+
+- `apps/www.nisccloud.com/design/TASK-LIST.md` — change the status cell and the date. Write what the current source does.
+- `design/implementation-matrix-2026-11-29.md` — change the capability row when a product gap opens or closes.
+- `NISC-CLOUD-WEBSITE-STRATEGY.md` — add one dated sentence for the change.
+
+Do not mark a row fixed without reading the current source. Do not rewrite an old audit; those files stay the record of what was found on their date. A new dated status belongs in the task list, the matrix, or the changelog.

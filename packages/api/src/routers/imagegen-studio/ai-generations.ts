@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "@npanel/db";
+import { desc, eq } from "@npanel/db";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@npanel/db";
@@ -14,7 +14,7 @@ import {
   getAiGenerationsResponseSchema,
   imageGenAiGenerationSchema,
 } from "./schemas";
-import { getUserTeamIds, orUserOrTeamMember, personalScope } from "./team-scope";
+import { getUserTeamIds, personalScope } from "./team-scope";
 
 const isAgencyUserRole = (role: string | null | undefined) =>
   ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
@@ -129,7 +129,6 @@ export const imageGenAiGenerationsRouter = router({
       const ipAddress = undefined;
       const userAgent = undefined;
 
-      const userTeamIds = await getUserTeamIds(userId);
       const existingGeneration = await db.query.imageGenAiGeneration.findFirst({
         where: eq(imageGenAiGeneration.id, input.id),
       });

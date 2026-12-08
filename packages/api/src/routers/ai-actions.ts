@@ -48,6 +48,10 @@ function toTrpc(err: unknown): never {
 }
 
 /** Approving, running and policy changes need a signed-in person, never an API key. */
+function isStaff(ctx: Ctx): boolean {
+  return isAgencyUserRole(ctx.session.user.role ?? undefined);
+}
+
 function assertInteractive(ctx: Ctx) {
   if (ctx.apiKey) {
     throw new TRPCError({ code: "FORBIDDEN", message: "API keys cannot approve, run or change policy." });
@@ -225,7 +229,7 @@ export const aiActionsRouter = router({
     .mutation(async ({ ctx, input }) => {
       assertInteractive(ctx as Ctx);
       const row = await actionForCaller(ctx as Ctx, input.id);
-      const updated = await approveAction({ id: row.id, approverId: ctx.session.user.id }).catch(toTrpc);
+      const updated = await approveAction({ id: row.id, approverId: ctx.session.user.id, asStaff: isStaff(ctx as Ctx) }).catch(toTrpc);
       return { id: updated.id, status: updated.status };
     }),
 
@@ -234,7 +238,7 @@ export const aiActionsRouter = router({
     .mutation(async ({ ctx, input }) => {
       assertInteractive(ctx as Ctx);
       const row = await actionForCaller(ctx as Ctx, input.id);
-      const updated = await rejectAction({ id: row.id, userId: ctx.session.user.id, reason: input.reason }).catch(toTrpc);
+      const updated = await rejectAction({ id: row.id, userId: ctx.session.user.id, reason: input.reason, asStaff: isStaff(ctx as Ctx) }).catch(toTrpc);
       return { id: updated.id, status: updated.status };
     }),
 
@@ -242,7 +246,7 @@ export const aiActionsRouter = router({
     .input(z.object({ id: z.string().min(1), reason: z.string().max(500).optional() }))
     .mutation(async ({ ctx, input }) => {
       const row = await actionForCaller(ctx as Ctx, input.id);
-      const updated = await cancelAction({ id: row.id, userId: ctx.session.user.id, reason: input.reason }).catch(toTrpc);
+      const updated = await cancelAction({ id: row.id, userId: ctx.session.user.id, reason: input.reason, asStaff: isStaff(ctx as Ctx) }).catch(toTrpc);
       return { id: updated.id, status: updated.status };
     }),
 
@@ -255,6 +259,7 @@ export const aiActionsRouter = router({
         id: row.id,
         executorId: ctx.session.user.id,
         sendNow: input.sendNow,
+        asStaff: isStaff(ctx as Ctx),
       }).catch(toTrpc);
       return { id: updated.id, status: updated.status, failureReason: updated.failureReason };
     }),

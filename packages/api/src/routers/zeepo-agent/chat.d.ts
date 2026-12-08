@@ -28,14 +28,21 @@ export declare const zeepoAgentChatRouter: import("@trpc/server").TRPCBuiltRoute
         output: {
             data: {
                 id: string;
-                title: string | null;
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
                 teamId: string | null;
+                title: string | null;
                 messages: {
-                    [x: string]: any;
+                    id: string;
+                    role: string;
+                    createdAt: Date;
+                    metadata: unknown;
+                    content: string | null;
+                    toolCalls: unknown;
+                    toolCallId: string | null;
+                    sessionId: string;
                 }[];
             } | undefined;
             lastAssistantPreview: string;
@@ -92,7 +99,7 @@ export declare const zeepoAgentChatRouter: import("@trpc/server").TRPCBuiltRoute
             generationId?: string | undefined;
             parentId?: string | undefined;
             maskDataUrl?: string | undefined;
-            outputFormat?: "webp" | "png" | undefined;
+            outputFormat?: "png" | "webp" | undefined;
             resolution?: "1 MP" | "2 MP" | undefined;
         };
         output: {

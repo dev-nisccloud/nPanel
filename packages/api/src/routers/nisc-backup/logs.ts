@@ -1,5 +1,5 @@
-import { protectedProcedure, router } from "../../trpc";
-import { NiscBackupListResponse, LogEntry, LogItem } from "../../types/nisc-backup";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
+import { type NiscBackupListResponse, type LogEntry, type LogItem } from "../../types/nisc-backup";
 import { z } from "zod";
 import {
   extractList,
@@ -16,7 +16,7 @@ const logListSchema = listSchema.extend({
 });
 
 export const niscBackupLogsRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(logListSchema)
     .query(async ({ input }) => {
       const { username, type, ...rest } = input;
@@ -29,19 +29,18 @@ export const niscBackupLogsRouter = router({
       const data = await niscBackupCall<NiscBackupListResponse<LogEntry>>("listLogs", params);
       const logs = sortByDateDesc(
         extractList(data, ["logs", "items"]) as LogEntry[],
-        (log) => (log as Record<string, unknown>).start_time
-          ?? (log as Record<string, unknown>).created,
+        (log) => log.start_time ?? log.created,
       );
       return { logs, total: logs.length };
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<LogEntry>("getLog", input);
     }),
 
-  listItems: protectedProcedure
+  listItems: niscBackupAdminProcedure
     .input(z.object({
       log_id: z.string(),
       page: z.number().optional(),
@@ -51,13 +50,13 @@ export const niscBackupLogsRouter = router({
       return niscBackupCall<NiscBackupListResponse<LogItem>>("listLogItems", input);
     }),
 
-  getItem: protectedProcedure
+  getItem: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<LogItem>("getLogItem", input);
     }),
 
-  delete: protectedProcedure
+  delete: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteLog", input);

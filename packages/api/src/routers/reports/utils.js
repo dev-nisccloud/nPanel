@@ -3,6 +3,7 @@ import { db } from "@npanel/db";
 import { creativeProductionSnapshot, revenueByServiceSnapshot, revenueByTeamSnapshot, salesReportSnapshot, } from "@npanel/db/schema/reporting";
 import { startOfDay, startOfMonth } from "date-fns";
 import { randomUUID } from "node:crypto";
+import { oneRelation } from "@npanel/db/one-relation";
 export async function aggregateSales(period = "DAILY") {
     // We aggregate all invoices to ensure the snapshot table is fully populated
     // In a production environment with millions of rows, we would only aggregate the last few days
@@ -51,7 +52,7 @@ export async function aggregateSales(period = "DAILY") {
         }
         // Aggregate by team (company)
         const teamId = inv.teamId ?? "__NO_TEAM__";
-        const teamName = inv.team?.name ?? "No company";
+        const teamName = oneRelation(inv.team)?.name ?? "No company";
         const tKey = `${invDate.toISOString()}-${teamId}-${inv.currency}`;
         if (!teamGroups[tKey]) {
             teamGroups[tKey] = {

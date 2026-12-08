@@ -314,7 +314,9 @@ function planSessionGoods(
 function itemCdWithExpectedSeq(itemCd: string, expectedEnding: string): string | null {
     const m = expectedEnding.match(/(\d+)$/);
     if (!m) return null;
-    const seq = m[1].padStart(7, "0");
+    const digits = m[1];
+    if (!digits) return null;
+    const seq = digits.padStart(7, "0");
     if (itemCd.length < 7) return null;
     return `${itemCd.slice(0, -7)}${seq}`;
 }

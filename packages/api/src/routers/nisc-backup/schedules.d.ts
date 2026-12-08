@@ -1,4 +1,4 @@
-import { NiscBackupListResponse, Schedule } from "../../types/nisc-backup";
+import { type NiscBackupListResponse, type Schedule } from "../../types/nisc-backup";
 export declare const niscBackupSchedulesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

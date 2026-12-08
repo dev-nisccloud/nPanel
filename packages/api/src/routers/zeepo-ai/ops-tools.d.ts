@@ -1,5 +1,5 @@
 import type { ToolUnion } from "@anthropic-ai/sdk/resources/messages";
-export declare const ZEEPO_AI_OPS_TOOL_NAMES: readonly ["get_user_session", "check_domain_availability", "get_domains_portfolio", "get_domain_detail", "get_web_hosting_plans", "get_email_hosting_plans", "get_wordpress_hosting_plans", "get_vps_plans", "get_vds_plans", "get_dedicated_server_plans", "get_cloud_servers", "get_hosting_resources", "get_hosting_detail", "get_wordpress_sites", "create_support_ticket", "marketing_email", "marketing_seo", "submit_creative_brief"];
+export declare const ZEEPO_AI_OPS_TOOL_NAMES: readonly ["get_user_session", "check_domain_availability", "get_domains_portfolio", "get_domain_detail", "get_web_hosting_plans", "get_email_hosting_plans", "get_wordpress_hosting_plans", "get_vps_plans", "get_vds_plans", "get_dedicated_server_plans", "get_cloud_servers", "get_hosting_resources", "get_hosting_detail", "get_wordpress_sites", "create_support_ticket", "marketing_email", "marketing_seo", "submit_creative_brief", "propose_campaign_send"];
 export type ZeepoAiOpsToolName = (typeof ZEEPO_AI_OPS_TOOL_NAMES)[number];
 export declare function isZeepoAiOpsToolName(name: string): name is ZeepoAiOpsToolName;
 /** Anthropic client tools for live Nisc Cloud operations. */
@@ -316,7 +316,7 @@ export declare const ZEEPO_AI_OPS_CLIENT_TOOLS: readonly [{
     };
 }, {
     readonly name: "marketing_seo";
-    readonly description: "SEO Suite projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.";
+    readonly description: "Ovnia Discover projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.";
     readonly input_schema: {
         readonly type: "object";
         readonly properties: {
@@ -388,6 +388,19 @@ export declare const ZEEPO_AI_OPS_CLIENT_TOOLS: readonly [{
             };
         };
         readonly required: readonly ["name", "background", "objectives", "requirements"];
+    };
+}, {
+    readonly name: "propose_campaign_send";
+    readonly description: "Request approval to send an existing Nisc Outreach email campaign (draft or scheduled). This does NOT send anything: it creates an approval request that a person must approve and then start from the Approvals page. Only call it when the user asks for the campaign to be sent or scheduled. Get the campaign id from marketing_email list_campaigns first. Afterwards, tell the user that nothing has been sent yet and where to approve it. Never say a campaign was sent because of this tool.";
+    readonly input_schema: {
+        readonly type: "object";
+        readonly properties: {
+            readonly campaignId: {
+                readonly type: "string";
+                readonly description: "Campaign id from marketing_email.";
+            };
+        };
+        readonly required: readonly ["campaignId"];
     };
 }];
 export declare function getZeepoAiOpsTools(): ToolUnion[];

@@ -39,8 +39,8 @@ function getEppResult(parsed: Record<string, unknown>): {
  */
 export const kenicLoginRouter = router({
 	/**
-	 * Connect to KENIC EPP, send login with credentials from env, return raw and parsed response.
-	 * Use the response shape to derive types. No UI; API only.
+	 * Connect to KENIC EPP and sign in with the server credentials.
+	 * The registry's own reply stays on the server. No screen calls this.
 	 */
 	login: protectedProcedure
 		.input(z.object({}).optional().default({}))
@@ -61,11 +61,8 @@ export const kenicLoginRouter = router({
 				let parsed: Record<string, unknown>;
 				try {
 					parsed = parser.parse(loginResponseXml) as Record<string, unknown>;
-				} catch (parseError) {
+				} catch {
 					return {
-						raw: loginResponseXml,
-						parsed: null,
-						parseError: parseError instanceof Error ? parseError.message : String(parseError),
 						resultCode: null,
 						resultMsg: null,
 						success: false,
@@ -80,8 +77,6 @@ export const kenicLoginRouter = router({
 				await readFrame(socket);
 
 				return {
-					raw: loginResponseXml,
-					parsed,
 					resultCode: code,
 					resultMsg: msg,
 					success,

@@ -3,13 +3,8 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router";
 import {
   Dialog,
   DialogContent,
@@ -31,12 +26,14 @@ import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { toast } from "@/components/ui/sonner";
 import { trpc } from "@/utils/trpc";
 import { useCredentialsConfigured } from "./credentials-banner";
+import { seoSuiteTabHref } from "./seo-suite-tab";
 import {
   CREDENTIALS_TOAST,
   formatDate,
   formatNumber,
   parseCommaList,
   type SeoProject,
+  SEO_TOUCH_TARGETS
 } from "./seo-suite-utils";
 
 interface RankTrackingTabProps {
@@ -69,13 +66,7 @@ export function RankTrackingTab({ projectId }: RankTrackingTabProps) {
     onError: (e) => toast.error(e.message || "Failed to add keywords"),
   });
 
-  const updateTracker = trpc.seoSuite.updateRankTracker.useMutation({
-    onSuccess: () => {
-      toast.success("Schedule updated");
-      utils.seoSuite.getRankTracker.invalidate({ projectId });
-    },
-    onError: (e) => toast.error(e.message || "Failed to update tracker"),
-  });
+  const overview = trpc.seoSuite.seoWorkspaceOverview.useQuery({ projectId }, { staleTime: 30_000 });
 
   const runCheck = trpc.seoSuite.runRankCheck.useMutation({
     onSuccess: (res) => {
@@ -124,33 +115,13 @@ export function RankTrackingTab({ projectId }: RankTrackingTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="w-48 space-y-1.5">
-          <label className="text-xs text-muted-foreground">Schedule</label>
-          <Select
-            value={tracker?.schedule ?? "weekly"}
-            onValueChange={(v) =>
-              updateTracker.mutate({
-                projectId,
-                schedule: v as "daily" | "every_3_days" | "weekly",
-              })
-            }
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="daily">Daily</SelectItem>
-              <SelectItem value="every_3_days">Every 3 days</SelectItem>
-              <SelectItem value="weekly">Weekly</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
+      <div className="flex flex-wrap items-center gap-3">
+        <RankSchedule schedule={overview.data?.schedules.find((x) => x.workflowType === "seo.rank_check") ?? null} loading={overview.isLoading} />
+        <Button variant={keywords.length === 0 ? "default" : "outline"} onClick={() => setAddOpen(true)}>
           Add keywords
         </Button>
         <Button
-          size="sm"
+          variant={keywords.length === 0 ? "outline" : "default"}
           disabled={runCheck.isPending || keywords.length === 0}
           onClick={() => {
             if (!configured) {
@@ -215,7 +186,7 @@ export function RankTrackingTab({ projectId }: RankTrackingTabProps) {
       </div>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent>
+        <DialogContent className={SEO_TOUCH_TARGETS}>
           <DialogHeader>
             <DialogTitle>Add rank keywords</DialogTitle>
             <DialogDescription>
@@ -255,6 +226,29 @@ export function RankTrackingTab({ projectId }: RankTrackingTabProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+const CADENCE_TEXT: Record<string, string> = { daily: "Daily", every_3_days: "Every 3 days", weekly: "Weekly", monthly: "Monthly" };
+
+/** Rank checks are scheduled in the Automation tab; this shows that schedule so there is one place to change it. */
+function RankSchedule({ schedule, loading }: { schedule: { status: string; cadence: string } | null; loading: boolean }) {
+  return (
+    <div className="flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm">
+      <span className="text-muted-foreground">Automatic checks</span>
+      {loading ? (
+        <Spinner className="h-4 w-4" />
+      ) : schedule?.status === "active" ? (
+        <Badge variant="secondary">On · {CADENCE_TEXT[schedule.cadence] ?? schedule.cadence}</Badge>
+      ) : schedule?.status === "paused" ? (
+        <Badge variant="outline">Paused</Badge>
+      ) : (
+        <Badge variant="outline">Off</Badge>
+      )}
+      <Link to={seoSuiteTabHref("automation")} className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline">
+        Change
+      </Link>
     </div>
   );
 }

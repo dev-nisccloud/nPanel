@@ -2,7 +2,7 @@ import type { TLSSocket } from "node:tls";
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { publicProcedure, protectedProcedure, router } from "../../trpc";
+import { publicProcedure, router } from "../../trpc";
 import { createConnection, readFrame, sendFrame } from "../../lib/epp/epp-client";
 import {
 	buildLoginXml,
@@ -16,6 +16,11 @@ import {
 	type DomainCheckNormalized,
 } from "../../lib/epp/domain-check-types";
 import { validateKenicDomains } from "../../lib/epp/kenic-tlds";
+import { warmUpOpenProvider } from "../openprovider/domains";
+import {
+	KENIC_CHECK_UNAVAILABLE_MESSAGE,
+	toPublicKenicCheckResult,
+} from "../../lib/epp/public-check-result";
 
 const parser = new XMLParser({ ignoreAttributes: false });
 let kenicDomainCheckQueue: Promise<void> = Promise.resolve();
@@ -43,7 +48,7 @@ function isRetryableEppError(error: unknown): boolean {
 
 async function withKenicDomainCheckLock<T>(operation: () => Promise<T>): Promise<T> {
 	const previous = kenicDomainCheckQueue;
-	let release: (() => void) | null = null;
+	let release: () => void = () => {};
 	kenicDomainCheckQueue = new Promise<void>((resolve) => {
 		release = resolve;
 	});
@@ -51,7 +56,7 @@ async function withKenicDomainCheckLock<T>(operation: () => Promise<T>): Promise
 	try {
 		return await operation();
 	} finally {
-		release?.();
+		release();
 	}
 }
 
@@ -203,10 +208,18 @@ function rememberCheckResult(key: string, value: KenicCheckResult) {
 
 /**
  * One logged-in EPP session kept open between searches so bursts skip the TLS handshake and login.
- * Closed with a logout after a few idle minutes; any failure drops it and falls back to a fresh connection.
+ * A <hello/> every few minutes stops the registry dropping it; it is logged out after 30 minutes
+ * without a search. Any failure drops it and the next search opens a fresh connection.
  */
-const WARM_SESSION_IDLE_MS = 4 * 60_000;
-let warmSession: { socket: TLSSocket; idleTimer: ReturnType<typeof setTimeout> } | null = null;
+const KEEPALIVE_INTERVAL_MS = 4 * 60_000;
+const WARM_SESSION_MAX_IDLE_MS = 30 * 60_000;
+const EPP_HELLO_XML =
+	'<?xml version="1.0" encoding="UTF-8" standalone="no"?><epp xmlns="urn:ietf:params:xml:ns:epp-1.0"><hello/></epp>';
+let warmSession: {
+	socket: TLSSocket;
+	idleTimer: ReturnType<typeof setTimeout>;
+	lastSearchAt: number;
+} | null = null;
 
 function ignoreParkedSocketError() {
 	// Registry closed the idle connection; the close listener clears the session.
@@ -214,8 +227,9 @@ function ignoreParkedSocketError() {
 
 const socketsWithCloseListener = new WeakSet<TLSSocket>();
 
-function parkWarmSession(socket: TLSSocket) {
-	closeWarmSession();
+function parkWarmSession(socket: TLSSocket, lastSearchAt = Date.now()) {
+	if (warmSession?.socket !== socket) closeWarmSession();
+	else clearTimeout(warmSession.idleTimer);
 	socket.setTimeout(0);
 	socket.on("error", ignoreParkedSocketError);
 	if (!socketsWithCloseListener.has(socket)) {
@@ -228,19 +242,31 @@ function parkWarmSession(socket: TLSSocket) {
 		});
 	}
 	const idleTimer = setTimeout(() => {
-		if (warmSession?.socket !== socket) return;
-		warmSession = null;
 		void withKenicDomainCheckLock(async () => {
-			try {
-				sendFrame(socket, buildLogoutXml());
-			} catch {
-				// already closed
+			if (warmSession?.socket !== socket) return;
+			if (Date.now() - lastSearchAt >= WARM_SESSION_MAX_IDLE_MS) {
+				warmSession = null;
+				try {
+					sendFrame(socket, buildLogoutXml());
+				} catch {
+					// already closed
+				}
+				socket.destroy();
+				return;
 			}
-			socket.destroy();
+			const live = takeWarmSession(15_000);
+			if (!live) return;
+			try {
+				sendFrame(live, EPP_HELLO_XML);
+				await readFrame(live);
+				parkWarmSession(live, lastSearchAt);
+			} catch {
+				live.destroy();
+			}
 		});
-	}, WARM_SESSION_IDLE_MS);
+	}, KEEPALIVE_INTERVAL_MS);
 	idleTimer.unref?.();
-	warmSession = { socket, idleTimer };
+	warmSession = { socket, idleTimer, lastSearchAt };
 }
 
 function takeWarmSession(timeoutMs: number): TLSSocket | null {
@@ -256,6 +282,10 @@ function takeWarmSession(timeoutMs: number): TLSSocket | null {
 	socket.removeListener("error", ignoreParkedSocketError);
 	socket.setTimeout(timeoutMs);
 	return socket;
+}
+
+function hasLiveWarmSession(): boolean {
+	return warmSession !== null && !warmSession.socket.destroyed && warmSession.socket.writable;
 }
 
 function closeWarmSession() {
@@ -390,6 +420,56 @@ async function logoutAndClose(socket: TLSSocket) {
 	}
 }
 
+/** Opens a TLS connection and logs in. The caller owns the socket and must close or park it. */
+async function openLoggedInSession(config: KenicConfig, timeoutMs: number) {
+	const socket = await createConnection(config);
+	try {
+		await readFrame(socket);
+		socket.setTimeout(timeoutMs);
+		sendFrame(socket, buildLoginXml(config.username, config.password));
+		const loginResponseBuffer = await readFrame(socket);
+		socket.setTimeout(timeoutMs);
+		const loginResponseXml = loginResponseBuffer.toString("utf8");
+		const loginParsed = parser.parse(loginResponseXml) as Record<string, unknown>;
+		return { socket, loginResult: getEppResult(loginParsed), loginResponseXml };
+	} catch (error) {
+		socket.destroy();
+		throw error;
+	}
+}
+
+const WARM_UP_MIN_INTERVAL_MS = 3 * 60_000;
+let lastKenicWarmUp = 0;
+
+/**
+ * Logs in ahead of a search (called when a visitor opens the domain page or starts typing).
+ * At most once every few minutes per process so bots cannot make us log in repeatedly; never throws.
+ */
+export async function warmUpKenic(): Promise<boolean> {
+	if (hasLiveWarmSession()) return true;
+	if (Date.now() - lastKenicWarmUp < WARM_UP_MIN_INTERVAL_MS) return false;
+	lastKenicWarmUp = Date.now();
+	return withKenicDomainCheckLock(async () => {
+		if (hasLiveWarmSession()) return true;
+		closeWarmSession();
+		try {
+			const config = getKenicEppConfig(true);
+			const { socket, loginResult } = await openLoggedInSession(config, config.timeoutMs ?? 30_000);
+			if (loginResult.code !== "1000") {
+				socket.destroy();
+				return false;
+			}
+			parkWarmSession(socket);
+			return true;
+		} catch (error) {
+			console.warn("[KENIC EPP domainCheck] warm-up login failed", {
+				error: error instanceof Error ? error.message : String(error),
+			});
+			return false;
+		}
+	});
+}
+
 async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckResult> {
 	const config = getKenicEppConfig(true);
 	const timeoutMs = config.timeoutMs ?? 30_000;
@@ -420,17 +500,9 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 		let socket: TLSSocket | undefined;
 		let parked = false;
 		try {
-			socket = await createConnection(config);
-
-			await readFrame(socket);
-			socket.setTimeout(timeoutMs);
-
-			sendFrame(socket, buildLoginXml(config.username, config.password));
-			const loginResponseBuffer = await readFrame(socket);
-			socket.setTimeout(timeoutMs);
-			const loginResponseXml = loginResponseBuffer.toString("utf8");
-			const loginParsed = parser.parse(loginResponseXml) as Record<string, unknown>;
-			const loginResult = getEppResult(loginParsed);
+			const session = await openLoggedInSession(config, timeoutMs);
+			socket = session.socket;
+			const { loginResult, loginResponseXml } = session;
 			if (loginResult.code !== "1000") {
 				return {
 					loginSuccess: false,
@@ -465,9 +537,10 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 			if (error instanceof TRPCError) throw error;
 			const message = error instanceof Error ? error.message : String(error);
 			if (message.includes("KENIC_EPP_USERNAME") || message.includes("KENIC_EPP_PASSWORD")) {
+				// Setup problem on our side (already logged above); the visitor gets a plain message.
 				throw new TRPCError({
-					code: "BAD_REQUEST",
-					message: "KENIC_EPP_USERNAME and KENIC_EPP_PASSWORD must be set for domain check",
+					code: "SERVICE_UNAVAILABLE",
+					message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
 				});
 			}
 			const retryable = isRetryableEppError(error);
@@ -488,7 +561,8 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 							: isRefused || isTlsError
 								? "SERVICE_UNAVAILABLE"
 								: "INTERNAL_SERVER_ERROR",
-					message: `EPP domain check failed${isLastAttempt && retryable ? ` after ${maxRetries} attempts` : ""}: ${message}`,
+					// The technical reason was already logged above; the visitor only gets a plain message.
+					message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
 					cause: error,
 				});
 			}
@@ -501,21 +575,30 @@ async function runKenicDomainCheck(input: KenicCheckInput): Promise<KenicCheckRe
 
 	throw new TRPCError({
 		code: "INTERNAL_SERVER_ERROR",
-		message: "EPP domain check failed after retries",
+		message: KENIC_CHECK_UNAVAILABLE_MESSAGE,
 		cause: lastError,
 	});
 }
 
 /**
  * KENIC EPP domain check router.
- * Connects, login, sends domain:check, returns raw and parsed response for type discovery.
+ * Connects, logs in, sends domain:check and returns only the cleaned-up availability rows.
+ * The registry's raw reply never leaves the server (this check is public).
  */
 export const kenicDomainCheckRouter = router({
+	/**
+	 * Gets both registries ready before the visitor presses Search. Takes no input, returns only
+	 * whether each one is ready, and is throttled per process inside the warm-up helpers.
+	 */
+	warm: publicProcedure.mutation(async () => {
+		const [kenic, openProvider] = await Promise.all([warmUpKenic(), warmUpOpenProvider()]);
+		return { kenic, openProvider };
+	}),
 	/**
 	 * Check availability of one or more .ke domains.
 	 * Optionally request pricing via EPP fee extension (RFC 8748); server may return fee:chkData in response.extension.
 	 * Input: { domains, withFee?, currency?, periodYears? }.
-	 * Returns raw and parsed EPP domain:check response (and fee data when withFee and server supports it).
+	 * Returns `{ normalized }`: one row per domain (and fee data when withFee and the server supports it).
 	 */
 	check: publicProcedure
 		.input(
@@ -548,9 +631,9 @@ export const kenicDomainCheckRouter = router({
 
 			const key = checkCacheKey(input);
 			const cached = checkResultCache.get(key);
-			if (cached && cached.expiresAt > Date.now()) return cached.value;
+			if (cached && cached.expiresAt > Date.now()) return toPublicKenicCheckResult(cached.value);
 			const pending = inFlightChecks.get(key);
-			if (pending) return pending;
+			if (pending) return toPublicKenicCheckResult(await pending);
 
 			const run = withKenicDomainCheckLock(() => runKenicDomainCheck(input)).then((value) => {
 				if (value.loginSuccess && value.checkResultCode === "1000") {
@@ -560,7 +643,7 @@ export const kenicDomainCheckRouter = router({
 			});
 			inFlightChecks.set(key, run);
 			try {
-				return await run;
+				return toPublicKenicCheckResult(await run);
 			} finally {
 				inFlightChecks.delete(key);
 			}

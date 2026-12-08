@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { asError } from "@/lib/as-error";
 import { trpc } from "@/utils/trpc";
 import {
   OrganizationGroupsList,
@@ -103,7 +104,7 @@ export default function TransactionsIndexPage() {
             itemLabel="transaction"
             isLoading={isLoading}
             isError={isError}
-            error={(error as Error) ?? null}
+            error={asError(error)}
             onRetry={() => refetch()}
             onOpenGroup={(group) =>
               navigate(`/hq/transactions/organizations/${group.routeId}`)

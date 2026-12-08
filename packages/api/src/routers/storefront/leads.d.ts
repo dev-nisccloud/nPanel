@@ -25,7 +25,7 @@ export declare const storefrontLeadsRouter: import("@trpc/server").TRPCBuiltRout
             message?: string | undefined;
             plan?: string | undefined;
             planPrice?: string | undefined;
-            source?: "contact" | "chat" | undefined;
+            source?: "chat" | "contact" | undefined;
             attribution?: {
                 channel?: string | undefined;
                 source?: string | undefined;

@@ -154,6 +154,11 @@ interface HostingPlanWithFeatureValues {
 
 type HostingPlan = HostingPlanLegacy | HostingPlanWithFeatureValues
 
+export type BuyNowPlan = HostingPlan & {
+  selectedBillingCycle?: "MONTHLY" | "YEARLY"
+  selectedPrice?: number
+}
+
 function isPlanWithFeatureValues(plan: HostingPlan): plan is HostingPlanWithFeatureValues {
   return "featureValues" in plan && Array.isArray((plan as HostingPlanWithFeatureValues).featureValues)
 }
@@ -215,7 +220,7 @@ interface PricingTableWrapperProps {
   onPlanSelect?: (plan: HostingPlan) => void
   currency?: string
   locale?: string
-  onBuyNow?: (plan: HostingPlan) => void
+  onBuyNow?: (plan: BuyNowPlan) => void
   /** Pass true to strip the full-page padding (py-12/px-4) and max-w-6xl container. Use inside dialogs or chat cards. */
   embedded?: boolean
   /** Commission-based media buying plans */
@@ -267,7 +272,7 @@ export function PricingTableWrapper({
         ...originalPlan,
         selectedBillingCycle: selectedPlan.selectedBillingCycle,
         selectedPrice: selectedPlan.selectedPrice,
-      } as HostingPlan & { selectedBillingCycle: "MONTHLY" | "YEARLY"; selectedPrice: number })
+      })
     }
   }
 

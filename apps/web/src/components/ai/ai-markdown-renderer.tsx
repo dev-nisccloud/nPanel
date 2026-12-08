@@ -10,6 +10,23 @@ interface AiMarkdownRendererProps {
     className?: string;
 }
 
+/** Chat images load only from our storage host. Anything else is dropped. */
+function keepTrustedChatImage(tag: string): string {
+    const match = tag.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const value = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
+    try {
+        const url = new URL(value);
+        const host = url.hostname.toLowerCase().replace(/\.$/, "");
+        if (url.protocol !== "https:") return "";
+        if (url.username || url.password) return "";
+        if (url.port && url.port !== "443") return "";
+        if (host !== "storage.nisccloud.com") return "";
+        return tag;
+    } catch {
+        return "";
+    }
+}
+
 /**
  * Component to render sanitized markdown for AI responses
  */
@@ -28,7 +45,7 @@ export function AiMarkdownRenderer({ content, className }: AiMarkdownRendererPro
 
         // Sanitize HTML
         // We use 'insane' which is already a project dependency
-        return insane(rawHtml, {
+        const sanitized = insane(rawHtml, {
             allowedTags: [
                 'p', 'br', 'b', 'i', 'strong', 'em', 'strike', 'code', 'pre',
                 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
@@ -43,6 +60,7 @@ export function AiMarkdownRenderer({ content, className }: AiMarkdownRendererPro
                 'div': ['class']
             },
         });
+        return sanitized.replace(/<img\b[^>]*>/gi, keepTrustedChatImage);
     }, [content]);
 
     return (

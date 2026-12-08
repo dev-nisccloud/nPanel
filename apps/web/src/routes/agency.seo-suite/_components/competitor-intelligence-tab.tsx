@@ -65,7 +65,7 @@ export function CompetitorIntelligenceTab({ projectId, project }: CompetitorInte
       </div>
 
       <Tabs defaultValue="snapshot">
-        <TabsList>
+        <TabsList className="max-w-full flex-wrap">
           <TabsTrigger value="snapshot">Competitor Snapshot</TabsTrigger>
           <TabsTrigger value="traffic">Traffic Estimation</TabsTrigger>
           <TabsTrigger value="subdomains">Subdomains</TabsTrigger>

@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, ilike, or, sql } from "@npanel/db";
+import { and, count, desc, eq, ilike, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { teamMember } from "@npanel/db/schema/teams";
 import { z } from "zod";

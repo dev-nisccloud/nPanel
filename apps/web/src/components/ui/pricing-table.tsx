@@ -356,7 +356,8 @@ export function PricingTable({
                 format={{
                   style: "currency",
                   currency: currency,
-                  trailingZeroDisplay: "stripIfInteger",
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0,
                 }}
                 value={plan.price.monthly}
                 className={cn("font-bold tracking-tight", embedded ? "text-lg" : "text-2xl sm:text-3xl")}

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 
 async function deleteWpThemes(installationId: number, themeSlugs: string[]) {
   const endpoint = `/v1/installations/${installationId}/themes`;
@@ -14,7 +15,7 @@ async function deleteWpThemes(installationId: number, themeSlugs: string[]) {
 }
 
 export const wpThemesDeleteRouter = router({
-  delete: protectedProcedure
+  delete: wpInstallationProcedure
     .input(z.object({ installationId: z.number(), themes: z.array(z.string()).min(1) }))
     .mutation(async ({ input }) => {
       const data = await deleteWpThemes(input.installationId, input.themes);

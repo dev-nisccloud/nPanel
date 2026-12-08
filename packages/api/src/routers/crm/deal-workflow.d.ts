@@ -1,7 +1,3 @@
-/**
- * Sales workflow on top of CRM deals: the lead inbox, one deal with everything staff need to
- * act on it, the link to the customer's nPanel organisation, and Zepo assistance.
- */
 type DealAttribution = {
     channel?: string;
     source?: string;
@@ -30,7 +26,7 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     inbox: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            view?: "open" | "needs_reply" | "overdue" | "mine" | undefined;
+            view?: "needs_reply" | "overdue" | "mine" | "open" | undefined;
         };
         output: {
             counts: {
@@ -95,43 +91,39 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
             form: string | null;
             attribution: DealAttribution | null;
             pipeline: {
-                id: any;
-                name: any;
-                stages: any;
+                id: string;
+                name: string;
+                stages: {
+                    id: string;
+                    name: string;
+                    color: string | null;
+                }[];
             };
             stageId: string;
             owner: {
-                id: any;
-                name: any;
-                email: any;
-            } | {
-                id: any;
-                name: any;
-                email: any;
-            }[];
+                id: string;
+                name: string;
+                email: string;
+            };
             contact: {
-                id: any;
-                fullName: any;
-                email: any;
-                phone: any;
+                id: string;
+                fullName: string;
+                email: string | null;
+                phone: string | null;
             } | null;
             company: {
-                id: any;
-                name: any;
+                id: string;
+                name: string;
             } | null;
             npanelTeam: {
-                id: any;
-                slug: any;
-                name: any;
-            } | {
-                id: any;
-                slug: any;
-                name: any;
-            }[] | null;
+                id: string;
+                name: string;
+                slug: string;
+            } | null;
             tasks: {
                 id: string;
                 title: string;
-                status: "todo" | "in_progress" | "completed" | "cancelled";
+                status: "completed" | "todo" | "in_progress" | "cancelled";
                 priority: "low" | "medium" | "high" | "urgent";
                 dueDate: Date | null;
                 completedAt: Date | null;
@@ -172,14 +164,10 @@ export declare const dealWorkflowRouter: import("@trpc/server").TRPCBuiltRouter<
         };
         output: {
             linkedTeam: {
-                id: any;
-                slug: any;
-                name: any;
-            } | {
-                id: any;
-                slug: any;
-                name: any;
-            }[] | null;
+                id: string;
+                name: string;
+                slug: string;
+            } | null;
             suggestedTeam: {
                 id: string;
                 name: string;

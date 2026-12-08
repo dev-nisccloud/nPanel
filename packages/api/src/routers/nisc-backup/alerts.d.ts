@@ -1,4 +1,4 @@
-import { Alert } from "../../types/nisc-backup";
+import { type Alert } from "../../types/nisc-backup";
 export declare const niscBackupAlertsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

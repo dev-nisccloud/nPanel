@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 const emptyToUndefined = (value) => {
     if (typeof value !== "string")
         return value;
@@ -186,19 +187,19 @@ const updateAccountInputSchema = z
 })
     .refine((value) => value.login || value.password || value.email || value.language, { message: 'At least one field must be provided to update account settings' });
 export const wpCredentialsRouter = router({
-    get: protectedProcedure
+    get: wpInstallationProcedure
         .input(z.object({ installationId: z.number() }))
         .query(async ({ input }) => {
         const data = await getWpCredentials(input.installationId);
         return { data };
     }),
-    getAccount: protectedProcedure
+    getAccount: wpInstallationProcedure
         .input(z.object({ installationId: z.number() }))
         .query(async ({ input }) => {
         const data = await getWpAccountSettings(input.installationId);
         return { data };
     }),
-    updateAccount: protectedProcedure
+    updateAccount: wpInstallationProcedure
         .input(updateAccountInputSchema)
         .mutation(async ({ input }) => {
         const { installationId, login, password, retainPassword, email, language } = input;

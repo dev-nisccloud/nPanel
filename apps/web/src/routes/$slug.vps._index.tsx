@@ -32,9 +32,9 @@ export default function VpsPage() {
 	const [dialogIntent, setDialogIntent] = React.useState<"buy_now" | "add_to_cart">("buy_now");
 	const [filter, setFilter] = React.useState<VpsPlanFilterType>(DEFAULT_VPS_FILTER);
 
-	const facilitiesQuery = trpc.hivelocity.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
+	const facilitiesQuery = trpc.vps.getFacilities.useQuery(undefined, HIVELOCITY_FACILITIES_QUERY_OPTIONS);
 
-	const plansQuery = trpc.hivelocity.getVpsPlans.useInfiniteQuery(
+	const plansQuery = trpc.vps.getVpsPlans.useInfiniteQuery(
 		{ location: "MAIN", include_custom: false, limit, cursor: 0 },
 		{ ...HIVELOCITY_PLANS_QUERY_OPTIONS, getNextPageParam: (lastPage) => lastPage.data?.nextCursor ?? undefined },
 	);

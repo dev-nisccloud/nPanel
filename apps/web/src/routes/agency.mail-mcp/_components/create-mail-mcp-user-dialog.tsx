@@ -1,6 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { CheckCircle2, Copy, ShieldAlert } from "lucide-react";
 
@@ -92,7 +92,7 @@ export function CreateMailMcpUserDialog({
 	const [copied, setCopied] = React.useState<"token" | "instructions" | null>(null);
 
 	const form = useForm<CreateValues>({
-		resolver: zodResolver(createSchema),
+		resolver: zodFormResolver(createSchema),
 		defaultValues: { displayName: "", email: "" },
 	});
 

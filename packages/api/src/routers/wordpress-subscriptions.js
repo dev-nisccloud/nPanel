@@ -7,6 +7,7 @@ import { hostingPlan, hostingSubscription, wordPressInstance, wordPressInstanceA
 import { niscClientSubscription } from "@npanel/db/schema/products";
 import { team, teamMember } from "@npanel/db/schema/teams";
 import * as crypto from "node:crypto";
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS - Independent from database schema
 // ============================================================================
@@ -489,7 +490,7 @@ export const wordpressSubscriptionsRouter = router({
             userId: actor.userId,
             role: actor.role,
         });
-        const teamName = instance.team?.name || "Unknown Team";
+        const teamName = oneRelation(instance.team)?.name || "Unknown Team";
         // Log activity before deletion (we need the instance ID)
         await db.insert(wordPressInstanceActivityLog).values({
             id: crypto.randomUUID(),

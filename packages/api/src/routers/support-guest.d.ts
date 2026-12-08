@@ -1,13 +1,3 @@
-/**
- * Landing-page guest support tickets.
- *
- * Security:
- *  - Landing-origin gated (storefront browser rules)
- *  - Opaque httpOnly cookie (`nisc_support_guest`); only token hash stored
- *  - Guest may only access tickets created by their shadow GUEST user
- *  - Entering an email never grants access to another account's tickets
- *  - Claim on login uses the cookie, not email match
- */
 import type { Context } from "../context";
 export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;

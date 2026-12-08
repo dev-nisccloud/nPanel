@@ -23,7 +23,7 @@ export function pipelineKeyForLead(input: LeadRoutingInput): ServicePipelineKey 
     if (/\b(website|web design|online store|e-?commerce|brand|branding|logo|design)\b/.test(name)) {
       return "websites";
     }
-    if (/\b(seo|search|social|outreach|marketing|ads|advertising|automation|zepo|content)\b/.test(name)) {
+    if (/\b(seo|search|discover|social|outreach|marketing|ads|advertising|automation|zepo|content)\b/.test(name)) {
       return "managed";
     }
     if (/\b(several|not sure|multiple)\b/.test(name)) return "general";

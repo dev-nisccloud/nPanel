@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Nisc order processor branch for upgrading an existing subscription after payment.
  * Plesk hosting/email/wordpress: official switch-subscription, then update local settings.
@@ -220,7 +221,7 @@ export async function processNiscOrderUpgradeItem(params: {
 			subscriptionId: existing.id,
 			userId: actorId,
 			action: "UPGRADE",
-			description: `Upgraded from ${existing.productPlan?.name ?? "current plan"} to ${targetPlan.name}`,
+			description: `Upgraded from ${oneRelation(existing.productPlan)?.name ?? "current plan"} to ${targetPlan.name}`,
 			metadata: {
 				niscOrderId: order.id,
 				orderItemId: item.id,

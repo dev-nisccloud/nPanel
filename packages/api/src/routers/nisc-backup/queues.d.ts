@@ -1,4 +1,4 @@
-import { NiscBackupListResponse, QueueGroup, QueueItem, QueuePriority } from "../../types/nisc-backup";
+import { type NiscBackupListResponse, type QueueGroup, type QueueItem, type QueuePriority } from "../../types/nisc-backup";
 export declare const niscBackupQueuesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

@@ -2,15 +2,32 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, protectedProcedure } from "../../trpc";
 import { sendPleskXmlRequest } from "../../lib/plesk/xml-client";
+import { assertCanAccessPleskSite } from "../../lib/plesk/hosting-access";
+import { assertParentDomainOnSite, assertSubdomainOnParent } from "../../lib/plesk/site-domain-access";
 export const subdomainsDeleteRouter = router({
     delete: protectedProcedure
         .input(z.object({
+        siteId: z.number().int().positive(),
+        parent: z.string().min(1),
         id: z.number().optional(),
         name: z.string().optional(),
     }).refine((data) => data.id !== undefined || data.name !== undefined, {
         message: "Either id or name must be provided",
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ input, ctx }) => {
+        await assertCanAccessPleskSite({
+            siteId: input.siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.subdomains",
+            access: "write",
+        });
+        await assertParentDomainOnSite(input.siteId, input.parent);
+        await assertSubdomainOnParent({
+            parentDomain: input.parent,
+            id: input.id,
+            name: input.name,
+        });
         try {
             if (!process.env.PLESK_XML_ENDPOINT) {
                 throw new TRPCError({

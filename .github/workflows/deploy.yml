@@ -20,6 +20,7 @@ jobs:
   quality-checks:
     name: Quality Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,6 +32,17 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      # The web type check peaks at about 6.1 GB. Swap keeps the small runner
+      # from killing it when the rest of the machine needs memory too.
+      - name: Add swap for type checks
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 8G /mnt/ci-swapfile
+          sudo chmod 600 /mnt/ci-swapfile
+          sudo mkswap /mnt/ci-swapfile
+          sudo swapon /mnt/ci-swapfile
+          free -h
 
       - name: Type check
         run: bun run check-types

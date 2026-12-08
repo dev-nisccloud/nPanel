@@ -43,12 +43,21 @@ import {
   formatNumber,
   getNested,
   type SeoProject,
+  SEO_TOUCH_TARGETS
 } from "./seo-suite-utils";
+import { cn } from "@/lib/utils";
 
 interface SiteAuditTabProps {
   projectId: string;
   project: SeoProject;
 }
+
+const RUN_STATUS_TEXT: Record<string, string> = {
+  pending: "Waiting",
+  running: "Crawling",
+  completed: "Completed",
+  failed: "Failed",
+};
 
 export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
   const { configured } = useCredentialsConfigured();
@@ -108,7 +117,7 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
           {runs.error.message || "Failed to load audits"}
         </p>
         <Button variant="outline" onClick={() => runs.refetch()}>
-          Try Again
+          Try again
         </Button>
       </div>
     );
@@ -120,8 +129,6 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         <Button
-          variant="outline"
-          size="sm"
           onClick={() => {
             if (!configured) {
               toast.error(CREDENTIALS_TOAST);
@@ -134,7 +141,6 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
         </Button>
         <Button
           variant="outline"
-          size="sm"
           onClick={() => {
             if (!configured) {
               toast.error(CREDENTIALS_TOAST);
@@ -168,14 +174,22 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
               (runs.data ?? []).map((run) => (
                 <TableRow
                   key={run.id}
-                  className="cursor-pointer hover:bg-muted/50"
-                  onClick={() => setSelectedRunId(run.id)}
+                  tabIndex={0}
+                  aria-selected={selectedRunId === run.id}
+                  data-state={selectedRunId === run.id ? "selected" : undefined}
+                  className="cursor-pointer hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring data-[state=selected]:bg-muted"
+                  onClick={() => setSelectedRunId((current) => (current === run.id ? null : run.id))}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    setSelectedRunId((current) => (current === run.id ? null : run.id));
+                  }}
                 >
                   <TableCell className="pl-6 font-medium max-w-xs truncate">
                     {run.targetUrl}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{run.status}</Badge>
+                    <Badge variant={run.status === "completed" ? "secondary" : "outline"}>{RUN_STATUS_TEXT[run.status] ?? run.status}</Badge>
                   </TableCell>
                   <TableCell>{formatNumber(run.score)}</TableCell>
                   <TableCell className="text-muted-foreground">
@@ -231,7 +245,7 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
       )}
 
       <Sheet open={startOpen} onOpenChange={setStartOpen}>
-        <SheetContent className="flex flex-col">
+        <SheetContent className={cn("flex flex-col", SEO_TOUCH_TARGETS)}>
           <SheetHeader className="mb-6 flex-shrink-0 flex justify-between items-center flex-row">
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 bg-primary/10 rounded-full">
@@ -245,7 +259,7 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
               </div>
             </div>
             <SheetClose asChild>
-              <Button size="icon" variant="ghost" className="p-0 m-0 size-auto hover:bg-transparent">
+              <Button size="icon" variant="ghost" className="size-11" aria-label="Close">
                 <XIcon className="size-5" />
               </Button>
             </SheetClose>
@@ -296,7 +310,7 @@ export function SiteAuditTab({ projectId, project }: SiteAuditTabProps) {
       </Sheet>
 
       <Dialog open={instantOpen} onOpenChange={setInstantOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className={cn("max-w-lg", SEO_TOUCH_TARGETS)}>
           <DialogHeader>
             <DialogTitle>Instant page audit</DialogTitle>
             <DialogDescription>Analyze a single URL without a full crawl.</DialogDescription>

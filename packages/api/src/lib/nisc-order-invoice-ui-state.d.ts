@@ -1,7 +1,7 @@
 /**
  * Browser-safe helpers for Nisc order invoice UI (no DB or Node imports).
  */
-export type NiscInvoiceBillingSource = "team_billing" | "user_profile";
+export type NiscInvoiceBillingSource = "team_billing" | "user_profile" | "team_owners";
 export type NiscOrderInvoiceMetadata = {
     status: "created" | "skipped";
     invoiceId?: string;

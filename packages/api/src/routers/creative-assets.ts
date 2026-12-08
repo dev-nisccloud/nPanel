@@ -20,6 +20,7 @@ import { CREATIVE_ASSET_IMAGE_ANALYSIS_MODEL, invokeCreativeAssetImageAnalysis }
 import type { Context } from "../context";
 import { protectedProcedure, router } from "../trpc";
 
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // TYPESCRIPT TYPES - Independent from Prisma, mirroring database structure
 // ============================================================================
@@ -799,7 +800,7 @@ export const creativeAssetsRouter = router({
 				});
 			}
 			assertCreativeAssetAgencyMutate(
-				version.creativeAsset.createdBy,
+				oneRelation(version.creativeAsset).createdBy,
 				user.id,
 				user.role,
 			);
@@ -939,7 +940,7 @@ export const creativeAssetsRouter = router({
 				});
 			}
 			assertCreativeAssetAgencyMutate(
-				version.creativeAsset.createdBy,
+				oneRelation(version.creativeAsset).createdBy,
 				user.id,
 				user.role,
 			);
@@ -1023,7 +1024,7 @@ export const creativeAssetsRouter = router({
 				});
 			}
 			assertCreativeAssetAgencyMutate(
-				version.creativeAsset.createdBy,
+				oneRelation(version.creativeAsset).createdBy,
 				user.id,
 				user.role,
 			);
@@ -1036,7 +1037,7 @@ export const creativeAssetsRouter = router({
 				});
 			}
 
-			const latestPublicVersion = version.creativeAsset.versions[0];
+			const latestPublicVersion = oneRelation(version.creativeAsset).versions[0];
 			const nextPublicVersion = latestPublicVersion
 				? (latestPublicVersion.publicVersionNumber ?? 0) + 1
 				: 1;
@@ -1130,7 +1131,7 @@ export const creativeAssetsRouter = router({
 			}
 
 			// Check if user is member of the team
-			const isMember = version.creativeAsset.team.members.some(
+			const isMember = oneRelation(version.creativeAsset).team.members.some(
 				(m) => m.userId === user.id,
 			);
 			if (!isMember) {
@@ -1221,7 +1222,7 @@ export const creativeAssetsRouter = router({
 			}
 
 			// Check if user is member of the team
-			const isMember = version.creativeAsset.team.members.some(
+			const isMember = oneRelation(version.creativeAsset).team.members.some(
 				(m) => m.userId === user.id,
 			);
 			if (!isMember) {
@@ -1302,7 +1303,7 @@ export const creativeAssetsRouter = router({
 			}
 
 			assertCreativeAssetAgencyMutate(
-				version.creativeAsset.createdBy,
+				oneRelation(version.creativeAsset).createdBy,
 				user.id,
 				user.role,
 			);
@@ -1457,14 +1458,10 @@ export const creativeAssetsRouter = router({
 				});
 			}
 
-			const permission = version.creativeAsset.permissions.find((p) => p.userId === user.id);
 			assertCreativeAssetAgencyMutate(
-				version.creativeAsset.createdBy,
+				oneRelation(version.creativeAsset).createdBy,
 				user.id,
 				user.role,
-				permission,
-				"canPublish",
-				"You don't have permission to make versions private",
 			);
 
 			// Must be public to make it private
@@ -1749,7 +1746,7 @@ export const creativeAssetsRouter = router({
 			const isAgency = isAgencyUser(user.role);
 
 			if (!isAgency) {
-				const isMember = asset.team.members.some((m) => m.userId === user.id);
+				const isMember = oneRelation(asset.team).members.some((m) => m.userId === user.id);
 				if (!isMember) {
 					throw new TRPCError({
 						code: "FORBIDDEN",
@@ -1764,10 +1761,10 @@ export const creativeAssetsRouter = router({
 			return {
 				...transformed,
 				team: {
-					id: asset.team.id,
-					name: asset.team.name,
-					slug: asset.team.slug,
-					members: asset.team.members,
+					id: oneRelation(asset.team).id,
+					name: oneRelation(asset.team).name,
+					slug: oneRelation(asset.team).slug,
+					members: oneRelation(asset.team).members,
 				},
 				versions: asset.versions.map(transformVersion),
 				permissions: asset.permissions,
@@ -1814,7 +1811,7 @@ export const creativeAssetsRouter = router({
 
 			if (isAgency) {
 				assertCreativeAssetAgencyMutate(
-					version.creativeAsset.createdBy,
+					oneRelation(version.creativeAsset).createdBy,
 					user.id,
 					user.role,
 				);
@@ -1828,7 +1825,7 @@ export const creativeAssetsRouter = router({
 				}
 
 				// Check if customer is team member
-				const isMember = version.creativeAsset.team.members.some(
+				const isMember = oneRelation(version.creativeAsset).team.members.some(
 					(m) => m.userId === user.id,
 				);
 				if (!isMember) {
@@ -1945,7 +1942,7 @@ export const creativeAssetsRouter = router({
 				}
 
 				// Check if customer is team member
-				const isMember = version.creativeAsset.team.members.some(
+				const isMember = oneRelation(version.creativeAsset).team.members.some(
 					(m) => m.userId === user.id,
 				);
 				if (!isMember) {
@@ -2225,15 +2222,7 @@ export const creativeAssetsRouter = router({
 					message: "Creative asset not found",
 				});
 			}
-			const permission = asset.permissions.find((p) => p.userId === user.id);
-			assertCreativeAssetAgencyMutate(
-				asset.createdBy,
-				user.id,
-				user.role,
-				permission,
-				"canEdit",
-				"You don't have permission to update this asset",
-			);
+			assertCreativeAssetAgencyMutate(asset.createdBy, user.id, user.role);
 
 			// Verify team exists if teamId is being updated
 			if (input.teamId && input.teamId !== asset.teamId) {
@@ -2516,7 +2505,7 @@ export const creativeAssetsRouter = router({
 			}
 
 			assertCreativeAssetAgencyMutate(
-				version.creativeAsset.createdBy,
+				oneRelation(version.creativeAsset).createdBy,
 				user.id,
 				user.role,
 			);
@@ -2590,7 +2579,14 @@ export const creativeAssetsRouter = router({
 					})
 					.where(eq(creativeAssetAiAnalysis.id, analysisId));
 
-				return { analysisId, detail };
+				return {
+					analysisId,
+					detail: {
+						...detail,
+						overallRatingBand: detail.overallRatingBand ?? null,
+						confidenceScore: detail.confidenceScore ?? null,
+					},
+				};
 			} catch (e) {
 				const msg =
 					e instanceof Error ? e.message : "Creative asset AI analysis failed";
@@ -2667,7 +2663,7 @@ export const creativeAssetsRouter = router({
 						message: "This version is not public yet",
 					});
 				}
-				const isMember = version.creativeAsset.team.members.some((m) => m.userId === user.id);
+				const isMember = oneRelation(version.creativeAsset).team.members.some((m) => m.userId === user.id);
 				if (!isMember) {
 					throw new TRPCError({
 						code: "FORBIDDEN",

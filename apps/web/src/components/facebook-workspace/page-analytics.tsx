@@ -212,7 +212,7 @@ export function FacebookPageAnalytics({
           ),
         }
       : null,
-  ].filter((item): item is { label: string; value: React.ReactNode } => item !== null);
+  ].filter((item) => item != null);
 
   return (
     <div className="min-w-0 space-y-6">

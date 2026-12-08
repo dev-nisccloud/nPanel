@@ -1,7 +1,7 @@
 import { Context } from "hono";
 import { appRouter } from "@npanel/api/routers/index";
-import { auth } from "@npanel/auth";
 import { createContext, t } from "@npanel/api";
+import { rejectUnlessInfra } from "./infra-http-auth";
 
 const appCaller = t.createCallerFactory(appRouter);
 
@@ -9,6 +9,9 @@ const appCaller = t.createCallerFactory(appRouter);
  * API route for Plesk health check endpoints.
  */
 export async function handlePleskHealthCheck(c: Context) {
+  const denied = await rejectUnlessInfra(c);
+  if (denied) return denied;
+
   try {
     const type = c.req.query("type") || "all";
 

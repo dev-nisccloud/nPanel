@@ -1,6 +1,10 @@
 import * as crypto from "node:crypto";
 import { z } from "zod";
-const QUOTE_TTL_MS = 15 * 60 * 1000;
+/** How long the signed checkout total stays valid. Matches the exchange-rate cache, not a countdown. */
+const QUOTE_TTL_MS = 6 * 60 * 60 * 1000;
+export function storefrontQuoteExpiresAt(fxExpiresAt, now = Date.now()) {
+    return Math.min(now + QUOTE_TTL_MS, fxExpiresAt);
+}
 const ALGORITHM = "sha256";
 const quotePayloadSchema = z.object({
     v: z.literal(1),
@@ -55,7 +59,7 @@ export function signStorefrontPriceQuote(cart, quote) {
         taxRate: quote.taxRate,
         taxEvidenceMismatch: quote.taxEvidenceMismatch,
         iat: now,
-        exp: Math.min(now + QUOTE_TTL_MS, quote.fxExpiresAt),
+        exp: storefrontQuoteExpiresAt(quote.fxExpiresAt, now),
     };
     const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
     return `${body}.${sign(body)}`;

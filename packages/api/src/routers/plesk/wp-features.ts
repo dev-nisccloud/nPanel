@@ -1,7 +1,8 @@
 
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, protectedProcedure } from "../../trpc";
+import { router } from "../../trpc";
+import { wpInstallationProcedure } from "../../lib/plesk/wp-access";
 import { sendPleskRestRequest } from "../../lib/plesk/rest-client";
 import {
   sanitizeHotlinkDomains,
@@ -26,7 +27,7 @@ function asRecord(data: unknown): Record<string, unknown> | null {
 
 export const wpFeaturesRouter = router({
   // --- Integrity ---
-  getIntegrityInfo: protectedProcedure
+  getIntegrityInfo: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const res = await sendPleskRestRequest(
@@ -44,7 +45,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Debug ---
-  updateDebugStatus: protectedProcedure
+  updateDebugStatus: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean()
@@ -57,13 +58,13 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getDebugSettings: protectedProcedure
+  getDebugSettings: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(`/v1/installations/${input.installationId}/features/debug/settings`);
     }),
 
-  updateDebugSettings: protectedProcedure
+  updateDebugSettings: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       wpDebug: z.boolean().optional(),
@@ -82,7 +83,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Hotlink Protection ---
-  updateHotlinkProtectionStatus: protectedProcedure
+  updateHotlinkProtectionStatus: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean(),
@@ -95,7 +96,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getHotlinkProtectionSettings: protectedProcedure
+  getHotlinkProtectionSettings: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const base = `/v1/installations/${input.installationId}/features/hotlink-protection`;
@@ -131,7 +132,7 @@ export const wpFeaturesRouter = router({
       });
     }),
 
-  updateHotlinkProtectionSettings: protectedProcedure
+  updateHotlinkProtectionSettings: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -163,7 +164,7 @@ export const wpFeaturesRouter = router({
       return { data: parseHotlinkSettingsFlat(res.data) };
     }),
 
-  resetHotlinkProtectionSettings: protectedProcedure
+  resetHotlinkProtectionSettings: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       const res = await sendPleskRestRequest(
@@ -187,7 +188,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Indexing ---
-  toggleIndexing: protectedProcedure
+  toggleIndexing: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean()
@@ -201,13 +202,13 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Maintenance ---
-  getMaintenanceSettings: protectedProcedure
+  getMaintenanceSettings: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(`/v1/installations/${input.installationId}/features/maintenance/settings`);
     }),
 
-  updateMaintenanceSettings: protectedProcedure
+  updateMaintenanceSettings: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       fullMode: z.boolean().optional(),
@@ -233,7 +234,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  toggleMaintenanceMode: protectedProcedure
+  toggleMaintenanceMode: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean()
@@ -246,7 +247,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getMaintenanceTemplateUrl: protectedProcedure
+  getMaintenanceTemplateUrl: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const res = await sendPleskRestRequest(
@@ -259,7 +260,7 @@ export const wpFeaturesRouter = router({
       return { url: null };
     }),
 
-  restoreMaintenanceTemplate: protectedProcedure
+  restoreMaintenanceTemplate: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest(
@@ -269,7 +270,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getBackupsMeta: protectedProcedure
+  getBackupsMeta: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -283,7 +284,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getSmartUpdateResult: protectedProcedure
+  getSmartUpdateResult: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(
@@ -291,7 +292,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getSmartPhpUpdateStub: protectedProcedure
+  getSmartPhpUpdateStub: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(
@@ -299,7 +300,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getSmartPhpUpdateResult: protectedProcedure
+  getSmartPhpUpdateResult: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(
@@ -307,7 +308,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  acceptSmartPhpUpdate: protectedProcedure
+  acceptSmartPhpUpdate: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest(
@@ -317,7 +318,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  discardSmartPhpUpdate: protectedProcedure
+  discardSmartPhpUpdate: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest(
@@ -327,7 +328,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  runSmartPhpUpdate: protectedProcedure
+  runSmartPhpUpdate: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -349,7 +350,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Nginx Caching ---
-  toggleNginxCaching: protectedProcedure
+  toggleNginxCaching: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean()
@@ -363,13 +364,13 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Password Protection ---
-  getPasswordProtection: protectedProcedure
+  getPasswordProtection: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(`/v1/installations/${input.installationId}/features/password-protection`);
     }),
 
-  updatePasswordProtection: protectedProcedure
+  updatePasswordProtection: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean(),
@@ -388,7 +389,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Smart Updates ---
-  toggleSmartUpdate: protectedProcedure
+  toggleSmartUpdate: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       status: z.boolean()
@@ -401,7 +402,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  applySmartUpdate: protectedProcedure
+  applySmartUpdate: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest(
@@ -411,7 +412,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  discardSmartUpdate: protectedProcedure
+  discardSmartUpdate: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest(
@@ -422,12 +423,12 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Security Measures ---
-  getSecurityMeasures: protectedProcedure
+  getSecurityMeasures: wpInstallationProcedure
     .query(async () => {
       return sendPleskRestRequest('/v1/security-measures');
     }),
 
-  getSecurityStatus: protectedProcedure
+  getSecurityStatus: wpInstallationProcedure
     .input(
       z
         .object({
@@ -451,7 +452,7 @@ export const wpFeaturesRouter = router({
       return { data: [] };
     }),
 
-  resolveSecurityMeasure: protectedProcedure
+  resolveSecurityMeasure: wpInstallationProcedure
     .input(z.object({
       installationsIds: z.array(z.number()),
       securityMeasures: z.array(z.string())
@@ -464,7 +465,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  revertSecurityMeasure: protectedProcedure
+  revertSecurityMeasure: wpInstallationProcedure
     .input(z.object({
       installationsIds: z.array(z.number()),
       securityMeasures: z.array(z.string())
@@ -478,7 +479,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Backups ---
-  createBackup: protectedProcedure
+  createBackup: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       description: z.string().optional(),
@@ -519,7 +520,7 @@ export const wpFeaturesRouter = router({
       };
     }),
 
-  restoreBackup: protectedProcedure
+  restoreBackup: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       fileName: z.string(),
@@ -535,13 +536,13 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getBackups: protectedProcedure
+  getBackups: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(`/v1/installations/${input.installationId}/backups`);
     }),
 
-  deleteBackup: protectedProcedure
+  deleteBackup: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       fileName: z.string()
@@ -554,7 +555,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  getBackupsList: protectedProcedure
+  getBackupsList: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -594,14 +595,14 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Updates checker ---
-  getUpdatesChecker: protectedProcedure
+  getUpdatesChecker: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const q = `installationsIds[]=${input.installationId}`;
       return sendPleskRestRequest(`/v1/updates-checker?${q}`);
     }),
 
-  startUpdatesCheck: protectedProcedure
+  startUpdatesCheck: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest("/v1/updates-checker", "POST", {
@@ -613,14 +614,14 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Vulnerabilities ---
-  getVulnerabilities: protectedProcedure
+  getVulnerabilities: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const q = `installationsIds[]=${input.installationId}`;
       return sendPleskRestRequest(`/v1/vulnerabilities-checker?${q}`);
     }),
 
-  startVulnerabilityCheck: protectedProcedure
+  startVulnerabilityCheck: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest("/v1/vulnerabilities-checker", "POST", {
@@ -632,7 +633,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Security measures (start check) ---
-  startSecurityCheck: protectedProcedure
+  startSecurityCheck: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest("/v1/security-measures/checker", "POST", {
@@ -644,7 +645,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- Security policies ---
-  getSecurityPolicies: protectedProcedure
+  getSecurityPolicies: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       return sendPleskRestRequest(
@@ -652,7 +653,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  updateSecurityPolicies: protectedProcedure
+  updateSecurityPolicies: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -686,7 +687,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  updateVulnerabilityFiltering: protectedProcedure
+  updateVulnerabilityFiltering: wpInstallationProcedure
     .input(z.object({ installationId: z.number(), status: z.boolean() }))
     .mutation(async ({ input }) => {
       return sendPleskRestRequest(
@@ -696,7 +697,7 @@ export const wpFeaturesRouter = router({
       );
     }),
 
-  applyVirtualPatches: protectedProcedure
+  applyVirtualPatches: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -717,7 +718,7 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- WP-Cron takeover ---
-  getWpCronTakeoverMeta: protectedProcedure
+  getWpCronTakeoverMeta: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const res = await sendPleskRestRequest(
@@ -729,7 +730,7 @@ export const wpFeaturesRouter = router({
       return { data: null };
     }),
 
-  updateWpCronTakeover: protectedProcedure
+  updateWpCronTakeover: wpInstallationProcedure
     .input(
       z.object({
         installationId: z.number(),
@@ -747,11 +748,11 @@ export const wpFeaturesRouter = router({
     }),
 
   // --- License ---
-  getLicenseInfo: protectedProcedure.query(async () => {
+  getLicenseInfo: wpInstallationProcedure.query(async () => {
     return sendPleskRestRequest("/v1/license-info");
   }),
 
-  refreshLicenseInfo: protectedProcedure.mutation(async () => {
+  refreshLicenseInfo: wpInstallationProcedure.mutation(async () => {
     return sendPleskRestRequest("/v1/license-info/updater", "POST", { confirm: true });
   }),
 });

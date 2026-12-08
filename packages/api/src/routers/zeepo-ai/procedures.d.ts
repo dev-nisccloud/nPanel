@@ -1,6 +1,4 @@
 export declare const zeepoAiProcedure: import("@trpc/server").TRPCProcedureBuilder<import("../..").Context, object, {
-    ipAddress: string | null | undefined;
-    userAgent: string | null;
     session: {
         user: import("../..").SessionUser;
         session: {
@@ -14,6 +12,8 @@ export declare const zeepoAiProcedure: import("@trpc/server").TRPCProcedureBuild
             userAgent?: string | null | undefined | undefined;
         };
     };
+    ipAddress: string | null | undefined;
+    userAgent: string | null;
     apiKey: {
         id: string;
         permissions: string[];

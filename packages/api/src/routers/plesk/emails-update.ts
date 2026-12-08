@@ -3,6 +3,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
 
 /** Product cap shown on the mail form. Plesk node: outgoing-messages-mbox-limit. */
 export const MAX_OUTGOING_MESSAGES_PER_DAY = 120;
@@ -352,9 +353,19 @@ export const emailsUpdateRouter = router({
         quota: z.number().int().min(0).optional(),
       }).optional(),
     }))
-    .mutation(async ({ input }) => applyPleskMailUpdate(input as UpdateInput)),
+    .mutation(async ({ input, ctx }) => {
+      await assertCanAccessPleskSite({
+        siteId: input.siteId,
+        userId: ctx.session.user.id,
+        role: ctx.session.user.role,
+        key: "hosting.mail",
+        access: "write",
+      });
+      return applyPleskMailUpdate(input as UpdateInput);
+    }),
 });
 
+/** Callers must check site access first; this only talks to Plesk. */
 export async function applyPleskMailUpdate(input: UpdateInput) {
       try {
 

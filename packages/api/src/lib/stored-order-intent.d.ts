@@ -12,8 +12,8 @@
 import type { z } from "zod";
 import { type CreateFromPaymentInput } from "../routers/nisc-service-orders-schemas";
 export declare const storedOrderIntentSchema: z.ZodObject<{
-    currency: z.ZodDefault<z.ZodString>;
     teamId: z.ZodOptional<z.ZodString>;
+    currency: z.ZodDefault<z.ZodString>;
     items: z.ZodArray<z.ZodObject<{
         productId: z.ZodString;
         productPlanId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -21,9 +21,9 @@ export declare const storedOrderIntentSchema: z.ZodObject<{
             MONTHLY: "MONTHLY";
             YEARLY: "YEARLY";
             BIENNIALLY: "BIENNIALLY";
-            CUSTOM: "CUSTOM";
             TRIENNIALLY: "TRIENNIALLY";
             QUADRENNIALLY: "QUADRENNIALLY";
+            CUSTOM: "CUSTOM";
             ONE_TIME: "ONE_TIME";
         }>>;
         primaryDomain: z.ZodOptional<z.ZodString>;

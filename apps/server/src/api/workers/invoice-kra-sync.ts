@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import { processInvoiceKraSync } from "@npanel/api/lib/invoice-kra-sync";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 
 interface InvoiceKraSyncPayload {
 	invoiceId: string;
@@ -22,7 +23,7 @@ export async function handleInvoiceKraSync(c: Context) {
 
 	let body: InvoiceKraSyncPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		return c.json({ error: "Invalid JSON body" }, 400);
 	}

@@ -72,7 +72,9 @@ function envFileValue(filePath: string, key: string): string {
     if (!existsSync(filePath)) return "";
     const m = readFileSync(filePath, "utf8").match(new RegExp(`^${key}=(.*)$`, "m"));
     if (!m) return "";
-    let v = m[1].trim();
+    const captured = m[1];
+    if (captured === undefined) return "";
+    let v = captured.trim();
     if (
         (v.startsWith('"') && v.endsWith('"')) ||
         (v.startsWith("'") && v.endsWith("'"))

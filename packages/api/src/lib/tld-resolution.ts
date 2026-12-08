@@ -3,6 +3,7 @@ import { db } from "@npanel/db";
 import { tldSettings } from "@npanel/db/schema/nameservers";
 import { staffOwnedTldSetting } from "./tld-margin";
 
+import { oneRelation } from "@npanel/db/one-relation";
 export type ResolvedNameserver = {
   name: string;
   ip?: string;
@@ -35,7 +36,7 @@ export async function resolveNameserversForDomain(_domain: string): Promise<Reso
     },
   });
 
-  const nameservers = setting?.nameserverGroup?.nameservers;
+  const nameservers = oneRelation(setting?.nameserverGroup)?.nameservers;
 
   if (!nameservers || nameservers.length === 0) {
     throw new Error(`No active default TLD setting found with nameservers configured.`);

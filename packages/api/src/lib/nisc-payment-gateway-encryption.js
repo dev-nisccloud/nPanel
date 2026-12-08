@@ -133,6 +133,7 @@ export function decryptCredentials(encryptedData, version = "v1") {
         if (parts.length !== 3) {
             throw new Error("Invalid encrypted data format. Expected: iv:authTag:encrypted");
         }
+        // parts.length was checked to be exactly 3 above.
         const [ivHex, authTagHex, encrypted] = parts;
         // Validate hex strings
         if (!/^[0-9a-f]+$/i.test(ivHex) || !/^[0-9a-f]+$/i.test(authTagHex) || !/^[0-9a-f]+$/i.test(encrypted)) {

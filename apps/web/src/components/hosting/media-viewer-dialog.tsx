@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { trpc } from "@/utils/trpc";
+import { hostingFtpTarget } from "@/components/hosting/ftp-target";
 import { hostingDetailSchema } from "@/components/hosting/hosting-detail-schema";
 import { captureEvent } from "@/lib/posthog";
 import { useFtpErrorMessage } from "@/components/hosting/ftp-error-message";
@@ -95,30 +96,7 @@ export function MediaViewerDialog<T extends MediaPreviewFile>({
   const [mediaReady, setMediaReady] = React.useState(false);
   const [mediaFailed, setMediaFailed] = React.useState(false);
 
-  const getFtpPort = () => {
-    const parsed = Number.parseInt(import.meta.env.VITE_PUBLIC_FTP_PORT || "21", 10);
-    return Number.isFinite(parsed) ? parsed : 21;
-  };
-
-  const getFtpCredentials = () => {
-    const ftpLogin = hostingData.hosting?.vrt_hst?.property?.find(
-      (p) => p.name === "ftp_login"
-    )?.value;
-    const ftpPassword = hostingData.hosting?.vrt_hst?.property?.find(
-      (p) => p.name === "ftp_password"
-    )?.value;
-    if (!ftpLogin || !ftpPassword) {
-      throw new Error("FTP credentials not found");
-    }
-    return {
-      host: import.meta.env.VITE_PUBLIC_FTP_HOST ?? "orion.nisccloud.com",
-      port: getFtpPort(),
-      user: String(ftpLogin),
-      password: String(ftpPassword),
-      secure: true,
-      timeout: 30000,
-    };
-  };
+  const getFtpCredentials = () => hostingFtpTarget(hostingData.id);
 
   const previewFile = trpc.plesk.ftp.previewFile.useMutation();
 

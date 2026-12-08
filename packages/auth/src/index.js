@@ -15,11 +15,12 @@ import { PARKED_AGENCY_SESSION_TTL_SEC, ensureParkedAgencySession, keepParkedAge
 import { ensurePendingMfaSession, handleIpAnomaly, maybeNotifyNewSignIn, } from "./session-security";
 import { readCachedUserEnrichment, writeCachedUserEnrichment, } from "./user-enrich-cache";
 import { parseSignupTermsCookie, recordTermsAcceptance, rollbackSignupWithoutTerms, signupRequestAcceptsTerms, } from "./signup-terms";
+import { PASSWORD_MAX_LENGTH, passwordQualityMessage } from "./password-policy";
 import { STANDARD_SESSION_MAX_AGE_SEC, SESSION_TOUCH_THROTTLE_MS, resolveClientIp } from "./session-policy";
 import { getRequestBrowserOrigin, isAllowedStorefrontBrowserRequest, isLandingPageOrigin, resolveLandingPageOrigins, } from "./landing-page-origins";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { admin, captcha } from "better-auth/plugins";
 import { eq } from "@npanel/db";
 import { adminAccessRoles, adminAcController, agencyAdminRoles, IMPERSONATION_SESSION_DURATION_SEC, } from "./admin-access";
@@ -32,6 +33,57 @@ function isImpersonateUserPath(path) {
 }
 function isStopImpersonatingPath(path) {
     return (path === "/admin/stop-impersonating" || path.endsWith("/admin/stop-impersonating"));
+}
+async function findPasswordOwner(ctx, record) {
+    try {
+        let userId = null;
+        if (ctx.path.endsWith("/reset-password")) {
+            const query = (ctx.query ?? {});
+            const token = typeof record.token === "string" ? record.token : typeof query.token === "string" ? query.token : null;
+            if (token) {
+                const verification = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`);
+                userId = verification?.value ?? null;
+            }
+        }
+        else if (ctx.path.endsWith("/admin/set-user-password")) {
+            userId = typeof record.userId === "string" ? record.userId : null;
+        }
+        else if (ctx.path.endsWith("/change-password")) {
+            const current = await getSessionFromCtx(ctx);
+            return { name: current?.user.name, email: current?.user.email };
+        }
+        if (!userId)
+            return {};
+        const owner = await ctx.context.internalAdapter.findUserById(userId);
+        return { name: owner?.name, email: owner?.email };
+    }
+    catch {
+        return {};
+    }
+}
+/** Sign-up, reset, change and staff-set passwords. Sign-in is left alone. */
+async function rejectWeakNewPassword(ctx) {
+    const { path, body } = ctx;
+    if (!body || typeof body !== "object")
+        return;
+    const record = body;
+    const isSignUp = path.startsWith("/sign-up");
+    const isNewPasswordPath = path.endsWith("/reset-password") ||
+        path.endsWith("/change-password") ||
+        path.endsWith("/admin/set-user-password");
+    const candidate = isSignUp ? record.password : isNewPasswordPath ? record.newPassword : undefined;
+    if (typeof candidate !== "string" || candidate.length === 0)
+        return;
+    const owner = isSignUp
+        ? {
+            name: typeof record.name === "string" ? record.name : null,
+            email: typeof record.email === "string" ? record.email : null,
+        }
+        : await findPasswordOwner(ctx, record);
+    const message = passwordQualityMessage(candidate, owner);
+    if (message) {
+        throw new APIError("BAD_REQUEST", { message });
+    }
 }
 function adminSessionCookieName(ctx) {
     const created = ctx.context.createAuthCookie?.("admin_session");
@@ -181,7 +233,11 @@ export const auth = betterAuth({
                             message: "Stop the current login-as-customer session before starting another",
                         });
                     }
-                    const actorId = session.impersonatedBy;
+                    const actorId = "impersonatedBy" in session && typeof session.impersonatedBy === "string"
+                        ? session.impersonatedBy
+                        : "";
+                    if (!actorId)
+                        return;
                     const targetId = session.userId;
                     const [actor] = await db
                         .select({ id: user.id, role: user.role, status: user.status })
@@ -233,6 +289,7 @@ export const auth = betterAuth({
     ],
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
+            await rejectWeakNewPassword(ctx);
             if (ctx.path.startsWith("/sign-up")) {
                 if (!signupRequestAcceptsTerms(ctx.body)) {
                     throw new APIError("BAD_REQUEST", {
@@ -445,6 +502,27 @@ export const auth = betterAuth({
                 }
                 const sessionId = ctx.context.session?.session?.id;
                 if (typeof sessionId === "string" && sessionId.length > 0) {
+                    const sessionUserId = sessionUser && typeof sessionUser.id === "string"
+                        ? sessionUser.id
+                        : null;
+                    if (sessionUserId) {
+                        const [accountRow] = await db
+                            .select({ status: user.status })
+                            .from(user)
+                            .where(eq(user.id, sessionUserId))
+                            .limit(1);
+                        if (!accountRow || accountRow.status !== "ACTIVE") {
+                            await db.delete(session).where(eq(session.id, sessionId));
+                            await invalidateSessionCache(sessionId);
+                            ctx.context.session = null;
+                            const returned = ctx.context.returned;
+                            if (returned && typeof returned === "object") {
+                                returned.session = null;
+                                returned.user = null;
+                            }
+                            return;
+                        }
+                    }
                     const requestUa = ctx.headers?.get("user-agent") ?? null;
                     const requestIp = resolveRequestIp(ctx.headers);
                     const softFail = isLandingPageOrigin(getRequestBrowserOrigin(ctx.headers ?? new Headers())) ||
@@ -637,7 +715,8 @@ export const auth = betterAuth({
                     })
                         .catch((error) => console.error("Failed to update login-related data:", error));
                     if (loginSessionId) {
-                        void ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) => console.error("Failed to ensure MFA session on login:", error));
+                        // Awaited: the API treats a session with no pending MFA row as verified.
+                        await ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) => console.error("Failed to ensure MFA session on login:", error));
                         void maybeNotifyNewSignIn({
                             userId: loginUserId,
                             sessionId: loginSessionId,
@@ -973,9 +1052,10 @@ export const auth = betterAuth({
     },
     emailAndPassword: {
         enabled: true,
+        maxPasswordLength: PASSWORD_MAX_LENGTH,
         // No session until the address is confirmed, for customers and staff alike.
         requireEmailVerification: true,
-        sendResetPassword: async ({ user: u, url, token }) => {
+        sendResetPassword: async ({ user: u, token }) => {
             void (async () => {
                 try {
                     await db.insert(userActivityLog).values({
@@ -1109,7 +1189,7 @@ export const auth = betterAuth({
         },
     },
     emailVerification: {
-        sendVerificationEmail: async ({ user: u, url, token }) => {
+        sendVerificationEmail: async ({ user: u, token }) => {
             void (async () => {
                 const tokenPayload = peekEmailVerificationToken(token);
                 const isEmailChangeVerification = tokenPayload?.requestType === "change-email-verification";

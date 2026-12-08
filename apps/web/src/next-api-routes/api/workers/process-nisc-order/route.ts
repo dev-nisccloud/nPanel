@@ -170,7 +170,7 @@ export async function POST(request: Request) {
 							name: [i.product?.name, i.productPlan?.name].filter(Boolean).join(" - ") || i.primaryDomain || "Order item",
 							price: i.itemSubtotal,
 						})),
-						supportEmail: "accounts@nisccloud.com",
+						supportEmail: "billing@nisccloud.com",
 						supportPhone: "+254 748 777 666",
 						orderLink: customerOrderLink,
 					});

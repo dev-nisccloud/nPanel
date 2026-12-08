@@ -47,12 +47,12 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                notes: string | null;
-                metadata: unknown;
                 userId: string;
                 createdById: string;
                 teamId: string | null;
-                businessName: string | null;
+                metadata: unknown;
+                closedAt: Date | null;
+                notes: string | null;
                 settings: {
                     webhookUrl?: string;
                     webhookSecret?: string;
@@ -60,7 +60,7 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
                     notificationEmails?: string[];
                     ipWhitelist?: string[];
                 };
-                closedAt: Date | null;
+                businessName: string | null;
                 merchantName: string;
                 merchantEmail: string;
                 merchantPhone: string | null;
@@ -87,7 +87,7 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
      */
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            status?: "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "CLOSED" | "SUSPENDED" | undefined;
             teamIds?: string[] | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
@@ -256,7 +256,7 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "SUSPENDED";
             reason?: string | undefined;
         };
         output: {

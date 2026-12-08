@@ -2,14 +2,14 @@ import { z } from "zod";
 export declare const generationStatusSchema: z.ZodEnum<{
     QUEUED: "QUEUED";
     PROCESSING: "PROCESSING";
-    COMPLETED: "COMPLETED";
     FAILED: "FAILED";
+    COMPLETED: "COMPLETED";
 }>;
 export type GenerationStatus = z.infer<typeof generationStatusSchema>;
 export declare const variationStatusSchema: z.ZodEnum<{
     PROCESSING: "PROCESSING";
-    COMPLETED: "COMPLETED";
     FAILED: "FAILED";
+    COMPLETED: "COMPLETED";
 }>;
 export type VariationStatus = z.infer<typeof variationStatusSchema>;
 export declare const aspectRatioSchema: z.ZodEnum<{
@@ -65,8 +65,8 @@ export declare const startGenerationResponseSchema: z.ZodObject<{
     status: z.ZodEnum<{
         QUEUED: "QUEUED";
         PROCESSING: "PROCESSING";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
     }>;
     variationsCount: z.ZodNumber;
 }, z.core.$strip>;
@@ -84,8 +84,8 @@ export declare const imageGeneratorVariationSchema: z.ZodObject<{
     variationIndex: z.ZodNumber;
     status: z.ZodEnum<{
         PROCESSING: "PROCESSING";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
     }>;
     errorMessage: z.ZodNullable<z.ZodString>;
     imageUrl: z.ZodNullable<z.ZodString>;
@@ -112,8 +112,8 @@ export declare const imageGeneratorGenerationSchema: z.ZodObject<{
     status: z.ZodEnum<{
         QUEUED: "QUEUED";
         PROCESSING: "PROCESSING";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
     }>;
     errorMessage: z.ZodNullable<z.ZodString>;
     qstashMessageId: z.ZodNullable<z.ZodString>;
@@ -127,8 +127,8 @@ export declare const imageGeneratorGenerationSchema: z.ZodObject<{
         variationIndex: z.ZodNumber;
         status: z.ZodEnum<{
             PROCESSING: "PROCESSING";
-            COMPLETED: "COMPLETED";
             FAILED: "FAILED";
+            COMPLETED: "COMPLETED";
         }>;
         errorMessage: z.ZodNullable<z.ZodString>;
         imageUrl: z.ZodNullable<z.ZodString>;
@@ -157,8 +157,8 @@ export declare const getGenerationsResponseSchema: z.ZodObject<{
         status: z.ZodEnum<{
             QUEUED: "QUEUED";
             PROCESSING: "PROCESSING";
-            COMPLETED: "COMPLETED";
             FAILED: "FAILED";
+            COMPLETED: "COMPLETED";
         }>;
         errorMessage: z.ZodNullable<z.ZodString>;
         qstashMessageId: z.ZodNullable<z.ZodString>;
@@ -172,8 +172,8 @@ export declare const getGenerationsResponseSchema: z.ZodObject<{
             variationIndex: z.ZodNumber;
             status: z.ZodEnum<{
                 PROCESSING: "PROCESSING";
-                COMPLETED: "COMPLETED";
                 FAILED: "FAILED";
+                COMPLETED: "COMPLETED";
             }>;
             errorMessage: z.ZodNullable<z.ZodString>;
             imageUrl: z.ZodNullable<z.ZodString>;

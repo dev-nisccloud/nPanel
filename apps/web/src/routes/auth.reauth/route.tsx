@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, Globe } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
-import { APP_CONFIG } from "@/config/app-config";
 import { authPathWithRedirect, redirectToTarget } from "@/lib/auth-redirect";
 import { fetchReauthStatus, submitReauthPassword } from "@/lib/reauth-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
-import { Spinner } from "@/components/ui/shadcn-io/spinner";
+import { AuthCard, AuthCardOverlay } from "@/routes/auth/_components/auth-card";
+import { PasswordVisibilityToggle } from "@/routes/auth/_components/password-visibility-toggle";
 
 export default function ReauthPage() {
   const navigate = useNavigate();
@@ -68,80 +67,61 @@ export default function ReauthPage() {
     }
   };
 
+  const overlay = isLoading
+    ? { title: "Checking your session", description: "One moment." }
+    : isSubmitting
+      ? { title: "Confirming it's you", description: "Checking your password." }
+      : null;
+
   return (
-    <>
-      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-        <div className="space-y-2 text-center">
-          <h1 className="text-xl font-medium">Confirm it&apos;s you</h1>
+    <AuthCard busy={isLoading || isSubmitting}>
+      <div className="flex w-full flex-col gap-6">
+        <div className="space-y-2 text-left">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Confirm it&apos;s you</h1>
           <p className="text-sm text-muted-foreground">
             We noticed a change in your network location. Enter your password to continue
-            {email ? ` as ${email}` : ""}.
+            {email ? (
+              <>
+                {" "}as <span className="font-medium text-foreground">{email}</span>
+              </>
+            ) : null}
+            .
           </p>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Spinner className="size-6" />
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="reauth-password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="reauth-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isSubmitting}
-                  required
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <Eye className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </Button>
-              </div>
+        <form onSubmit={handleSubmit}>
+          <fieldset disabled={isLoading || isSubmitting} className="min-w-0 space-y-3">
+            <Label htmlFor="reauth-password" className="sr-only">
+              Password
+            </Label>
+            <div className="relative">
+              <Input
+                id="reauth-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Password"
+                className="h-12 pr-12"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoFocus
+                required
+              />
+              <PasswordVisibilityToggle shown={showPassword} onToggle={() => setShowPassword((visible) => !visible)} />
             </div>
-            <Button type="submit" className="h-12 w-full" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Spinner className="mr-2 size-4" />
-                  Verifying…
-                </>
-              ) : (
-                "Continue"
-              )}
+            <Button type="submit" className="h-12 w-full text-base">
+              Continue
             </Button>
-          </form>
-        )}
-      </div>
+          </fieldset>
+        </form>
 
-      <div className="absolute top-5 flex w-full justify-end px-10">
-        <div className="text-muted-foreground text-sm">
-          <Link className="text-foreground" to={loginHref}>
-            Back to Login
+        <p className="text-center text-sm text-muted-foreground">
+          Not you?{" "}
+          <Link className="font-medium text-primary underline underline-offset-4" to={loginHref}>
+            Sign in with another account
           </Link>
-        </div>
+        </p>
       </div>
-
-      <div className="absolute bottom-5 flex w-full justify-between px-10">
-        <div className="text-sm">{APP_CONFIG.copyright}</div>
-        <div className="flex items-center gap-1 text-sm">
-          <Globe className="size-4 text-muted-foreground" />
-          ENG
-        </div>
-      </div>
-    </>
+      {overlay ? <AuthCardOverlay title={overlay.title} description={overlay.description} /> : null}
+    </AuthCard>
   );
 }

@@ -157,7 +157,8 @@ export async function processNiscOrder(niscOrderId) {
     let hasSuccess = false;
     let hasPendingVerification = false;
     const failureReasons = [];
-    for (const item of order.orderItems) {
+    for (const rawItem of order.orderItems) {
+        const item = rawItem;
         const rawServiceType = item.product.serviceType;
         const serviceType = resolveItemServiceType(rawServiceType, item);
         if (rawServiceType !== serviceType) {

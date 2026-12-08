@@ -22,7 +22,7 @@ export declare const wpInstallRouter: import("@trpc/server").TRPCBuiltRouter<{
             wpVersion?: string | undefined;
             siteTitle?: string | undefined;
             language?: string | undefined;
-            protocol?: "http" | "https" | undefined;
+            protocol?: "https" | "http" | undefined;
             databaseName?: string | undefined;
             dbUser?: string | undefined;
         };

@@ -33,9 +33,16 @@ export declare function getGatewayMpesaCallbackUrl(merchantId: string): string;
  * @param request - Payment request details
  * @returns M-Pesa response
  */
+export type GatewayMpesaStkResponse = {
+    ResponseCode?: string;
+    ResponseDescription?: string;
+    MerchantRequestID?: string;
+    CheckoutRequestID?: string;
+    CustomerMessage?: string;
+};
 export declare function initiateGatewayMpesaStkPush(credentials: MpesaCredentials, environment: "SANDBOX" | "PRODUCTION", merchantId: string, request: {
     amount: number;
     phoneNumber: string;
     accountReference: string;
     transactionDesc: string;
-}): Promise<unknown>;
+}): Promise<GatewayMpesaStkResponse>;

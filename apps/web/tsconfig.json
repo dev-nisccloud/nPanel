@@ -55,6 +55,9 @@
       ],
       "@npanel/ui/*": [
         "../../packages/ui/src/*"
+      ],
+      "@npanel/invoice/calculate": [
+        "../../packages/invoice/src/utils/calculate.ts"
       ]
     },
     "esModuleInterop": true,
@@ -63,6 +66,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "noCheck": true
+    "noCheck": false
   }
 }

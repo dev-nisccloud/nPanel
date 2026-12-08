@@ -50,7 +50,7 @@ The rule the website follows: it may decide how things look and how long it wait
 
 | Procedure | Contract |
 | --- | --- |
-| `kenic.domainCheck.check` (POST) | Input: list of `.ke` names, `withFee`, `currency`, `periodYears`. Output: `normalized[]` with `available`, `createFee`, `renewFee`, `transferFee`. Must never report a name as available unless the registry said so. Currently 4–12 s warm and 33–53 s cold (B-4); returns raw EPP XML (B-8). |
+| `kenic.domainCheck.check` (POST) | Input: list of `.ke` names, `withFee`, `currency`, `periodYears`. Output: `normalized[]` with `available`, `createFee`, `renewFee`, `transferFee`. Must never report a name as available unless the registry said so. Currently 4–12 s warm and 33–53 s cold (B-4); since 3 Dec 2026 it returns only `normalized[]` (no raw EPP XML, no parsed copy; B-8 / SEC-B9). |
 | `openProvider.domains.checkAvailability` | International names; 1–10 s. Name exposes the registrar (B-9). |
 | `domainTransfer.checkTransfer`, `whois.lookup` | Transfer eligibility and WHOIS display. |
 

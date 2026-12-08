@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import {
@@ -113,7 +113,7 @@ export function ContactFormSheet({
   }, [companiesQuery.data?.data, contact, createdCompanies]);
 
   const form = useForm<ContactFormValues>({
-    resolver: zodResolver(contactFormSchema),
+    resolver: zodFormResolver(contactFormSchema),
     defaultValues: {
       firstName: "",
       lastName: "",

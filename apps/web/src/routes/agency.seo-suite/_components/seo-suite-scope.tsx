@@ -30,6 +30,7 @@ export function useSeoSuiteScope(): SeoSuiteScope {
 /** Tabs backed by procedures customers may call (see SEO_SUITE_CUSTOMER_PROCEDURES on the server). */
 export const CUSTOMER_SEO_SUITE_TABS: ReadonlySet<string> = new Set([
   "overview",
+  "automation",
   "research",
   "domain",
   "competitors",

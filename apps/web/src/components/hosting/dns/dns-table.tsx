@@ -214,7 +214,7 @@ export function DnsTable({
     setIsDeleting(true);
 
     try {
-      await deleteDnsRecord.mutateAsync({ recordId: recordToDelete.id });
+      await deleteDnsRecord.mutateAsync({ siteId, recordId: recordToDelete.id });
     } catch (error) {
       // Error handling is done in the mutation's onError callback
       console.error("Error in confirmDelete:", error);

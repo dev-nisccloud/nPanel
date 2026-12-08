@@ -98,7 +98,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
                 profile: {
                     complete: boolean;
-                    missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
+                    missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
                     prefill: {
                         firstName: string;
                         lastName: string;
@@ -136,7 +136,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 currency: null;
             } | {
                 authenticated: true;
-                currency: "USD" | "KES" | null;
+                currency: "KES" | "USD" | null;
             };
             meta: object;
             errorShape: {
@@ -152,10 +152,10 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
         }>;
         updateDisplayCurrencyPreference: import("@trpc/server").TRPCMutationProcedure<{
             input: {
-                currency: "USD" | "KES";
+                currency: "KES" | "USD";
             };
             output: {
-                currency: "USD" | "KES";
+                currency: "KES" | "USD";
             };
             meta: object;
             errorShape: {
@@ -182,7 +182,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 complete: boolean;
-                missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
+                missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
                 displayName: string;
                 prefill: {
                     firstName: string;
@@ -298,8 +298,8 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
         createHandoff: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 serviceType: string;
-                billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 productId?: string | undefined;
+                billingCycle?: "MONTHLY" | "YEARLY" | "BIENNIALLY" | "TRIENNIALLY" | "QUADRENNIALLY" | undefined;
                 locationName?: string | undefined;
                 productName?: string | undefined;
                 providerPriceAmount?: number | undefined;
@@ -329,7 +329,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
         quote: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 handoff?: string | undefined;
-                currency?: "USD" | "KES" | undefined;
+                currency?: "KES" | "USD" | undefined;
                 billingCountry?: string | undefined;
                 main?: {
                     serviceType?: string | undefined;
@@ -450,7 +450,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 storefrontToken: string;
                 cart: {
                     handoff?: string | undefined;
-                    currency?: "USD" | "KES" | undefined;
+                    currency?: "KES" | "USD" | undefined;
                     billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
@@ -492,12 +492,13 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 };
                 quoteToken: string;
                 email: string;
+                captchaToken?: string | undefined;
             };
             output: {
                 reference: string;
                 accessCode: string;
                 amount: number;
-                currency: "USD" | "KES";
+                currency: "KES" | "USD";
             };
             meta: object;
             errorShape: {
@@ -538,7 +539,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 phone: string;
                 cart: {
                     handoff?: string | undefined;
-                    currency?: "USD" | "KES" | undefined;
+                    currency?: "KES" | "USD" | undefined;
                     billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
@@ -579,6 +580,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     } | undefined;
                 };
                 quoteToken: string;
+                captchaToken?: string | undefined;
             };
             output: {
                 checkoutRequestId: string;
@@ -649,7 +651,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 storefrontToken: string;
                 cart: {
                     handoff?: string | undefined;
-                    currency?: "USD" | "KES" | undefined;
+                    currency?: "KES" | "USD" | undefined;
                     billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
@@ -702,12 +704,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 returnOrigin: string;
                 returnPath?: string | undefined;
             };
-            output: {
-                orderReference: string;
-                checkoutUrl: string;
-                paymentData: Record<string, string>;
-                message: string;
-            };
+            output: never;
             meta: object;
             errorShape: {
                 message: string;
@@ -781,7 +778,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 primaryDomain?: string | undefined;
                 cart?: {
                     handoff?: string | undefined;
-                    currency?: "USD" | "KES" | undefined;
+                    currency?: "KES" | "USD" | undefined;
                     billingCountry?: string | undefined;
                     main?: {
                         serviceType?: string | undefined;
@@ -822,7 +819,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                     } | undefined;
                 } | undefined;
                 serverHostname?: string | undefined;
-                transferNameservers?: "nisc" | "keep" | undefined;
+                transferNameservers?: "keep" | "nisc" | undefined;
             };
             output: {
                 orderId: string;
@@ -870,7 +867,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message?: string | undefined;
                 plan?: string | undefined;
                 planPrice?: string | undefined;
-                source?: "contact" | "chat" | undefined;
+                source?: "chat" | "contact" | undefined;
                 attribution?: {
                     channel?: string | undefined;
                     source?: string | undefined;
@@ -937,7 +934,7 @@ export declare const storefrontRouter: import("@trpc/server").TRPCBuiltRouter<{
         }>;
         displayFx: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                currency: "USD" | "KES";
+                currency: "KES" | "USD";
             };
             output: {
                 rate: number;

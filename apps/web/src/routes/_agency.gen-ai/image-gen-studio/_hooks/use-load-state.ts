@@ -31,9 +31,9 @@ export const useLoadState = ({
 
         const data = JSON.parse(initialState.current);
 
-        canvas.loadFromJSON(data, () => {
+        void canvas.loadFromJSON(data).then(() => {
           const currentState = JSON.stringify(
-            canvas.toJSON(JSON_KEYS),
+            canvas.toObject(JSON_KEYS),
           );
 
           canvasHistory.current = [currentState];

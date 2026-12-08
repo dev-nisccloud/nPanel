@@ -1,5 +1,4 @@
 import { jsxs as _jsxs, jsx as _jsx } from "react/jsx-runtime";
-import React from "react";
 import { Text, View } from "@react-pdf/renderer";
 /** Company settlement details printed on every invoice page when an invoice has none of its own. */
 export const INVOICE_PDF_PAYMENT_DEFAULTS = {

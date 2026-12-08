@@ -1,4 +1,4 @@
-import type { PriceBracket } from "@/routes/_agency.zeepo-canvas/_providers/gateway/client";
+export type PriceBracket = "lowest" | "low" | "high" | "highest";
 import {
   AlibabaCloudIcon,
   AmazonBedrockIcon,

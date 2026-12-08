@@ -141,7 +141,7 @@ export type FacebookPageInsights = {
  * Meta provider client for OAuth and API operations
  */
 export declare class MetaOAuthProvider {
-    private readonly apiVersion;
+    readonly apiVersion: string;
     private readonly graphBaseUrl;
     constructor();
     /**
@@ -201,10 +201,6 @@ export declare class MetaOAuthProvider {
      * GET /{ig-user-id}/authorized_adaccounts?business={business-id}
      */
     private fetchInstagramAuthorizedAdAccounts;
-    /**
-     * Fetch Business Managers
-     */
-    private fetchBusinesses;
     /**
      * Internal: Fetch businesses as raw data
      */

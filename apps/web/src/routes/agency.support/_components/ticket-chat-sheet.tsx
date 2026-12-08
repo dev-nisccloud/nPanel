@@ -243,7 +243,7 @@ export function TicketChatSheet({
       await updateStatus.mutateAsync({ ticketId, status });
       toast.success(`Ticket marked as ${formatStatusLabel(status)}`);
       if (status === "CLOSED") captureEvent("support_ticket_closed");
-      if (status === "OPEN" || status === "REOPENED") captureEvent("support_ticket_reopened");
+      if (status === "OPEN") captureEvent("support_ticket_reopened");
     } catch {
       toast.error("Failed to update status");
     }
@@ -257,6 +257,19 @@ export function TicketChatSheet({
   };
 
   const guestContact = ticket?.guestContact;
+  const ticketMeta =
+    ticket?.metadata && typeof ticket.metadata === "object" && !Array.isArray(ticket.metadata)
+      ? ticket.metadata
+      : null;
+  const openedByZeepo = ticketMeta != null && "openedBy" in ticketMeta && ticketMeta.openedBy === "zeepo_ai";
+  const sourceSurface =
+    ticketMeta != null && "sourceSurface" in ticketMeta && typeof ticketMeta.sourceSurface === "string"
+      ? ticketMeta.sourceSurface
+      : "";
+  const callbackPhone =
+    ticketMeta != null && "callbackPhone" in ticketMeta && typeof ticketMeta.callbackPhone === "string"
+      ? ticketMeta.callbackPhone
+      : "";
   const customerLabel = ticket?.customerUser
     ? ticket.customerUser.name?.trim() || ticket.customerUser.email
     : null;
@@ -400,10 +413,7 @@ export function TicketChatSheet({
             </div>
           ) : null}
 
-          {ticket?.metadata &&
-            typeof ticket.metadata === "object" &&
-            !Array.isArray(ticket.metadata) &&
-            (ticket.metadata as Record<string, unknown>).openedBy === "zeepo_ai" && (
+          {openedByZeepo ? (
               <div className="shrink-0 border-b bg-blue-50 px-4 py-3 dark:bg-blue-950/30 sm:px-6">
                 <div className="flex items-start gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
@@ -415,16 +425,14 @@ export function TicketChatSheet({
                         AI-Generated Ticket
                       </p>
                       <Badge variant="outline" className="border-blue-300 bg-blue-100 text-[10px] text-blue-700 dark:border-blue-700 dark:bg-blue-900 dark:text-blue-300">
-                        {(ticket.metadata as Record<string, unknown>).sourceSurface === "support_fab"
-                          ? "From Live AI Support"
-                          : "From Zeepo AI"}
+                        {sourceSurface === "support_fab" ? "From Live AI Support" : "From Zeepo AI"}
                       </Badge>
                     </div>
                     <p className="text-xs leading-relaxed text-blue-800 dark:text-blue-200">
                       This ticket was created automatically by AI based on the customer's chat conversation. 
                       It's informational only  reply directly to the customer using their contact details below.
                     </p>
-                    {guestContact || (ticket.metadata as Record<string, unknown>).callbackPhone ? (
+                    {guestContact || callbackPhone ? (
                       <div className="flex flex-wrap items-center gap-3 pt-1">
                         {guestContact?.email && (
                           <a
@@ -435,13 +443,13 @@ export function TicketChatSheet({
                             {guestContact.email}
                           </a>
                         )}
-                        {(guestContact?.phone || (ticket.metadata as Record<string, unknown>).callbackPhone) && (
+                        {(guestContact?.phone || callbackPhone) && (
                           <a
-                            href={`tel:${guestContact?.phone || (ticket.metadata as Record<string, unknown>).callbackPhone}`}
+                            href={`tel:${guestContact?.phone || callbackPhone}`}
                             className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100"
                           >
                             <Phone className="h-3.5 w-3.5" />
-                            {guestContact?.phone || (ticket.metadata as Record<string, unknown>).callbackPhone}
+                            {guestContact?.phone || callbackPhone}
                           </a>
                         )}
                       </div>
@@ -449,7 +457,7 @@ export function TicketChatSheet({
                   </div>
                 </div>
               </div>
-            )}
+            ) : null}
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
             {isMessagesLoading && bubbles.length === 0 ? (

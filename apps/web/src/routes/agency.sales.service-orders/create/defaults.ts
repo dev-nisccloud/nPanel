@@ -1,6 +1,6 @@
 export const serviceOrderFormDefaults = {
 	step: "1",
-	yourEmail: "accounts@nisccloud.com",
+	yourEmail: "billing@nisccloud.com",
 	yourName: "Nisc Cloud Limited",
 	yourAddress: "P.O BOX 21615",
 	yourCity: "Nairobi",

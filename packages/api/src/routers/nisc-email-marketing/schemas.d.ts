@@ -43,7 +43,7 @@ export declare const niscEmailDomainListFiltersSchema: z.ZodObject<{
         VERIFIED: "VERIFIED";
         DELETING: "DELETING";
     }>>;
-    search: z.ZodDefault<z.ZodNullable<z.ZodOptional<z.ZodString>>>;
+    search: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     limit: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     offset: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
 }, z.core.$strip>;

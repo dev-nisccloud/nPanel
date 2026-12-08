@@ -24,7 +24,7 @@ export declare const niscOrderItemForInvoiceSchema: z.ZodObject<{
     primaryDomain: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     billingCycle: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     description: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>>;
+    metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
     product: z.ZodObject<{
         id: z.ZodOptional<z.ZodString>;
         name: z.ZodString;
@@ -49,7 +49,7 @@ export declare const niscOrderForInvoiceSchema: z.ZodObject<{
         primaryDomain: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         billingCycle: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         description: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-        metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>>;
+        metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
         product: z.ZodObject<{
             id: z.ZodOptional<z.ZodString>;
             name: z.ZodString;

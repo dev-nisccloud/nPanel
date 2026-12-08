@@ -275,7 +275,7 @@ export function agencyAccessSatisfies(
 }
 
 export function agencyModuleAccessSatisfies(
-	permissions: Record<string, string>,
+	permissions: Partial<Record<string, string>>,
 	modulePrefix: string,
 	required: AgencyPermissionGrantedAccess,
 ): boolean {

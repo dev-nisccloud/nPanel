@@ -16,8 +16,10 @@ export declare const env: Readonly<{
     QSTASH_SEO_SUITE_RANK_WORKER_ENDPOINT?: string | undefined;
     QSTASH_SEO_SUITE_AUDIT_WORKER_ENDPOINT?: string | undefined;
     QSTASH_NISC_EMAIL_BUILDER_WORKER_ENDPOINT?: string | undefined;
+    QSTASH_EMAIL_BUILDER_AI_WORKER_ENDPOINT?: string | undefined;
     QSTASH_META_ADS_ANALYSIS_WORKER_ENDPOINT?: string | undefined;
     REPLICATE_META_ADS_ANALYSIS_WEBHOOK_URL?: string | undefined;
+    REPLICATE_EMAIL_BUILDER_AI_WEBHOOK_URL?: string | undefined;
     S3_ENDPOINT?: string | undefined;
     S3_ACCESS_KEY?: string | undefined;
     S3_SECRET_KEY?: string | undefined;

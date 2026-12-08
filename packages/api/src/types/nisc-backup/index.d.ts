@@ -162,6 +162,7 @@ export interface Alert {
     type: string;
     message: string;
     severity: 'info' | 'warning' | 'critical';
+    created?: number;
     date: number;
     read: number;
 }
@@ -170,6 +171,7 @@ export interface LogEntry {
     type: number;
     username: string;
     status: string;
+    start_time?: number;
     created: number;
 }
 export interface LogItem {

@@ -1,7 +1,7 @@
 import React from "react";
 import { captureEvent } from "@/lib/posthog";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Copy, CheckCircle2, ShieldAlert, ArrowRight, ArrowLeft } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -62,7 +62,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onSuccess }: CreateApiK
 	});
 
 	const form = useForm<CreateApiKeyFormValues>({
-		resolver: zodResolver(createApiKeySchema),
+		resolver: zodFormResolver(createApiKeySchema),
 		defaultValues: {
 			name: "",
 			expiresInDays: "90",

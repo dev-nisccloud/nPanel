@@ -7,7 +7,7 @@ import {
 	type Control,
 	type UseFormSetValue,
 } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,7 +80,7 @@ export function CreateOrderSheet({
 	});
 
 	const form = useForm<CreateOrderFormData>({
-		resolver: zodResolver(createOrderFormSchema),
+		resolver: zodFormResolver(createOrderFormSchema),
 		defaultValues: {
 			userId: undefined,
 			teamId: undefined,

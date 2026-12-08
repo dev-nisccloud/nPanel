@@ -6,6 +6,9 @@ export type Actor = {
     kind: "user";
     userId: string;
 } | {
+    kind: "staff";
+    userId: string;
+} | {
     kind: "system";
 } | {
     kind: "worker";
@@ -37,31 +40,39 @@ export declare function proposeCampaignSend(params: {
         kind: "user";
         userId: string;
     };
-    requestedVia: "user" | "api_key";
+    /** "zepo": Zepo proposed it in the user's chat; the user is still the requester. */
+    requestedVia: "user" | "api_key" | "zepo";
     idempotencyKey?: string | null;
 }): Promise<AiActionRow>;
 export declare function approveAction(params: {
     id: string;
     approverId: string;
+    asStaff?: boolean;
 }): Promise<AiActionRow>;
 export declare function rejectAction(params: {
     id: string;
     userId: string;
     reason?: string | null;
+    asStaff?: boolean;
 }): Promise<{
     id: string;
-    title: string;
-    summary: string | null;
     status: string;
     createdAt: Date;
     updatedAt: Date;
-    teamId: string;
-    completedAt: Date | null;
     expiresAt: Date | null;
+    verification: unknown;
+    teamId: string;
+    title: string;
+    summary: string | null;
+    result: unknown;
+    completedAt: Date | null;
+    approvedAt: Date | null;
+    failureReason: string | null;
+    payload: unknown;
+    lastVerifiedAt: Date | null;
     actionType: string;
     subjectType: string | null;
     subjectId: string | null;
-    payload: unknown;
     requestedById: string | null;
     requestedVia: string;
     approvedById: string | null;
@@ -73,35 +84,39 @@ export declare function rejectAction(params: {
     estimatedUnits: number;
     costUnit: string;
     creditCost: number;
-    result: unknown;
-    failureReason: string | null;
-    verification: unknown;
     providerRefs: unknown;
-    approvedAt: Date | null;
+    actualUnits: number | null;
+    workflowRunId: string | null;
+    rollbackStatus: string | null;
     queuedAt: Date | null;
     executedAt: Date | null;
     cancelledAt: Date | null;
-    lastVerifiedAt: Date | null;
 }>;
 /** Withdraws a request. A queued scheduled campaign is cancelled with it; sending cannot be stopped here. */
 export declare function cancelAction(params: {
     id: string;
     userId: string;
     reason?: string | null;
+    asStaff?: boolean;
 }): Promise<{
     id: string;
-    title: string;
-    summary: string | null;
     status: string;
     createdAt: Date;
     updatedAt: Date;
-    teamId: string;
-    completedAt: Date | null;
     expiresAt: Date | null;
+    verification: unknown;
+    teamId: string;
+    title: string;
+    summary: string | null;
+    result: unknown;
+    completedAt: Date | null;
+    approvedAt: Date | null;
+    failureReason: string | null;
+    payload: unknown;
+    lastVerifiedAt: Date | null;
     actionType: string;
     subjectType: string | null;
     subjectId: string | null;
-    payload: unknown;
     requestedById: string | null;
     requestedVia: string;
     approvedById: string | null;
@@ -113,34 +128,38 @@ export declare function cancelAction(params: {
     estimatedUnits: number;
     costUnit: string;
     creditCost: number;
-    result: unknown;
-    failureReason: string | null;
-    verification: unknown;
     providerRefs: unknown;
-    approvedAt: Date | null;
+    actualUnits: number | null;
+    workflowRunId: string | null;
+    rollbackStatus: string | null;
     queuedAt: Date | null;
     executedAt: Date | null;
     cancelledAt: Date | null;
-    lastVerifiedAt: Date | null;
 }>;
 export declare function executeAction(params: {
     id: string;
     executorId: string;
     sendNow: boolean;
+    asStaff?: boolean;
 }): Promise<{
     id: string;
-    title: string;
-    summary: string | null;
     status: string;
     createdAt: Date;
     updatedAt: Date;
-    teamId: string;
-    completedAt: Date | null;
     expiresAt: Date | null;
+    verification: unknown;
+    teamId: string;
+    title: string;
+    summary: string | null;
+    result: unknown;
+    completedAt: Date | null;
+    approvedAt: Date | null;
+    failureReason: string | null;
+    payload: unknown;
+    lastVerifiedAt: Date | null;
     actionType: string;
     subjectType: string | null;
     subjectId: string | null;
-    payload: unknown;
     requestedById: string | null;
     requestedVia: string;
     approvedById: string | null;
@@ -152,15 +171,13 @@ export declare function executeAction(params: {
     estimatedUnits: number;
     costUnit: string;
     creditCost: number;
-    result: unknown;
-    failureReason: string | null;
-    verification: unknown;
     providerRefs: unknown;
-    approvedAt: Date | null;
+    actualUnits: number | null;
+    workflowRunId: string | null;
+    rollbackStatus: string | null;
     queuedAt: Date | null;
     executedAt: Date | null;
     cancelledAt: Date | null;
-    lastVerifiedAt: Date | null;
 }>;
 /** Reads the campaign's recorded delivery back into the action. Never marks success without SES evidence. */
 export declare function syncOutreachAction(row: AiActionRow): Promise<AiActionRow | null>;

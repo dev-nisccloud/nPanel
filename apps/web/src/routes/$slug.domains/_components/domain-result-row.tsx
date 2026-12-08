@@ -51,6 +51,7 @@ export function DomainResultRow({
 	const openForProduct = useGlobalBuyNowStore((s) => s.openForProduct);
 	const { data: domainsProductId } = trpc.clientSubscriptions.getDomainsProductId.useQuery(undefined, { enabled: true });
 	const isInCart = isDomainInCart(domain);
+	const unchecked = !isAvailable && reason === "Check failed or not returned";
 	const priceReady =
 		isAvailable &&
 		displayPrice != null &&
@@ -78,17 +79,19 @@ export function DomainResultRow({
 						<span className="font-bold text-sm text-foreground truncate" title={domain}>
 							{domain}
 						</span>
-						<Badge
-							className={
-								isAvailable
-									? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs shrink-0"
-									: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs shrink-0"
-							}
-						>
-							{isAvailable ? "Available" : "Taken"}
-						</Badge>
+						{!unchecked && (
+							<Badge
+								className={
+									isAvailable
+										? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs shrink-0"
+										: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs shrink-0"
+								}
+							>
+								{isAvailable ? "Available" : "Taken"}
+							</Badge>
+						)}
 					</div>
-					{reason != null && reason !== "" && (
+					{!unchecked && reason != null && reason !== "" && (
 						<div className="text-[11px] text-muted-foreground line-clamp-2" title={reason}>
 							{reason}
 						</div>
@@ -104,7 +107,14 @@ export function DomainResultRow({
 							<span className="text-sm text-foreground"> /1st yr</span>
 						</div>
 					)}
-					{isAvailable ? (
+					{unchecked ? (
+						<div className="flex flex-col items-end gap-1">
+							<Button size="sm" variant="outline" disabled className="text-xs h-8 px-3">
+								Couldn&apos;t check
+							</Button>
+							<p className="text-[11px] text-muted-foreground">Retry again in a moment.</p>
+						</div>
+					) : isAvailable ? (
 						<div className="flex items-center gap-1.5">
 							<Button
 								size="sm"

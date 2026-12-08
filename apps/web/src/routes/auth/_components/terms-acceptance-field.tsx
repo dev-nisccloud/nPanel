@@ -27,12 +27,12 @@ export function TermsAcceptanceField<T extends FieldValues>({
       <div className="min-w-0 flex-1 space-y-1">
         <FormLabel
           htmlFor={id}
-          className="text-muted-foreground !block cursor-pointer text-sm leading-relaxed font-normal"
+          className="text-muted-foreground !block cursor-pointer text-sm leading-snug font-normal"
         >
           <span className="text-destructive font-medium" aria-hidden="true">
             *{" "}
           </span>
-          By signing up, I confirm that I accept the{" "}
+          I accept the{" "}
           <a
             href="https://nisccloud.com/terms"
             target="_blank"

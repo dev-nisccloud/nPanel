@@ -215,7 +215,7 @@ function destinationStorage(
   destination: NiscBackupDestinationRow,
   fallbackUsed?: number,
 ) {
-  const dest = destination as Record<string, unknown>;
+  const dest = destination as unknown as Record<string, unknown>;
   const nested = usageRecord(dest.disk_usage);
   const used =
     pickBytes(nested, ["usage", "used"])

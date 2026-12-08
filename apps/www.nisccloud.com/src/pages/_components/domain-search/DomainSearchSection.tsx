@@ -4,7 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { getSectionTitle } from "@/lib/domain-search/domain-section-titles.ts";
 import { getCustomerRetailDisplayPrice } from "@/lib/domain-search/customer-display-price.ts";
 import type { DomainSearchResult } from "@/lib/domain-search/types.ts";
-import { DomainResultList, DomainResultRow } from "./DomainResultRow.tsx";
+import { isConfirmedTaken } from "@/lib/domain-search/taken-reason.ts";
+import { DomainResultList, DomainResultRow, TakenDomainsLine } from "./DomainResultRow.tsx";
 import { useSectionDomainCheck } from "./use-section-check.ts";
 
 function SectionSkeleton() {
@@ -92,8 +93,11 @@ export function DomainSearchSection({
         <p className="text-sm text-muted-foreground">No domains in this category.</p>
       )}
       {!isLoading && !isError && results.length > 0 && (
+        <>
         <DomainResultList>
-          {results.map((result, index) => {
+          {results
+            .filter((r) => !isConfirmedTaken(r.status === "free", r.reason))
+            .map((result, index) => {
             const { displayPrice, displayCurrency } = getCustomerRetailDisplayPrice(result);
             return (
               <DomainResultRow
@@ -111,6 +115,10 @@ export function DomainSearchSection({
             );
           })}
         </DomainResultList>
+        <TakenDomainsLine
+          domains={results.filter((r) => isConfirmedTaken(r.status === "free", r.reason)).map((r) => r.domain)}
+        />
+        </>
       )}
     </section>
   );

@@ -35,6 +35,8 @@ export interface CampaignSendJobResult {
  */
 export interface NiscOrderJobPayload {
 	niscOrderId: string;
+	/** Set on a delayed retry after the registrar account was empty. */
+	registrarBalanceRetry?: boolean;
 }
 
 /**

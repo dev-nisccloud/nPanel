@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -130,7 +131,7 @@ export const customerPlatformAsset = pgTable(
     description: text("description"),
     
     // Business hierarchy
-    parentAssetId: text("parent_asset_id").references(() => customerPlatformAsset.id, { 
+    parentAssetId: text("parent_asset_id").references((): AnyPgColumn => customerPlatformAsset.id, { 
       onDelete: "set null" 
     }),
     businessId: text("business_id"), // Meta Business ID, Google MCC ID

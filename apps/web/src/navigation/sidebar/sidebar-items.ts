@@ -147,7 +147,7 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/seo",
         icon: (props: any) => React.createElement(Icons.Seo, { ...props, className: "!size-[20px] !mt-1 !-mr1.5" }),
         subItems: [
-          { title: "SEO Suite", url: "/dashboard/seo-suite", permissionKey: "seo.reports" },
+          { title: "Ovnia Discover", url: "/dashboard/seo-suite", permissionKey: "seo.reports", icon: (props: any) => React.createElement(Icons.SearchWithAi, { ...props, className: "!size-[16px]" }) },
           { title: "SEO Reports", url: "/dashboard/seo-reports", permissionKey: "seo.reports" },
         ],
       },
@@ -335,7 +335,7 @@ export const agencysidebarItems: NavGroup[] = [
         permissionModule: "seo",
         subItems: [
           { title: "Analytics", url: "/hq/seo-reports", permissionKey: "seo.reports" },
-          { title: "SEO Suite", url: "/hq/seo-suite", permissionKey: "seo.suite" },
+          { title: "Ovnia Discover", url: "/hq/seo-suite", permissionKey: "seo.suite", icon: (props: any) => React.createElement(Icons.SearchWithAi, { ...props, className: "!size-[16px]" }) },
         ],
       },
       {

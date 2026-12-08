@@ -79,7 +79,7 @@ export declare const databasesRouter: import("@trpc/server").TRPCBuiltRouter<{
             databaseId: number;
             name: string;
             type: string;
-            engine: "mysql" | "mariadb" | "postgresql" | "other";
+            engine: "mysql" | "other" | "mariadb" | "postgresql";
             engineLabel: string;
             version: string | null;
             sizeBytes: number | null;

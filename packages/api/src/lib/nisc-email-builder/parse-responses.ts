@@ -16,10 +16,8 @@ import { sanitizeNebAssistantTextForUser } from "./user-messages";
 import {
 	compAnalysisOutputSchema,
 	directBuildOutputSchema,
-	htmlArchitectOutputSchema,
 	imageSlotSchema,
 	plannerOutputSchema,
-	revisionOutputSchema,
 } from "./types";
 
 const HTML_START = "<<<NEB_HTML>>>";

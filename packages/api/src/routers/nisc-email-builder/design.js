@@ -6,7 +6,7 @@ import { db } from "@npanel/db";
 import { nebDesign, nebDesignVersion, nebSession, } from "@npanel/db/schema/nisc-email-builder";
 import { teamMember } from "@npanel/db/schema/teams";
 import { protectedProcedure, router } from "../../trpc";
-import { assertDesignAccess, assertDesignReadAccess, assertDesignMutateAccess, buildNebDesignListWhere, isAgencySuperAdminRole, isAgencyUserRole, } from "./access";
+import { assertDesignAccess, assertDesignMutateAccess, buildNebDesignListWhere, isAgencySuperAdminRole, isAgencyUserRole, } from "./access";
 import { stripEditorArtifactsFromHtml } from "../../lib/nisc-email-builder/html-sanitize-for-save";
 import { processEmailHtml } from "../../lib/nisc-email-builder/pipeline";
 import { assertCanLinkNiscEmResource, assertTeamHasNiscEmailMarketingSubscription, } from "../../lib/nisc-email-marketing-billing";

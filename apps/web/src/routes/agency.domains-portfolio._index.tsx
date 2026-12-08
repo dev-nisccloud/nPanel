@@ -55,7 +55,7 @@ export default function DomainsPortfolioPage() {
     isLoading: opLoading,
     error: opError,
     refetch: opRefetch,
-  } = trpc.openProvider.domains.list.useQuery(
+  } = trpc.registrar.domains.list.useQuery(
     {
       limit,
       offset,

@@ -1,6 +1,13 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": true, "composite": false, "noCheck": false, "incremental": false, "declaration": false, "declarationMap": false },
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "noCheck": false,
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false
+  },
   "include": [],
   "files": [
     "src/lib/ai-action-rules.ts",
@@ -12,6 +19,11 @@
     "src/lib/api-key-policy.ts",
     "src/routers/ai-actions.ts",
     "src/routers/nisc-email-marketing/campaigns.ts",
-    "src/routers/email-marketing/campaigns.ts"
+    "src/routers/email-marketing/campaigns.ts",
+    "src/lib/business-profile-rules.ts",
+    "src/lib/business-profile-service.ts",
+    "src/routers/business-profile.ts",
+    "src/lib/team-permissions/catalog.ts",
+    "src/lib/zepo-action-proposals.ts"
   ]
 }

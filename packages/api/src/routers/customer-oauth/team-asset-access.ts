@@ -2,7 +2,8 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, type SQL } from "drizzle-orm";
 
 import { customerPlatformAsset } from "@npanel/db/schema";
-import { assertTeamPermission, type TeamPermissionKey } from "../../lib/team-permissions/assert";
+import { assertTeamPermission } from "../../lib/team-permissions/assert";
+import type { TeamPermissionKey } from "../../lib/team-permissions/catalog";
 import { sessionIsAgency } from "./agency-access";
 
 const PLATFORM_PERMISSION: Record<string, TeamPermissionKey> = {

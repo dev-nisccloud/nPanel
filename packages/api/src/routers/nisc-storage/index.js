@@ -83,8 +83,11 @@ function decodeCursor(value) {
 async function assertGrantManager(access, actor, prefix, requested) {
     if (access.scope === "agency" || access.scope === "owner")
         return;
+    const teamId = access.resource.teamId;
+    if (!teamId)
+        throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
     await assertTeamPermission({
-        teamId: access.resource.teamId,
+        teamId,
         userId: actor.userId,
         userRole: actor.role,
         key: "storage.sharing",
@@ -531,8 +534,11 @@ export const niscStorageRouter = router({
         if (access.scope !== "member")
             return { scope: "full", grants: rows };
         try {
+            const teamId = access.resource.teamId;
+            if (!teamId)
+                throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
             await assertTeamPermission({
-                teamId: access.resource.teamId,
+                teamId,
                 userId: ctx.session.user.id,
                 userRole: ctx.session.user.role,
                 key: "storage.sharing",

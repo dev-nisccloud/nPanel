@@ -46,6 +46,7 @@ export * from "./zeepo-agent";
 export * from "./zeepo-ai";
 export * from "./ai-actions";
 export * from "./business-profile";
+export * from "./automation";
 export * from "./nisc-email-builder";
 export * from "./nisc-payment-gateway";
 export * from "./pagespeed-insights";

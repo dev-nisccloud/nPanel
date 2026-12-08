@@ -93,23 +93,27 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             designId: string;
         };
         output: {
+            lastFailure: {
+                message: string;
+                at: Date | null;
+            } | null;
             id: string;
             name: string;
             status: string;
             createdAt: Date;
             updatedAt: Date;
-            metadata: unknown;
             userId: string;
             teamId: string | null;
+            metadata: unknown;
             subject: string | null;
-            htmlContent: string;
-            textContent: string | null;
             thumbnailUrl: string | null;
             saveStatus: string;
             lastSaveError: string | null;
             aiStatus: string;
             clientVersion: number;
             lastSavedAt: Date | null;
+            htmlContent: string;
+            textContent: string | null;
             preheader: string | null;
             brandKitId: string | null;
             brief: unknown;
@@ -119,12 +123,32 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
             currentVersionId: string | null;
             workflowPhase: string;
             session: {
-                [x: string]: any;
-            } | {
-                [x: string]: any;
-            }[] | null;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                userId: string;
+                teamId: string | null;
+                designId: string;
+                messages: {
+                    id: string;
+                    role: string;
+                    createdAt: Date;
+                    metadata: unknown;
+                    content: string;
+                    sessionId: string;
+                }[];
+            } | null;
             versions: {
-                [x: string]: any;
+                id: string;
+                createdAt: Date;
+                messageId: string | null;
+                designId: string;
+                htmlContent: string;
+                textContent: string | null;
+                versionNumber: number;
+                changeSummary: string | null;
+                trigger: string;
+                validationReport: unknown;
             }[];
         };
         meta: object;
@@ -196,18 +220,18 @@ export declare const nebDesignRouter: import("@trpc/server").TRPCBuiltRouter<{
                 status: string;
                 createdAt: Date;
                 updatedAt: Date;
-                metadata: unknown;
                 userId: string;
                 teamId: string | null;
+                metadata: unknown;
                 subject: string | null;
-                htmlContent: string;
-                textContent: string | null;
                 thumbnailUrl: string | null;
                 saveStatus: string;
                 lastSaveError: string | null;
                 aiStatus: string;
                 clientVersion: number;
                 lastSavedAt: Date | null;
+                htmlContent: string;
+                textContent: string | null;
                 preheader: string | null;
                 brandKitId: string | null;
                 brief: unknown;

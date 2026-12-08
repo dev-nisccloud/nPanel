@@ -82,7 +82,7 @@ function extractOccurredAt(
 
 function extractRecipient(
   ses: Record<string, unknown>,
-  eventType: string,
+  _eventType: string,
   mail: Record<string, unknown> | null,
 ): string | undefined {
   const bounce = asRecord(ses.bounce);

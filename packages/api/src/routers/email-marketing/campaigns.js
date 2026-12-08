@@ -26,16 +26,6 @@ function mapRecipient(r) {
         resendMessageId: r.resendMessageId ?? null,
     });
 }
-async function assertTeamMember(teamId, userId) {
-    const [member] = await db
-        .select({ id: teamMember.id })
-        .from(teamMember)
-        .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
-        .limit(1);
-    if (!member) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
-    }
-}
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 async function assertCampaignReadAccess(campaignId, userId, userRole) {

@@ -36,25 +36,13 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
         getGreeting: import("@trpc/server").TRPCQueryProcedure<{
             input: Record<string, never> | undefined;
             output: {
-                raw: string;
-                parsed: null;
-                parseError: string;
+                received: boolean;
                 configUsed: {
                     host: string;
                     port: number;
                     timeoutMs: number;
                     tlsServername: string | null;
                 };
-            } | {
-                raw: string;
-                parsed: unknown;
-                configUsed: {
-                    host: string;
-                    port: number;
-                    timeoutMs: number;
-                    tlsServername: string | null;
-                };
-                parseError?: undefined;
             };
             meta: object;
             errorShape: {
@@ -87,19 +75,13 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
         login: import("@trpc/server").TRPCMutationProcedure<{
             input: Record<string, never> | undefined;
             output: {
-                raw: string;
-                parsed: null;
-                parseError: string;
                 resultCode: null;
                 resultMsg: null;
                 success: boolean;
             } | {
-                raw: string;
-                parsed: Record<string, unknown>;
                 resultCode: string;
                 resultMsg: string;
                 success: boolean;
-                parseError?: undefined;
             };
             meta: object;
             errorShape: {
@@ -129,6 +111,24 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
+        warm: import("@trpc/server").TRPCMutationProcedure<{
+            input: void;
+            output: {
+                kenic: boolean;
+                openProvider: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
         check: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 domains: string[];
@@ -139,21 +139,7 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 subphase?: string | undefined;
                 includeRestoreFee?: boolean | undefined;
             };
-            output: {
-                loginSuccess: boolean;
-                loginResultCode?: string;
-                loginResultMsg?: string;
-                loginResultExtValue?: import("./domain-check").EppResultExtValue;
-                raw: string;
-                parsed: Record<string, unknown> | null;
-                normalized?: import("../../lib/epp/domain-check-types").DomainCheckNormalized | null;
-                parseError?: string;
-                checkResultCode: string | null;
-                checkResultMsg: string | null;
-                checkResultExtValue?: import("./domain-check").EppResultExtValue;
-                batched?: boolean;
-                batchCount?: number;
-            };
+            output: import("../../lib/epp/public-check-result").PublicKenicCheckResult;
             meta: object;
             errorShape: {
                 message: string;
@@ -249,14 +235,13 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 authInfo?: string | undefined;
                 disclose?: {
                     flag: 0 | 1;
-                    elements?: ("name" | "email" | "voice" | "fax" | "org" | "addr")[] | undefined;
+                    elements?: ("name" | "email" | "voice" | "addr" | "fax" | "org")[] | undefined;
                 } | undefined;
             };
             output: {
                 success: boolean;
                 contactId: string;
                 crDate: string | null;
-                raw: string;
             };
             meta: object;
             errorShape: {
@@ -310,7 +295,6 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                 domain: string;
                 crDate: string | null;
                 exDate: string | null;
-                raw: string;
             };
             meta: object;
             errorShape: {
@@ -605,8 +589,6 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                     trDate: any;
                     rgpStatuses: any[];
                     authInfoSet: boolean;
-                    raw: string;
-                    parsed: any;
                 };
             };
             meta: object;
@@ -775,7 +757,7 @@ export declare const kenicRouter: import("@trpc/server").TRPCBuiltRouter<{
                     fax?: string | undefined;
                 };
                 applyToAll?: boolean | undefined;
-                role?: "owner" | "admin" | "tech" | "billing" | undefined;
+                role?: "owner" | "admin" | "billing" | "tech" | undefined;
                 teamSlug?: string | undefined;
             };
             output: {

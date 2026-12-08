@@ -31,6 +31,7 @@ type TersaAdaptedModel = {
     getCost: () => number;
   }[];
   priceIndicator?: "lowest" | "low" | "high" | "highest";
+  default?: boolean;
   capabilities?: {
     images?: boolean;
     audio?: boolean;
@@ -75,6 +76,7 @@ const adaptToTersaFormat = (models: ZeepoModelEntry[]): Record<string, TersaAdap
         },
       ],
       priceIndicator: "low",
+      default: model.default,
       capabilities: model.capabilities,
     };
   }

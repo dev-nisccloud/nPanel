@@ -27,8 +27,8 @@ export declare const presentationSlideSchema: z.ZodObject<{
     imageUrl: z.ZodOptional<z.ZodString>;
     imagePosition: z.ZodOptional<z.ZodEnum<{
         background: "background";
-        left: "left";
         right: "right";
+        left: "left";
     }>>;
     bgColor: z.ZodOptional<z.ZodString>;
     textColor: z.ZodOptional<z.ZodString>;
@@ -65,8 +65,8 @@ export declare const createPresentationArgsSchema: z.ZodObject<{
         imageUrl: z.ZodOptional<z.ZodString>;
         imagePosition: z.ZodOptional<z.ZodEnum<{
             background: "background";
-            left: "left";
             right: "right";
+            left: "left";
         }>>;
         bgColor: z.ZodOptional<z.ZodString>;
         textColor: z.ZodOptional<z.ZodString>;

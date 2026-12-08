@@ -368,9 +368,7 @@ export async function agentGetDomainDetail(params) {
     }
     // ── Domain registry lookup ────────────────────────────────────────
     let registryData = { found: false };
-    let source = "subscription";
     if (isKenic) {
-        source = "kenic";
         // Try live EPP first; fall back to DB if unavailable.
         const eppData = await lookupKenic(domainLower);
         if (eppData.found) {
@@ -382,16 +380,13 @@ export async function agentGetDomainDetail(params) {
         }
     }
     else {
-        source = "openprovider";
         registryData = await lookupOpenProvider(domainLower);
         // For customer with no OP data, fall back to subscription DB record.
         if (!registryData.found && !isAgency && teamId) {
-            source = "subscription";
             const dbData = await lookupKenicFromDb(domainLower, teamId);
             registryData = dbData;
         }
     }
-    // source is for internal tracking only - not included in response
     if (!registryData.found) {
         return {
             _tool: "get_domain_detail",

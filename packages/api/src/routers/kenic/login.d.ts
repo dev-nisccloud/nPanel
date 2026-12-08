@@ -18,25 +18,19 @@ export declare const kenicLoginRouter: import("@trpc/server").TRPCBuiltRouter<{
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
-     * Connect to KENIC EPP, send login with credentials from env, return raw and parsed response.
-     * Use the response shape to derive types. No UI; API only.
+     * Connect to KENIC EPP and sign in with the server credentials.
+     * The registry's own reply stays on the server. No screen calls this.
      */
     login: import("@trpc/server").TRPCMutationProcedure<{
         input: Record<string, never> | undefined;
         output: {
-            raw: string;
-            parsed: null;
-            parseError: string;
             resultCode: null;
             resultMsg: null;
             success: boolean;
         } | {
-            raw: string;
-            parsed: Record<string, unknown>;
             resultCode: string;
             resultMsg: string;
             success: boolean;
-            parseError?: undefined;
         };
         meta: object;
         errorShape: {

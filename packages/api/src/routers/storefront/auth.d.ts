@@ -94,7 +94,7 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             };
             profile: {
                 complete: boolean;
-                missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
+                missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
                 prefill: {
                     firstName: string;
                     lastName: string;
@@ -132,7 +132,7 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
             currency: null;
         } | {
             authenticated: true;
-            currency: "USD" | "KES" | null;
+            currency: "KES" | "USD" | null;
         };
         meta: object;
         errorShape: {
@@ -148,10 +148,10 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
     }>;
     updateDisplayCurrencyPreference: import("@trpc/server").TRPCMutationProcedure<{
         input: {
-            currency: "USD" | "KES";
+            currency: "KES" | "USD";
         };
         output: {
-            currency: "USD" | "KES";
+            currency: "KES" | "USD";
         };
         meta: object;
         errorShape: {
@@ -182,7 +182,7 @@ export declare const storefrontAuthRouter: import("@trpc/server").TRPCBuiltRoute
         };
         output: {
             complete: boolean;
-            missing: ("phone" | "city" | "firstName" | "lastName" | "country" | "postalCode" | "address")[];
+            missing: ("city" | "country" | "postalCode" | "phone" | "firstName" | "lastName" | "address")[];
             displayName: string;
             prefill: {
                 firstName: string;

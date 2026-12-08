@@ -40,24 +40,26 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             data: {
                 id: string;
-                description: string | null;
                 name: string;
+                email: string | null;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string | null;
-                phone: string | null;
-                city: string | null;
-                linkedinUrl: string | null;
+                description: string | null;
                 isActive: boolean;
                 createdById: string;
-                industry: string | null;
-                website: string | null;
-                size: string | null;
                 addressLine1: string | null;
                 addressLine2: string | null;
+                city: string | null;
                 state: string | null;
                 country: string | null;
                 postalCode: string | null;
+                phone: string | null;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                size: string | null;
+                industry: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                website: string | null;
                 twitterUrl: string | null;
                 facebookUrl: string | null;
                 annualRevenue: string | null;
@@ -74,37 +76,39 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
                 externalId: string | null;
                 externalSystem: string | null;
                 externalData: Record<string, any> | null;
-                syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-                lastSyncedAt: Date | null;
                 ownerId: string;
                 createdBy: {
-                    id: any;
-                    name: any;
-                } | {
-                    id: any;
-                    name: any;
+                    id: string;
+                    name: string;
+                };
+                tags: {
+                    id: string;
+                    createdAt: Date;
+                    tagId: string;
+                    companyId: string;
+                    tag: {
+                        id: string;
+                        name: string;
+                        createdAt: Date;
+                        description: string | null;
+                        createdById: string;
+                        color: string | null;
+                    };
                 }[];
                 contacts: {
-                    id: any;
-                    fullName: any;
-                    email: any;
+                    id: string;
+                    email: string | null;
+                    fullName: string;
                 }[];
                 owner: {
-                    id: any;
-                    name: any;
-                    email: any;
-                } | {
-                    id: any;
-                    name: any;
-                    email: any;
-                }[];
+                    id: string;
+                    name: string;
+                    email: string;
+                };
                 deals: {
-                    id: any;
-                    name: any;
-                    amount: any;
-                }[];
-                tags: {
-                    [x: string]: any;
+                    id: string;
+                    name: string;
+                    amount: string | null;
                 }[];
             }[];
             pagination: {
@@ -137,24 +141,26 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             name: string;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            email: string | null;
-            phone: string | null;
-            city: string | null;
-            linkedinUrl: string | null;
+            description: string | null;
             isActive: boolean;
             createdById: string;
-            industry: string | null;
-            website: string | null;
-            size: string | null;
             addressLine1: string | null;
             addressLine2: string | null;
+            city: string | null;
             state: string | null;
             country: string | null;
             postalCode: string | null;
+            phone: string | null;
+            linkedinUrl: string | null;
+            lastSyncedAt: Date | null;
+            size: string | null;
+            industry: string | null;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+            website: string | null;
             twitterUrl: string | null;
             facebookUrl: string | null;
             annualRevenue: string | null;
@@ -171,44 +177,269 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-            lastSyncedAt: Date | null;
             ownerId: string;
-            notes: {
-                [x: string]: any;
-            }[];
             createdBy: {
-                id: any;
-                name: any;
-            } | {
-                id: any;
-                name: any;
-            }[];
-            contacts: {
-                [x: string]: any;
-            }[];
-            owner: {
-                id: any;
-                name: any;
-                email: any;
-                role: any;
-            } | {
-                id: any;
-                name: any;
-                email: any;
-                role: any;
-            }[];
-            deals: {
-                [x: string]: any;
-            }[];
-            activities: {
-                [x: string]: any;
-            }[];
-            tasks: {
-                [x: string]: any;
+                id: string;
+                name: string;
+            };
+            notes: {
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                createdById: string;
+                content: string;
+                contactId: string | null;
+                aiInsights: {
+                    [key: string]: any;
+                    summary?: string;
+                    keyPoints?: string[];
+                    actionItems?: string[];
+                    sentiment?: "positive" | "neutral" | "negative";
+                    topics?: string[];
+                } | null;
+                companyId: string | null;
+                dealId: string | null;
+                isPinned: boolean;
+                createdBy: {
+                    id: string;
+                    name: string;
+                };
             }[];
             tags: {
-                [x: string]: any;
+                id: string;
+                createdAt: Date;
+                tagId: string;
+                companyId: string;
+                tag: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    description: string | null;
+                    createdById: string;
+                    color: string | null;
+                };
+            }[];
+            contacts: {
+                id: string;
+                email: string | null;
+                createdAt: Date;
+                updatedAt: Date;
+                isActive: boolean;
+                createdById: string;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                city: string | null;
+                state: string | null;
+                country: string | null;
+                postalCode: string | null;
+                title: string | null;
+                phone: string | null;
+                fullName: string;
+                linkedinUrl: string | null;
+                lastSyncedAt: Date | null;
+                firstName: string;
+                lastName: string;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                whatsapp: string | null;
+                twitterUrl: string | null;
+                facebookUrl: string | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    summary?: string;
+                    personality?: string;
+                    interests?: string[];
+                    sentiment?: "positive" | "neutral" | "negative";
+                    engagementScore?: number;
+                    nextBestAction?: string;
+                    enrichedData?: Record<string, any>;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+                companyId: string | null;
+                mobilePhone: string | null;
+                department: string | null;
+                seniority: string | null;
+                leadSource: string | null;
+                leadStatus: string | null;
+                tags: {
+                    id: string;
+                    createdAt: Date;
+                    tagId: string;
+                    contactId: string;
+                    tag: {
+                        id: string;
+                        name: string;
+                        createdAt: Date;
+                        description: string | null;
+                        createdById: string;
+                        color: string | null;
+                    };
+                }[];
+            }[];
+            owner: {
+                id: string;
+                name: string;
+                email: string;
+                role: string;
+            };
+            deals: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                isActive: boolean;
+                createdById: string;
+                amount: string | null;
+                currency: string;
+                lastSyncedAt: Date | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    winProbability?: number;
+                    riskFactors?: string[];
+                    opportunities?: string[];
+                    nextBestAction?: string;
+                    competitorAnalysis?: Record<string, any>;
+                    dealScore?: number;
+                    recommendedStage?: string;
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                ownerId: string;
+                companyId: string | null;
+                pipelineId: string;
+                probability: number | null;
+                primaryContactId: string | null;
+                npanelTeamId: string | null;
+                stageId: string;
+                expectedRevenue: string | null;
+                expectedCloseDate: Date | null;
+                actualCloseDate: Date | null;
+                isClosed: boolean;
+                isWon: boolean;
+                lostReason: string | null;
+                pipeline: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                    description: string | null;
+                    isActive: boolean;
+                    createdById: string;
+                    isDefault: boolean;
+                    settings: import("@npanel/db/schema").CrmPipelineSettings;
+                    displayOrder: number;
+                };
+                primaryContact: {
+                    id: string;
+                    fullName: string;
+                } | null;
+                stage: {
+                    id: string;
+                    name: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                    description: string | null;
+                    isActive: boolean;
+                    color: string | null;
+                    displayOrder: number;
+                    aiConfig: {
+                        [key: string]: any;
+                        autoActions?: string[];
+                        requiredFields?: string[];
+                        suggestions?: string[];
+                    } | null;
+                    pipelineId: string;
+                    probability: number;
+                };
+            }[];
+            activities: {
+                duration: number | null;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                createdById: string;
+                subject: string;
+                location: string | null;
+                lastSyncedAt: Date | null;
+                completedAt: Date | null;
+                scheduledAt: Date | null;
+                contactId: string | null;
+                outcome: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                customFields: Record<string, any>;
+                aiInsights: {
+                    [key: string]: any;
+                    summary?: string;
+                    keyPoints?: string[];
+                    actionItems?: string[];
+                    sentiment?: "positive" | "neutral" | "negative";
+                    transcription?: string;
+                    topics?: string[];
+                    nextSteps?: string[];
+                    lastAnalyzedAt?: string;
+                } | null;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                companyId: string | null;
+                activityType: "custom" | "email" | "note" | "task" | "call" | "meeting" | "linkedin_message" | "whatsapp" | "sms";
+                dealId: string | null;
+                participants: {
+                    userId?: string;
+                    email?: string;
+                    name?: string;
+                    role?: string;
+                }[] | null;
+                isCompleted: boolean;
+                createdBy: {
+                    id: string;
+                    name: string;
+                };
+            }[];
+            tasks: {
+                id: string;
+                status: "completed" | "todo" | "in_progress" | "cancelled";
+                createdAt: Date;
+                updatedAt: Date;
+                description: string | null;
+                createdById: string;
+                title: string;
+                dueDate: Date | null;
+                priority: "low" | "medium" | "high" | "urgent";
+                assignedToId: string;
+                lastSyncedAt: Date | null;
+                completedAt: Date | null;
+                contactId: string | null;
+                syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+                customFields: Record<string, any>;
+                externalId: string | null;
+                externalSystem: string | null;
+                externalData: Record<string, any> | null;
+                companyId: string | null;
+                dealId: string | null;
+                reminderAt: Date | null;
+                reminderSent: boolean;
+                aiSuggestions: {
+                    [key: string]: any;
+                    suggestedDueDate?: string;
+                    suggestedPriority?: string;
+                    suggestedAssignee?: string;
+                    reasoning?: string;
+                } | null;
+                assignedTo: {
+                    id: string;
+                    name: string;
+                };
             }[];
         };
         meta: object;
@@ -250,24 +481,26 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: {
             id: string;
-            description: string | null;
             name: string;
+            email: string | null;
             createdAt: Date;
             updatedAt: Date;
-            email: string | null;
-            phone: string | null;
-            city: string | null;
-            linkedinUrl: string | null;
+            description: string | null;
             isActive: boolean;
             createdById: string;
-            industry: string | null;
-            website: string | null;
-            size: string | null;
             addressLine1: string | null;
             addressLine2: string | null;
+            city: string | null;
             state: string | null;
             country: string | null;
             postalCode: string | null;
+            phone: string | null;
+            linkedinUrl: string | null;
+            lastSyncedAt: Date | null;
+            size: string | null;
+            industry: string | null;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
+            website: string | null;
             twitterUrl: string | null;
             facebookUrl: string | null;
             annualRevenue: string | null;
@@ -284,8 +517,6 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
-            lastSyncedAt: Date | null;
             ownerId: string;
         };
         meta: object;
@@ -359,7 +590,7 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
             lastSyncedAt: Date | null;
             createdById: string;
             ownerId: string;
@@ -440,7 +671,7 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
             externalId: string | null;
             externalSystem: string | null;
             externalData: Record<string, any> | null;
-            syncStatus: "synced" | "pending" | "failed" | "disabled" | null;
+            syncStatus: "pending" | "failed" | "synced" | "disabled" | null;
             lastSyncedAt: Date | null;
             createdById: string;
             ownerId: string;
@@ -471,13 +702,13 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
         output: {
             data: {
                 id: string;
-                description: string | null;
                 createdAt: Date;
-                metadata: Record<string, any> | null;
-                action: string;
-                createdById: string;
                 ipAddress: string | null;
                 userAgent: string | null;
+                description: string | null;
+                createdById: string;
+                action: string;
+                metadata: Record<string, any> | null;
                 entityType: "company" | "contact" | "deal" | "activity" | "task";
                 entityId: string;
                 changes: {
@@ -486,14 +717,10 @@ export declare const companiesRouter: import("@trpc/server").TRPCBuiltRouter<{
                     newValue: any;
                 }[] | null;
                 createdBy: {
-                    id: any;
-                    name: any;
-                    email: any;
-                } | {
-                    id: any;
-                    name: any;
-                    email: any;
-                }[];
+                    id: string;
+                    name: string;
+                    email: string;
+                };
             }[];
             pagination: {
                 page: number;

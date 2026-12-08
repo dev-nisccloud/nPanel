@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
@@ -122,7 +122,7 @@ export function CreateAudienceSheet({ open, onOpenChange, onSuccess }: CreateAud
 	const utils = trpc.useUtils();
 
 	const form = useForm<FormData>({
-		resolver: zodResolver(FormSchema),
+		resolver: zodFormResolver(FormSchema),
 		defaultValues: {
 			name: "",
 			description: "",

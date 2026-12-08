@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Readable } from "node:stream";
 import { Client, enterPassiveModeIPv4 } from "basic-ftp";
+import { assertSharedHostingFtpTarget } from "./ftp-target";
 import archiver from "archiver";
 export const FTP_PUBLIC_ERROR_MESSAGE = "An error occurred. Please try again later or contact support.";
 const DOWNLOAD_TTL_MS = 5 * 60 * 1000;
@@ -76,6 +77,7 @@ function contentDisposition(filename) {
     return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
 }
 export async function connectFtp(credentials) {
+    assertSharedHostingFtpTarget(credentials.host, credentials.port);
     const client = new Client(credentials.timeout || 30_000);
     client.prepareTransfer = enterPassiveModeIPv4;
     await client.access({

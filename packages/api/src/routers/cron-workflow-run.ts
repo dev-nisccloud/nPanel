@@ -36,17 +36,58 @@ function defaultRunName(jobKey: string): string {
   return `Untitled workflow run (${label} – ${dd}-${mm}-${yyyy} ${hh}:${min})`;
 }
 
-async function getRunForUser(runId: string, userId: string) {
-  const rows = await db
-    .select()
-    .from(cronWorkflowRun)
-    .where(and(eq(cronWorkflowRun.id, runId), eq(cronWorkflowRun.createdById, userId)))
-    .limit(1);
-  return rows[0] ?? null;
-}
-
 const isAgencyUserRole = (role: string | null | undefined) =>
   ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
+
+function readCachedRun(raw: string): {
+  id: string;
+  jobKey: string;
+  name: string;
+  status: string;
+  version: number;
+  graphStateJson: unknown;
+  lastError: string | null;
+  teamId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdById: string;
+  invoices: { platform: string; invoiceId: string }[];
+} | null {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object") return null;
+  const row = parsed as Record<string, unknown>;
+  if (
+    typeof row.id !== "string" ||
+    typeof row.jobKey !== "string" ||
+    typeof row.name !== "string" ||
+    typeof row.status !== "string" ||
+    typeof row.createdById !== "string"
+  ) {
+    return null;
+  }
+  const invoices = Array.isArray(row.invoices)
+    ? row.invoices.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const invoice = item as Record<string, unknown>;
+        if (typeof invoice.platform !== "string" || typeof invoice.invoiceId !== "string") return [];
+        return [{ platform: invoice.platform, invoiceId: invoice.invoiceId }];
+      })
+    : [];
+  return {
+    id: row.id,
+    jobKey: row.jobKey,
+    name: row.name,
+    status: row.status,
+    version: typeof row.version === "number" ? row.version : 1,
+    graphStateJson: row.graphStateJson ?? null,
+    lastError: typeof row.lastError === "string" ? row.lastError : null,
+    teamId: typeof row.teamId === "string" ? row.teamId : null,
+    createdAt: typeof row.createdAt === "string" ? row.createdAt : "",
+    updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : "",
+    createdById: row.createdById,
+    invoices,
+  };
+}
 
 const isAgencySuperAdminRole = (role: string | null | undefined) =>
   role === "AGENCY_SUPER_ADMIN";
@@ -113,7 +154,7 @@ export const cronWorkflowRunRouter = router({
           limit: z.number().min(1).max(100).optional().default(50),
         })
         .optional()
-        .default({}),
+        .default({ limit: 50 }),
     )
     .query(async ({ ctx, input }) => {
       const userId = ctx.session!.user!.id;
@@ -197,14 +238,12 @@ export const cronWorkflowRunRouter = router({
       if (redis) {
         try {
           const raw = await redis.get(cacheKey(input.id));
-          if (typeof raw === "string") {
-            const parsed = JSON.parse(raw) as { createdById?: string };
-            if (
-              isAgencyUserRole(userRole) ||
-              parsed.createdById === userId
-            ) {
-              return parsed as typeof parsed & { graphStateJson: unknown; version: number };
-            }
+          const cached = typeof raw === "string" ? readCachedRun(raw) : null;
+          if (
+            cached &&
+            (isAgencyUserRole(userRole) || cached.createdById === userId)
+          ) {
+            return cached;
           }
         } catch {
           /* miss */

@@ -1,4 +1,4 @@
-import { RestoreCondition } from "../../types/nisc-backup";
+import { type RestoreCondition } from "../../types/nisc-backup";
 export declare const niscBackupRestoreConditionsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;

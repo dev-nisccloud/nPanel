@@ -13,8 +13,8 @@ import { useLocation } from "react-router";
 import { TopProgressBar } from "@/components/top-progress-bar";
 
 type SwitchingTeamContextValue = {
-  isSwitchingOrganization: boolean;
-  startSwitchOrganization: () => void;
+  isSwitchingTeam: boolean;
+  startSwitchTeam: () => void;
 };
 
 const SwitchingTeamContext = createContext<SwitchingTeamContextValue | null>(null);

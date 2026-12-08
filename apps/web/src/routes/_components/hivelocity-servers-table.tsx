@@ -180,10 +180,10 @@ function ServersTimingDebug({ timing }: { timing: Record<string, unknown> | unde
 					</p>
 				) : null}
 				<p>
-					Filter/sort: {formatMs(timing.filterMs as number)} ({timing.filteredCount ?? 0} after filter)
+					Filter/sort: {formatMs(timing.filterMs as number)} ({typeof timing.filteredCount === "number" ? timing.filteredCount : 0} after filter)
 				</p>
 				<p>
-					Paginate: {formatMs(timing.paginateMs as number)} ({timing.returnedCount ?? 0} returned)
+					Paginate: {formatMs(timing.paginateMs as number)} ({typeof timing.returnedCount === "number" ? timing.returnedCount : 0} returned)
 				</p>
 			</div>
 		</details>
@@ -215,7 +215,7 @@ export function HivelocityServersTable({ type, resourceBasePath, teamSlug }: Hiv
 		return () => window.clearTimeout(handle);
 	}, [searchQuery]);
 
-	const facilitiesQuery = trpc.hivelocity.getFacilities.useQuery(
+	const facilitiesQuery = trpc.vps.getFacilities.useQuery(
 		undefined,
 		HIVELOCITY_FACILITIES_QUERY_OPTIONS,
 	);
@@ -234,7 +234,7 @@ export function HivelocityServersTable({ type, resourceBasePath, teamSlug }: Hiv
 		[search, facilityCode],
 	);
 
-	const accountQuery = trpc.hivelocity.getMyAllResources.useQuery(
+	const accountQuery = trpc.vps.getMyAllResources.useQuery(
 		{
 			...listInput,
 			type: type === "dedicated" || type === "vds" || type === "vps" ? type : "all",
@@ -242,7 +242,7 @@ export function HivelocityServersTable({ type, resourceBasePath, teamSlug }: Hiv
 		{ enabled: !isTeamScoped },
 	);
 
-	const teamQuery = trpc.hivelocity.getTeamMyResources.useQuery(
+	const teamQuery = trpc.vps.getTeamMyResources.useQuery(
 		isTeamScoped
 			? {
 					teamSlug: teamSlugTrim,
@@ -256,7 +256,14 @@ export function HivelocityServersTable({ type, resourceBasePath, teamSlug }: Hiv
 	const items = query.data?.data?.items ?? [];
 
 	const deviceIds = React.useMemo(
-		() => items.map((it: { deviceId?: string | number; id?: string | number }) => it.deviceId ?? it.id),
+		() =>
+			items.flatMap((item) => {
+				const deviceId = "deviceId" in item ? item.deviceId : undefined;
+				const id = "id" in item ? item.id : undefined;
+				if (typeof deviceId === "string" || typeof deviceId === "number") return [deviceId];
+				if (typeof id === "string" || typeof id === "number") return [id];
+				return [];
+			}),
 		[items],
 	);
 	const { data: linkedIds = [] } =

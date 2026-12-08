@@ -1,6 +1,6 @@
 import { extractFirstJsonObject, parseJsonFromModel, stripCodeFences, } from "./json-parse";
 import { sanitizeNebAssistantTextForUser } from "./user-messages";
-import { compAnalysisOutputSchema, directBuildOutputSchema, htmlArchitectOutputSchema, imageSlotSchema, plannerOutputSchema, revisionOutputSchema, } from "./types";
+import { compAnalysisOutputSchema, directBuildOutputSchema, imageSlotSchema, plannerOutputSchema, } from "./types";
 const HTML_START = "<<<NEB_HTML>>>";
 const HTML_END = "<<<END_NEB_HTML>>>";
 const META_START = "<<<NEB_META>>>";

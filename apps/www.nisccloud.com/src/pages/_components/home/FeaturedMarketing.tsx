@@ -27,7 +27,7 @@ const FEATURES: Feature[] = [
       "Reports and alerts you can share",
     ],
     cta: { label: PRODUCTS.seo.cta, href: PRODUCTS.seo.href },
-    managed: { label: "Explore Managed SEO", href: `${PRODUCTS.seo.href}#managed` },
+    managed: { label: "Explore managed Ovnia Discover", href: `${PRODUCTS.seo.href}#managed` },
     Art: SeoStory,
   },
   {

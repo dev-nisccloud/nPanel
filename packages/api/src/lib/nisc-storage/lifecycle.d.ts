@@ -26,10 +26,10 @@ export declare function provisionTeamStorage(actor: StorageActor, teamId: string
         createdAt: Date;
         updatedAt: Date;
         teamId: string | null;
-        failureReason: string | null;
         deletedAt: Date | null;
         productPlanId: string | null;
         subscriptionId: string | null;
+        failureReason: string | null;
         label: string | null;
         kind: string;
         suspendedAt: Date | null;
@@ -70,10 +70,10 @@ export declare function createInternalStorage(actor: StorageActor, input: {
         createdAt: Date;
         updatedAt: Date;
         teamId: string | null;
-        failureReason: string | null;
         deletedAt: Date | null;
         productPlanId: string | null;
         subscriptionId: string | null;
+        failureReason: string | null;
         label: string | null;
         kind: string;
         suspendedAt: Date | null;

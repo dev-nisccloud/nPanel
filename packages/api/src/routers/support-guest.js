@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Landing-page guest support tickets.
  *
@@ -261,7 +262,7 @@ export const supportGuestRouter = router({
                 readStatus: m.readStatus,
                 createdAt: m.createdAt,
                 sender: m.sender
-                    ? { id: m.sender.id, name: m.sender.name, email: m.sender.email }
+                    ? { id: oneRelation(m.sender).id, name: oneRelation(m.sender).name, email: oneRelation(m.sender).email }
                     : null,
             })),
             total: Number(totalRow[0]?.n ?? 0),

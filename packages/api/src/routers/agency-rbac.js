@@ -8,6 +8,15 @@ import { agencyPermission, agencyPermissionDenialLog, agencyRole, agencyRolePerm
 import { protectedProcedure, router } from "../trpc";
 import { AGENCY_PERMISSION_CATALOG, AGENCY_PERMISSION_MODULES, isAgencyPermissionKey, } from "../lib/agency-permissions/catalog";
 import { grantsFromStoredRole, invalidateAgencyAccessCache, loadAgencyAccess, } from "../lib/agency-permissions/assert";
+function definedAccessMap(permissions) {
+    const out = {};
+    for (const [key, access] of Object.entries(permissions)) {
+        if (access === "read" || access === "write")
+            out[key] = access;
+    }
+    return out;
+}
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS – independent from database schema (including enums)
 // ============================================================================
@@ -228,7 +237,7 @@ export const agencyRbacRouter = router({
             key: rp.permission.key,
             access: rp.access,
         })));
-        const grantList = Object.entries(grants).map(([key, access]) => ({ key, access }));
+        const grantList = Object.entries(grants).flatMap(([key, access]) => access ? [{ key, access }] : []);
         return {
             id: role.id,
             name: role.name,
@@ -353,7 +362,7 @@ export const agencyRbacRouter = router({
         if (!userRes || !["AGENCY_ADMIN", "AGENCY_SUPER_ADMIN", "AGENCY_USER"].includes(userRes.role)) {
             throw new TRPCError({ code: "NOT_FOUND", message: "Agency user not found" });
         }
-        const grants = grantsFromStoredRole(userRes.agencyRole?.permissions.map((row) => ({
+        const grants = grantsFromStoredRole(oneRelation(userRes.agencyRole)?.permissions.map((row) => ({
             key: row.permission.key,
             access: row.access,
         })) ?? []);
@@ -363,7 +372,7 @@ export const agencyRbacRouter = router({
             email: userRes.email,
             role: userRes.role,
             unrestricted: userRes.role === "AGENCY_SUPER_ADMIN" || !userRes.agencyRole,
-            grants: Object.entries(grants).map(([key, access]) => ({ key, access })),
+            grants: Object.entries(grants).flatMap(([key, access]) => access ? [{ key, access }] : []),
         };
     }),
     userAccessSet: protectedProcedure
@@ -443,7 +452,7 @@ export const agencyRbacRouter = router({
             unrestricted: access.unrestricted,
             roleId: access.agencyRoleId,
             roleName: access.agencyRoleName,
-            permissions: access.permissions,
+            permissions: definedAccessMap(access.permissions),
         };
     }),
     denialLog: protectedProcedure

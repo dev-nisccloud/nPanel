@@ -474,7 +474,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 data: {
                     id: string;
                     domain: string;
-                    status: "ACTIVE" | "PENDING" | "EXPIRED" | "SUSPENDED" | "TRANSFERRING";
+                    status: "ACTIVE" | "PENDING" | "SUSPENDED" | "EXPIRED" | "TRANSFERRING";
                     registrationDate: string;
                     expiryDate: string;
                     clientName: any;
@@ -729,7 +729,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                     name: string;
                     extension: string;
                 };
-                operation: "create" | "transfer" | "renew" | "restore";
+                operation: "create" | "renew" | "restore" | "transfer";
                 period?: number | undefined;
                 additional_data?: {
                     idn_script?: string | undefined;
@@ -767,7 +767,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 meta: {
                     priced_at: string;
                     domain: string;
-                    operation: "create" | "transfer" | "renew" | "restore";
+                    operation: "create" | "renew" | "restore" | "transfer";
                     period: number;
                 };
             };
@@ -919,7 +919,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                     state?: string | undefined;
                 };
                 applyToAll?: boolean | undefined;
-                role?: "owner" | "admin" | "tech" | "billing" | undefined;
+                role?: "owner" | "admin" | "billing" | "tech" | undefined;
                 teamSlug?: string | undefined;
             };
             output: {
@@ -1355,7 +1355,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 type: "master" | "slave";
                 records?: {
                     name: string;
-                    type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                    type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                     value: string;
                     prio?: number | undefined;
                     ttl?: number | undefined;
@@ -1490,21 +1490,21 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 records?: {
                     add?: {
                         name: string;
-                        type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                        type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                         value: string;
                         prio?: number | undefined;
                         ttl?: number | undefined;
                     }[] | undefined;
                     update?: {
                         name: string;
-                        type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                        type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                         value: string;
                         prio?: number | undefined;
                         ttl?: number | undefined;
                     }[] | undefined;
                     remove?: {
                         name: string;
-                        type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                        type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                         value: string;
                         prio?: number | undefined;
                         ttl?: number | undefined;
@@ -1566,7 +1566,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 zoneName: string;
                 records: {
                     name: string;
-                    type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                    type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                     value: string;
                     prio?: number | undefined;
                     ttl?: number | undefined;
@@ -1600,7 +1600,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 zoneName: string;
                 records: {
                     name: string;
-                    type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                    type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                     value: string;
                     prio?: number | undefined;
                     ttl?: number | undefined;
@@ -1634,7 +1634,7 @@ export declare const openProviderRouter: import("@trpc/server").TRPCBuiltRouter<
                 zoneName: string;
                 records: {
                     name: string;
-                    type: "MX" | "NS" | "A" | "AAAA" | "CNAME" | "SRV" | "TXT" | "TLSA" | "SSHFP" | "CAA";
+                    type: "A" | "MX" | "NS" | "AAAA" | "CNAME" | "SRV" | "TXT" | "CAA" | "SSHFP" | "TLSA";
                     value: string;
                     prio?: number | undefined;
                     ttl?: number | undefined;

@@ -2,13 +2,14 @@
 
 import { useLocation } from "react-router";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { trpc } from "@/utils/trpc";
 
 const REALTIME_QUERY_OPTIONS = {
-	placeholderData: (prev: unknown) => prev,
+	placeholderData: keepPreviousData,
 	refetchOnWindowFocus: false,
 	refetchOnMount: true,
-} as const;
+};
 
 const SETTLED_INVOICE_STATUSES = new Set(["PAID", "CANCELLED", "WRITTEN_OFF", "REFUNDED"]);
 

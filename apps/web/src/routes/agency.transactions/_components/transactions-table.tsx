@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/searchable-clean-list";
 import { ViewDetailsButton } from "@/components/ui/list-row-actions";
 import { trpc } from "@/utils/trpc";
+import { asError } from "@/lib/as-error";
 import {
   paymentTransactionUiSchema,
   type PaymentTransactionUI,
@@ -200,7 +201,7 @@ export function TransactionsTable({
       totalCount={data?.transactions.length ?? 0}
       isLoading={isLoading}
       isError={isError}
-      error={(error as Error) ?? null}
+      error={asError(error)}
       onRetry={() => refetch()}
       searchPlaceholder="Search by reference, name, amount, gateway..."
       errorTitle="Failed to load transactions"

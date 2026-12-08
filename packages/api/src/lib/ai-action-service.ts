@@ -35,7 +35,12 @@ import {
 } from "./outreach-send-guard";
 
 export type AiActionRow = typeof aiAction.$inferSelect;
-export type Actor = { kind: "user"; userId: string } | { kind: "system" } | { kind: "worker" };
+export type Actor = { kind: "user"; userId: string } | { kind: "staff"; userId: string } | { kind: "system" } | { kind: "worker" };
+
+/** Nisc staff acting on a customer's action are recorded as staff, not as a team member. */
+function person(userId: string, asStaff?: boolean): Actor {
+  return asStaff ? { kind: "staff", userId } : { kind: "user", userId };
+}
 
 export class AiActionError extends Error {
   constructor(
@@ -56,7 +61,7 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 function actorId(actor: Actor): string | null {
-  return actor.kind === "user" ? actor.userId : null;
+  return actor.kind === "user" || actor.kind === "staff" ? actor.userId : null;
 }
 
 /**
@@ -151,7 +156,8 @@ export async function proposeCampaignSend(params: {
   teamId: string;
   campaignId: string;
   actor: { kind: "user"; userId: string };
-  requestedVia: "user" | "api_key";
+  /** "zepo": Zepo proposed it in the user's chat; the user is still the requester. */
+  requestedVia: "user" | "api_key" | "zepo";
   idempotencyKey?: string | null;
 }): Promise<AiActionRow> {
   const def = getOperationalAction(OUTREACH_SEND_ACTION);
@@ -245,6 +251,7 @@ export async function proposeCampaignSend(params: {
           scopeSnapshot: scope.scope,
           estimatedUnits: scope.scope.recipientCount,
           costUnit: def.costUnit,
+          rollbackStatus: "not_supported",
           expiresAt: approvalExpiry(now, policy.approvalTtlHours),
           createdAt: now,
           updatedAt: now,
@@ -259,7 +266,7 @@ export async function proposeCampaignSend(params: {
         fromStatus: null,
         toStatus: "awaiting_approval",
         note: policy.mode === "autopilot" ? "Autopilot is not available; approval is required." : null,
-        data: { policyMode: policy.mode, scopeHash: scope.hash },
+        data: { policyMode: policy.mode, scopeHash: scope.hash, requestedVia: params.requestedVia },
         createdAt: now,
       });
       return row!;
@@ -288,7 +295,7 @@ export async function proposeCampaignSend(params: {
 // Decide
 // -----------------------------------------------------------------------------
 
-export async function approveAction(params: { id: string; approverId: string }): Promise<AiActionRow> {
+export async function approveAction(params: { id: string; approverId: string; asStaff?: boolean }): Promise<AiActionRow> {
   let row = await expireIfDue(await loadAction(params.id));
   if (row.status !== "awaiting_approval") {
     throw new AiActionError("BAD_REQUEST", `This action is ${row.status.replace(/_/g, " ")}, not waiting for approval.`);
@@ -321,7 +328,7 @@ export async function approveAction(params: { id: string; approverId: string }):
     id: row.id,
     from: ["awaiting_approval"],
     to: "approved",
-    actor: { kind: "user", userId: params.approverId },
+    actor: person(params.approverId, params.asStaff),
     patch: { approvedById: params.approverId, approvedAt: new Date() },
     data: { policyMode: policy.mode, scopeHash: row.scopeHash },
   });
@@ -330,13 +337,13 @@ export async function approveAction(params: { id: string; approverId: string }):
   return row;
 }
 
-export async function rejectAction(params: { id: string; userId: string; reason?: string | null }) {
+export async function rejectAction(params: { id: string; userId: string; reason?: string | null; asStaff?: boolean }) {
   const row = await expireIfDue(await loadAction(params.id));
   const updated = await transition({
     id: row.id,
     from: ["awaiting_approval"],
     to: "rejected",
-    actor: { kind: "user", userId: params.userId },
+    actor: person(params.userId, params.asStaff),
     patch: { completedAt: new Date(), failureReason: params.reason ?? null },
     note: params.reason ?? null,
   }).catch(() => null);
@@ -345,7 +352,7 @@ export async function rejectAction(params: { id: string; userId: string; reason?
 }
 
 /** Withdraws a request. A queued scheduled campaign is cancelled with it; sending cannot be stopped here. */
-export async function cancelAction(params: { id: string; userId: string; reason?: string | null }) {
+export async function cancelAction(params: { id: string; userId: string; reason?: string | null; asStaff?: boolean }) {
   const row = await expireIfDue(await loadAction(params.id));
   if (row.status === "queued" && row.subjectId) {
     const stopped = await db
@@ -361,7 +368,7 @@ export async function cancelAction(params: { id: string; userId: string; reason?
     id: row.id,
     from: ["proposed", "awaiting_approval", "approved", "queued"],
     to: "cancelled",
-    actor: { kind: "user", userId: params.userId },
+    actor: person(params.userId, params.asStaff),
     patch: { cancelledById: params.userId, cancelledAt: new Date(), completedAt: new Date(), failureReason: params.reason ?? null },
     note: params.reason ?? null,
   });
@@ -373,7 +380,7 @@ export async function cancelAction(params: { id: string; userId: string; reason?
 // Execute and verify
 // -----------------------------------------------------------------------------
 
-export async function executeAction(params: { id: string; executorId: string; sendNow: boolean }) {
+export async function executeAction(params: { id: string; executorId: string; sendNow: boolean; asStaff?: boolean }) {
   const row = await expireIfDue(await loadAction(params.id));
   if (row.status !== "approved") {
     if (AI_ACTION_IN_FLIGHT_STATUSES.includes(row.status as AiActionStatus) || row.status === "succeeded") {
@@ -396,7 +403,7 @@ export async function executeAction(params: { id: string; executorId: string; se
     id: row.id,
     from: ["approved"],
     to: "queued",
-    actor: { kind: "user", userId: params.executorId },
+    actor: person(params.executorId, params.asStaff),
     patch: { executedById: params.executorId, queuedAt: new Date() },
     note: params.sendNow ? "Send now" : "Send as scheduled",
   });
@@ -483,9 +490,10 @@ export async function syncOutreachAction(row: AiActionRow): Promise<AiActionRow 
   }
   const outcome = outreachOutcome(campaignStatus, counts);
   const verification = { campaignStatus, counts, checkedAt: now.toISOString() };
+  const actualUnits = counts.sent;
   if (outcome.status === row.status) {
-    await db.update(aiAction).set({ verification, lastVerifiedAt: now }).where(eq(aiAction.id, row.id));
-    return { ...row, verification, lastVerifiedAt: now };
+    await db.update(aiAction).set({ verification, actualUnits, lastVerifiedAt: now }).where(eq(aiAction.id, row.id));
+    return { ...row, verification, actualUnits, lastVerifiedAt: now };
   }
   if (!canTransitionAiAction(row.status, outcome.status)) return row;
   const terminal = ["succeeded", "failed", "cancelled"].includes(outcome.status);
@@ -496,6 +504,7 @@ export async function syncOutreachAction(row: AiActionRow): Promise<AiActionRow 
     actor: { kind: "system" },
     patch: {
       verification,
+      actualUnits,
       lastVerifiedAt: now,
       failureReason: outcome.reason,
       ...(outcome.status === "executing" ? { executedAt: now } : {}),

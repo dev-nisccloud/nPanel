@@ -105,7 +105,7 @@ export function VpsDetailPage({
   const customerTeamSlug = teamHivelocityAccess?.teamSlug ?? "";
   const teamResourceCategory = teamHivelocityAccess?.teamResourceCategory ?? "vps";
 
-  const suspendedContextQuery = trpc.hivelocity.getCustomerSuspendedVpsContext.useQuery(
+  const suspendedContextQuery = trpc.vps.getCustomerSuspendedVpsContext.useQuery(
     {
       deviceId: id,
       teamSlug: customerTeamSlug,
@@ -119,11 +119,11 @@ export function VpsDetailPage({
     isAgencyView ||
     (suspendedContextQuery.isSuccess && suspendedContextQuery.data?.suspended === false);
 
-  const deviceQuery = trpc.hivelocity.getDeviceDetails.useQuery(
+  const deviceQuery = trpc.vps.getDeviceDetails.useQuery(
     { deviceId: id, ...teamInput },
     { enabled: canLoadDeviceDetails },
   );
-  const vpsQuery = trpc.hivelocity.getVpsDetails.useQuery(
+  const vpsQuery = trpc.vps.getVpsDetails.useQuery(
     { deviceId: id, ...teamInput },
     { enabled: canLoadDeviceDetails },
   );
@@ -133,9 +133,10 @@ export function VpsDetailPage({
   );
 
   const suspendActions = useVpsInstanceSuspend(id);
+  const deviceLabel = (value: unknown) => (typeof value === "string" ? value : "");
   const instanceName =
-    deviceQuery.data?.data?.name ||
-    deviceQuery.data?.data?.hostname ||
+    deviceLabel(deviceQuery.data?.data?.name) ||
+    deviceLabel(deviceQuery.data?.data?.hostname) ||
     `Device ${deviceId}`;
 
   const isLoading =
@@ -243,14 +244,14 @@ export function VpsDetailPage({
             </Link>
             <div>
               <h1 className="text-base font-semibold tracking-tight">
-                {deviceData.name || deviceData.hostname || `Device ${deviceId}`}
+                {instanceName}
               </h1>
               <p className="text-xs text-muted-foreground">VPS management dashboard</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {getStatusBadge(deviceData.status)}
+            {getStatusBadge(deviceLabel(deviceData.status) || undefined)}
             {subscriptionLinkQuery.data?.hasLinked ? (
               <Link to={`${subscriptionsPathPrefix}/${subscriptionLinkQuery.data.subscriptionId}`}>
                 <Badge
@@ -361,7 +362,17 @@ export function VpsDetailPage({
                 <VpsNetwork deviceData={deviceData} vpsData={vpsData} />
               </TabsContent>
               <TabsContent value="storage">
-                <VpsStorage deviceId={id} facilityCode={(deviceData?.location as any)?.facility} />
+                <VpsStorage
+                  deviceId={id}
+                  facilityCode={
+                    deviceData.location &&
+                    typeof deviceData.location === "object" &&
+                    "facility" in deviceData.location &&
+                    typeof deviceData.location.facility === "string"
+                      ? deviceData.location.facility
+                      : undefined
+                  }
+                />
               </TabsContent>
               <TabsContent value="access">
                 <VpsAccess deviceData={deviceData} onTabChange={setActiveTab} />

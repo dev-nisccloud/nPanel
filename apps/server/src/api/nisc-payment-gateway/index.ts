@@ -21,7 +21,6 @@ import {
 import {
   validateApiKeyFormat,
   verifyApiKey,
-  maskApiKeyPartial,
 } from "@npanel/api/lib/nisc-payment-gateway-api-key";
 import {
   decryptCredentials,
@@ -69,10 +68,6 @@ function getClientIp(c: any): string {
   const realIp = c.req.header("x-real-ip");
   if (realIp) return realIp;
   return "unknown";
-}
-
-function sanitizePhoneNumber(phone: string): string {
-  return phone.replace(/(\d{4})(\d{5})(\d{3})/, "$1*****$3");
 }
 
 function formatPhoneNumber(phone: string): string {
@@ -246,7 +241,7 @@ async function authMiddleware(c: any, next: () => Promise<void>) {
 // =============================================================================
 
 export function createNiscPaymentGatewayRoutes() {
-  const app = new Hono();
+  const app = new Hono<{ Variables: { gateway: GatewayContext } }>();
 
   // Health check (no auth)
   app.get("/health", (c) => {
@@ -270,7 +265,7 @@ export function createNiscPaymentGatewayRoutes() {
    * Does not initiate an STK push.
    */
   app.get("/v1/connection", async (c) => {
-    const gateway = c.get("gateway") as GatewayContext;
+    const gateway = c.get("gateway");
     const startedAt = Date.now();
 
     type CheckStatus = "pass" | "fail" | "skip";
@@ -351,10 +346,34 @@ export function createNiscPaymentGatewayRoutes() {
       message: `Active ${credentialEnvironment} credentials found`,
     });
 
+    const credential = matchedCredentials[0];
+    if (!credential) {
+      checks.push({
+        id: "credentials",
+        label: "M-Pesa credentials",
+        status: "fail",
+        message: `No active M-Pesa credentials for ${credentialEnvironment}`,
+      });
+      return c.json(
+        {
+          ok: false,
+          checkedAt: new Date().toISOString(),
+          durationMs: Date.now() - startedAt,
+          merchantId: gateway.merchantId,
+          merchantName: gateway.merchantName,
+          environment: gateway.environment,
+          credentialEnvironment,
+          checks,
+          summary: "API key works, but M-Pesa credentials are not configured.",
+        },
+        200
+      );
+    }
+
     try {
       const mpesaCredentials = decryptCredentials<MpesaCredentials>(
-        matchedCredentials[0].credentialsEncrypted,
-        matchedCredentials[0].encryptionVersion
+        credential.credentialsEncrypted,
+        credential.encryptionVersion
       );
 
       const token = await getGatewayMpesaAccessToken(
@@ -413,7 +432,7 @@ export function createNiscPaymentGatewayRoutes() {
   // CREATE PAYMENT
   app.post("/v1/payments", async (c) => {
     try {
-      const gateway = c.get("gateway") as GatewayContext;
+      const gateway = c.get("gateway");
       const body = await c.req.json();
       const input = createPaymentSchema.parse(body);
 
@@ -454,6 +473,26 @@ export function createNiscPaymentGatewayRoutes() {
       }
 
       const credentialRecord = matchedCredentials[0];
+      if (!credentialRecord) {
+        return c.json({
+          error: {
+            code: "CREDENTIALS_NOT_CONFIGURED",
+            message: `Payment provider credentials not configured for ${credentialEnvironment} environment`,
+          },
+        }, 400);
+      }
+      const providerEnvironment =
+        credentialRecord.environment === "SANDBOX" || credentialRecord.environment === "PRODUCTION"
+          ? credentialRecord.environment
+          : null;
+      if (!providerEnvironment) {
+        return c.json({
+          error: {
+            code: "CREDENTIALS_NOT_CONFIGURED",
+            message: "M-Pesa credentials must be SANDBOX or PRODUCTION",
+          },
+        }, 400);
+      }
 
       // Decrypt credentials
       const mpesaCredentials = decryptCredentials<MpesaCredentials>(
@@ -465,7 +504,7 @@ export function createNiscPaymentGatewayRoutes() {
       const accountRef = input.referenceId || `NISCPAY-${Date.now().toString().slice(-8)}`;
       const stkResponse = await initiateGatewayMpesaStkPush(
         mpesaCredentials,
-        credentialRecord.environment, // Merchant's chosen environment (SANDBOX/PRODUCTION)
+        providerEnvironment,
         gateway.merchantId,
         {
           amount: input.amount,
@@ -475,7 +514,8 @@ export function createNiscPaymentGatewayRoutes() {
         }
       );
 
-      if (stkResponse.ResponseCode !== "0") {
+      const checkoutRequestId = stkResponse.CheckoutRequestID;
+      if (stkResponse.ResponseCode !== "0" || !checkoutRequestId) {
         return c.json({
           error: {
             code: "MPESA_ERROR",
@@ -491,7 +531,7 @@ export function createNiscPaymentGatewayRoutes() {
         id: gatewayTransactionId,
         merchantId: gateway.merchantId,
         apiKeyId: gateway.apiKeyId,
-        paymentTransactionId: stkResponse.CheckoutRequestID, // CRITICAL: Must match M-Pesa CheckoutRequestID for webhook lookup
+        paymentTransactionId: checkoutRequestId, // CRITICAL: Must match M-Pesa CheckoutRequestID for webhook lookup
         merchantRequestId: stkResponse.MerchantRequestID,
         amount: input.amount,
         currency: input.currency,
@@ -504,7 +544,7 @@ export function createNiscPaymentGatewayRoutes() {
         clientReferenceId: input.referenceId || null,
         clientMetadata: input.metadata || null,
         provider: "MPESA",
-        providerEnvironment: credentialRecord.environment,
+        providerEnvironment,
         status: "PROCESSING", // Changed from PENDING to PROCESSING since STK was sent
         webhookDeliveryStatus: "PENDING",
         webhookDeliveryAttempts: 0,
@@ -512,13 +552,18 @@ export function createNiscPaymentGatewayRoutes() {
         updatedAt: now,
       }).returning();
 
+      const created = transaction[0];
+      if (!created) {
+        throw new Error("Failed to record the payment");
+      }
+
       return c.json({
-        id: transaction[0].id,
-        checkoutRequestId: stkResponse.CheckoutRequestID,
-        status: transaction[0].status,
-        provider: transaction[0].provider,
-        referenceId: transaction[0].clientReferenceId,
-        createdAt: transaction[0].createdAt,
+        id: created.id,
+        checkoutRequestId,
+        status: created.status,
+        provider: created.provider,
+        referenceId: created.clientReferenceId,
+        createdAt: created.createdAt,
       }, 201);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -526,7 +571,7 @@ export function createNiscPaymentGatewayRoutes() {
           error: {
             code: "VALIDATION_ERROR",
             message: "Invalid request body",
-            details: error.errors,
+            details: error.issues,
           },
         }, 400);
       }
@@ -536,7 +581,7 @@ export function createNiscPaymentGatewayRoutes() {
 
   // GET PAYMENT BY ID
   app.get("/v1/payments/:id", async (c) => {
-    const gateway = c.get("gateway") as GatewayContext;
+    const gateway = c.get("gateway");
     const id = c.req.param("id");
 
     const transaction = await db
@@ -570,7 +615,7 @@ export function createNiscPaymentGatewayRoutes() {
 
   // LIST PAYMENTS
   app.get("/v1/payments", async (c) => {
-    const gateway = c.get("gateway") as GatewayContext;
+    const gateway = c.get("gateway");
     const status = c.req.query("status");
     const limit = parseInt(c.req.query("limit") || "50");
     const offset = parseInt(c.req.query("offset") || "0");
@@ -633,7 +678,7 @@ export function createNiscPaymentGatewayRoutes() {
 
   /** GET current webhook registration (secret never returned) */
   app.get("/v1/webhook", async (c) => {
-    const gateway = c.get("gateway") as GatewayContext;
+    const gateway = c.get("gateway");
 
     const merchant = await db
       .select()
@@ -666,7 +711,7 @@ export function createNiscPaymentGatewayRoutes() {
   /** PUT register / rotate webhook URL + secret */
   app.put("/v1/webhook", async (c) => {
     try {
-      const gateway = c.get("gateway") as GatewayContext;
+      const gateway = c.get("gateway");
       const body = await c.req.json();
       const input = registerWebhookSchema.parse(body);
 
@@ -716,7 +761,7 @@ export function createNiscPaymentGatewayRoutes() {
           error: {
             code: "VALIDATION_ERROR",
             message: "Invalid request body",
-            details: error.errors,
+            details: error.issues,
           },
         }, 400);
       }
@@ -726,7 +771,7 @@ export function createNiscPaymentGatewayRoutes() {
 
   /** DELETE clear webhook registration */
   app.delete("/v1/webhook", async (c) => {
-    const gateway = c.get("gateway") as GatewayContext;
+    const gateway = c.get("gateway");
 
     const merchant = await db
       .select()

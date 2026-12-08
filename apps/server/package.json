@@ -4,8 +4,8 @@
   "type": "module",
   "main": "api/index.js",
   "scripts": {
-    "build": "tsc -b",
-    "check-types": "tsc -b || true",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false --noEmit --composite false --incremental false",
+    "check-types": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false --noEmit --composite false --incremental false",
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "bun run --hot src/index.ts",
     "start": "bun run src/index.ts",

@@ -16,6 +16,7 @@ import {
   sumCollectedCash,
 } from "./metrics";
 
+import { oneRelation } from "@npanel/db/one-relation";
 const overviewOutput = z.object({
   totalInvoiced:       z.number(),
   byStatus:            z.array(z.object({ status: z.string(), count: z.number(), amount: z.number() })),
@@ -426,7 +427,7 @@ export const niscRevenueRouter = router({
 
       for (const inv of invoices) {
         const tid = inv.teamId ?? "__no_team__";
-        const name = inv.customerName || inv.team?.name || "No company";
+        const name = inv.customerName || oneRelation(inv.team)?.name || "No company";
         const amt = toNum(inv.amount);
         const paid = paidByInvoice.get(inv.id) ?? 0;
         const due = invoiceOutstandingAmount(inv, paid);

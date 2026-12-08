@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
 import { CreditCard, Edit, Plus } from "lucide-react";
@@ -83,7 +83,7 @@ export function BillingSettingsSection({ teamId }: BillingSettingsSectionProps) 
   );
 
   const form = useForm<BillingFormValues>({
-    resolver: zodResolver(billingSchema),
+    resolver: zodFormResolver(billingSchema),
     defaultValues: {
       legalName: "",
       billingEmail: "",

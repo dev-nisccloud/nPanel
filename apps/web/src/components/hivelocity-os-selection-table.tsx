@@ -67,7 +67,7 @@ export function HivelocityOsSelectionTable({
 
 			{isLoading ? (
 				<div className="flex items-center justify-center py-12">
-					<Spinner variant="ellipsis" size={36} className="text-muted-foreground" />
+					<Spinner size={36} />
 				</div>
 			) : isError ? (
 				<div className="p-4">

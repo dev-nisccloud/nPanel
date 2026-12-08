@@ -7,7 +7,7 @@
  *
  * Skipped when the variable is not set. Refuses any host other than localhost.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import { beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
 
 const url = process.env.AI_ACTION_IT_DATABASE_URL ?? "";
 const host = (() => {
@@ -35,6 +35,9 @@ if (enabled) {
     QSTASH_ZEEPO_CANVAS_WORKER_ENDPOINT: "https://example.invalid/worker",
     REPLICATE_API_TOKEN: "test",
     NISC_EM_ALLOWANCE_ENFORCEMENT: "enforce",
+    // The env package parses once per process; the workflow suite in the same run needs these.
+    DATAFORSEO_LOGIN: "it-login",
+    DATAFORSEO_PASSWORD: "it-password",
   });
 }
 
@@ -73,6 +76,10 @@ let mods: {
   start: typeof import("./nisc-em-start-dispatch");
   guard: typeof import("./outreach-send-guard");
   dispatcher: typeof import("./nisc-em-dispatcher");
+  profile: typeof import("./business-profile-service");
+  zepo: typeof import("./zepo-action-proposals");
+  ops: typeof import("../routers/zeepo-ai/ops-tools");
+  seo: typeof import("./seo-recommendation-refresh");
   caller: (user: { id: string; role?: string }, apiKey?: boolean) => any;
 };
 
@@ -99,6 +106,7 @@ async function seedBase() {
   await q(`delete from nisc_em_audience where team_id = $1`, [TEAM]);
   await q(`delete from nisc_client_subscription where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
   await q(`delete from nisc_em_domain where team_id in ($1, $2)`, [TEAM, OTHER_TEAM]);
+  await q(`delete from seo_suite_project where created_by_id = any($1) or team_id in ($2, $3)`, [Object.values(USERS), TEAM, OTHER_TEAM]);
   await q(`delete from team where id in ($1, $2)`, [TEAM, OTHER_TEAM]);
   await q(`delete from "user" where id = any($1)`, [Object.values(USERS)]);
 
@@ -227,7 +235,7 @@ suite("AI action framework (local Postgres)", () => {
   beforeAll(async () => {
     const dbModule = await import("@npanel/db");
     pool = (dbModule.db as unknown as { $client: typeof pool }).$client;
-    const [service, start, guard, dispatcher, trpc, aiRouter, campaignsRouter] = await Promise.all([
+    const [service, start, guard, dispatcher, trpc, aiRouter, campaignsRouter, profile, profileRouter] = await Promise.all([
       import("./ai-action-service"),
       import("./nisc-em-start-dispatch"),
       import("./outreach-send-guard"),
@@ -235,9 +243,17 @@ suite("AI action framework (local Postgres)", () => {
       import("../trpc"),
       import("../routers/ai-actions"),
       import("../routers/nisc-email-marketing/campaigns"),
+      import("./business-profile-service"),
+      import("../routers/business-profile"),
+    ]);
+    const [zepo, ops, seo] = await Promise.all([
+      import("./zepo-action-proposals"),
+      import("../routers/zeepo-ai/ops-tools"),
+      import("./seo-recommendation-refresh"),
     ]);
     const appRouter = trpc.router({
       aiActions: aiRouter.aiActionsRouter,
+      businessProfile: profileRouter.businessProfileRouter,
       niscEmailMarketing: trpc.router({ campaigns: campaignsRouter.niscEmailMarketingCampaignsRouter }),
     });
     const factory = trpc.t.createCallerFactory(appRouter);
@@ -246,6 +262,10 @@ suite("AI action framework (local Postgres)", () => {
       start,
       guard,
       dispatcher,
+      profile,
+      zepo,
+      ops,
+      seo,
       caller: (user, apiKey = false) =>
         factory({
           session: { user: { id: user.id, role: user.role ?? "CUSTOMER" } },
@@ -255,10 +275,6 @@ suite("AI action framework (local Postgres)", () => {
     };
     await seedBase();
   }, 60_000);
-
-  afterAll(async () => {
-    await pool?.end?.();
-  });
 
   beforeEach(async () => {
     enqueued.length = 0;
@@ -672,6 +688,200 @@ suite("AI action framework (local Postgres)", () => {
       const run = await mods.dispatcher.dispatchNiscEmEmailQueueWithDebug({ campaignId: cid, maxRuntimeMs: 3000 });
       expect(run.result).toMatchObject({ ran: false, reason: "POLICY_BLOCKED", code: "APPROVAL_MISSING" });
       expect(sesCalls).toHaveLength(0);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  describe("business profile", () => {
+    beforeEach(async () => {
+      await q(`delete from business_profile where team_id = $1`, [TEAM]);
+      await q(`delete from team_member_permission where permission_key = 'team_settings.business_profile'`);
+    });
+
+    const owner = { id: USERS.owner };
+
+    test("the owner creates it, every change is versioned and the history is append-only", async () => {
+      const created = await mods.caller(owner).businessProfile.update({
+        teamSlug: TEAM_SLUG,
+        expectedVersion: 0,
+        profile: { businessName: "Acme", serviceAreas: ["Nairobi"], bannedClaims: ["24/7 support"] },
+      });
+      expect(created.version).toBe(1);
+      const updated = await mods.caller(owner).businessProfile.update({
+        teamSlug: TEAM_SLUG,
+        expectedVersion: 1,
+        profile: { summary: "Plumbing" },
+      });
+      expect(updated).toMatchObject({ version: 2, businessName: "Acme", summary: "Plumbing", serviceAreas: ["Nairobi"] });
+      const history = await mods.caller(owner).businessProfile.history({ teamSlug: TEAM_SLUG });
+      expect(history.map((e: { version: number }) => e.version)).toEqual([2, 1]);
+      expect(history[0].actor?.email).toBe("owner@it.test");
+      await expectError(q(`update business_profile_event set version = 9 where team_id = $1`, [TEAM]), "append-only");
+    });
+
+    test("a stale editor gets a conflict instead of overwriting", async () => {
+      await mods.caller(owner).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 0, profile: { businessName: "A" } });
+      await expectError(
+        mods.caller(owner).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 0, profile: { businessName: "B" } }),
+        "CONFLICT",
+      );
+      const results = await Promise.allSettled([
+        mods.caller(owner).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 1, profile: { businessName: "C" } }),
+        mods.caller(owner).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 1, profile: { businessName: "D" } }),
+      ]);
+      expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect((await mods.profile.getBusinessProfile(TEAM)).version).toBe(2);
+    });
+
+    test("members read it; only permitted people edit; outsiders and API keys cannot", async () => {
+      await mods.caller(owner).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 0, profile: { businessName: "Acme" } });
+      const asReader = await mods.caller({ id: USERS.reader }).businessProfile.get({ teamSlug: TEAM_SLUG });
+      expect(asReader).toMatchObject({ canEdit: false, profile: { businessName: "Acme" } });
+      await expectError(
+        mods.caller({ id: USERS.member }).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 1, profile: { businessName: "X" } }),
+        "FORBIDDEN",
+      );
+      await q(`insert into team_member_permission (id, team_member_id, permission_key, access) values ('tm_member_bp', 'tm_member', 'team_settings.business_profile', 'write')`);
+      const asMember = await mods.caller({ id: USERS.member }).businessProfile.update({
+        teamSlug: TEAM_SLUG,
+        expectedVersion: 1,
+        profile: { businessName: "Acme Ltd" },
+      });
+      expect(asMember.version).toBe(2);
+      await expectError(mods.caller({ id: USERS.outsider }).businessProfile.get({ teamSlug: TEAM_SLUG }), "NOT_FOUND");
+      await expectError(
+        mods.caller(owner, true).businessProfile.update({ teamSlug: TEAM_SLUG, expectedVersion: 2, profile: { businessName: "K" } }),
+        "businessProfile.update",
+      );
+    });
+
+    test("AI context is rendered from the saved profile", async () => {
+      await mods.caller(owner).businessProfile.update({
+        teamSlug: TEAM_SLUG,
+        expectedVersion: 0,
+        profile: { businessName: "Acme", bannedClaims: ["Guaranteed first page on Google"] },
+      });
+      const ctx = await mods.profile.getBusinessContext(TEAM);
+      expect(ctx.version).toBe(1);
+      expect(ctx.text).toContain("Business name: Acme");
+      expect(ctx.text).toContain("- Guaranteed first page on Google");
+      expect(ctx.text).toContain("Not provided yet: what the business does, services, service areas.");
+    });
+  });
+
+  describe("Zepo proposals", () => {
+    const zepoCall = (userId: string, campaignId: string, teamId: string | null = TEAM) =>
+      mods.ops.executeZeepoAiOpsTool({
+        name: "propose_campaign_send",
+        input: { campaignId },
+        userId,
+        userRole: "CUSTOMER",
+        teamId,
+        teamName: "IT",
+        baseCurrency: null,
+      }) as Promise<Record<string, any>>;
+
+    test("Zepo only creates an approval request as the signed-in user; nothing is sent", async () => {
+      const cid = await createCampaign();
+      const res = await zepoCall(USERS.member, cid);
+      expect(res.error).toBeUndefined();
+      expect(res.status).toBe("awaiting_approval");
+      expect(res.sent).toBe(false);
+      expect(res.approvalsPath).toBe(`/${TEAM_SLUG}/ai-actions`);
+      const row = (await q(`select requested_by_id, requested_via from ai_action where id = $1`, [res.actionId])).rows[0];
+      expect(row).toEqual({ requested_by_id: USERS.member, requested_via: "zepo" });
+      const ev = (await q(`select actor_id, data from ai_action_event where action_id = $1`, [res.actionId])).rows[0];
+      expect(ev.actor_id).toBe(USERS.member);
+      expect(ev.data.requestedVia).toBe("zepo");
+      expect(await campaignStatus(cid)).toBe("DRAFT");
+      expect(enqueued.length).toBe(0);
+
+      expect((await zepoCall(USERS.member, cid)).error).toContain("already has an open send request");
+
+      expect(await actionStatus(res.actionId)).toBe("awaiting_approval");
+    });
+
+    test("with separation of duties, the person who asked Zepo cannot approve the request", async () => {
+      await setPolicy("separation_of_duties");
+      const cid = await createCampaign({ creator: USERS.owner });
+      const res = await zepoCall(USERS.member, cid);
+      expect(res.status).toBe("awaiting_approval");
+      await expectError(mods.caller({ id: USERS.member }).aiActions.approve({ id: res.actionId }), "Someone other than");
+      expect((await mods.caller({ id: USERS.other }).aiActions.approve({ id: res.actionId })).status).toBe("approved");
+    });
+
+    test("Zepo cannot propose without the user's own permission or outside their organization", async () => {
+      const cid = await createCampaign();
+      expect((await zepoCall(USERS.reader, cid)).error).toBeTruthy();
+      expect((await zepoCall(USERS.outsider, cid)).error).toBeTruthy();
+      expect((await zepoCall(USERS.member, cid, null)).error).toContain("organization");
+      const otherTeamCampaign = await createCampaign({ team: OTHER_TEAM });
+      expect((await zepoCall(USERS.member, otherTeamCampaign)).error).toBeTruthy();
+      expect((await q(`select count(*)::int n from ai_action where subject_id in ($1, $2)`, [cid, otherTeamCampaign])).rows[0].n).toBe(0);
+    });
+
+    test("Zepo has no tool to approve, run or change policy, and the support widget cannot propose", () => {
+      for (const name of mods.ops.ZEEPO_AI_OPS_TOOL_NAMES) expect(name).not.toMatch(/approve|execute|policy|permission/);
+      const support = mods.ops.getZeepoAiSupportOpsTools({ includeInventory: true }).map((t: any) => t.name);
+      expect(support).not.toContain("propose_campaign_send");
+    });
+  });
+
+  describe("SEO recommendations", () => {
+    test("replaces open recommendations from the stored audit, content gap and business profile", async () => {
+      const projectId = id("seo");
+      const auditId = id("audit");
+      await q(
+        `insert into seo_suite_project (_id, name, primary_domain, location_code, location_name, language_code, brand_entities, competitor_domains, team_id, created_by_id, created_at, updated_at)
+         values ($1, 'Acme', 'acme.example', 2404, 'Kenya', 'en', '[]', '[]', $2, $3, now(), now())`,
+        [projectId, TEAM, USERS.owner],
+      );
+      await q(
+        `insert into seo_suite_audit_run (_id, project_id, target_url, status, max_pages, completed_at, created_at)
+         values ($1, $2, 'https://acme.example', 'completed', 10, now(), now())`,
+        [auditId, projectId],
+      );
+      await q(
+        `insert into seo_suite_audit_issue (_id, audit_run_id, project_id, category, severity, title, url)
+         values ($1, $2, $3, 'technical', 'error', 'Missing title', 'https://acme.example/a')`,
+        [id("issue"), auditId, projectId],
+      );
+      await q(
+        `insert into seo_suite_content_gap (_id, project_id, keyword, competitor_urls, search_volume, opportunity, created_at)
+         values ($1, $2, 'burst pipe', '[]', 240, 'high', now())`,
+        [id("gap"), projectId],
+      );
+      await q(
+        `insert into business_profile (id, team_id, business_name, summary, service_areas, services, banned_claims, version)
+         values ($1, $2, 'Acme Plumbing', 'Emergency plumbing.', '["Nairobi"]', '[{"name":"Leak repair"}]', '["24/7 service"]', 2)
+         on conflict (team_id) do update set business_name = excluded.business_name, summary = excluded.summary, service_areas = excluded.service_areas, services = excluded.services, banned_claims = excluded.banned_claims, version = excluded.version`,
+        [id("bp"), TEAM],
+      );
+      await q(
+        `insert into seo_suite_recommendation (_id, project_id, type, category, title, description, dismissed)
+         values ($1, $2, 'quick_win', 'keyword', 'Old open', 'placeholder', 0), ($3, $2, 'task', 'content', 'Kept', 'dismissed by a person', 1)`,
+        [id("rec"), projectId, id("rec")],
+      );
+
+      let rows: Awaited<ReturnType<typeof mods.seo.refreshSeoRecommendations>> = [];
+      try {
+      rows = await mods.seo.refreshSeoRecommendations({ projectId, teamId: TEAM, domain: "acme.example" });
+      const titles = rows.map((r) => r.title);
+      expect(titles).toContain("Missing title");
+      expect(titles).toContain("Content gap: burst pipe");
+      expect(titles.some((t) => t.startsWith("Keep these claims"))).toBe(true);
+      expect(titles).not.toContain("Old open");
+      const gap = rows.find((r) => r.title.startsWith("Content gap"));
+      expect(gap?.description).toContain("Stored search volume: 240.");
+      expect(gap?.description).toContain("24/7 service");
+      const stored = (await q(`select title, dismissed from seo_suite_recommendation where project_id = $1 order by title`, [projectId])).rows;
+      expect(stored.some((r) => r.title === "Kept" && Boolean(r.dismissed))).toBe(true);
+      expect(stored.some((r) => r.title === "Old open")).toBe(false);
+
+      } finally {
+        await q(`delete from seo_suite_project where _id = $1`, [projectId]);
+        await q(`delete from business_profile where team_id = $1`, [TEAM]);
+      }
     });
   });
 });

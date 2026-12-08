@@ -1,7 +1,6 @@
 /**
  * Agency invoice PDF - same layout as agency.invoices.$id download (PdfDetails + buildInvoicePdfDetails).
  */
-import React from "react";
 import { Document, renderToBuffer } from "@react-pdf/renderer";
 import type { InvoiceDetail } from "../routers/invoicing/schemas";
 import { AgencyInvoicePdfPage } from "./agency-invoice-pdf-page";

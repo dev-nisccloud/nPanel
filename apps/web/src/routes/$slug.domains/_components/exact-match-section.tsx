@@ -98,7 +98,7 @@ export function ExactMatchSection({
 	const [kenicCard, setKenicCard] = React.useState<KenicCardItem | null>(null);
 
 	// OpenProvider path: name + single extension (name must be single label ? no dots, or API 303)
-	const openProviderQuery = trpc.openProvider.domains.checkAvailability.useQuery(
+	const openProviderQuery = trpc.registrar.domains.checkAvailability.useQuery(
 		{
 			name: nameForOpenProvider(parsed?.name ?? ""),
 			extensions: parsed && !isKenic && !isUnavailable ? [parsed.tld] : [],
@@ -234,6 +234,7 @@ export function ExactMatchSection({
 					: `+${formatPrice(parseFloat(String(createCalc.marginValue ?? 0)), createCalc.currency)}`
 				: null;
 		const isInCart = isDomainInCart(kenicCard.domain);
+		const unchecked = !kenicCard.available && kenicCard.reason === "Check failed or not returned";
 
 		return (
 			<>
@@ -247,7 +248,7 @@ export function ExactMatchSection({
 									: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs"
 							}
 						>
-							{kenicCard.available ? "Available" : "Taken"}
+							{unchecked ? "Couldn't check" : kenicCard.available ? "Available" : "Taken"}
 						</Badge>
 					</div>
 					<div className="font-bold text-base text-primary mb-1 truncate" title={kenicCard.domain}>
@@ -276,13 +277,18 @@ export function ExactMatchSection({
 								))}
 							</ul>
 						</div>
-					) : (
-						kenicCard.reason != null && kenicCard.reason !== "" && (
-							<div className="text-xs text-muted-foreground mb-3 line-clamp-2">{kenicCard.reason}</div>
-						)
-					)}
+					) : !unchecked && kenicCard.reason != null && kenicCard.reason !== "" ? (
+						<div className="text-xs text-muted-foreground mb-3 line-clamp-2">{kenicCard.reason}</div>
+					) : null}
 					<div className="mt-auto flex items-center justify-center gap-2">
-						{kenicCard.available ? (
+						{unchecked ? (
+							<div className="flex flex-col items-center gap-1">
+								<Button size="sm" variant="outline" disabled className="text-xs h-8 px-3">
+									Couldn&apos;t check
+								</Button>
+								<p className="text-[11px] text-muted-foreground">Retry again in a moment.</p>
+							</div>
+						) : kenicCard.available ? (
 							<>
 								<Button size="sm" variant="default" onClick={() => domainsProductId && openForProduct({ productId: domainsProductId, productName: "Domains", domain: displayResult })} className="text-xs h-8 px-3" disabled={!domainsProductId}>
 									Buy Now
@@ -348,6 +354,7 @@ export function ExactMatchSection({
 					: `+${formatPrice(marginInDisplayCurrency, displayCurrency)}`
 				: null;
 		const isAvailable = r.status === "free";
+		const unchecked = !isAvailable && r.reason === "Check failed or not returned";
 		const isInCart = isDomainInCart(r.domain);
 		const tld = r.domain.includes(".") ? r.domain.split(".").slice(-1)[0] ?? "" : "";
 
@@ -363,7 +370,7 @@ export function ExactMatchSection({
 									: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs"
 							}
 						>
-							{isAvailable ? "Available" : "Taken"}
+							{unchecked ? "Couldn't check" : isAvailable ? "Available" : "Taken"}
 						</Badge>
 					</div>
 					<div className="font-bold text-base text-primary mb-1 truncate" title={r.domain}>
@@ -392,13 +399,18 @@ export function ExactMatchSection({
 								))}
 							</ul>
 						</div>
-					) : (
-						r.reason != null && r.reason !== "" && (
-							<div className="text-xs text-muted-foreground mb-3 line-clamp-2">{r.reason}</div>
-						)
-					)}
+					) : !unchecked && r.reason != null && r.reason !== "" ? (
+						<div className="text-xs text-muted-foreground mb-3 line-clamp-2">{r.reason}</div>
+					) : null}
 					<div className="mt-auto flex items-center justify-center gap-2">
-						{isAvailable ? (
+						{unchecked ? (
+							<div className="flex flex-col items-center gap-1">
+								<Button size="sm" variant="outline" disabled className="text-xs h-8 px-3">
+									Couldn&apos;t check
+								</Button>
+								<p className="text-[11px] text-muted-foreground">Retry again in a moment.</p>
+							</div>
+						) : isAvailable ? (
 							<>
 								<Button size="sm" variant="default" onClick={() => domainsProductId && openForProduct({ productId: domainsProductId, productName: "Domains", domain: r })} className="text-xs h-8 px-3" disabled={!domainsProductId}>
 									Buy Now

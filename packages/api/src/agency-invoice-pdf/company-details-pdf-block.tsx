@@ -8,7 +8,6 @@
  * Fix: one `Text` node with newline-separated lines. Vertical rhythm is **only** `lineHeight`
  * inside that run (no flex between rows).
  */
-import * as React from "react";
 import { Text, View } from "@react-pdf/renderer";
 import { pdfContainers, pdfInvoiceMeta, pdfPartyEmphasis } from "./pdf-styles";
 

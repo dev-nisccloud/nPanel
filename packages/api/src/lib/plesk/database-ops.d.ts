@@ -50,7 +50,7 @@ export declare function setPleskDatabaseUser(params: {
  * A version string that names MySQL and not MariaDB is labeled MySQL.
  */
 export declare function databaseEnginePresentation(pleskType: string | undefined, version: string | null): {
-    engine: "mariadb" | "postgresql" | "mysql" | "other";
+    engine: "mariadb" | "postgresql" | "mysql";
     engineLabel: string;
     pleskType: "mysql" | "postgresql";
 } | null;
@@ -110,7 +110,7 @@ export declare function getPleskDatabaseConnectionInfo(params: {
     databaseId: number;
     name: string;
     type: string;
-    engine: "mysql" | "mariadb" | "postgresql" | "other";
+    engine: "mysql" | "other" | "mariadb" | "postgresql";
     engineLabel: string;
     version: string | null;
     sizeBytes: number | null;

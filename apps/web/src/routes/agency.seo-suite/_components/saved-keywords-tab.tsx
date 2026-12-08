@@ -81,7 +81,7 @@ export function SavedKeywordsTab({ projectId }: SavedKeywordsTabProps) {
             keywords.refetch();
           }}
         >
-          Try Again
+          Try again
         </Button>
       </div>
     );
@@ -116,7 +116,6 @@ export function SavedKeywordsTab({ projectId }: SavedKeywordsTabProps) {
         </div>
         <Button
           variant="outline"
-          size="sm"
           disabled={createList.isPending || !newListName.trim()}
           onClick={() => createList.mutate({ projectId, name: newListName.trim() })}
         >
@@ -154,10 +153,11 @@ export function SavedKeywordsTab({ projectId }: SavedKeywordsTabProps) {
                   <TableCell>
                     <Button
                       variant="ghost"
-                      size="sm"
                       disabled={deleteKeyword.isPending}
+                      aria-label={`Delete ${kw.keyword}`}
                       onClick={() => deleteKeyword.mutate({ id: kw.id, projectId })}
                     >
+                      {deleteKeyword.isPending && deleteKeyword.variables?.id === kw.id && <Spinner className="h-4 w-4" />}
                       Delete
                     </Button>
                   </TableCell>

@@ -15,7 +15,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            planType?: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING" | undefined;
+            planType?: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING" | undefined;
             hostingSubType?: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | undefined;
             isActive?: boolean | undefined;
         } | undefined;
@@ -23,7 +23,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
             id: string;
             name: string;
             description: string | null;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
             features: string[];
             highlights: string[];
@@ -61,7 +61,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
             id: string;
             name: string;
             description: string | null;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
             features: string[];
             highlights: string[];
@@ -94,7 +94,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             name: string;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             description?: string | undefined;
             hostingSubType?: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | undefined;
             features?: string[] | undefined;
@@ -115,7 +115,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
             id: string;
             name: string;
             description: string | null;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
             features: string[];
             highlights: string[];
@@ -150,7 +150,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
             id: string;
             name?: string | undefined;
             description?: string | undefined;
-            planType?: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING" | undefined;
+            planType?: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING" | undefined;
             hostingSubType?: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | undefined;
             features?: string[] | undefined;
             highlights?: string[] | undefined;
@@ -170,7 +170,7 @@ export declare const hostingPlansRouter: import("@trpc/server").TRPCBuiltRouter<
             id: string;
             name: string;
             description: string | null;
-            planType: "HOSTING" | "SEO" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
+            planType: "SEO" | "HOSTING" | "VIDEOGRAPHY" | "VISUAL_CREATIVE" | "SOCIAL_MEDIA_MARKETING" | "PAY_PER_CLICK_ADVERTISING";
             hostingSubType: "WEB_HOSTING" | "EMAIL_HOSTING" | "RESELLER_HOSTING" | "VPS_HOSTING" | "DEDICATED_HOSTING" | null;
             features: string[];
             highlights: string[];

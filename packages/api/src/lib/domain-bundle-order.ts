@@ -56,12 +56,12 @@ export type OrderItemForBundleInvoice = {
 	productId?: string | null;
 	itemPrice: string;
 	itemSubtotal: string;
-	primaryDomain: string | null | undefined;
-	description: string | null | undefined;
-	metadata: unknown;
+	primaryDomain?: string | null;
+	description?: string | null;
+	metadata?: unknown;
 	product: { id?: string; name: string; serviceType?: string | null };
 	productPlan: { name: string } | null;
-	billingCycle: string | null | undefined;
+	billingCycle?: string | null;
 };
 
 export type DomainBundleInvoiceGroup = {
@@ -124,6 +124,6 @@ export function buildDomainBundleInvoiceLineDescription(
 	return domainList ? `${domainList}\n${subscriptionPeriod}` : subscriptionPeriod;
 }
 
-export function orderItemsIncludeDomainBundle(items: Array<{ metadata: unknown }>): boolean {
+export function orderItemsIncludeDomainBundle(items: Array<{ metadata?: unknown }>): boolean {
 	return items.some((i) => isDomainBundleOrderItem(i.metadata));
 }

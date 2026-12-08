@@ -7,6 +7,7 @@ import Replicate from "replicate";
 import { UTApi } from "uploadthing/server";
 import { randomUUID } from "node:crypto";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 
 const utapi = new UTApi();
 
@@ -49,7 +50,7 @@ export async function handleBackgroundRemover(c: Context) {
 
   let body: BackgroundRemoverPayload;
   try {
-    body = await request.clone().json();
+    body = parseJsonObject(await request.clone().json()) as typeof body;
   } catch {
     return c.json({ error: "Invalid JSON body" }, 400);
   }

@@ -23,7 +23,7 @@ export declare const updateContactProcedure: import("@trpc/server").TRPCMutation
             state?: string | undefined;
         };
         applyToAll?: boolean | undefined;
-        role?: "owner" | "admin" | "tech" | "billing" | undefined;
+        role?: "owner" | "admin" | "billing" | "tech" | undefined;
         teamSlug?: string | undefined;
     };
     output: {

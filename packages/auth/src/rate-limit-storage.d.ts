@@ -1,11 +1,12 @@
-type RateLimitEntry = {
-    key: string;
-    count: number;
-    lastRequest: number;
+type RateLimitRule = {
+    window: number;
+    max: number;
 };
 /** Shared across Cloud Run instances via Upstash; falls back to process memory when Redis is not configured. */
 export declare const authRateLimitStorage: {
-    get(key: string): Promise<RateLimitEntry | null>;
-    set(key: string, value: RateLimitEntry): Promise<void>;
+    consume(key: string, rule: RateLimitRule): Promise<{
+        allowed: boolean;
+        retryAfter: number | null;
+    }>;
 };
 export {};

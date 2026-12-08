@@ -225,7 +225,7 @@ export function useProgressiveDomainCheck() {
         
         try {
           // Use tRPC client to check all extensions at once
-          const result = await trpcClient.openProvider.domains.checkAvailability.fetch({
+          const result = await trpcClient.registrar.domains.checkAvailability.fetch({
             name: suggestion.name,
             extensions: extensionsToCheck,
             with_price: true,

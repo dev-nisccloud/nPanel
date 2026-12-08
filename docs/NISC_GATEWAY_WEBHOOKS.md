@@ -1,5 +1,9 @@
 # Nisc Payment Gateway - Webhooks Guide
 
+**4 Dec 2026.** The merchant callback asks Safaricom for the checkout result before it writes a status. If that check cannot be made, the payment is left unchanged. The merchant is notified only when they have a webhook secret. Amounts are unchanged.
+
+
+
 ## 🔐 **Complete Isolation from nPanel M-Pesa**
 
 ### **Two Separate Webhook Systems:**

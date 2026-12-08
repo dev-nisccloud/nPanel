@@ -6,21 +6,23 @@ import { z } from "zod";
  */
 export declare const emailDomainStatusSchema: z.ZodEnum<{
     PENDING: "PENDING";
-    EXPIRED: "EXPIRED";
     FAILED: "FAILED";
     VERIFIED: "VERIFIED";
+    EXPIRED: "EXPIRED";
 }>;
 export type EmailDomainStatus = z.infer<typeof emailDomainStatusSchema>;
 export declare const emailCampaignStatusSchema: z.ZodEnum<{
     DRAFT: "DRAFT";
     SCHEDULED: "SCHEDULED";
-    COMPLETED: "COMPLETED";
     FAILED: "FAILED";
+    COMPLETED: "COMPLETED";
     CANCELLED: "CANCELLED";
 }>;
 export type EmailCampaignStatus = z.infer<typeof emailCampaignStatusSchema>;
 export declare const audienceContactStatusSchema: z.ZodEnum<{
     SUBSCRIBED: "SUBSCRIBED";
+    BOUNCED: "BOUNCED";
+    COMPLAINED: "COMPLAINED";
     UNSUBSCRIBED: "UNSUBSCRIBED";
     BOUNCED: "BOUNCED";
     COMPLAINED: "COMPLAINED";
@@ -55,9 +57,9 @@ export declare const emailDomainUpdateInputSchema: z.ZodObject<{
     dnsRecords: z.ZodNullable<z.ZodOptional<z.ZodUnknown>>;
     status: z.ZodOptional<z.ZodEnum<{
         PENDING: "PENDING";
-        EXPIRED: "EXPIRED";
         FAILED: "FAILED";
         VERIFIED: "VERIFIED";
+        EXPIRED: "EXPIRED";
     }>>;
 }, z.core.$strip>;
 export type EmailDomainUpdateInput = z.infer<typeof emailDomainUpdateInputSchema>;
@@ -65,9 +67,9 @@ export declare const emailDomainListFiltersSchema: z.ZodObject<{
     teamId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodOptional<z.ZodEnum<{
         PENDING: "PENDING";
-        EXPIRED: "EXPIRED";
         FAILED: "FAILED";
         VERIFIED: "VERIFIED";
+        EXPIRED: "EXPIRED";
     }>>;
     search: z.ZodOptional<z.ZodString>;
     limit: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
@@ -79,9 +81,9 @@ export declare const emailDomainSummarySchema: z.ZodObject<{
     domainName: z.ZodString;
     status: z.ZodEnum<{
         PENDING: "PENDING";
-        EXPIRED: "EXPIRED";
         FAILED: "FAILED";
         VERIFIED: "VERIFIED";
+        EXPIRED: "EXPIRED";
     }>;
     resendDomainId: z.ZodNullable<z.ZodString>;
     userId: z.ZodString;
@@ -96,9 +98,9 @@ export declare const emailDomainDetailSchema: z.ZodObject<{
     domainName: z.ZodString;
     status: z.ZodEnum<{
         PENDING: "PENDING";
-        EXPIRED: "EXPIRED";
         FAILED: "FAILED";
         VERIFIED: "VERIFIED";
+        EXPIRED: "EXPIRED";
     }>;
     resendDomainId: z.ZodNullable<z.ZodString>;
     userId: z.ZodString;
@@ -117,9 +119,9 @@ export declare const emailDomainListResponseSchema: z.ZodObject<{
         domainName: z.ZodString;
         status: z.ZodEnum<{
             PENDING: "PENDING";
-            EXPIRED: "EXPIRED";
             FAILED: "FAILED";
             VERIFIED: "VERIFIED";
+            EXPIRED: "EXPIRED";
         }>;
         resendDomainId: z.ZodNullable<z.ZodString>;
         userId: z.ZodString;
@@ -164,8 +166,8 @@ export declare const campaignListFiltersSchema: z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<{
         DRAFT: "DRAFT";
         SCHEDULED: "SCHEDULED";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
         CANCELLED: "CANCELLED";
     }>>;
     search: z.ZodOptional<z.ZodString>;
@@ -191,8 +193,8 @@ export declare const campaignSummarySchema: z.ZodObject<{
     status: z.ZodEnum<{
         DRAFT: "DRAFT";
         SCHEDULED: "SCHEDULED";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
         CANCELLED: "CANCELLED";
     }>;
     recipientCount: z.ZodNumber;
@@ -212,8 +214,8 @@ export declare const campaignDetailSchema: z.ZodObject<{
     status: z.ZodEnum<{
         DRAFT: "DRAFT";
         SCHEDULED: "SCHEDULED";
-        COMPLETED: "COMPLETED";
         FAILED: "FAILED";
+        COMPLETED: "COMPLETED";
         CANCELLED: "CANCELLED";
     }>;
     recipientCount: z.ZodNumber;
@@ -248,8 +250,8 @@ export declare const campaignListResponseSchema: z.ZodObject<{
         status: z.ZodEnum<{
             DRAFT: "DRAFT";
             SCHEDULED: "SCHEDULED";
-            COMPLETED: "COMPLETED";
             FAILED: "FAILED";
+            COMPLETED: "COMPLETED";
             CANCELLED: "CANCELLED";
         }>;
         recipientCount: z.ZodNumber;
@@ -363,6 +365,8 @@ export declare const audienceContactCreateInputSchema: z.ZodObject<{
     company: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
@@ -379,6 +383,8 @@ export declare const audienceContactUpdateInputSchema: z.ZodObject<{
     company: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
@@ -393,6 +399,8 @@ export declare const audienceContactBulkCreateItemSchema: z.ZodObject<{
     company: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
@@ -409,6 +417,8 @@ export declare const audienceContactBulkCreateInputSchema: z.ZodObject<{
         company: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         status: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
             SUBSCRIBED: "SUBSCRIBED";
+            BOUNCED: "BOUNCED";
+            COMPLAINED: "COMPLAINED";
             UNSUBSCRIBED: "UNSUBSCRIBED";
             BOUNCED: "BOUNCED";
             COMPLAINED: "COMPLAINED";
@@ -426,6 +436,8 @@ export declare const audienceContactSummarySchema: z.ZodObject<{
     company: z.ZodNullable<z.ZodString>;
     status: z.ZodNullable<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
@@ -439,6 +451,8 @@ export declare const audienceContactListFiltersSchema: z.ZodObject<{
     search: z.ZodOptional<z.ZodString>;
     status: z.ZodOptional<z.ZodEnum<{
         SUBSCRIBED: "SUBSCRIBED";
+        BOUNCED: "BOUNCED";
+        COMPLAINED: "COMPLAINED";
         UNSUBSCRIBED: "UNSUBSCRIBED";
         BOUNCED: "BOUNCED";
         COMPLAINED: "COMPLAINED";
@@ -460,6 +474,8 @@ export declare const audienceContactListResponseSchema: z.ZodObject<{
         company: z.ZodNullable<z.ZodString>;
         status: z.ZodNullable<z.ZodEnum<{
             SUBSCRIBED: "SUBSCRIBED";
+            BOUNCED: "BOUNCED";
+            COMPLAINED: "COMPLAINED";
             UNSUBSCRIBED: "UNSUBSCRIBED";
             BOUNCED: "BOUNCED";
             COMPLAINED: "COMPLAINED";

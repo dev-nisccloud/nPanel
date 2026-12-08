@@ -263,7 +263,7 @@ export function HivelocityHostnameSection({
 						placeholder={`e.g. server.${HIVELOCITY_DEFAULT_HOSTNAME_DOMAIN}`}
 						value={hostname}
 						onChange={(e) => handleHostnameInput(e.target.value)}
-						className={cnInputState(hostname.trim(), hostnameValid)}
+						className={cnInputState(hostname.trim().length > 0, hostnameValid)}
 					/>
 					{hostname.trim() ? (
 						hostnameValid ? (

@@ -5,10 +5,8 @@
  * Campaigns under that group are the ad sets, and creatives are the ads.
  */
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
 import { request } from "undici";
 import { z } from "zod";
-import { customerPlatformAsset } from "@npanel/db/schema";
 import { LinkedInAdsClient } from "../../lib/linkedin-ads-client";
 import { decryptToken } from "../../lib/oauth-encryption";
 import { router, protectedProcedure } from "../../trpc";
@@ -38,13 +36,15 @@ function todayYmd() {
     return new Date().toISOString().slice(0, 10);
 }
 function shiftYmd(ymd, days) {
-    const [year, month, day] = ymd.split("-").map(Number);
+    const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = ymd.split("-").map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));
     date.setUTCDate(date.getUTCDate() + days);
     return date.toISOString().slice(0, 10);
 }
 function parseYmd(value) {
-    const [year, month, day] = value.split("-").map(Number);
+    const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = value
+        .split("-")
+        .map(Number);
     return { year, month, day };
 }
 function resolveWindow(input) {
@@ -225,7 +225,7 @@ function fallbackTargetingName(urn) {
             return "Female";
     }
     if (urn.includes(":locale:")) {
-        const [language, country] = id.split("_");
+        const [language = "", country] = id.split("_");
         return country ? `${language.toUpperCase()} (${country})` : language.toUpperCase();
     }
     const range = id.match(/^\((-?\d+),(-?\d+)\)$/);

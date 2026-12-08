@@ -15,9 +15,8 @@ describe("pipelineKeyForLead", () => {
     expect(pipelineKeyForLead({ service: "custom", serviceName: "Project enquiry: Custom software or app" })).toBe(
       "software",
     );
-    expect(pipelineKeyForLead({ service: "market", serviceName: "SEO & AI Search Optimisation: Enterprise" })).toBe(
-      "enterprise",
-    );
+    expect(pipelineKeyForLead({ service: "market", serviceName: "Ovnia Discover: Enterprise" })).toBe("enterprise");
+    expect(pipelineKeyForLead({ service: "market", serviceName: "Ovnia Discover" })).toBe("managed");
     expect(pipelineKeyForLead({ service: "create", serviceName: "Project enquiry: Website or online store" })).toBe(
       "websites",
     );

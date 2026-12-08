@@ -7,6 +7,14 @@ import { teamMember, teamMemberPermission } from "@npanel/db/schema/teams";
 import { protectedProcedure, router } from "../trpc";
 import { TEAM_PERMISSION_CATALOG, TEAM_PERMISSION_KEYS, TEAM_PERMISSION_MODULES, allWritePermissions, } from "../lib/team-permissions/catalog";
 import { isAgencyUserRole, loadTeamPermissionContext, } from "../lib/team-permissions/assert";
+function definedAccessMap(permissions) {
+    const out = {};
+    for (const [key, access] of Object.entries(permissions)) {
+        if (access === "read" || access === "write")
+            out[key] = access;
+    }
+    return out;
+}
 const teamPermissionKeySchema = z.enum(TEAM_PERMISSION_KEYS);
 const accessSchema = z.enum(["none", "read", "write"]);
 const grantedAccessSchema = z.enum(["read", "write"]);
@@ -100,7 +108,7 @@ export const teamPermissionsRouter = router({
             memberId: membership.memberId,
             role: membership.role,
             isOwner: membership.isOwner,
-            permissions: membership.permissions,
+            permissions: definedAccessMap(membership.permissions),
         };
     }),
     getMemberPermissions: protectedProcedure
@@ -147,7 +155,7 @@ export const teamPermissionsRouter = router({
             userId: member.userId,
             role: member.role,
             isOwner: false,
-            permissions: loaded?.permissions ?? {},
+            permissions: definedAccessMap(loaded?.permissions ?? {}),
         };
     }),
     setMemberPermissions: protectedProcedure
