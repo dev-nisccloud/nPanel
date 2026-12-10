@@ -115,7 +115,7 @@ export default function FacebookCallbackPage() {
 			sessionStorage.setItem("facebook_oauth_last_code", code);
 			generateTokenMutation.mutate({
 				code: code,
-				redirectUri: `${window.location.origin}/agency/social-media-marketing/facebook/callback`,
+				redirectUri: `${window.location.origin}/hq/social-media-marketing/facebook/callback`,
 			});
 		} else {
 			setStatus("error");

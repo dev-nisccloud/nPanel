@@ -129,7 +129,7 @@ export const linkedinAuthRouter = router({
             }
             // Step 1: Exchange OAuth code for access token and refresh token
             const redirectUri = input.redirectUri ||
-                `${getFrontendUrl()}/agency/social-media-marketing/linkedin/callback`;
+                `${getFrontendUrl()}/hq/social-media-marketing/linkedin/callback`;
             const tokenResponse = await exchangeCodeForToken(input.code, redirectUri);
             // Calculate expiration dates (60 days from now)
             const expiresAt = new Date();
@@ -437,7 +437,7 @@ export const linkedinAuthRouter = router({
             const state = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             // Use provided redirect URI or default
             const redirectUri = input.redirectUri ||
-                `${frontendUrl}/agency/social-media-marketing/linkedin/callback`;
+                `${frontendUrl}/hq/social-media-marketing/linkedin/callback`;
             const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&prompt=none&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(scopes.join(' '))}`;
             return {
                 success: true,

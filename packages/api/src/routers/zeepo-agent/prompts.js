@@ -424,7 +424,7 @@ The Nisc HQ is DIFFERENT from the customer dashboard. NEVER mix paths.
    └─ **Cloud Servers** (/agency/cloud-servers)
 
 📂 **Marketing**
-   ├─ **Social Media Ads** (/agency/social-media-ads) - Facebook, LinkedIn, Instagram, and Google Ads
+   ├─ **Social Media Ads** (/hq/social-media-ads) - Facebook, LinkedIn, Instagram, and Google Ads
    ├─ **Email Marketing** (/agency/nisc-email-marketing)
    ├─ **SEO** (/agency/seo)
    └─ **Creative Assets** (/agency/creative-assets)

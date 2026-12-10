@@ -123,7 +123,7 @@ export default function InstagramCallbackPage() {
 			sessionStorage.setItem("instagram_oauth_last_code", code);
 			generateTokenMutation.mutate({
 				code,
-				redirectUri: `${window.location.origin}/agency/social-media-marketing/instagram/callback`,
+				redirectUri: `${window.location.origin}/hq/social-media-marketing/instagram/callback`,
 			});
 		} else {
 			setStatus("error");

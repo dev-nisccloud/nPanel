@@ -76,7 +76,7 @@ const getFrontendUrl = () =>
 	process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3001';
 
 const getDefaultRedirectUri = () =>
-	`${getFrontendUrl()}/agency/social-media-marketing/instagram/callback`;
+	`${getFrontendUrl()}/hq/social-media-marketing/instagram/callback`;
 
 // ============================================================================
 // Zod schemas

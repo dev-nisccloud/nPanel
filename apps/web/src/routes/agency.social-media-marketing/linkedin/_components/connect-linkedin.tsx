@@ -45,7 +45,7 @@ export function ConnectLinkedIn({ onConnected }: ConnectLinkedInProps) {
 		try {
 			setIsConnecting(true);
 			generateAuthUrlMutation.mutate({
-				redirectUri: `${window.location.origin}/agency/social-media-marketing/linkedin/callback`,
+				redirectUri: `${window.location.origin}/hq/social-media-marketing/linkedin/callback`,
 			});
 		} catch (error) {
 			console.error("Error initiating LinkedIn connection:", error);

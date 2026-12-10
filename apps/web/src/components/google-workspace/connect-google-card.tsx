@@ -37,7 +37,7 @@ export function ConnectGoogleButton({
         initiateOAuth.mutate({
           platform: "google_ads",
           flowType: "connect",
-          returnUrl: `${window.location.origin}/agency/social-media-ads/google`,
+          returnUrl: `${window.location.origin}/hq/social-media-ads/google`,
         });
       }}
       disabled={isConnecting}

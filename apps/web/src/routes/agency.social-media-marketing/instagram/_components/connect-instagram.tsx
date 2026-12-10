@@ -43,7 +43,7 @@ export function ConnectInstagram({ onConnected: _onConnected }: ConnectInstagram
 		try {
 			setIsConnecting(true);
 			generateAuthUrlMutation.mutate({
-				redirectUri: `${window.location.origin}/agency/social-media-marketing/instagram/callback`,
+				redirectUri: `${window.location.origin}/hq/social-media-marketing/instagram/callback`,
 			});
 		} catch (error) {
 			console.error("Error initiating Instagram connection:", error);
