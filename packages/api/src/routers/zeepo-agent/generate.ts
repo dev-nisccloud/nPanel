@@ -118,10 +118,12 @@ export const zeepoAgentGenerateRouter = router({
 				});
 			}
 
-			const safe = redactZeepoAgentGenerationRow({
-				...(generation as Record<string, unknown>),
-				outputs: redactReplicateHostedUrlsDeep((generation as { outputs?: unknown }).outputs),
-			});
+			const safe = {
+				...redactZeepoAgentGenerationRow(generation),
+				outputs: redactReplicateHostedUrlsDeep(
+					"outputs" in generation ? generation.outputs : undefined,
+				),
+			};
 			return { data: safe as any };
 		}),
 

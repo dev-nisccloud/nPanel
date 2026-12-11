@@ -58,6 +58,7 @@ export function UpdatesCheckerCard({
         {taskUrl ? (
           <WpTaskProgress
             taskUrl={taskUrl}
+            installationId={installationId}
             onComplete={() => {
               setTaskUrl(null);
               void refetch();

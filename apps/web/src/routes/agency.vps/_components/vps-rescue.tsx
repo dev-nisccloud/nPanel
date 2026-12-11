@@ -63,23 +63,24 @@ function resolvePowerStatus(raw: unknown): string {
 
 function normalizeIsoList(raw: unknown): VpsIso[] {
   if (!Array.isArray(raw)) return [];
-  return raw
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const row = item as Record<string, unknown>;
-      const isoId = String(row.isoId ?? "").trim();
-      const name = String(row.name ?? row.description ?? isoId).trim();
-      if (!isoId) return null;
-      return {
-        isoId,
-        name,
-        description: typeof row.description === "string" ? row.description : undefined,
-        bootable: row.bootable === true,
-        ready: row.ready === true,
-        status: typeof row.status === "string" ? row.status : undefined,
-      };
-    })
-    .filter((iso): iso is VpsIso => iso !== null);
+  const isos: VpsIso[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const isoId = "isoId" in item ? String(item.isoId ?? "").trim() : "";
+    if (!isoId) continue;
+    const named = "name" in item && typeof item.name === "string" ? item.name.trim() : "";
+    const description = "description" in item && typeof item.description === "string" ? item.description : undefined;
+    const status = "status" in item && typeof item.status === "string" ? item.status : undefined;
+    isos.push({
+      isoId,
+      name: named || description || isoId,
+      ...(description ? { description } : {}),
+      bootable: "bootable" in item && item.bootable === true,
+      ready: "ready" in item && item.ready === true,
+      ...(status ? { status } : {}),
+    });
+  }
+  return isos;
 }
 
 function encodePrice(value: unknown): number {
@@ -130,12 +131,12 @@ export function VpsRescue({ deviceId, deviceData, vpsData }: VpsRescueProps) {
     "The instance will boot from the primary disk again after the ISO is detached.",
   );
 
-  const vpsQuery = trpc.hivelocity.getVpsDetails.useQuery(
+  const vpsQuery = trpc.vps.getVpsDetails.useQuery(
     { deviceId, ...teamTrpc },
     { initialData: vpsData ? { success: true, data: vpsData } : undefined },
   );
 
-  const powerQuery = trpc.hivelocity.getDevicePowerStatus.useQuery(
+  const powerQuery = trpc.vps.getDevicePowerStatus.useQuery(
     { deviceId, ...teamTrpc },
     {
       initialData: {
@@ -145,39 +146,39 @@ export function VpsRescue({ deviceId, deviceData, vpsData }: VpsRescueProps) {
     },
   );
 
-  const isosQuery = trpc.hivelocity.listVpsIsos.useQuery(
+  const isosQuery = trpc.vps.listVpsIsos.useQuery(
     { facilityCode },
     { enabled: facilityCode.length > 0 },
   );
 
-  const reloadInfoQuery = trpc.hivelocity.getDeviceReloadInfo.useQuery(
+  const reloadInfoQuery = trpc.vps.getDeviceReloadInfo.useQuery(
     { deviceId, ...teamTrpc },
   );
 
-  const attachMutation = trpc.hivelocity.vpsAttachIso.useMutation({
+  const attachMutation = trpc.vps.vpsAttachIso.useMutation({
     onSuccess: () => {
       toast.success("ISO attachment initiated");
-      void utils.hivelocity.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
+      void utils.vps.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
     },
     onError: (err) =>
       toast.error(resolveClientErrorMessage(err, "Failed to attach ISO")),
   });
 
-  const detachMutation = trpc.hivelocity.vpsDetachIso.useMutation({
+  const detachMutation = trpc.vps.vpsDetachIso.useMutation({
     onSuccess: () => {
       toast.success("ISO detached successfully");
-      void utils.hivelocity.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
+      void utils.vps.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
     },
     onError: (err) =>
       toast.error(resolveClientErrorMessage(err, "Failed to detach ISO")),
   });
 
-  const reloadMutation = trpc.hivelocity.reloadDevice.useMutation({
+  const reloadMutation = trpc.vps.reloadDevice.useMutation({
     onSuccess: () => {
       toast.success("OS reload initiated. This may take several minutes.");
-      void utils.hivelocity.getDeviceDetails.invalidate({ deviceId, ...teamTrpc });
-      void utils.hivelocity.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
-      void utils.hivelocity.getDeviceReloadInfo.invalidate({ deviceId, ...teamTrpc });
+      void utils.vps.getDeviceDetails.invalidate({ deviceId, ...teamTrpc });
+      void utils.vps.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
+      void utils.vps.getDeviceReloadInfo.invalidate({ deviceId, ...teamTrpc });
     },
     onError: (err) =>
       toast.error(resolveClientErrorMessage(err, "Failed to initiate OS reload")),
@@ -238,7 +239,7 @@ export function VpsRescue({ deviceId, deviceData, vpsData }: VpsRescueProps) {
   );
 
   const ensurePoweredOff = React.useCallback(async (): Promise<boolean> => {
-    const res = await utils.hivelocity.getDevicePowerStatus.fetch({ deviceId, ...teamTrpc });
+    const res = await utils.vps.getDevicePowerStatus.fetch({ deviceId, ...teamTrpc });
     const data = res?.data as { powerStatus?: unknown; pendingAction?: unknown } | undefined;
     if (data?.pendingAction) {
       toast.error("Power state is changing. Wait for the current action to finish.");
@@ -250,7 +251,7 @@ export function VpsRescue({ deviceId, deviceData, vpsData }: VpsRescueProps) {
       return false;
     }
     return true;
-  }, [deviceData.powerStatus, deviceId, teamTrpc, utils.hivelocity.getDevicePowerStatus]);
+  }, [deviceData.powerStatus, deviceId, teamTrpc, utils.vps.getDevicePowerStatus]);
 
   const openPaidReloadCheckout = React.useCallback(() => {
     if (!selectedOs?.id) {

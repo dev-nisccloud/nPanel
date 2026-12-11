@@ -1,7 +1,16 @@
 export declare const zeepoAgentChatRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     sendMessage: import("@trpc/server").TRPCMutationProcedure<{
@@ -30,15 +39,25 @@ export declare const zeepoAgentChatRouter: import("@trpc/server").TRPCBuiltRoute
                     role: string;
                     createdAt: Date;
                     metadata: unknown;
-                    sessionId: string;
                     content: string | null;
                     toolCalls: unknown;
                     toolCallId: string | null;
+                    sessionId: string;
                 }[];
             } | undefined;
             lastAssistantPreview: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Generate a short title for a session based on its first 3 user messages.
@@ -54,6 +73,16 @@ export declare const zeepoAgentChatRouter: import("@trpc/server").TRPCBuiltRoute
             title: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Synchronous AI image edit - no background job, result returned directly.
@@ -70,12 +99,22 @@ export declare const zeepoAgentChatRouter: import("@trpc/server").TRPCBuiltRoute
             generationId?: string | undefined;
             parentId?: string | undefined;
             maskDataUrl?: string | undefined;
-            outputFormat?: "webp" | "png" | undefined;
+            outputFormat?: "png" | "webp" | undefined;
             resolution?: "1 MP" | "2 MP" | undefined;
         };
         output: {
             imageUrl: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

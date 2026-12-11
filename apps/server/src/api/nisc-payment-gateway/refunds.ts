@@ -36,7 +36,7 @@ refundsRouter.post(
   requirePermission("REFUND_CREATE"),
   async (req: NiscPaymentGatewayRequest, res) => {
     try {
-      const input = createRefundSchema.parse(req.body);
+      createRefundSchema.parse(req.body);
 
       // TODO: Implement refund logic
 
@@ -52,7 +52,7 @@ refundsRouter.post(
           error: {
             code: "VALIDATION_ERROR",
             message: "Invalid request body",
-            details: error.errors,
+            details: error.issues,
           },
         });
         return;
@@ -71,7 +71,7 @@ refundsRouter.post(
 refundsRouter.get(
   "/:id",
   requirePermission("REFUND_READ"),
-  async (req: NiscPaymentGatewayRequest, res) => {
+  async (_req: NiscPaymentGatewayRequest, res) => {
     res.status(501).json({
       error: {
         code: "NOT_IMPLEMENTED",

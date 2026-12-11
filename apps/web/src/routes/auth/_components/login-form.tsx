@@ -1,6 +1,6 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect, useCallback } from "react";
@@ -15,12 +15,14 @@ import { authClient } from "@/lib/auth-client";
 import { fetchRedirectTarget, goToRedirectTarget, getRequestedRedirectFromSearch, isMfaRedirectTarget, persistPendingAuthRedirect } from "@/lib/auth-redirect";
 import type { MfaIntent } from "@/lib/mfa-auth";
 import { captureEvent } from "@/lib/posthog";
-import { Spinner } from "@/components/ui/shadcn-io/spinner";
+import { AuthCardOverlay } from "@/routes/auth/_components/auth-card";
+import { PasswordVisibilityToggle } from "@/routes/auth/_components/password-visibility-toggle";
 import { MfaVerifyStep } from "@/routes/auth/_components/mfa-verify-step";
 import { Turnstile } from "@/components/turnstile";
+import { EMAIL_FORMAT_MESSAGE, useEmailFormatCheck } from "@/routes/auth/_components/use-email-format";
 
 const FormSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }),
+  email: z.string().email({ message: EMAIL_FORMAT_MESSAGE }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 });
 
@@ -28,14 +30,16 @@ type LoginAuthStep = "credentials" | "mfa";
 
 type LoginFormProps = {
   onChromeVisibilityChange?: (visible: boolean) => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
-export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
+export function LoginForm({ onChromeVisibilityChange, onBusyChange }: LoginFormProps) {
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
   const [step, setStep] = useState<LoginAuthStep>("credentials");
   const [mfaIntent, setMfaIntent] = useState<MfaIntent>("LOGIN");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isFinishing, setIsFinishing] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [redirectFailed, setRedirectFailed] = useState(false);
@@ -48,12 +52,13 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
   }, []);
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       email: "",
       password: "",
     },
   });
+  useEmailFormatCheck(form);
 
   useEffect(() => {
     setIsSubmitting(false);
@@ -94,27 +99,39 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
       toast.error("Sign-in error", { description: message });
     } finally {
       setIsSubmitting(false);
+      setIsFinishing(false);
       setIsCheckingSession(false);
     }
   }, [beginMfaStep, navigate]);
 
-  // Redirect if user is already authenticated
+  // Already signed in on arrival. A fresh sign-in resolves its own redirect in onSubmit.
   useEffect(() => {
-    if (!isPending && session && step === "credentials") {
+    if (!isPending && session && step === "credentials" && !isSubmitting && !redirectFailed) {
       setIsCheckingSession(true);
       void resolvePostCredentials().finally(() => {
         setIsCheckingSession(false);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the session changes
   }, [session, isPending, step, resolvePostCredentials]);
 
-  const isRedirecting = session && !isPending && !redirectFailed && step === "credentials";
-  const showCredentialsChrome =
-    step === "credentials" && !isSubmitting && !isCheckingSession && !isRedirecting;
+  const isRedirecting = Boolean(session && !isPending && !redirectFailed && step === "credentials");
+  const isBusy = step === "credentials" && (isSubmitting || isCheckingSession || isRedirecting);
+  const overlay = !isBusy
+    ? null
+    : isSubmitting && !isFinishing
+      ? { title: "Verifying your details", description: "Checking your email and password." }
+      : isCheckingSession && !isFinishing
+        ? { title: "Checking your session", description: "One moment." }
+        : { title: "Signing you in", description: "Opening your nPanel dashboard." };
 
   useEffect(() => {
-    onChromeVisibilityChange?.(showCredentialsChrome);
-  }, [onChromeVisibilityChange, showCredentialsChrome]);
+    onChromeVisibilityChange?.(step === "credentials");
+  }, [onChromeVisibilityChange, step]);
+
+  useEffect(() => {
+    onBusyChange?.(isBusy);
+  }, [onBusyChange, isBusy]);
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     try {
@@ -156,6 +173,7 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
 
       if (result?.data) {
         captureEvent("user_logged_in", { method: "email" });
+        setIsFinishing(true);
         await resolvePostCredentials();
         return;
       }
@@ -194,17 +212,6 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
     }
   };
 
-  if (isSubmitting || isCheckingSession || isRedirecting) {
-    return (
-      <div className="flex flex-col items-center justify-center space-y-4 p-8">
-        <Spinner variant="ellipsis" className="text-primary" />
-        <p className="text-sm text-muted-foreground">
-          {isSubmitting ? "Signing you in…" : "Redirecting…"}
-        </p>
-      </div>
-    );
-  }
-
   if (step === "mfa") {
     return (
       <MfaVerifyStep
@@ -220,6 +227,7 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
   }
 
   return (
+    <>
     <Form {...form}>
       <form
         onSubmit={(e) => {
@@ -246,8 +254,8 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
             });
           });
         }}
-        className="space-y-3"
       >
+        <fieldset disabled={isBusy} className="min-w-0 space-y-3">
         {unverifiedEmail ? (
           <div
             role="status"
@@ -287,42 +295,32 @@ export function LoginForm({ onChromeVisibilityChange }: LoginFormProps) {
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
                     autoComplete="current-password"
-                    className="h-12 pr-16"
+                    className="h-12 pr-12"
                     {...field}
                   />
-                  <button
-                    type="button"
-                    className="absolute top-0 right-3 h-full text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
+                  <PasswordVisibilityToggle shown={showPassword} onToggle={() => setShowPassword((value) => !value)} />
                 </div>
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <div className="text-right">
+        <div className="flex justify-end">
           <Link
             to="/auth/forgot-password"
-            className="text-sm text-foreground underline underline-offset-4"
+            className="relative text-sm text-foreground underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
           >
             Forgot your password?
           </Link>
         </div>
         <Turnstile onToken={setCaptchaToken} resetKey={captchaResetKey} />
-        <Button className="h-12 w-full" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? (
-            <div className="flex items-center gap-2">
-              <Spinner variant="ellipsis" className="text-background" size="sm" />
-              <span>Signing in...</span>
-            </div>
-          ) : (
-            "Sign in"
-          )}
+        <Button className="h-12 w-full text-base" type="submit">
+          Sign in
         </Button>
+        </fieldset>
       </form>
     </Form>
+    {overlay ? <AuthCardOverlay title={overlay.title} description={overlay.description} /> : null}
+    </>
   );
 }

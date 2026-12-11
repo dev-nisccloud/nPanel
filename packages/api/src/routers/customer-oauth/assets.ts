@@ -145,7 +145,7 @@ export const customerOAuthAssetsRouter = router({
           accessToken: undefined,
           refreshToken: undefined,
         },
-        usageCount: usageStatsResult.count,
+        usageCount: usageStatsResult?.count ?? 0,
       };
     }),
 
@@ -555,7 +555,10 @@ export const customerOAuthAssetsRouter = router({
         });
         return acc;
       },
-      {} as Record<string, typeof assets>
+      {} as Record<
+        string,
+        Array<Omit<(typeof assets)[number], "assetAccessToken"> & { assetAccessToken: undefined }>
+      >
     );
 
     return grouped;

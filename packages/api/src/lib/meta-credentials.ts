@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "@npanel/db";
+import { and, desc, eq } from "@npanel/db";
 import { db } from "@npanel/db";
 import {
 	socialMediaIntegration,

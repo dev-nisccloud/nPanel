@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -6,6 +7,7 @@ import {
   type ContactGroupBy,
 } from "./agency.crm/_components/contacts/contacts-data-table";
 import { ContactFormSheet } from "./agency.crm/_components/contacts/contact-form-sheet";
+import { CrmTabs } from "./agency.crm/_components/crm-tabs";
 import { trpc } from "@/utils/trpc";
 
 export default function ContactsListRoute() {
@@ -19,6 +21,12 @@ export default function ContactsListRoute() {
   const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all");
   const [tagId, setTagId] = useState<string>();
   const [groupBy, setGroupBy] = useState<ContactGroupBy>("none");
+
+  const heldCounts = trpc.crm.leadReview.counts.useQuery(undefined, {
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const heldTotal = heldCounts.data?.review ?? 0;
 
   const grouped = groupBy !== "none";
   const { data, isLoading, refetch } = trpc.crm.contacts.list.useQuery({
@@ -36,6 +44,7 @@ export default function ContactsListRoute() {
   return (
     <div className="@container/main flex flex-col gap-4 px-4 py-4 md:gap-6 md:px-6 md:py-6 lg:px-8">
       <div className="mx-auto w-full max-w-7xl">
+        <CrmTabs />
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-2">
             <h1 className="text-base font-semibold tracking-tight">Contacts</h1>
@@ -48,6 +57,20 @@ export default function ContactsListRoute() {
             Add Contact
           </Button>
         </div>
+
+        {heldTotal > 0 ? (
+          <Link
+            to="/hq/crm/lead-review"
+            className="mt-4 flex items-center justify-between gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+          >
+            <span>
+              {heldTotal === 1
+                ? "1 website lead is held for review."
+                : `${heldTotal} website leads are held for review.`}
+            </span>
+            <span className="font-medium underline underline-offset-2">Review</span>
+          </Link>
+        ) : null}
 
         <div className="mt-6">
           <ContactsDataTable

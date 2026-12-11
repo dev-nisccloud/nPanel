@@ -14,6 +14,7 @@ import { EditProfileDialog } from "./edit-profile-dialog";
 import { IntegrationsDisplay } from "./integrations-display";
 import { AddIntegrationDialog } from "./add-integration-dialog";
 import { captureEvent } from "@/lib/posthog";
+import { toClientDisplay } from "./client-display";
 
 interface ClientViewDialogProps {
   open: boolean;
@@ -57,21 +58,8 @@ export function ClientViewDialog({
 
   // Use client from cache or userInfo as fallback
   const displayClient = React.useMemo(() => {
-    if (clientFromCache) return clientFromCache;
-    if (userInfo) {
-      return {
-        id: userInfo.id,
-        name: userInfo.name || "",
-        email: userInfo.email || "",
-        emailVerified: userInfo.emailVerified || false,
-        role: userInfo.role,
-        status: userInfo.status,
-        image: userInfo.image,
-        lastLoginAt: userInfo.lastLoginAt,
-        createdAt: userInfo.createdAt,
-        updatedAt: userInfo.updatedAt,
-      };
-    }
+    if (clientFromCache) return toClientDisplay(clientFromCache);
+    if (userInfo) return toClientDisplay(userInfo);
     return undefined;
   }, [clientFromCache, userInfo]);
 
@@ -231,7 +219,7 @@ export function ClientViewDialog({
                     <span>Created At</span>
                   </div>
                   <p className="text-sm font-medium">
-                    {new Date(displayClient.createdAt).toLocaleString()}
+                    {displayClient.createdAt ? new Date(displayClient.createdAt).toLocaleString() : "—"}
                   </p>
                 </div>
               </div>

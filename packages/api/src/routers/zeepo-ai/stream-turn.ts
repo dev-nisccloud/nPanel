@@ -28,6 +28,7 @@ import {
 	assertCustomerCanUseZeepoAi,
 	assertZeepoAiTeamAccess,
 } from "../../lib/zeepo-ai-access";
+import { assertAllowedZeepoAiMediaUrl, isAllowedZeepoAiMediaUrl } from "../../lib/zeepo-ai-media-url";
 import {
 	assertZeepoAiCanStartTurn,
 	creditZeepoAiTokens,
@@ -77,6 +78,7 @@ import {
 	stripZeepoAiOpsToolResultForModel,
 } from "./ops-tools";
 import { maybeAutoTitleZeepoAiSession } from "./title";
+import { getBusinessContext } from "../../lib/business-profile-service";
 
 export type ZeepoAiStreamEvent =
 	| { type: "message_start"; userMessageId: string; assistantMessageId: string; modelId: string }
@@ -166,12 +168,18 @@ function getAnthropicClient(): Anthropic {
 	return new Anthropic({ apiKey });
 }
 
+function isClaudeSonnet55(modelId: string): boolean {
+	const id = modelId.toLowerCase();
+	return id === "claude-sonnet-5-5" || id.startsWith("claude-sonnet-5-5-");
+}
+
 /**
  * Anthropic rejects mismatched thinking modes with HTTP 400.
- * @see https://docs.anthropic.com/en/docs/build-with-claude/thinking-troubleshooting
+ * @see https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide
  * - Claude Sonnet/Opus/Haiku 4.5 (and earlier Claude 4): extended only → type "enabled"
- * - Claude Sonnet/Opus 4.6+: adaptive (preferred)
- * - Claude 5 / Mythos 5 / Fable 5: adaptive only
+ * - Claude Sonnet/Opus 4.6: adaptive
+ * - Claude Sonnet 5.5: adaptive, or between_tools to skip up-front thinking.
+ *   type "enabled" (with budget_tokens) and type "disabled" both return 400.
  */
 function buildZeepoAiThinkingConfig(modelId: string): {
 	type: "enabled" | "adaptive";
@@ -198,6 +206,15 @@ function buildZeepoAiThinkingConfig(modelId: string): {
 		type: "adaptive",
 		display: "summarized",
 	};
+}
+
+/** Sonnet 5.5 defaults to high effort. Chat stays at medium; support stays at low. */
+function buildZeepoAiOutputConfig(
+	modelId: string,
+	effort: "low" | "medium",
+): { effort: "low" | "medium" } | undefined {
+	if (!isClaudeSonnet55(modelId)) return undefined;
+	return { effort };
 }
 
 function isImageMime(mime: string): boolean {
@@ -424,7 +441,7 @@ function tryParseClarifyingQuestionsPartial(
 						...(q.allow_upload === true ? { allow_upload: true as const } : {}),
 					};
 				})
-				.filter((q): q is ParsedClarifyingQuestion => Boolean(q));
+				.flatMap((q): ParsedClarifyingQuestion[] => (q ? [q] : []));
 			return mapped.length > 0 ? mapped : null;
 		}
 	} catch {
@@ -775,11 +792,16 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 				})
 			: [];
 	const selectedAttachments = attachments.filter((a) => attachmentIds.includes(a.id));
+	for (const att of selectedAttachments) {
+		assertAllowedZeepoAiMediaUrl(att.url, "Attachment");
+	}
 
-	const allSessionAttachments = await db.query.zeepoAiAttachment.findMany({
-		where: eq(zeepoAiAttachment.sessionId, sessionId),
-		columns: { id: true, url: true, name: true, mimeType: true, messageId: true },
-	});
+	const allSessionAttachments = (
+		await db.query.zeepoAiAttachment.findMany({
+			where: eq(zeepoAiAttachment.sessionId, sessionId),
+			columns: { id: true, url: true, name: true, mimeType: true, messageId: true },
+		})
+	).filter((att) => isAllowedZeepoAiMediaUrl(att.url));
 
 	const [sessionGenerations, sessionToolInvocations] = await Promise.all([
 		db.query.zeepoAiGeneration.findMany({
@@ -797,7 +819,7 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 		Array<{ id: string; url: string; name: string; mimeType: string }>
 	>();
 	for (const att of allSessionAttachments) {
-		if (!att.messageId) continue;
+		if (!att.messageId || !isAllowedZeepoAiMediaUrl(att.url)) continue;
 		const list = attachmentsByMessageId.get(att.messageId) ?? [];
 		list.push(att);
 		attachmentsByMessageId.set(att.messageId, list);
@@ -936,6 +958,13 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 			buildZeepoAiSupportOverlayPrompt(isGuestSupport || !teamId ? "guest" : "customer"),
 		);
 	}
+	if (teamId && !isGuestSupport) {
+		try {
+			systemParts.push((await getBusinessContext(teamId)).text);
+		} catch (e) {
+			console.warn("[zeepo-ai] business profile unavailable", e instanceof Error ? e.message : e);
+		}
+	}
 
 	const assetsBlock = buildZeepoAiSessionAssetsBlock(allSessionAttachments);
 	if (assetsBlock) systemParts.push(assetsBlock);
@@ -1071,18 +1100,29 @@ export async function streamZeepoAiTurn(params: StreamZeepoAiTurnParams): Promis
 				emittedClarifyingCount?: number;
 			}> = [];
 
-			const thinking = buildZeepoAiThinkingConfig(modelId);
+			// Support used to omit thinking, which meant "off" on Sonnet 4.5.
+			// On Sonnet 5.5 an omitted field turns adaptive thinking on, and
+			// type "disabled" is a 400. between_tools is the off switch, and
+			// it accepts no display or budget_tokens field.
+			const thinking = isSupportFab
+				? isClaudeSonnet55(modelId)
+					? { type: "between_tools" as const }
+					: null
+				: buildZeepoAiThinkingConfig(modelId);
+			const outputConfig = buildZeepoAiOutputConfig(
+				modelId,
+				isSupportFab ? "low" : "medium",
+			);
 			const stream = client.messages.stream({
 				model: modelId,
 				max_tokens: isSupportFab ? 4096 : 16000,
 				system: systemParts.map((t) => ({ type: "text" as const, text: t })),
 				messages: loopMessages,
 				tools,
-				...(isSupportFab
-					? {}
-					: {
-							thinking: thinking as Anthropic.Messages.ThinkingConfigParam,
-						}),
+				...(outputConfig ? { output_config: outputConfig } : {}),
+				...(thinking
+					? { thinking: thinking as Anthropic.Messages.ThinkingConfigParam }
+					: {}),
 			});
 
 			if (signal) {

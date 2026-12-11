@@ -2,6 +2,8 @@ import { auth } from "@npanel/auth";
 import { validateAndRefreshIdleSessionById } from "@npanel/auth/session-enforcement";
 import { handleIpAnomaly, resolveReauthRequired, } from "@npanel/auth/session-security";
 import { isImpersonatedSession } from "@npanel/auth/impersonation";
+import { keepParkedAgencySessionAlive } from "@npanel/auth/parked-agency-session";
+import { resolveClientIp } from "@npanel/auth/session-policy";
 import { getRequestBrowserOrigin, isAllowedStorefrontBrowserRequest, isLandingPageOrigin, } from "@npanel/auth/landing-page-origins";
 import { getCookie, setCookie } from "hono/cookie";
 import { createHash } from "node:crypto";
@@ -11,10 +13,7 @@ import { user } from "@npanel/db/schema/auth";
 import { resolveMfaContextState } from "./lib/mfa-context";
 export const SUPPORT_GUEST_COOKIE = "nisc_support_guest";
 function resolveIpAddress(headers) {
-    return (headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
-        headers.get("x-real-ip")?.trim() ||
-        headers.get("cf-connecting-ip")?.trim() ||
-        null);
+    return resolveClientIp(headers);
 }
 function buildCookieHelpers(context) {
     return {
@@ -32,6 +31,24 @@ function buildCookieHelpers(context) {
         },
     };
 }
+/**
+ * Customer OAuth routers were written against `ctx.db`, `ctx.ip`, and `ctx.userAgent`.
+ * Attach those on every request so connect and campaign reads hit the real database.
+ */
+function attachOAuthContext(value, headers) {
+    const user = value.session?.user;
+    if (user && user.teamId == null && user.lastAccessedTeamId) {
+        value.session = {
+            ...value.session,
+            user: { ...user, teamId: user.lastAccessedTeamId },
+        };
+    }
+    return Object.assign(value, {
+        db,
+        ip: value.ipAddress ?? null,
+        userAgent: headers.get("user-agent"),
+    });
+}
 export async function createContext({ context, createCaller, }) {
     const req = context.req;
     const cookies = buildCookieHelpers(context);
@@ -46,31 +63,31 @@ export async function createContext({ context, createCaller, }) {
                 .where(eq(apiKey.keyHash, keyHash))
                 .limit(1);
             if (!keyRecord) {
-                return {
+                return attachOAuthContext({
                     session: null,
                     apiKeyError: "Invalid API Key",
                     ipAddress: resolveIpAddress(context.req.raw.headers),
                     req,
                     ...cookies,
-                };
+                }, context.req.raw.headers);
             }
             if (!keyRecord.isActive) {
-                return {
+                return attachOAuthContext({
                     session: null,
                     apiKeyError: "API Key is revoked",
                     ipAddress: resolveIpAddress(context.req.raw.headers),
                     req,
                     ...cookies,
-                };
+                }, context.req.raw.headers);
             }
             if (keyRecord.expiresAt && keyRecord.expiresAt < new Date()) {
-                return {
+                return attachOAuthContext({
                     session: null,
                     apiKeyError: "API Key has expired",
                     ipAddress: resolveIpAddress(context.req.raw.headers),
                     req,
                     ...cookies,
-                };
+                }, context.req.raw.headers);
             }
             const [userRecord] = await db
                 .select()
@@ -78,13 +95,13 @@ export async function createContext({ context, createCaller, }) {
                 .where(eq(user.id, keyRecord.userId))
                 .limit(1);
             if (!userRecord || userRecord.status !== "ACTIVE") {
-                return {
+                return attachOAuthContext({
                     session: null,
                     apiKeyError: "Account associated with this API key is inactive",
                     ipAddress: resolveIpAddress(context.req.raw.headers),
                     req,
                     ...cookies,
-                };
+                }, context.req.raw.headers);
             }
             // Found a valid API key and active user.
             // Optional: asynchronously update lastUsedAt
@@ -109,14 +126,14 @@ export async function createContext({ context, createCaller, }) {
                 token: token,
             };
             const ipAddress = resolveIpAddress(context.req.raw.headers);
-            return {
+            return attachOAuthContext({
                 session: { session: mockSessionObj, user: sessionUser },
                 createCaller,
                 apiKey: { id: keyRecord.id, permissions: keyRecord.permissions },
                 ipAddress,
                 req,
                 ...cookies,
-            };
+            }, context.req.raw.headers);
         }
     }
     let session = await auth.api.getSession({
@@ -162,19 +179,28 @@ export async function createContext({ context, createCaller, }) {
     const sessionUserId = session?.user?.id;
     const activeSessionId = session?.session?.id;
     const impersonating = isImpersonatedSession(session?.session);
+    if (impersonating) {
+        const actorId = session?.session?.impersonatedBy;
+        if (typeof actorId === "string" && actorId.length > 0) {
+            void keepParkedAgencySessionAlive({ actorUserId: actorId }).catch((error) => console.error("[api][context] Failed to refresh parked agency session:", error));
+        }
+    }
     if (typeof sessionUserId === "string" &&
         sessionUserId.length > 0 &&
         typeof activeSessionId === "string" &&
         activeSessionId.length > 0 &&
         // Impersonation must not require the customer's MFA / password re-auth.
         !impersonating) {
-        const mfaState = await resolveMfaContextState(sessionUserId, activeSessionId);
+        const [mfaState, reauth] = await Promise.all([
+            resolveMfaContextState(sessionUserId, activeSessionId),
+            resolveReauthRequired(activeSessionId),
+        ]);
         mfaRequired = mfaState.mfaRequired;
         mfaVerified = mfaState.mfaVerified;
         mfaSetupRequired = false;
-        reauthRequired = await resolveReauthRequired(activeSessionId);
+        reauthRequired = reauth;
     }
-    return {
+    return attachOAuthContext({
         session: session,
         mfaRequired,
         mfaVerified,
@@ -184,5 +210,5 @@ export async function createContext({ context, createCaller, }) {
         ipAddress,
         req,
         ...cookies,
-    };
+    }, context.req.raw.headers);
 }

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import * as z from "zod";
 import { toast } from "@/components/ui/sonner";
 import { Loader2 } from "lucide-react";
@@ -64,7 +64,7 @@ export function MaintenanceModeDialog({
     );
 
     const form = useForm<z.infer<typeof maintenanceSchema>>({
-        resolver: zodResolver(maintenanceSchema),
+        resolver: zodFormResolver(maintenanceSchema),
         defaultValues: {
             fullMode: true,
             texts: { title: "", header: "", subheader: "" },
@@ -92,7 +92,7 @@ export function MaintenanceModeDialog({
     }, [settings, form]);
 
     const updateMutation = trpc.plesk.wpFeatures.updateMaintenanceSettings.useMutation({
-        onSuccess: () => {      const enabled = Boolean(form.getValues("fullMode") ?? form.getValues("status"));
+        onSuccess: () => {      const enabled = Boolean(form.getValues("fullMode"));
       captureEvent(enabled ? "wordpress_maintenance_enabled" : "wordpress_maintenance_disabled");
 
             toast.success("Maintenance settings updated");

@@ -1,7 +1,16 @@
 export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -35,6 +44,16 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get page posts
@@ -43,12 +62,12 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
         input: {
             pageId: string;
             accessToken?: string | undefined;
+            apiVersion?: string | undefined;
             fields?: string[] | undefined;
             limit?: number | undefined;
             since?: string | undefined;
-            apiVersion?: string | undefined;
-            useStoredToken?: boolean | undefined;
             until?: string | undefined;
+            useStoredToken?: boolean | undefined;
             contentType?: "posts" | undefined;
         };
         output: {
@@ -66,6 +85,16 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get page photos
@@ -74,12 +103,12 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
         input: {
             pageId: string;
             accessToken?: string | undefined;
+            apiVersion?: string | undefined;
             fields?: string[] | undefined;
             limit?: number | undefined;
             since?: string | undefined;
-            apiVersion?: string | undefined;
-            useStoredToken?: boolean | undefined;
             until?: string | undefined;
+            useStoredToken?: boolean | undefined;
             contentType?: "photos" | undefined;
         };
         output: {
@@ -97,6 +126,16 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get page videos
@@ -105,12 +144,12 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
         input: {
             pageId: string;
             accessToken?: string | undefined;
+            apiVersion?: string | undefined;
             fields?: string[] | undefined;
             limit?: number | undefined;
             since?: string | undefined;
-            apiVersion?: string | undefined;
-            useStoredToken?: boolean | undefined;
             until?: string | undefined;
+            useStoredToken?: boolean | undefined;
             contentType?: "videos" | undefined;
         };
         output: {
@@ -128,6 +167,16 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get page events
@@ -136,12 +185,12 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
         input: {
             pageId: string;
             accessToken?: string | undefined;
+            apiVersion?: string | undefined;
             fields?: string[] | undefined;
             limit?: number | undefined;
             since?: string | undefined;
-            apiVersion?: string | undefined;
-            useStoredToken?: boolean | undefined;
             until?: string | undefined;
+            useStoredToken?: boolean | undefined;
             contentType?: "events" | undefined;
         };
         output: {
@@ -159,6 +208,16 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Publish a post to a Facebook Page
@@ -194,5 +253,15 @@ export declare const metaPageContentRouter: import("@trpc/server").TRPCBuiltRout
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

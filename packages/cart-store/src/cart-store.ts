@@ -415,7 +415,7 @@ export const useCartStore = create<CartStore>()(
         const limitedItems = state.items.slice(0, MAX_CART_ITEMS);
         return { items: limitedItems, cartUpdatedAt: state.cartUpdatedAt };
       },
-      onRehydrateStorage: () => (state, error) => {
+      onRehydrateStorage: () => (_state, error) => {
         if (error) {
           console.error("Cart rehydration error:", error);
           if (typeof window !== "undefined" && window.localStorage) {

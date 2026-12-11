@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { buildVpsCartParams, navigateToStorefrontCart } from "@/lib/storefront-cart-url.ts";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { useCurrency } from "@/components/providers/currency.tsx";
 import { convertKesForDisplay, formatCurrency } from "@/lib/currency.ts";
 import { EveryPlanIncludes } from "@/pages/hosting/_components/EveryPlanIncludes.tsx";
@@ -18,9 +19,8 @@ import { ChipGroup, PlanFilterBar, SelectFilter } from "@/pages/hosting/_compone
 import {
   applyMarginWith,
   fetchDedicatedPlansPublic,
-  fetchExchangeRatesPublic,
-  fetchFacilitiesPublic,
-  fetchVpsPricingSettings,
+  COMPUTE_INVENTORY_ERROR,
+  fetchComputePricingContext,
   type PricingSettings,
   type VpsPlan,
 } from "@/lib/vps-plans-api.ts";
@@ -68,13 +68,14 @@ function readSnapshot(): VpsPlan[] | null {
     const raw = sessionStorage.getItem(SNAPSHOT_KEY);
     if (!raw) return null;
     const snap = JSON.parse(raw) as { at: number; plans: VpsPlan[] };
-    return Date.now() - snap.at < SNAPSHOT_TTL_MS && Array.isArray(snap.plans) ? snap.plans : null;
+    return Date.now() - snap.at < SNAPSHOT_TTL_MS && Array.isArray(snap.plans) && snap.plans.length > 0 ? snap.plans : null;
   } catch {
     return null;
   }
 }
 
 function writeSnapshot(plans: VpsPlan[]) {
+  if (plans.length === 0) return;
   try {
     sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ at: Date.now(), plans }));
   } catch {
@@ -188,7 +189,7 @@ function groupMachines(
     const option: LocationOption = {
       plan,
       name: facilities.get(plan.data_center) ?? plan.data_center,
-      monthlyKes: usdToKesRate !== null ? Math.ceil(usd * usdToKesRate) : null,
+      monthlyKes: margin && usdToKesRate !== null ? Math.ceil(usd * usdToKesRate) : null,
       onSale: Boolean(plan.product_on_sale),
     };
     const existing = groups.get(key);
@@ -363,6 +364,7 @@ export function DedicatedPlansSection() {
   const [loading, setLoading] = React.useState(true);
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
   const [pricingSettings, setPricingSettings] = React.useState<PricingSettings | null>(null);
   const [usdToKesRate, setUsdToKesRate] = React.useState<number | null>(null);
   const [facilities, setFacilities] = React.useState<Map<string, string>>(new Map());
@@ -386,12 +388,10 @@ export function DedicatedPlansSection() {
     };
 
     async function loadAll() {
+      setLoading(true);
+      setError(null);
       try {
-        const [settings, rate, facRes] = await Promise.all([
-          fetchVpsPricingSettings("DEDICATED_SERVERS"),
-          fetchExchangeRatesPublic(),
-          fetchFacilitiesPublic(),
-        ]);
+        const { settings, rate, facilities: facRes } = await fetchComputePricingContext("DEDICATED_SERVERS");
         if (!active) return;
         setPricingSettings(settings);
         setUsdToKesRate(rate);
@@ -426,7 +426,8 @@ export function DedicatedPlansSection() {
         setTruncated(cursor !== null);
         writeSnapshot(inStock);
       } catch (err: unknown) {
-        if (active) setError(err instanceof Error ? err.message : "Failed to load plans");
+        if (active) setError(COMPUTE_INVENTORY_ERROR);
+        console.error(err);
       } finally {
         if (active) {
           setLoading(false);
@@ -438,7 +439,7 @@ export function DedicatedPlansSection() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const machines = React.useMemo(
     () => groupMachines(plans, facilities, pricingSettings, usdToKesRate),
@@ -489,7 +490,12 @@ export function DedicatedPlansSection() {
 
         {error ? (
           <Alert variant="destructive" className="mx-auto mb-8 max-w-2xl">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+              <span>{error}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+                Try again
+              </Button>
+            </AlertDescription>
           </Alert>
         ) : null}
 

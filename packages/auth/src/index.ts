@@ -51,6 +51,7 @@ import {
   rollbackSignupWithoutTerms,
   signupRequestAcceptsTerms,
 } from "./signup-terms";
+import { PASSWORD_MAX_LENGTH, passwordQualityMessage, type PasswordContext } from "./password-policy";
 import { STANDARD_SESSION_MAX_AGE_SEC, SESSION_TOUCH_THROTTLE_MS, resolveClientIp } from "./session-policy";
 import {
   getRequestBrowserOrigin,
@@ -60,7 +61,7 @@ import {
 } from "./landing-page-origins";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { admin, captcha } from "better-auth/plugins";
 import { eq } from "@npanel/db";
 import {
@@ -83,6 +84,69 @@ function isStopImpersonatingPath(path: string): boolean {
   return (
     path === "/admin/stop-impersonating" || path.endsWith("/admin/stop-impersonating")
   );
+}
+
+type NewPasswordCtx = {
+  path: string;
+  body?: unknown;
+  query?: unknown;
+  context: {
+    internalAdapter: {
+      findVerificationValue: (identifier: string) => Promise<{ value: string } | null | undefined>;
+      findUserById: (userId: string) => Promise<{ name?: string | null; email?: string | null } | null | undefined>;
+    };
+  };
+};
+
+async function findPasswordOwner(
+  ctx: NewPasswordCtx,
+  record: Record<string, unknown>,
+): Promise<PasswordContext> {
+  try {
+    let userId: string | null = null;
+    if (ctx.path.endsWith("/reset-password")) {
+      const query = (ctx.query ?? {}) as Record<string, unknown>;
+      const token = typeof record.token === "string" ? record.token : typeof query.token === "string" ? query.token : null;
+      if (token) {
+        const verification = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`);
+        userId = verification?.value ?? null;
+      }
+    } else if (ctx.path.endsWith("/admin/set-user-password")) {
+      userId = typeof record.userId === "string" ? record.userId : null;
+    } else if (ctx.path.endsWith("/change-password")) {
+      const current = await getSessionFromCtx(ctx as unknown as Parameters<typeof getSessionFromCtx>[0]);
+      return { name: current?.user.name, email: current?.user.email };
+    }
+    if (!userId) return {};
+    const owner = await ctx.context.internalAdapter.findUserById(userId);
+    return { name: owner?.name, email: owner?.email };
+  } catch {
+    return {};
+  }
+}
+
+/** Sign-up, reset, change and staff-set passwords. Sign-in is left alone. */
+async function rejectWeakNewPassword(ctx: NewPasswordCtx): Promise<void> {
+  const { path, body } = ctx;
+  if (!body || typeof body !== "object") return;
+  const record = body as Record<string, unknown>;
+  const isSignUp = path.startsWith("/sign-up");
+  const isNewPasswordPath =
+    path.endsWith("/reset-password") ||
+    path.endsWith("/change-password") ||
+    path.endsWith("/admin/set-user-password");
+  const candidate = isSignUp ? record.password : isNewPasswordPath ? record.newPassword : undefined;
+  if (typeof candidate !== "string" || candidate.length === 0) return;
+  const owner: PasswordContext = isSignUp
+    ? {
+        name: typeof record.name === "string" ? record.name : null,
+        email: typeof record.email === "string" ? record.email : null,
+      }
+    : await findPasswordOwner(ctx, record);
+  const message = passwordQualityMessage(candidate, owner);
+  if (message) {
+    throw new APIError("BAD_REQUEST", { message });
+  }
 }
 
 type AdminSessionCookieCtx = {
@@ -145,6 +209,24 @@ async function writeAdminSessionCookie(
   );
 }
 
+/** localhost and 127.0.0.1 are the same machine. Browsers use either one. */
+function withLoopbackAliases(origins: string[]): string[] {
+  const out = [...origins];
+  for (const origin of origins) {
+    let url: URL;
+    try {
+      url = new URL(origin);
+    } catch {
+      continue;
+    }
+    const alias = url.hostname === "localhost" ? "127.0.0.1" : url.hostname === "127.0.0.1" ? "localhost" : null;
+    if (!alias) continue;
+    url.hostname = alias;
+    if (!out.includes(url.origin)) out.push(url.origin);
+  }
+  return out;
+}
+
 const resolvedTrustedOrigins = (() => {
   const addUrlToList = (list: string[], url: string | undefined) => {
     if (url) {
@@ -172,7 +254,7 @@ const resolvedTrustedOrigins = (() => {
     addUrlToList(list, process.env.CORS_ORIGIN);
     addLandingPageOrigins(list);
 
-    const normalized = list.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(list.map((url) => url.replace(/\/+$/, "")));
     console.log(
       "[Better Auth Config] BETTER_AUTH_ACCEPT_ANY_HTTPS=true, using trustedOrigins:",
       normalized,
@@ -190,7 +272,7 @@ const resolvedTrustedOrigins = (() => {
     addUrlToList(list, process.env.CORS_ORIGIN);
     addLandingPageOrigins(list);
 
-    const normalized = list.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(list.map((url) => url.replace(/\/+$/, "")));
     console.log(
       "[Better Auth Config] Using BETTER_AUTH_URLS with additional URLs, trustedOrigins:",
       normalized,
@@ -205,7 +287,7 @@ const resolvedTrustedOrigins = (() => {
     addUrlToList(urls, process.env.CORS_ORIGIN);
     addLandingPageOrigins(urls);
 
-    const normalized = urls.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(urls.map((url) => url.replace(/\/+$/, "")));
     console.log(
       "[Better Auth Config] Using BETTER_AUTH_URL with additional URLs, trustedOrigins:",
       normalized,
@@ -216,7 +298,7 @@ const resolvedTrustedOrigins = (() => {
   if (process.env.APP_URL) {
     const urls = [process.env.APP_URL.replace(/\/+$/, "")];
     addLandingPageOrigins(urls);
-    const normalized = urls.map((url) => url.replace(/\/+$/, ""));
+    const normalized = withLoopbackAliases(urls.map((url) => url.replace(/\/+$/, "")));
     console.log("[Better Auth Config] Using APP_URL + landing origins as trustedOrigins:", normalized);
     return normalized;
   }
@@ -252,6 +334,48 @@ function peekEmailVerificationToken(token: string): {
     };
   } catch {
     return null;
+  }
+}
+
+/**
+ * The browser session cookie is given a 30 minute Max-Age at sign-in.
+ * Panel activity extends the database row, but Better Auth only rewrites the
+ * cookie on its own updateAge schedule. That schedule stays false while the
+ * database expiry is still ~30 minutes out, so the cookie died 30 minutes
+ * after login even when the user had been active more recently.
+ * Rewrite Max-Age to the current server expiry on each get-session.
+ */
+async function refreshBrowserSessionCookie(
+  ctx: {
+    setSignedCookie?: (
+      name: string,
+      value: string,
+      secret: string,
+      attributes: Record<string, unknown>,
+    ) => Promise<unknown>;
+    context: {
+      secret?: string;
+      authCookies?: {
+        sessionToken?: { name: string; attributes: Record<string, unknown> };
+      };
+      session?: { session?: { token?: string } };
+    };
+  },
+  expiresAt: Date,
+): Promise<void> {
+  const token = ctx.context.session?.session?.token;
+  const cookie = ctx.context.authCookies?.sessionToken;
+  const secret = ctx.context.secret;
+  if (!token || !cookie?.name || typeof secret !== "string") return;
+  if (typeof ctx.setSignedCookie !== "function") return;
+  const maxAge = Math.max(1, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+  try {
+    await ctx.setSignedCookie(cookie.name, token, secret, {
+      ...cookie.attributes,
+      maxAge,
+    });
+  } catch (error) {
+    console.error("[auth][get-session] Failed to refresh session cookie:", error);
   }
 }
 
@@ -302,7 +426,11 @@ export const auth = betterAuth<BetterAuthOptions>({
             });
           }
 
-          const actorId = session.impersonatedBy!;
+          const actorId =
+            "impersonatedBy" in session && typeof session.impersonatedBy === "string"
+              ? session.impersonatedBy
+              : "";
+          if (!actorId) return;
           const targetId = session.userId;
 
           const [actor] = await db
@@ -359,6 +487,8 @@ export const auth = betterAuth<BetterAuthOptions>({
   ],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      await rejectWeakNewPassword(ctx);
+
       if (ctx.path.startsWith("/sign-up")) {
         if (!signupRequestAcceptsTerms(ctx.body)) {
           throw new APIError("BAD_REQUEST", {
@@ -606,6 +736,31 @@ export const auth = betterAuth<BetterAuthOptions>({
 
         const sessionId = ctx.context.session?.session?.id;
         if (typeof sessionId === "string" && sessionId.length > 0) {
+          const sessionUserId =
+            sessionUser && typeof (sessionUser as { id?: unknown }).id === "string"
+              ? (sessionUser as { id: string }).id
+              : null;
+          if (sessionUserId) {
+            const [accountRow] = await db
+              .select({ status: user.status })
+              .from(user)
+              .where(eq(user.id, sessionUserId))
+              .limit(1);
+            if (!accountRow || accountRow.status !== "ACTIVE") {
+              await db.delete(session).where(eq(session.id, sessionId));
+              await invalidateSessionCache(sessionId);
+              ctx.context.session = null;
+              const returned = ctx.context.returned as
+                | { session?: unknown; user?: unknown }
+                | undefined;
+              if (returned && typeof returned === "object") {
+                returned.session = null;
+                returned.user = null;
+              }
+              return;
+            }
+          }
+
           const requestUa = ctx.headers?.get("user-agent") ?? null;
           const requestIp = resolveRequestIp(ctx.headers);
           const softFail =
@@ -698,15 +853,21 @@ export const auth = betterAuth<BetterAuthOptions>({
             }
           }
 
-          if (lifetime.extended) {
+          if (lifetime.status === "valid") {
             const returned = ctx.context.returned as
               | { session?: { expiresAt?: Date | string } | null; user?: unknown }
               | undefined;
+            // Always publish the database expiry. Skipping this when the touch
+            // was throttled left the browser holding the login-time expiry, so
+            // the client signed the user out while the server session was still valid.
             if (returned?.session && typeof returned.session === "object") {
               returned.session.expiresAt = lifetime.expiresAt;
             }
             if (ctx.context.session?.session) {
               ctx.context.session.session.expiresAt = lifetime.expiresAt;
+            }
+            if (!softFail) {
+              await refreshBrowserSessionCookie(ctx, lifetime.expiresAt);
             }
           }
         }
@@ -824,7 +985,8 @@ export const auth = betterAuth<BetterAuthOptions>({
             .catch((error) => console.error("Failed to update login-related data:", error));
 
           if (loginSessionId) {
-            void ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) =>
+            // Awaited: the API treats a session with no pending MFA row as verified.
+            await ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) =>
               console.error("Failed to ensure MFA session on login:", error),
             );
             void maybeNotifyNewSignIn({
@@ -1186,9 +1348,10 @@ export const auth = betterAuth<BetterAuthOptions>({
   },
   emailAndPassword: {
     enabled: true,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
     // No session until the address is confirmed, for customers and staff alike.
     requireEmailVerification: true,
-    sendResetPassword: async ({ user: u, url, token }) => {
+    sendResetPassword: async ({ user: u, token }) => {
       void (async () => {
         try {
           await db.insert(userActivityLog).values({
@@ -1325,7 +1488,7 @@ export const auth = betterAuth<BetterAuthOptions>({
     },
   },
   emailVerification: {
-    sendVerificationEmail: async ({ user: u, url, token }) => {
+    sendVerificationEmail: async ({ user: u, token }) => {
       void (async () => {
         const tokenPayload = peekEmailVerificationToken(token);
         const isEmailChangeVerification =

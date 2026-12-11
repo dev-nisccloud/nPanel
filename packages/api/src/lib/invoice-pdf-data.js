@@ -1,12 +1,5 @@
-import { COMPANY_LOGO_URL } from "./company-branding";
-function formatPdfDate(value) {
-    if (!value)
-        return "N/A";
-    const d = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(d.getTime()))
-        return "N/A";
-    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-}
+import { COMPANY_LOGO_URL, resolvePdfLogoUrl } from "./company-branding";
+import { formatInvoiceDate } from "./nisc-datetime-format";
 function formatMoney(currency, amount) {
     const n = Number.parseFloat(amount);
     if (Number.isNaN(n))
@@ -32,9 +25,9 @@ export function convertInvoiceDetailToPdfRenderData(invoice) {
             ? "Cheque"
             : "Bank transfer";
     return {
-        logoUrl: COMPANY_LOGO_URL,
+        logoUrl: resolvePdfLogoUrl(COMPANY_LOGO_URL),
         fromName: String(from.name ?? "Nisc Cloud Limited"),
-        fromEmail: String(from.email ?? "accounts@nisccloud.com"),
+        fromEmail: String(from.email ?? "billing@nisccloud.com"),
         fromAddress: String(from.address ?? ""),
         fromCity: String(from.city ?? "Nairobi"),
         fromCountry: String(from.country ?? "Kenya"),
@@ -46,8 +39,8 @@ export function convertInvoiceDetailToPdfRenderData(invoice) {
         customerCountry: customer.country ? String(customer.country) : undefined,
         customerTaxId: customer.taxId ? String(customer.taxId) : undefined,
         invoiceNumber: invoice.invoiceNumber ?? "Invoice",
-        issueDate: formatPdfDate(invoice.issueDate),
-        dueDate: formatPdfDate(invoice.dueDate),
+        issueDate: formatInvoiceDate(invoice.issueDate) || "N/A",
+        dueDate: formatInvoiceDate(invoice.dueDate) || "N/A",
         currency,
         lineItems,
         subtotal: invoice.subtotal ?? "0",

@@ -4,6 +4,7 @@
  */
 import { createApp } from "./create-app";
 import { ensureSubscriptionRenewalRemindersSchedule } from "@npanel/api/lib/qstash/subscription-renewal-reminders";
+import { ensureWorkflowDispatchSchedule } from "@npanel/api/lib/qstash/workflow-jobs";
 
 const { app } = createApp({ role: "workers" });
 
@@ -13,6 +14,11 @@ void ensureSubscriptionRenewalRemindersSchedule().catch((err) => {
     "[subscription-renewal-reminders] Failed to ensure QStash schedule on boot:",
     err,
   );
+});
+
+// Only when NPANEL_WORKFLOW_DISPATCH_ENABLED=true; upserts the 5-minute recurring-workflow dispatcher.
+void ensureWorkflowDispatchSchedule().catch((err) => {
+  console.warn("[workflow-dispatch] Failed to ensure QStash schedule on boot:", err);
 });
 
 export default {

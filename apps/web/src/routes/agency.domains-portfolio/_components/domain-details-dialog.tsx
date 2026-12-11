@@ -200,7 +200,7 @@ function OverviewTab({ domain }: { domain: DomainPortfolio }) {
     domain.nameServersFull || []
   );
 
-  const updateNameserversMutation = trpc.openProvider.domains.update.useMutation({
+  const updateNameserversMutation = trpc.registrar.domains.update.useMutation({
     onSuccess: () => {
       captureEvent("domain_nameservers_updated", { provider: "openprovider" });
       toast.success("Nameservers updated successfully");
@@ -759,7 +759,7 @@ function DnsRecordsTab({ domain }: { domain: DomainPortfolio }) {
   const [editFormData, setEditFormData] = React.useState<Partial<DnsRecord> | null>(null);
 
   // Fetch DNS zone with records
-  const { data: zoneData, isLoading, refetch, error: zoneError } = trpc.openProvider.dns.getZone.useQuery(
+  const { data: zoneData, isLoading, refetch, error: zoneError } = trpc.registrar.dns.getZone.useQuery(
     {
       zoneName: domain.domain,
       withRecords: true,
@@ -781,7 +781,7 @@ function DnsRecordsTab({ domain }: { domain: DomainPortfolio }) {
         zoneError.message?.includes('not found') ||
         zoneError.message?.includes('872')));
 
-  const updateZoneMutation = trpc.openProvider.dns.updateZone.useMutation({
+  const updateZoneMutation = trpc.registrar.dns.updateZone.useMutation({
     onSuccess: () => {
       toast.success("DNS record updated successfully");
       setEditingRecord(null);
@@ -795,7 +795,7 @@ function DnsRecordsTab({ domain }: { domain: DomainPortfolio }) {
     },
   });
 
-  const removeRecordMutation = trpc.openProvider.dns.removeRecords.useMutation({
+  const removeRecordMutation = trpc.registrar.dns.removeRecords.useMutation({
     onSuccess: () => {
       toast.success("DNS record deleted successfully");
       refetch();
@@ -807,7 +807,7 @@ function DnsRecordsTab({ domain }: { domain: DomainPortfolio }) {
     },
   });
 
-  const addRecordMutation = trpc.openProvider.dns.addRecords.useMutation({
+  const addRecordMutation = trpc.registrar.dns.addRecords.useMutation({
     onSuccess: () => {
       toast.success("DNS record added successfully");
       setEditingRecord(null);

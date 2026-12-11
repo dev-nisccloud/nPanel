@@ -39,7 +39,7 @@ import { computeInvoicePaymentState, parseInvoiceMoney } from "./invoice-payment
 
 export const NISC_INVOICE_FROM_DETAILS = {
 	name: "Nisc Cloud Limited",
-	email: "accounts@nisccloud.com",
+	email: "billing@nisccloud.com",
 	address: "P.O BOX 21615 - 00505",
 	city: "Nairobi",
 	country: "Kenya",
@@ -78,8 +78,8 @@ const TAX_PERCENTAGE = NISC_ORDER_VAT_PERCENTAGE;
 export { isTeamBillingComplete };
 
 function resolveOrderItemProductId(item: {
-	productId?: string;
-	product: { id?: string };
+	productId?: string | null;
+	product: { id?: string | null };
 }): string | null {
 	return item.productId?.trim() || item.product.id?.trim() || null;
 }

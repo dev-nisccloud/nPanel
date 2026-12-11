@@ -46,5 +46,7 @@ export declare function invokeCreativeAssetImageAnalysis(params: {
     maxMs?: number;
 }): Promise<{
     rawText: string;
-    detail: CreativeAssetImageAnalysisDetail;
+    detail: CreativeAssetImageAnalysisDetail & {
+        modelLabel: string;
+    };
 }>;

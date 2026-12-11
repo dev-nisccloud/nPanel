@@ -27,7 +27,7 @@ const createPaymentSchema = z.object({
   phoneNumber: z.string().regex(/^254\d{9}$/),
   description: z.string().optional(),
   referenceId: z.string().optional(), // Client's reference
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const listPaymentsSchema = z.object({
@@ -112,13 +112,20 @@ paymentsRouter.post(
             transactionDesc: input.description?.slice(0, 13) || "Payment",
           }
         );
+        const checkoutRequestId = stkResponse.CheckoutRequestID;
+        if (stkResponse.ResponseCode && stkResponse.ResponseCode !== "0") {
+          throw new Error(stkResponse.ResponseDescription || "M-Pesa request failed");
+        }
+        if (!checkoutRequestId) {
+          throw new Error("M-Pesa did not return a checkout request id");
+        }
 
         // Store transaction with M-Pesa checkout request ID
         const transaction = await db.insert(niscPaymentGatewayTransaction).values({
           id: gatewayTransactionId,
           merchantId: merchant.merchantId,
           apiKeyId: apiKey.apiKeyId,
-          paymentTransactionId: stkResponse.CheckoutRequestID,
+          paymentTransactionId: checkoutRequestId,
           clientReferenceId: input.referenceId || null,
           clientMetadata: input.metadata || null,
           provider: "MPESA",
@@ -129,15 +136,19 @@ paymentsRouter.post(
           updatedAt: new Date(),
         }).returning();
 
+        const created = transaction[0];
+        if (!created) {
+          throw new Error("Failed to record the payment");
+        }
         res.status(201).json({
-          id: transaction[0].id,
-          checkoutRequestId: stkResponse.CheckoutRequestID,
+          id: created.id,
+          checkoutRequestId,
           merchantRequestId: stkResponse.MerchantRequestID,
-          status: transaction[0].status,
-          provider: transaction[0].provider,
-          referenceId: transaction[0].clientReferenceId,
+          status: created.status,
+          provider: created.provider,
+          referenceId: created.clientReferenceId,
           message: stkResponse.CustomerMessage || "STK push sent successfully",
-          createdAt: transaction[0].createdAt,
+          createdAt: created.createdAt,
         });
       } catch (stkError: any) {
         // Create a failed transaction record for tracking
@@ -145,7 +156,7 @@ paymentsRouter.post(
           id: gatewayTransactionId,
           merchantId: merchant.merchantId,
           apiKeyId: apiKey.apiKeyId,
-          paymentTransactionId: null,
+          paymentTransactionId: gatewayTransactionId,
           clientReferenceId: input.referenceId || null,
           clientMetadata: input.metadata || null,
           provider: "MPESA",
@@ -169,7 +180,7 @@ paymentsRouter.post(
           error: {
             code: "VALIDATION_ERROR",
             message: "Invalid request body",
-            details: error.errors,
+            details: error.issues,
           },
         });
         return;
@@ -197,13 +208,20 @@ paymentsRouter.get(
     }
 
     const { merchant } = req.niscGateway;
+    const paymentId = req.params.id;
+    if (!paymentId) {
+      res.status(400).json({
+        error: { code: "VALIDATION_ERROR", message: "Payment id is required" },
+      });
+      return;
+    }
 
     const transaction = await db
       .select()
       .from(niscPaymentGatewayTransaction)
       .where(
         and(
-          eq(niscPaymentGatewayTransaction.id, req.params.id),
+          eq(niscPaymentGatewayTransaction.id, paymentId),
           eq(niscPaymentGatewayTransaction.merchantId, merchant.merchantId)
         )
       )
@@ -287,7 +305,7 @@ paymentsRouter.get(
           error: {
             code: "VALIDATION_ERROR",
             message: "Invalid query parameters",
-            details: error.errors,
+            details: error.issues,
           },
         });
         return;

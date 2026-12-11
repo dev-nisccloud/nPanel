@@ -1,4 +1,4 @@
-FROM oven/bun:1.3.4
+FROM oven/bun:1.4.5
 
 # Native addons (ssh2 → cpu-features) need a compiler + OpenSSL headers at install time.
 RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries && \

@@ -1,14 +1,22 @@
 export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     testConnection: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             host: string;
-            user: string;
-            password: string;
+            pleskSubscriptionId: string;
             port?: number | undefined;
             secure?: boolean | undefined;
             timeout?: number | undefined;
@@ -19,13 +27,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -46,13 +63,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             path: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     pwd: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -63,13 +89,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     cd: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -81,13 +116,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getFileInfo: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -103,13 +147,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     upload: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -117,39 +170,55 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             localPath: string;
             remotePath: string;
         };
-        output: {
-            success: boolean;
-            message: string;
-        };
+        output: never;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     uploadFile: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
             };
-            fileData: string;
             fileName: string;
             remotePath: string;
+            size: number;
         };
         output: {
-            success: boolean;
-            message: string;
+            success: true;
+            url: string;
             remotePath: string;
+            filename: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     download: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -157,18 +226,24 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             remotePath: string;
             localPath: string;
         };
-        output: {
-            success: boolean;
-            message: string;
-        };
+        output: never;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     rename: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -181,13 +256,121 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    chmod: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            credentials: {
+                host: string;
+                pleskSubscriptionId: string;
+                port?: number | undefined;
+                secure?: boolean | undefined;
+                timeout?: number | undefined;
+            };
+            paths: {
+                path: string;
+                type: "file" | "folder";
+            }[];
+            mode: string;
+            recursive?: boolean | undefined;
+        };
+        output: {
+            success: true;
+            mode: string;
+            updated: number;
+            message: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    copy: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            credentials: {
+                host: string;
+                pleskSubscriptionId: string;
+                port?: number | undefined;
+                secure?: boolean | undefined;
+                timeout?: number | undefined;
+            };
+            sources: {
+                path: string;
+                type: "file" | "folder";
+            }[];
+            destinationPath: string;
+        };
+        output: {
+            success: boolean;
+            copied: string[];
+            message: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    archive: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            credentials: {
+                host: string;
+                pleskSubscriptionId: string;
+                port?: number | undefined;
+                secure?: boolean | undefined;
+                timeout?: number | undefined;
+            };
+            sources: {
+                path: string;
+                type: "file" | "folder";
+            }[];
+            destinationPath: string;
+            archiveName: string;
+        };
+        output: {
+            success: true;
+            path: string;
+            message: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteFile: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -199,13 +382,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteDirectory: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -217,13 +409,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createDirectory: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -235,13 +436,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getFeatures: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -254,13 +464,22 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     downloadFile: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -268,18 +487,27 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             remotePath: string;
         };
         output: {
-            success: boolean;
-            data: Buffer;
+            success: true;
+            url: string;
             filename: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     downloadFolder: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -288,18 +516,27 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             folderName: string;
         };
         output: {
-            success: boolean;
-            data: Buffer;
+            success: true;
+            url: string;
             filename: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     readFile: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -308,19 +545,55 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             maxSize?: number | undefined;
         };
         output: {
-            success: boolean;
-            content: string;
+            success: true;
+            url: string;
             filename: string;
-            encoding: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    previewFile: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            credentials: {
+                host: string;
+                pleskSubscriptionId: string;
+                port?: number | undefined;
+                secure?: boolean | undefined;
+                timeout?: number | undefined;
+            };
+            remotePath: string;
+        };
+        output: {
+            success: true;
+            url: string;
+            filename: string;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     extractZip: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             credentials: {
                 host: string;
-                user: string;
-                password: string;
+                pleskSubscriptionId: string;
                 port?: number | undefined;
                 secure?: boolean | undefined;
                 timeout?: number | undefined;
@@ -331,13 +604,19 @@ export declare const ftpRouter: import("@trpc/server").TRPCBuiltRouter<{
             maxSize?: number | undefined;
         };
         output: {
-            success: boolean;
-            extractedCount: number;
-            failedCount: number;
-            files: string[];
-            failedFiles: string[] | undefined;
-            message: string;
+            success: true;
+            url: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

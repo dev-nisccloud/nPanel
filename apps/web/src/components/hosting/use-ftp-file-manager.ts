@@ -29,10 +29,9 @@ const LIST_CACHE_MS = 15_000;
 const ftpCredentialsSchema = z.object({
 	host: z.string().min(1, "Host is required"),
 	port: z.number().min(1).max(65535).default(21),
-	user: z.string().min(1, "Username is required"),
-	password: z.string().min(1, "Password is required"),
 	secure: z.boolean().default(true),
 	timeout: z.number().min(1000).default(30000),
+	pleskSubscriptionId: z.string().min(1),
 });
 
 function transformFtpFileToManagerItem(
@@ -106,10 +105,9 @@ export function useFtpFileManager(
 			currentPath,
 			ftpCredentials.host,
 			ftpCredentials.port,
-			ftpCredentials.user,
-			ftpCredentials.password,
 			ftpCredentials.secure,
 			ftpCredentials.timeout,
+			ftpCredentials.pleskSubscriptionId,
 		],
 	);
 
@@ -209,10 +207,9 @@ export function useFtpFileManager(
 			utils,
 			ftpCredentials.host,
 			ftpCredentials.port,
-			ftpCredentials.user,
-			ftpCredentials.password,
 			ftpCredentials.secure,
 			ftpCredentials.timeout,
+			ftpCredentials.pleskSubscriptionId,
 		],
 	);
 

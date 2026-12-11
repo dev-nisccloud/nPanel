@@ -1,9 +1,9 @@
 import { paymentMethodFromDetails, resolveInvoicePaymentMethod, type InvoicePaymentMethod } from "../../lib/invoice-payment-method";
 import { type ReportScope } from "./access";
 /** Statuses that represent open accounts receivable (per design doc R-05). */
-export declare const OPEN_AR_STATUSES: readonly ["SENT", "OVERDUE", "PARTIALLY_PAID"];
+export declare const OPEN_AR_STATUSES: readonly ["SENT", "UNPAID", "OVERDUE", "PARTIALLY_PAID"];
 /** Invoice statuses used in agency UI (`invoicing` router). */
-export declare const INVOICE_REPORT_STATUSES: readonly ["DRAFT", "SENT", "PARTIALLY_PAID", "PAID", "OVERDUE", "CANCELLED", "WRITTEN_OFF"];
+export declare const INVOICE_REPORT_STATUSES: readonly ["DRAFT", "SENT", "UNPAID", "PARTIALLY_PAID", "PAID", "OVERDUE", "CANCELLED", "WRITTEN_OFF", "REFUNDED"];
 export type { InvoicePaymentMethod };
 export { paymentMethodFromDetails, resolveInvoicePaymentMethod };
 export declare function isGatewayPaymentSuccessful(status: string): boolean;

@@ -4,6 +4,7 @@
  * Manage encrypted payment provider credentials
  */
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { nanoid } from "nanoid";
 import { eq, and } from "@npanel/db";
 import { protectedProcedure, router } from "../..";
@@ -129,13 +130,17 @@ export const credentialsRouter = router({
             createdAt: new Date(),
             updatedAt: new Date(),
         }).returning();
+        const row = stored[0];
+        if (!row) {
+            throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not save credentials." });
+        }
         return {
             success: true,
             credentials: {
-                id: stored[0].id,
-                provider: stored[0].provider,
-                environment: stored[0].environment,
-                isActive: stored[0].isActive,
+                id: row.id,
+                provider: row.provider,
+                environment: row.environment,
+                isActive: row.isActive,
             },
         };
     }),
@@ -313,7 +318,7 @@ export const credentialsRouter = router({
      */
     test: protectedProcedure
         .input(testCredentialsSchema)
-        .mutation(async ({ ctx, input }) => {
+        .mutation(async ({ input }) => {
         // Validate credentials format
         try {
             validateCredentials(input.credentials, input.provider);

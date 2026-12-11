@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useFieldArray, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { Plus, Receipt } from "lucide-react";
 import {
@@ -64,6 +64,8 @@ import {
 interface CreateSubscriptionSheetProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** Pre-selects this organisation when the sheet opens. */
+	defaultTeamId?: string;
 }
 
 function firstErrorMessage(errors: FieldErrors<CreateFormData>): string | undefined {
@@ -88,14 +90,14 @@ function firstErrorMessage(errors: FieldErrors<CreateFormData>): string | undefi
 	return undefined;
 }
 
-export function CreateSubscriptionSheet({ open, onOpenChange }: CreateSubscriptionSheetProps) {
+export function CreateSubscriptionSheet({ open, onOpenChange, defaultTeamId }: CreateSubscriptionSheetProps) {
 	const utils = trpc.useUtils();
 	const { data: teams = [], isLoading: loadingTeams } = trpc.teams.getAll.useQuery(undefined, {
 		enabled: open,
 	});
 
 	const form = useForm<CreateFormData>({
-		resolver: zodResolver(createFormSchema),
+		resolver: zodFormResolver(createFormSchema),
 		mode: "onBlur",
 		reValidateMode: "onChange",
 		defaultValues: {
@@ -111,6 +113,12 @@ export function CreateSubscriptionSheet({ open, onOpenChange }: CreateSubscripti
 		},
 	});
 	const { fields, append, remove } = useFieldArray({ control: form.control, name: "lines" });
+
+	React.useEffect(() => {
+		if (open && defaultTeamId && !form.getValues("teamId")) {
+			form.setValue("teamId", defaultTeamId, { shouldDirty: true });
+		}
+	}, [open, defaultTeamId, form]);
 
 	const watchedTeamId = form.watch("teamId");
 	const watchedCustomerId = form.watch("customerUserId");
@@ -162,7 +170,7 @@ export function CreateSubscriptionSheet({ open, onOpenChange }: CreateSubscripti
 		{ teamId: watchedTeamId },
 		{ enabled: open && Boolean(watchedTeamId) },
 	);
-	const { data: opDomainsData, isLoading: loadingOpDomains } = trpc.openProvider.domains.list.useQuery(
+	const { data: opDomainsData, isLoading: loadingOpDomains } = trpc.registrar.domains.list.useQuery(
 		{ limit: 1000, offset: 0, with_customer_info: false },
 		{ enabled: open && needsDomains, refetchOnWindowFocus: false },
 	);

@@ -16,8 +16,8 @@ export declare const generateImagesArgsSchema: z.ZodObject<{
         "21:9": "21:9";
     }>>;
     intent: z.ZodDefault<z.ZodEnum<{
-        design: "design";
         draft: "draft";
+        design: "design";
         photo: "photo";
         logo: "logo";
         mockup: "mockup";
@@ -72,8 +72,8 @@ export declare const saveZeepoAiEditedImageSchema: z.ZodObject<{
     parentId: z.ZodOptional<z.ZodString>;
     imageUrl: z.ZodString;
     operationType: z.ZodDefault<z.ZodEnum<{
-        instruction: "instruction";
         style: "style";
+        instruction: "instruction";
         original: "original";
         erase: "erase";
         background_swap: "background_swap";
@@ -83,7 +83,7 @@ export declare const saveZeepoAiEditedImageSchema: z.ZodObject<{
     }>>;
     label: z.ZodOptional<z.ZodString>;
     prompt: z.ZodOptional<z.ZodString>;
-    metadata: z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>;
+    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
 }, z.core.$strip>;
 export declare const STYLE_PRESETS: readonly ["watercolor", "oil_painting", "cinematic", "anime", "pixel_art", "neon", "pencil_sketch", "vintage"];
 export declare const styleTransferSchema: z.ZodObject<{
@@ -92,10 +92,10 @@ export declare const styleTransferSchema: z.ZodObject<{
     parentId: z.ZodOptional<z.ZodString>;
     imageUrl: z.ZodString;
     style: z.ZodEnum<{
+        anime: "anime";
+        cinematic: "cinematic";
         watercolor: "watercolor";
         oil_painting: "oil_painting";
-        cinematic: "cinematic";
-        anime: "anime";
         pixel_art: "pixel_art";
         neon: "neon";
         pencil_sketch: "pencil_sketch";

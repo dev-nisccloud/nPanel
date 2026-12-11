@@ -1,5 +1,5 @@
 import { createUploadthing, type FileRouter } from "uploadthing/server";
-import { auth } from "@npanel/auth";
+import { getVerifiedSession } from "../lib/verified-session";
 
 const f = createUploadthing();
 
@@ -10,7 +10,7 @@ export const ourFileRouter: FileRouter = {
   // Generic file upload endpoint
   fileUploader: f({ blob: { maxFileSize: "64MB", maxFileCount: 10 } })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -22,7 +22,7 @@ export const ourFileRouter: FileRouter = {
   // Image upload endpoint
   imageUploader: f({ image: { maxFileSize: "16MB", maxFileCount: 20 } })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -36,7 +36,7 @@ export const ourFileRouter: FileRouter = {
     text: { maxFileSize: "32MB", maxFileCount: 5 },
   })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -47,7 +47,7 @@ export const ourFileRouter: FileRouter = {
   // Creative Asset version upload
   creativeAssetVersion: f({ blob: { maxFileSize: "1GB", maxFileCount: 1 } })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -58,7 +58,7 @@ export const ourFileRouter: FileRouter = {
   // Creative Asset upload
   creativeAsset: f({ blob: { maxFileSize: "1GB", maxFileCount: 1 } })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -72,7 +72,7 @@ export const ourFileRouter: FileRouter = {
     video: { maxFileSize: "1GB", maxFileCount: 1 },
   })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -83,7 +83,7 @@ export const ourFileRouter: FileRouter = {
   // Email Builder image upload
   emailBuilderImage: f({ image: { maxFileSize: "16MB", maxFileCount: 1 } })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -98,7 +98,7 @@ export const ourFileRouter: FileRouter = {
     audio: { maxFileSize: "32MB", maxFileCount: 1 },
   })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })
@@ -109,7 +109,7 @@ export const ourFileRouter: FileRouter = {
   // Zeepo Agent chat attachments - blob (same as creative assets) so JPEG/PNG with empty MIME still upload
   zeepoAgentAttachment: f({ blob: { maxFileSize: "16MB", maxFileCount: 4 } })
     .middleware(async ({ req }) => {
-      const session = await auth.api.getSession({ headers: req.headers });
+      const session = await getVerifiedSession(req.headers);
       if (!session?.user) throw new Error("Unauthorized");
       return { userId: session.user.id };
     })

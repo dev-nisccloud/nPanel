@@ -76,7 +76,6 @@ async function checkViaOpenProvider(name, extensions, targetCurrency) {
                     domain: `${name}${ext}`,
                     status: "unknown",
                     available: false,
-                    via: "error",
                     error: msg,
                 });
             }
@@ -107,7 +106,6 @@ async function checkViaOpenProvider(name, extensions, targetCurrency) {
                     domain: fullDomain,
                     status: "unknown",
                     available: false,
-                    via: "error",
                     error: "No result returned",
                 });
                 continue;

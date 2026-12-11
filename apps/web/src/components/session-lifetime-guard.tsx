@@ -106,10 +106,21 @@ export function SessionLifetimeGuard() {
     };
   }, []);
 
-  const { data, isPending } = authClient.useSession({
-    refetchInterval: SESSION_POLL_MS,
-    refetchOnWindowFocus: true,
-  });
+  const { data, isPending, refetch } = authClient.useSession();
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void refetch();
+    }, SESSION_POLL_MS);
+    const onFocus = () => {
+      void refetch();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refetch]);
 
   useEffect(() => {
     if (isPending) return;
@@ -119,10 +130,27 @@ export function SessionLifetimeGuard() {
 
     const expiresAt = new Date(record.expiresAt);
     if (!Number.isFinite(expiresAt.getTime())) return;
-
     if (!isSessionLifetimeExpired(expiresAt)) return;
 
-    void authClient.signOut().finally(redirectToLoginAfterExpiry);
+    // The atom can still hold the expiry from login after the server has
+    // already extended the session. Confirm with the server before signOut,
+    // because signOut deletes a session that may still be valid.
+    let cancelled = false;
+    void (async () => {
+      const res = await authClient.getSession().catch(() => null);
+      if (cancelled || !res || res.error) return;
+      if (res.data?.user) {
+        const nextExpiry = res.data.session?.expiresAt;
+        const next = nextExpiry ? new Date(nextExpiry) : null;
+        if (!next || !Number.isFinite(next.getTime()) || !isSessionLifetimeExpired(next)) return;
+      }
+      await authClient.signOut().catch(() => undefined);
+      if (!cancelled) redirectToLoginAfterExpiry();
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [data, isPending]);
 
   return null;

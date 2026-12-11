@@ -28,7 +28,7 @@ export function QuantityInput({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [rawValue, setRawValue] = React.useState(String(value));
 
-  const handleInput: React.ChangeEventHandler<HTMLInputElement> = ({
+  const handleInput: React.InputEventHandler<HTMLInputElement> = ({
     currentTarget: el,
   }) => {
     const input = el.value;

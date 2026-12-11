@@ -1,3 +1,4 @@
+import { type Dispatcher } from 'undici';
 export interface NiscBackupResponse<T = any> {
     success: number;
     message: string;
@@ -24,7 +25,7 @@ export declare function sendNiscBackupRequest<T = any>(functionName: string, par
 export interface NiscBackupDownloadFileResult {
     success: boolean;
     statusCode: number;
-    body: ReadableStream | null;
+    body: Dispatcher.ResponseData["body"] | null;
     filename?: string;
     contentType?: string;
     contentLength?: number;

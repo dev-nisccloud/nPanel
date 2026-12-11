@@ -24,6 +24,7 @@ import {
 	ZEEPO_AI_SUPPORT_FAB_SURFACE,
 	isZeepoAiSupportFabSession,
 } from "../../lib/zeepo-ai-support";
+import { isAllowedZeepoAiMediaUrl } from "../../lib/zeepo-ai-media-url";
 import { failStaleZeepoAiGenerations } from "./image-generation";
 import {
 	createSessionSchema,
@@ -392,7 +393,7 @@ export const zeepoAiSessionsRouter = router({
 			session,
 			messages,
 			generations,
-			attachments,
+			attachments: attachments.filter((attachment) => isAllowedZeepoAiMediaUrl(attachment.url)),
 			toolInvocations,
 		};
 	}),

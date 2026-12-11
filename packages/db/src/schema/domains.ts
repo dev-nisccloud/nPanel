@@ -1,3 +1,4 @@
+import { sealedText } from "./secret-text";
 import { relations } from "drizzle-orm";
 import { index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
@@ -82,7 +83,7 @@ export const domainTransfer = pgTable(
       .references(() => domain.id, { onDelete: "cascade" }),
     createdById: text("created_by_id").notNull(),
     transferredBy: text("transferred_by"),
-    authCode: text("auth_code").notNull(),
+    authCode: sealedText("auth_code").notNull(),
     status: text("status").default("PENDING_TRANSFER").notNull(),
     teamId: text("team_id").references(() => team.id, { onDelete: "set null" }),
     transferRequestedAt: timestamp("transfer_requested_at").notNull(),

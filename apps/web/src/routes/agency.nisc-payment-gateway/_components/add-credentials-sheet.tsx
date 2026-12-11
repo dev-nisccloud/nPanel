@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2, Info, Eye, EyeOff, CheckCircle2, XCircle } from "lucide-react";
@@ -72,7 +72,7 @@ export function AddCredentialsSheet({
   } | null>(null);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodFormResolver(formSchema),
     defaultValues: {
       provider: "MPESA",
       environment: "SANDBOX",

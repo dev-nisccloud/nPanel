@@ -152,12 +152,12 @@ export const metaAuthRouter = router({
             if (!isAgencyUserRole(userRole)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Meta integration tokens',
+                    message: 'Only Nisc HQ staff can manage Meta integration tokens',
                 });
             }
             // Step 1: Exchange OAuth code for short-lived token
             const redirectUri = input.redirectUri ||
-                `${process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3001'}/agency/social-media-marketing/facebook/callback`;
+                `${process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3001'}/hq/social-media-marketing/facebook/callback`;
             const shortLivedTokenResponse = await exchangeCodeForToken(input.code, redirectUri);
             // Step 2: Exchange short-lived token for long-lived token
             const longLivedToken = await exchangeShortLivedToken(shortLivedTokenResponse.access_token);
@@ -324,7 +324,7 @@ export const metaAuthRouter = router({
             if (!isAgencyUserRole(userRole)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Meta integration tokens',
+                    message: 'Only Nisc HQ staff can manage Meta integration tokens',
                 });
             }
             const pageToken = await getLongLivedPageToken(input.userAccessToken, input.pageId);
@@ -505,7 +505,7 @@ export const metaAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Meta integration tokens',
+                    message: 'Only Nisc HQ staff can manage Meta integration tokens',
                 });
             }
             const appId = getMetaAppId();
@@ -525,7 +525,7 @@ export const metaAuthRouter = router({
             const state = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             // Use provided redirect URI or default
             const redirectUri = input.redirectUri ||
-                `${process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3000'}/agency/social-media-marketing/facebook/callback`;
+                `${process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3000'}/hq/social-media-marketing/facebook/callback`;
             const authUrl = `https://www.facebook.com/${apiVersion}/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${scopes.join(',')}`;
             return {
                 success: true,
@@ -557,7 +557,7 @@ export const metaAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can view Meta integration credentials',
+                    message: 'Only Nisc HQ staff can view Meta integration credentials',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({

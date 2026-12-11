@@ -16,10 +16,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { asError } from "@/lib/as-error";
 import { useSeoProjects } from "./use-seo-projects";
 import { CreateProjectSheet } from "./create-project-sheet";
 import { CredentialsBanner } from "./credentials-banner";
-import { formatDate } from "./seo-suite-utils";
+import { formatDate, SEO_TOUCH_TARGETS } from "./seo-suite-utils";
+import { cn } from "@/lib/utils";
+import { useSeoSuiteScope } from "./seo-suite-scope";
+import { SeoSuiteUsageCard } from "./seo-suite-usage-card";
 
 function ProjectsTableSkeleton() {
   return (
@@ -59,7 +63,7 @@ function ProjectsTableError({ error, onRetry }: { error: Error; onRetry: () => v
       </div>
       <h3 className="mb-2 text-lg font-semibold">Failed to load projects</h3>
       <p className="mb-4 text-sm text-muted-foreground">
-        {error.message || "An error occurred while fetching SEO projects."}
+        {error.message || "An error occurred while fetching projects."}
       </p>
       <Button onClick={onRetry} variant="outline">
         Try Again
@@ -70,6 +74,7 @@ function ProjectsTableError({ error, onRetry }: { error: Error; onRetry: () => v
 
 export function SeoProjectsTable() {
   const navigate = useNavigate();
+  const { isCustomer, basePath } = useSeoSuiteScope();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -86,12 +91,12 @@ export function SeoProjectsTable() {
   }
 
   if (isError) {
-    return <ProjectsTableError error={error as Error} onRetry={() => refetch()} />;
+    return <ProjectsTableError error={asError(error) ?? new Error("Request failed")} onRetry={() => refetch()} />;
   }
 
   return (
-    <div className="space-y-4">
-      <CredentialsBanner />
+    <div className={cn("space-y-4", SEO_TOUCH_TARGETS)}>
+      {isCustomer ? <SeoSuiteUsageCard /> : <CredentialsBanner />}
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center space-x-2 flex-1">
@@ -110,7 +115,7 @@ export function SeoProjectsTable() {
             </Badge>
           )}
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(true)}>
+        <Button type="button" variant="outline" onClick={() => setCreateOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
           New project
         </Button>
@@ -130,7 +135,7 @@ export function SeoProjectsTable() {
             {data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                  No SEO projects found
+                  {isCustomer ? "No projects yet. Add your website to get started." : "No projects found"}
                 </TableCell>
               </TableRow>
             ) : (
@@ -138,11 +143,11 @@ export function SeoProjectsTable() {
                 <TableRow
                   key={project.id}
                   className="cursor-pointer transition-colors hover:bg-muted/50"
-                  onClick={() => navigate(`/hq/seo-suite/${project.id}`)}
+                  onClick={() => navigate(`${basePath}/${project.id}`)}
                 >
                   <TableCell className="pl-6">
                     <Link
-                      to={`/hq/seo-suite/${project.id}`}
+                      to={`${basePath}/${project.id}`}
                       className="font-medium text-primary hover:underline"
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -169,7 +174,7 @@ export function SeoProjectsTable() {
       <CreateProjectSheet
         open={createOpen}
         onOpenChange={setCreateOpen}
-        onSuccess={(id) => navigate(`/hq/seo-suite/${id}`)}
+        onSuccess={(id) => navigate(`${basePath}/${id}`)}
       />
     </div>
   );

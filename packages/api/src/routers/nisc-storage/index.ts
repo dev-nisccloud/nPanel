@@ -134,8 +134,10 @@ async function assertGrantManager(
 	requested?: { canList: boolean; canGet: boolean; canPut: boolean; canDelete: boolean },
 ) {
 	if (access.scope === "agency" || access.scope === "owner") return;
+	const teamId = access.resource.teamId;
+	if (!teamId) throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
 	await assertTeamPermission({
-		teamId: access.resource.teamId,
+		teamId,
 		userId: actor.userId,
 		userRole: actor.role,
 		key: "storage.sharing",
@@ -238,8 +240,13 @@ export const niscStorageRouter = router({
 					.limit(1);
 				if (!membership) return { items: [], nextCursor: null };
 				const [row] = await db
-					.select()
+					.select({
+						resource: niscStorageResource,
+						teamName: team.name,
+						teamSlug: team.slug,
+					})
 					.from(niscStorageResource)
+					.leftJoin(team, eq(team.id, niscStorageResource.teamId))
 					.where(
 						and(eq(niscStorageResource.teamId, input.teamId), ne(niscStorageResource.status, "DELETED")),
 					)
@@ -247,25 +254,27 @@ export const niscStorageRouter = router({
 				if (!row) return { items: [], nextCursor: null };
 				let access: StorageAccess;
 				try {
-					access = await loadStorageAccess(actor, row.id);
+					access = await loadStorageAccess(actor, row.resource.id);
 				} catch (error) {
 					fail(error);
 				}
 				if (!(await memberCanSeeStorage(access, actor))) return { items: [], nextCursor: null };
-				const [plan] = row.productPlanId
+				const [plan] = row.resource.productPlanId
 					? await db
 							.select({ name: niscProductPlan.name })
 							.from(niscProductPlan)
-							.where(eq(niscProductPlan.id, row.productPlanId))
+							.where(eq(niscProductPlan.id, row.resource.productPlanId))
 							.limit(1)
 					: [];
 				return {
 					items: [
 						{
-							...presentResource(row, {
-								includeBucket: access.scope !== "member",
+							...presentResource(row.resource, {
+								includeBucket: true,
 								includeAccessKeyId: access.scope !== "member",
 							}),
+							teamName: row.teamName,
+							teamSlug: row.teamSlug,
 							planName: plan?.name ?? null,
 						},
 					],
@@ -603,8 +612,10 @@ export const niscStorageRouter = router({
 				);
 			if (access.scope !== "member") return { scope: "full" as const, grants: rows };
 			try {
+				const teamId = access.resource.teamId;
+				if (!teamId) throw new StorageOperationError("Storage was not found.", "NOT_FOUND");
 				await assertTeamPermission({
-					teamId: access.resource.teamId,
+					teamId,
 					userId: ctx.session.user.id,
 					userRole: ctx.session.user.role,
 					key: "storage.sharing",

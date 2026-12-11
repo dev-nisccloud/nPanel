@@ -53,8 +53,8 @@ export declare const hivelocityProductStockSchema: z.ZodObject<{
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
         available: "available";
-        limited: "limited";
         unavailable: "unavailable";
+        limited: "limited";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -120,8 +120,8 @@ export declare const hivelocityProductByIdResponseSchema: z.ZodUnion<readonly [z
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
         available: "available";
-        limited: "limited";
         unavailable: "unavailable";
+        limited: "limited";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -164,8 +164,8 @@ export declare const hivelocityProductByIdResponseSchema: z.ZodUnion<readonly [z
     product_name: z.ZodPipe<z.ZodUnion<readonly [z.ZodString, z.ZodNull]>, z.ZodTransform<string, string | null>>;
     stock: z.ZodEnum<{
         available: "available";
-        limited: "limited";
         unavailable: "unavailable";
+        limited: "limited";
     }>;
     data_center: z.ZodString;
     location_option_id: z.ZodNumber;
@@ -387,8 +387,8 @@ export declare const hivelocityVpsSnapshotScheduleSchema: z.ZodObject<{
     intervalType: z.ZodEnum<{
         MONTHLY: "MONTHLY";
         DAILY: "DAILY";
-        WEEKLY: "WEEKLY";
         HOURLY: "HOURLY";
+        WEEKLY: "WEEKLY";
     }>;
     timezone: z.ZodString;
     hour: z.ZodOptional<z.ZodNumber>;
@@ -406,8 +406,8 @@ export declare const hivelocityVpsSnapshotScheduleCreateSchema: z.ZodObject<{
     intervalType: z.ZodEnum<{
         MONTHLY: "MONTHLY";
         DAILY: "DAILY";
-        WEEKLY: "WEEKLY";
         HOURLY: "HOURLY";
+        WEEKLY: "WEEKLY";
     }>;
     minute: z.ZodOptional<z.ZodNumber>;
     weekday: z.ZodOptional<z.ZodNumber>;

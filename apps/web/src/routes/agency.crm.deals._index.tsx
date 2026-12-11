@@ -10,6 +10,7 @@ import { DealsDataTable } from "./agency.crm/_components/deals/deals-data-table"
 import { DealsBoard } from "./agency.crm/_components/deals/deals-board";
 import { DealFormSheet } from "./agency.crm/_components/deals/deal-form-sheet";
 import { PipelineFormSheet } from "./agency.crm/_components/deals/pipeline-form-sheet";
+import { CrmTabs } from "./agency.crm/_components/crm-tabs";
 
 type DealsView = "list" | "board";
 
@@ -36,13 +37,16 @@ export default function DealsListRoute() {
     if (next) setPipelineId(next.id);
   }, [pipelineId, pipelines]);
 
-  const { data, isLoading, refetch } = trpc.crm.deals.list.useQuery({
-    page,
-    limit: 20,
-    search: search || undefined,
-    pipelineId,
-    stageId,
-  });
+  const { data, isLoading, refetch } = trpc.crm.deals.list.useQuery(
+    {
+      page,
+      limit: 20,
+      search: search || undefined,
+      pipelineId,
+      stageId,
+    },
+    { enabled: Boolean(pipelineId) || (pipelinesQuery.isSuccess && pipelines.length === 0) },
+  );
 
   const isBoard = view === "board";
 
@@ -50,11 +54,12 @@ export default function DealsListRoute() {
     <div
       className={
         isBoard
-          ? "@container/main flex h-[calc(100dvh-5.5rem)] min-h-0 flex-col overflow-hidden px-4 py-4 md:h-[calc(100dvh-6rem)] md:px-6 md:py-6 lg:px-8"
+          ? "@container/main flex h-[calc(100dvh-8.5rem)] min-h-0 flex-col overflow-hidden px-4 py-4 md:h-[calc(100dvh-9rem)] md:px-6 md:py-6 lg:px-8"
           : "@container/main flex flex-col gap-4 px-4 py-4 md:gap-6 md:px-6 md:py-6 lg:px-8"
       }
     >
       <div className={isBoard ? "mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col" : "mx-auto w-full max-w-7xl"}>
+        <CrmTabs />
         <div className="flex shrink-0 items-center justify-between gap-3">
           <div className="flex flex-col gap-2">
             <h1 className="text-base font-semibold tracking-tight">Deals</h1>

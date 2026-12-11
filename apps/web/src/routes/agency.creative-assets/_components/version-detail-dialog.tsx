@@ -36,7 +36,7 @@ export function VersionDetailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="max-w-[99vw] w-[99vw] h-[85vh] p-0 gap-0 overflow-hidden"
-        hideClose
+        showCloseButton={false}
       >
         {/* Accessibility: Hidden title and description for screen readers */}
         <DialogTitle className="sr-only">

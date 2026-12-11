@@ -6,7 +6,8 @@
     ".react-router/types/**/*"
   ],
   "exclude": [
-    "src/next-api-routes/**/*"
+    "src/next-api-routes/**/*",
+    "scripts/**/*.test.ts"
   ],
   "compilerOptions": {
     "lib": [
@@ -54,6 +55,9 @@
       ],
       "@npanel/ui/*": [
         "../../packages/ui/src/*"
+      ],
+      "@npanel/invoice/calculate": [
+        "../../packages/invoice/src/utils/calculate.ts"
       ]
     },
     "esModuleInterop": true,
@@ -62,6 +66,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "noCheck": true
+    "noCheck": false
   }
 }

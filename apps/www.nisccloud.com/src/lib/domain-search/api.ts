@@ -1,3 +1,6 @@
+import { getAttribution, type Attribution } from "../attribution.ts";
+import { trackGaEvent } from "../google-analytics.ts";
+
 const TRPC_BASE = "/api/trpc";
 
 export const NPANEL_APP =
@@ -58,13 +61,40 @@ export async function trpcMutation<T>(
   input: unknown,
   timeoutMs = 30_000,
 ): Promise<T> {
+  const payload = withLeadTiming(procedure, input);
   const res = await fetch(`${TRPC_BASE}/${procedure}?batch=1`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(batchEnvelope(input)),
+    body: JSON.stringify(batchEnvelope(payload)),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  return unwrapTrpcData(await parseTrpcBatch(res)) as T;
+  const data = unwrapTrpcData(await parseTrpcBatch(res)) as T;
+  if (procedure === "storefront.leads.submit" && payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+    const attribution = record.attribution as Attribution | undefined;
+    trackGaEvent("generate_lead", {
+      form: typeof record.source === "string" ? record.source : "contact",
+      service: typeof record.service === "string" ? record.service : undefined,
+      channel: attribution?.channel,
+      source: attribution?.source,
+      medium: attribution?.medium,
+      campaign: attribution?.campaign,
+    });
+  }
+  return data;
+}
+
+/**
+ * Website lead forms report how long the page had been open. The API uses it only to screen
+ * leads: a script posting straight to the API sends no timing, and a bot submits within seconds.
+ */
+function withLeadTiming(procedure: string, input: unknown): unknown {
+  if (procedure !== "storefront.leads.submit" || !input || typeof input !== "object") return input;
+  return {
+    ...(input as Record<string, unknown>),
+    elapsedMs: Math.round(performance.now()),
+    attribution: getAttribution(),
+  };
 }
 
 /**

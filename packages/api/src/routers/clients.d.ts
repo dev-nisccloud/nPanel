@@ -1,7 +1,16 @@
 export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -11,7 +20,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             email: string;
             emailVerified: boolean;
-            role: "CUSTOMER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | "AGENCY_USER";
+            role: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             image: string | null;
             lastLoginAt: Date | null;
@@ -30,13 +39,40 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             acceptedTermsAndConditions: boolean | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             name: string;
             email: string;
-            password: string;
-            role?: "CUSTOMER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | "AGENCY_USER" | undefined;
+            role?: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER" | undefined;
+            profile?: {
+                firstName?: string | undefined;
+                lastName?: string | undefined;
+                phone?: string | undefined;
+                address?: string | undefined;
+                city?: string | undefined;
+                state?: string | undefined;
+                country?: string | undefined;
+                postalCode?: string | undefined;
+            } | undefined;
+            createOrganization?: {
+                name: string;
+                baseCurrency?: string | undefined;
+            } | undefined;
+            addToOrganizations?: {
+                teamId: string;
+                role?: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER" | undefined;
+            }[] | undefined;
             generalEmailsAccepted?: boolean | null | undefined;
             invoiceEmailsAccepted?: boolean | null | undefined;
             supportEmailsAccepted?: boolean | null | undefined;
@@ -54,7 +90,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             email: string;
             emailVerified: boolean;
-            role: "CUSTOMER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | "AGENCY_USER";
+            role: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             image: string | null;
             lastLoginAt: Date | null;
@@ -71,15 +107,35 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             adminNotes: string | null;
             howDidYouFindUs: string | null;
             acceptedTermsAndConditions: boolean | null;
+            createdOrganization: {
+                id: string;
+                name: string;
+                slug: string;
+            } | null;
+            addedMemberships: {
+                teamId: string;
+                teamName: string;
+                role: "MEMBER" | "OWNER" | "ADMIN" | "VIEWER";
+            }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             userId: string;
             name?: string | undefined;
             email?: string | undefined;
-            role?: "CUSTOMER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | "AGENCY_USER" | undefined;
+            role?: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER" | undefined;
             generalEmailsAccepted?: boolean | null | undefined;
             invoiceEmailsAccepted?: boolean | null | undefined;
             supportEmailsAccepted?: boolean | null | undefined;
@@ -97,7 +153,7 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             name: string;
             email: string;
             emailVerified: boolean;
-            role: "CUSTOMER" | "AGENCY_SUPER_ADMIN" | "AGENCY_ADMIN" | "AGENCY_USER";
+            role: "AGENCY_USER" | "AGENCY_ADMIN" | "AGENCY_SUPER_ADMIN" | "CUSTOMER";
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED";
             image: string | null;
             lastLoginAt: Date | null;
@@ -116,6 +172,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             acceptedTermsAndConditions: boolean | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     changeStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -126,6 +192,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     requestPasswordReset: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -135,6 +211,36 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    resetPassword: import("@trpc/server").TRPCMutationProcedure<{
+        input: {
+            userId: string;
+            newPassword: string;
+        };
+        output: {
+            success: boolean;
+        };
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSessions: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -150,6 +256,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             userAgent: string | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getProfile: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -166,6 +282,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             postalCode: string | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateProfile: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -185,6 +311,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             message?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getIntegrations: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -204,6 +340,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createIntegration: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -224,6 +370,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     checkEmailVerification: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -243,6 +399,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     sendEmailVerification: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -256,6 +422,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             verificationId?: string | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getTeams: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -271,6 +447,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             logoUrl: string | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getInvoiceBillingSummary: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -288,6 +474,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getInvoices: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -306,6 +502,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSubscriptions: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -323,6 +529,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getQuotations: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -340,6 +556,16 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getTransactions: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -358,5 +584,15 @@ export declare const clientsRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

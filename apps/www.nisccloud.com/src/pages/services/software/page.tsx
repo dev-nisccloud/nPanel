@@ -11,12 +11,10 @@ export default function SoftwarePage() {
       seoTitle="Custom software"
       headline={
         <>
-          Software scoped before
-          <br />
-          <span className="text-primary">anyone starts building</span>
+          Software for the way <span className="text-primary">your business works</span>
         </>
       }
-      subtext="Web applications, mobile applications and internal tools. The proposal names the screens, integrations and handover. You pay 50% to start and 50% at launch."
+      subtext="Build customer portals, internal tools and connected workflows around the processes your team needs to run. The proposal names the screens, integrations and handover before anyone starts building."
       serviceType="marketing"
       plans={[]}
       customPlansSection={<ProjectEnquiryFlow offer={SOFTWARE_OFFER} />}

@@ -6,7 +6,7 @@
  * - Normal users/customers: Can only see their own records (filtered by userId and optional teamId)
  */
 import { TRPCError } from "@trpc/server";
-import { eq, or, and, inArray } from "@npanel/db";
+import { eq, or, inArray } from "@npanel/db";
 // =============================================================================
 // ROLE CHECKS
 // =============================================================================

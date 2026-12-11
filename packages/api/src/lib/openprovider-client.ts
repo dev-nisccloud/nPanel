@@ -38,7 +38,6 @@ import type {
   OpenProviderAdditionalDataResponse,
   OpenProviderCustomerAdditionalDataRequest,
   OpenProviderCustomerAdditionalDataResponse,
-  OpenProviderError,
 } from '../types/openprovider';
 
 export class OpenProviderApiError extends Error {

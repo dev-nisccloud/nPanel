@@ -1,4 +1,5 @@
 import { initTRPC, TRPCError } from "@trpc/server";
+import { apiKeyAllowsPath } from "./lib/api-key-policy";
 import { logBuffer } from "./lib/log-buffer";
 import { checkRateLimit, resolveProcedureRateLimit } from "./lib/rate-limit";
 import {
@@ -8,6 +9,13 @@ import {
 import { formatUserFacingErrorMessage, isAgencySuperAdminRole } from "./lib/user-facing-error";
 import type { Context } from "./context";
 import { assertAgencyProcedureAccess } from "./lib/agency-permissions/assert";
+import { userIsAgencyStaff } from "./lib/domain-transfer-access";
+import {
+  assertInfraAccess,
+  infraCallerFromContext,
+  niscBackupEnabled,
+  type InfraTier,
+} from "./lib/infra-access";
 
 export type { Context } from "./context";
 
@@ -69,13 +77,33 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, path }) => {
     });
   }
 
+  if (limits.hourly) {
+    const hourlyLimit = ctx.session?.user?.id
+      ? limits.hourly.authenticated
+      : ctx.apiKey?.id
+        ? limits.hourly.apiKey
+        : limits.hourly.anonymous;
+    const hourly = await checkRateLimit({
+      key: `${bucketKey}:hour`,
+      limit: hourlyLimit,
+      windowSec: 3600,
+    });
+    if (!hourly.allowed) {
+      throw new TRPCError({
+        code: "TOO_MANY_REQUESTS",
+        message: "Too many requests. Please try again later.",
+      });
+    }
+  }
+
   return next();
 });
 
 /**
  * Global logging middleware that captures request details and pushes them to a background buffer.
  */
-const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const loggingMiddleware = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+  const rawInput = await getRawInput();
   const start = performance.now();
   
   try {
@@ -129,9 +157,7 @@ const apiKeyGuard = t.middleware(async ({ ctx, next, path }) => {
   }
 
   if (ctx.apiKey) {
-    const { permissions } = ctx.apiKey;
-    const hasAccess = permissions.includes("*") || permissions.includes(path);
-    if (!hasAccess) {
+    if (!apiKeyAllowsPath(ctx.apiKey.permissions, path)) {
       throw new TRPCError({
         code: "FORBIDDEN",
         message: `API Key does not have permission to access endpoint: ${path}`,
@@ -202,7 +228,8 @@ const authenticatedProcedure = publicProcedure.use(async ({ ctx, next }) => {
  * AGENCY_SUPER_ADMIN is root access and is not checked.
  * Customer users are unchanged.
  */
-const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, rawInput }) => {
+const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, getRawInput }) => {
+  const rawInput = await getRawInput();
   const user = ctx.session?.user;
   if (user?.id && user.role !== "AGENCY_SUPER_ADMIN") {
     await assertAgencyProcedureAccess({
@@ -218,3 +245,50 @@ const agencyPermissionGuard = t.middleware(async ({ ctx, next, path, type, rawIn
 });
 
 export const protectedProcedure = authenticatedProcedure.use(agencyPermissionGuard);
+
+/**
+ * Nisc HQ staff only. Checked against the database, not the session, so a changed role takes
+ * effect straight away. Use this for anything that spends Nisc Cloud's money or touches data
+ * that belongs to other customers: it is not enough that the caller is signed in.
+ */
+const agencyStaffGuard = t.middleware(async ({ ctx, next }) => {
+  const userId = ctx.session?.user?.id;
+  if (!userId || !(await userIsAgencyStaff(userId))) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Only Nisc HQ staff can perform this action.",
+    });
+  }
+  return next();
+});
+
+export const agencyStaffProcedure = protectedProcedure.use(agencyStaffGuard);
+
+function infraGuard(tier: InfraTier) {
+  return t.middleware(async ({ ctx, next }) => {
+    await assertInfraAccess(infraCallerFromContext(ctx), tier);
+    return next();
+  });
+}
+
+/** Explicitly listed infrastructure administrators only. See lib/infra-access.ts. */
+export const infraAdminProcedure = authenticatedProcedure.use(infraGuard("admin"));
+export const infraOwnerProcedure = authenticatedProcedure.use(infraGuard("owner"));
+
+const niscBackupSwitch = t.middleware(async ({ next }) => {
+  if (!niscBackupEnabled()) {
+    throw new TRPCError({
+      code: "SERVICE_UNAVAILABLE",
+      message: "Backup management is temporarily disabled.",
+    });
+  }
+  return next();
+});
+
+/** The kill switch runs before the infrastructure check so a disabled service reveals nothing. */
+export const niscBackupAdminProcedure = authenticatedProcedure
+  .use(niscBackupSwitch)
+  .use(infraGuard("admin"));
+export const niscBackupOwnerProcedure = authenticatedProcedure
+  .use(niscBackupSwitch)
+  .use(infraGuard("owner"));

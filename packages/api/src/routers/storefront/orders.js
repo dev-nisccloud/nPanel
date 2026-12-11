@@ -20,6 +20,7 @@ import { z } from "zod";
 import { and, eq } from "@npanel/db";
 import { db } from "@npanel/db";
 import { niscOrder, niscOrderItem } from "@npanel/db/schema/nisc-orders";
+import { sealSecret, sealTransferCodeMetadata } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
 import { publicProcedure, router } from "../../trpc";
@@ -30,6 +31,8 @@ import { runPreProvisioningInvoiceForOrder } from "../../lib/nisc-order-invoice-
 import { resolveStorefrontCartQuoteInput, storefrontCartQuoteRequestSchema, } from "../../lib/storefront-cart-resolve";
 import { buildStorefrontCartOrderLines } from "../../lib/storefront-cart-order-lines";
 import { storefrontBillingCycleSchema } from "../../lib/storefront-cart-pricing";
+import { verifyStorefrontPriceQuote } from "../../lib/storefront-price-quote";
+import { isKenicDomain } from "../../lib/epp/kenic-tlds";
 // ---------------------------------------------------------------------------
 // Helpers (mirrors nisc-service-orders.ts)
 // ---------------------------------------------------------------------------
@@ -59,6 +62,11 @@ const createFromPaymentInputSchema = z.object({
     primaryDomain: z.string().optional(),
     /** Full cart payload  required for domain transfers (EPP code). */
     cart: storefrontCartQuoteRequestSchema.optional(),
+    quoteToken: z.string().min(1),
+    /** VPS, VDS and dedicated servers: hostname entered in the cart. */
+    serverHostname: z.string().trim().max(253).optional(),
+    /** Transfers: keep the current nameservers or switch to Nisc. Omitted means the cart default. */
+    transferNameservers: z.enum(["keep", "nisc"]).optional(),
 });
 // ---------------------------------------------------------------------------
 // Router
@@ -82,6 +90,12 @@ export const storefrontOrdersRouter = router({
             paidAmount: paymentTransaction.paidAmount,
             currency: paymentTransaction.currency,
             status: paymentTransaction.status,
+            billingCountry: paymentTransaction.billingCountry,
+            ipCountry: paymentTransaction.ipCountry,
+            paymentCountry: paymentTransaction.paymentCountry,
+            taxPolicyId: paymentTransaction.taxPolicyId,
+            taxRate: paymentTransaction.taxRate,
+            taxEvidence: paymentTransaction.taxEvidence,
         })
             .from(paymentTransaction)
             .where(and(eq(paymentTransaction.checkoutRequestId, input.checkoutRequestId), eq(paymentTransaction.userId, userId), eq(paymentTransaction.status, "SUCCESS")))
@@ -114,26 +128,44 @@ export const storefrontOrdersRouter = router({
                 message: "Checkout cart payload is required.",
             });
         }
+        const lockedQuoteResult = verifyStorefrontPriceQuote(input.quoteToken, resolvedCart, { allowExpired: true });
+        if (!lockedQuoteResult.ok) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "The locked checkout quote is invalid or expired.",
+            });
+        }
         const { lines, quote } = await buildStorefrontCartOrderLines({
             cart: resolvedCart,
             primaryDomain: input.primaryDomain,
             fallbackProductId: input.productId,
+            lockedQuote: lockedQuoteResult.payload,
+            serverHostname: input.serverHostname,
+            transferNameservers: input.transferNameservers,
         });
         const paidAmountRaw = tx.paidAmount ?? tx.amount;
-        const paidTotal = Math.ceil(Number.parseFloat(paidAmountRaw));
+        const paidTotal = Number.parseFloat(paidAmountRaw);
         if (!Number.isFinite(paidTotal) || paidTotal <= 0) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
                 message: "Payment amount is missing or invalid.",
             });
         }
-        if (paidTotal < quote.total) {
+        const paymentCurrency = tx.currency.trim().toUpperCase();
+        const quoteCurrency = quote.currency.trim().toUpperCase();
+        if (paymentCurrency !== quoteCurrency) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
-                message: `Paid amount (${paidTotal}) is less than the checkout total (${quote.total}). Underpayment is not allowed.`,
+                message: `Payment currency (${paymentCurrency}) does not match checkout currency (${quoteCurrency}).`,
             });
         }
-        const currency = tx.currency ?? quote.currency ?? "KES";
+        if (Math.round(paidTotal * 100) !== Math.round(quote.total * 100)) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `Paid amount (${paidTotal}) does not match the checkout total (${quote.total}).`,
+            });
+        }
+        const currency = quoteCurrency;
         const now = new Date();
         const orderNumber = generateNiscOrderNumber();
         const orderId = crypto.randomUUID();
@@ -151,15 +183,8 @@ export const storefrontOrdersRouter = router({
                 });
             }
             const domainName = line.primaryDomain.trim().toLowerCase();
-            const transferProvider = line.metadata?.transferProvider ??
-                (resolvedCart.main.transferProvider ?? null);
-            const provider = transferProvider === "kenic"
-                ? "KENIC"
-                : transferProvider === "openprovider"
-                    ? "OPENPROVIDER"
-                    : domainName.endsWith(".ke") || domainName.includes(".co.ke")
-                        ? "KENIC"
-                        : "OPENPROVIDER";
+            // The registrar follows the domain. The checkout link cannot choose it.
+            const provider = isKenicDomain(domainName) ? "KENIC" : "OPENPROVIDER";
             const requestId = crypto.randomUUID();
             await db.insert(domainTransferRequest).values({
                 id: requestId,
@@ -167,10 +192,8 @@ export const storefrontOrdersRouter = router({
                 authCode,
                 provider,
                 status: "PENDING",
-                providerPriceAmount: resolvedCart.main.providerPriceAmount != null
-                    ? String(resolvedCart.main.providerPriceAmount)
-                    : null,
-                providerPriceCurrency: resolvedCart.main.providerPriceCurrency ?? null,
+                providerPriceAmount: null,
+                providerPriceCurrency: null,
                 customerPriceAmount: String(line.itemPrice),
                 customerPriceCurrency: currency,
                 teamId,
@@ -216,6 +239,19 @@ export const storefrontOrdersRouter = router({
                     subtotal: String(quote.subtotal),
                     total: String(quote.total),
                     currency,
+                    sourceSubtotal: String(quote.sourceSubtotal),
+                    sourceTotal: String(quote.sourceTotal ?? quote.total),
+                    sourceCurrency: quote.sourceCurrency,
+                    fxRate: String(quote.fxRate),
+                    fxProvider: quote.fxProvider,
+                    fxTimestamp: new Date(quote.fxTimestamp),
+                    fxExpiresAt: new Date("fxExpiresAt" in quote ? quote.fxExpiresAt : lockedQuoteResult.payload.exp),
+                    billingCountry: tx.billingCountry,
+                    ipCountry: tx.ipCountry,
+                    paymentCountry: tx.paymentCountry,
+                    taxPolicyId: tx.taxPolicyId,
+                    taxRate: tx.taxRate,
+                    taxEvidence: tx.taxEvidence,
                     createdAt: now,
                     updatedAt: now,
                 });
@@ -224,10 +260,10 @@ export const storefrontOrdersRouter = router({
                     const transferRequest = transferRequestByLineIndex.get(i);
                     const metadata = transferRequest != null
                         ? {
-                            transferAuthCode: transferRequest.authCode,
+                            transferAuthCode: sealSecret(transferRequest.authCode),
                             domainTransferRequestId: transferRequest.id,
                         }
-                        : line.metadata;
+                        : sealTransferCodeMetadata(line.metadata);
                     await trx.insert(niscOrderItem).values({
                         id: crypto.randomUUID(),
                         niscOrderId: orderId,

@@ -207,7 +207,7 @@ export function WordPressExplained() {
               { term: "CDN", desc: "Servers in several locations that deliver your pages and images from closer to each visitor." },
               { term: "WP-CLI", desc: "The WordPress command line, for managing updates, plugins and users from a terminal." },
               { term: "SFTP", desc: "A secure way to upload and download your site's files." },
-              { term: "PHP version", desc: "The version of the language WordPress runs on. Plans offer PHP 8.3, 8.2, 8.1, 8.0 and 7.4." },
+              { term: "PHP version", desc: "The version of the language WordPress runs on. Supported versions are PHP 8.3, 8.4, 8.5 and 8.6, plus PHP 8.2 until 31 December 2026. PHP 8.1, 8.0 and 7.4 are no longer offered." },
               { term: "WooCommerce", desc: "The e-commerce plugin that turns a WordPress site into an online store." },
             ]}
           />

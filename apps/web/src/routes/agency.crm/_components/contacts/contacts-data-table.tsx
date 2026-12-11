@@ -9,6 +9,7 @@ import {
   Eye,
   Pencil,
   Trash2,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   Table,
@@ -37,6 +38,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ComboboxDropdown } from "@npanel/ui/components/combobox-dropdown";
 import { trpc } from "@/utils/trpc";
@@ -86,7 +88,8 @@ function initials(firstName?: string, lastName?: string) {
 }
 
 function groupContacts(data: any[], groupBy: Exclude<ContactGroupBy, "none">) {
-  const groups = new Map<string, { id: string; label: string; contacts: any[] }>();
+  type ContactGroup = { id: string; label: string; contacts: typeof data };
+  const groups = new Map<string, ContactGroup>();
   for (const contact of data) {
     const id =
       groupBy === "company" ? contact.company?.id ?? NONE : contact.leadStatus || NONE;
@@ -94,7 +97,7 @@ function groupContacts(data: any[], groupBy: Exclude<ContactGroupBy, "none">) {
       groupBy === "company"
         ? contact.company?.name ?? "No company"
         : contact.leadStatus || "No lead status";
-    const group = groups.get(id) ?? { id, label, contacts: [] };
+    const group: ContactGroup = groups.get(id) ?? { id, label, contacts: [] };
     group.contacts.push(contact);
     groups.set(id, group);
   }
@@ -142,6 +145,23 @@ export function ContactsDataTable({
   const showCompany = groupBy !== "company";
   const columnCount = showCompany ? 6 : 5;
   const groups = groupBy === "none" ? null : groupContacts(data, groupBy);
+  const activeFilterCount = [
+    Boolean(companyId || withoutCompany),
+    Boolean(leadStatus),
+    Boolean(leadSource),
+    activeFilter !== "all",
+    Boolean(tagId),
+    groupBy !== "none",
+  ].filter(Boolean).length;
+
+  const clearFilters = () => {
+    onCompanyFilter({ withoutCompany: false });
+    onLeadStatusChange(undefined);
+    onLeadSourceChange(undefined);
+    onActiveFilterChange("all");
+    onTagIdChange(undefined);
+    onGroupByChange("none");
+  };
 
   const renderContact = (contact: any) => (
     <TableRow key={contact.id}>
@@ -243,93 +263,133 @@ export function ContactsDataTable({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+      <div className="flex items-center gap-2">
         <Input
           placeholder="Search contacts..."
           value={search}
           onChange={(event) => onSearch(event.target.value)}
-          className="w-full lg:max-w-xs"
+          className="min-w-0 flex-1 sm:max-w-sm"
         />
-        <div className="w-full lg:w-56">
-          <ComboboxDropdown
-            placeholder="Company"
-            searchPlaceholder="Search companies..."
-            items={companyItems}
-            selectedItem={companyItems.find((item) => item.id === selectedCompanyId)}
-            onSelect={(item) => {
-              if (item.id === ALL) onCompanyFilter({ withoutCompany: false });
-              else if (item.id === NONE) onCompanyFilter({ withoutCompany: true });
-              else onCompanyFilter({ companyId: item.id, withoutCompany: false });
-            }}
-            emptyResults="No companies found"
-            disabled={companiesQuery.isLoading}
-            className="w-full"
-          />
-        </div>
-        <Select
-          value={leadStatus ?? ALL}
-          onValueChange={(value) => onLeadStatusChange(value === ALL ? undefined : value)}
-        >
-          <SelectTrigger className="w-full lg:w-40">
-            <SelectValue placeholder="Lead status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
-            {LEAD_STATUSES.map((status) => (
-              <SelectItem key={status} value={status}>
-                {status}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={leadSource ?? ALL}
-          onValueChange={(value) => onLeadSourceChange(value === ALL ? undefined : value)}
-        >
-          <SelectTrigger className="w-full lg:w-40">
-            <SelectValue placeholder="Lead source" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>All sources</SelectItem>
-            {LEAD_SOURCES.map((source) => (
-              <SelectItem key={source} value={source}>
-                {source}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={activeFilter} onValueChange={(value) => onActiveFilterChange(value as "all" | "active" | "inactive")}>
-          <SelectTrigger className="w-full lg:w-36">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All contacts</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-          </SelectContent>
-        </Select>
-        <div className="w-full lg:w-48">
-          <ComboboxDropdown
-            placeholder="Tag"
-            searchPlaceholder="Search tags..."
-            items={tagItems}
-            selectedItem={tagItems.find((item) => item.id === (tagId ?? ALL))}
-            onSelect={(item) => onTagIdChange(item.id === ALL ? undefined : item.id)}
-            emptyResults="No tags found"
-            disabled={tagsQuery.isLoading}
-            className="w-full"
-          />
-        </div>
-        <Select value={groupBy} onValueChange={(value) => onGroupByChange(value as ContactGroupBy)}>
-          <SelectTrigger className="w-full lg:w-44">
-            <SelectValue placeholder="Group by" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="none">No grouping</SelectItem>
-            <SelectItem value="company">Group by company</SelectItem>
-            <SelectItem value="leadStatus">Group by lead status</SelectItem>
-          </SelectContent>
-        </Select>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="shrink-0 gap-2">
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters
+              {activeFilterCount > 0 ? (
+                <Badge className="border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200">
+                  {activeFilterCount}
+                </Badge>
+              ) : null}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-[min(92vw,22rem)] space-y-4">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Company</span>
+              <ComboboxDropdown
+                placeholder="Company"
+                searchPlaceholder="Search companies..."
+                items={companyItems}
+                selectedItem={companyItems.find((item) => item.id === selectedCompanyId)}
+                onSelect={(item) => {
+                  if (item.id === ALL) onCompanyFilter({ withoutCompany: false });
+                  else if (item.id === NONE) onCompanyFilter({ withoutCompany: true });
+                  else onCompanyFilter({ companyId: item.id, withoutCompany: false });
+                }}
+                emptyResults="No companies found"
+                disabled={companiesQuery.isLoading}
+                className="w-full"
+              />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Lead status</span>
+              <Select
+                value={leadStatus ?? ALL}
+                onValueChange={(value) => onLeadStatusChange(value === ALL ? undefined : value)}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Lead status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All statuses</SelectItem>
+                  {LEAD_STATUSES.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Lead source</span>
+              <Select
+                value={leadSource ?? ALL}
+                onValueChange={(value) => onLeadSourceChange(value === ALL ? undefined : value)}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Lead source" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All sources</SelectItem>
+                  {LEAD_SOURCES.map((source) => (
+                    <SelectItem key={source} value={source}>
+                      {source}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Status</span>
+              <Select
+                value={activeFilter}
+                onValueChange={(value) => onActiveFilterChange(value as "all" | "active" | "inactive")}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All contacts</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                </SelectContent>
+              </Select>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Tag</span>
+              <ComboboxDropdown
+                placeholder="Tag"
+                searchPlaceholder="Search tags..."
+                items={tagItems}
+                selectedItem={tagItems.find((item) => item.id === (tagId ?? ALL))}
+                onSelect={(item) => onTagIdChange(item.id === ALL ? undefined : item.id)}
+                emptyResults="No tags found"
+                disabled={tagsQuery.isLoading}
+                className="w-full"
+              />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Group by</span>
+              <Select value={groupBy} onValueChange={(value) => onGroupByChange(value as ContactGroupBy)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Group by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No grouping</SelectItem>
+                  <SelectItem value="company">Group by company</SelectItem>
+                  <SelectItem value="leadStatus">Group by lead status</SelectItem>
+                </SelectContent>
+              </Select>
+            </label>
+            <div className="flex items-center justify-between gap-2 border-t pt-3">
+              <span className="text-xs text-muted-foreground">
+                {activeFilterCount === 0 ? "No filters applied" : `${activeFilterCount} applied`}
+              </span>
+              <Button variant="ghost" size="sm" onClick={clearFilters} disabled={activeFilterCount === 0}>
+                Clear all
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <div className="rounded-md border">

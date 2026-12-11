@@ -9,6 +9,7 @@ import {
 	nebSession,
 } from "@npanel/db/schema/nisc-email-builder";
 import { enqueueNebBuildJob } from "../../lib/qstash/nisc-email-builder";
+import { describeNebFailure, failNebJob } from "../../lib/nisc-email-builder/job-failure";
 import {
 	buildBrandAgentContext,
 	enrichWebsiteBrand,
@@ -63,7 +64,20 @@ async function enqueueJob(params: {
 		input: params.input,
 		createdAt: now,
 	});
-	const { messageId } = await enqueueNebBuildJob(jobId);
+	let messageId: string;
+	try {
+		({ messageId } = await enqueueNebBuildJob(jobId));
+	} catch (error) {
+		// The caller already marked the design as generating. Without this, the design would
+		// stay "generating" forever and every retry would be refused as "already in progress".
+		const raw = error instanceof Error ? error.message : String(error);
+		console.error("[NebChat] Could not queue the build job:", error);
+		await failNebJob({ jobId, designId: params.designId, rawMessage: raw });
+		throw new TRPCError({
+			code: "INTERNAL_SERVER_ERROR",
+			message: describeNebFailure(raw),
+		});
+	}
 	await db
 		.update(nebGenerationJob)
 		.set({ qstashMessageId: messageId })

@@ -30,7 +30,16 @@ export declare const NON_DELETABLE_DOMAIN_TRANSFER_REQUEST_STATUSES: readonly ["
 export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -43,8 +52,31 @@ export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRoute
         input: {
             domain: string;
         };
-        output: import("../lib/domain-transfer-check").CheckTransferResult;
+        output: {
+            error: string | null;
+            transferStatus: TransferStatus;
+            transferrable: boolean;
+            provider: import("../lib/domain-transfer-check").TransferProvider | null;
+            domain: string;
+            name: string | null;
+            extension: string | null;
+            price: number | null;
+            currency: string | null;
+            createPrice?: number | null;
+            createCurrency?: string | null;
+            details?: import("../lib/domain-transfer-check").TransferDetails | null;
+        };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Initiate domain transfer: save to DB (DomainTransferRequest) then send to provider (KENIC or OpenProvider).
@@ -75,6 +107,16 @@ export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRoute
             pending?: undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Create a transfer request when the user proceeds to checkout (before payment).
@@ -98,6 +140,16 @@ export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRoute
             status: "AWAITING_PAYMENT";
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Resume checkout for a transfer request awaiting payment (returns EPP code for buy-now only).
@@ -116,6 +168,16 @@ export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRoute
             teamId: string | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Delete a transfer request (agency only). Not allowed for completed or failed requests.
@@ -128,6 +190,16 @@ export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRoute
             success: true;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * List domain transfer requests for the agency (all requests; auth required).
@@ -137,5 +209,15 @@ export declare const domainTransferRouter: import("@trpc/server").TRPCBuiltRoute
         input: void;
         output: DomainTransferRequestListItem[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

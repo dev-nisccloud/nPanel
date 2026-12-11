@@ -5,6 +5,8 @@ import {
   adminAcController,
 } from "@npanel/auth/admin-access";
 
+import { forgetSessionCheckAfterAuthCall, rememberSessionCheck } from "@/lib/session-gate";
+
 function normalizeOrigin(value: string | undefined): string | undefined {
   if (!value) return undefined;
   const trimmed = value.trim();
@@ -28,6 +30,17 @@ export const authClient = createAuthClient({
   baseURL,
   fetchOptions: {
     credentials: "include",
+    onResponse(context) {
+      const url = String(context.request.url);
+      // A successful sign-in must count as logged in before the next navigation.
+      // Forgetting here made the session gate re-check immediately, lose the race
+      // with the new cookie, and bounce the user out and back in.
+      if (context.response.ok && /\/sign-in\b/.test(url)) {
+        rememberSessionCheck(true);
+        return;
+      }
+      forgetSessionCheckAfterAuthCall(url);
+    },
     onError(e) {
       console.error("Auth client error:", e);
     },

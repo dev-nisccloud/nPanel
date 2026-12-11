@@ -19,6 +19,16 @@ import {
 	loadTeamPermissionContext,
 } from "../lib/team-permissions/assert";
 
+function definedAccessMap(
+	permissions: Partial<Record<string, "read" | "write">>,
+): Record<string, "read" | "write"> {
+	const out: Record<string, "read" | "write"> = {};
+	for (const [key, access] of Object.entries(permissions)) {
+		if (access === "read" || access === "write") out[key] = access;
+	}
+	return out;
+}
+
 const teamPermissionKeySchema = z.enum(TEAM_PERMISSION_KEYS);
 const accessSchema = z.enum(["none", "read", "write"]);
 const grantedAccessSchema = z.enum(["read", "write"]);
@@ -129,7 +139,7 @@ export const teamPermissionsRouter = router({
 				memberId: membership.memberId,
 				role: membership.role,
 				isOwner: membership.isOwner,
-				permissions: membership.permissions,
+				permissions: definedAccessMap(membership.permissions),
 			};
 		}),
 
@@ -182,7 +192,7 @@ export const teamPermissionsRouter = router({
 				userId: member.userId,
 				role: member.role,
 				isOwner: false,
-				permissions: loaded?.permissions ?? {},
+				permissions: definedAccessMap(loaded?.permissions ?? {}),
 			};
 		}),
 

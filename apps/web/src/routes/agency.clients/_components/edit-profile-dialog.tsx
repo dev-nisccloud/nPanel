@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { Phone, MapPin, Mail, FileText, HelpCircle, ShieldCheck, Megaphone, MessageSquare } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
@@ -185,7 +185,7 @@ export function EditProfileDialog({
   const isLoading = isLoadingProfile || isLoadingUser;
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodFormResolver(formSchema),
     defaultValues: {
       name: "",
       firstName: "",
@@ -219,7 +219,7 @@ export function EditProfileDialog({
     if (!profile || !userRecord) return;
 
     form.reset({
-      name: userRecord.name ?? "",
+      name: typeof userRecord.name === "string" ? userRecord.name : "",
       firstName: profile.firstName ?? "",
       lastName: profile.lastName ?? "",
       phone: profile.phone ?? "",

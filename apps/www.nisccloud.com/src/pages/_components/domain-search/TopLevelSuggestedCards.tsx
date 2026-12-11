@@ -141,7 +141,8 @@ export function TopLevelSuggestedCards({
       data?: {
         results: Array<{ domain: string; status: string; reason?: string; price?: DomainSearchResult["price"] }>;
       };
-    }>("openProvider.domains.checkAvailability", {
+      meta?: { pricesIncludeMargin?: boolean };
+    }>("registrar.domains.checkAvailability", {
       name: nameForOpenProvider(name),
       extensions: ["com", "net", "io"],
       with_price: true,
@@ -161,6 +162,10 @@ export function TopLevelSuggestedCards({
           reason: r.reason,
           price: r.price,
         }));
+        if (response.meta?.pricesIncludeMargin) {
+          if (isMountedRef.current) setOpenProviderPriced(raw);
+          return;
+        }
         try {
           const priced = await calculateRef.current(raw);
           if (isMountedRef.current) setOpenProviderPriced(priced);

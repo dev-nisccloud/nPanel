@@ -13,7 +13,7 @@ type MarginApplier = (
 
 type PlanPricingInput = {
 	applyMarginFor: MarginApplier;
-	toKes: (amountUsd: number) => number | null;
+	toKes: (amountUsd: number | null | undefined) => number | null;
 };
 
 export function buildMarginedPlanPricesByPeriod(

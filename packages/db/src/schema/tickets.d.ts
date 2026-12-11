@@ -189,6 +189,40 @@ export declare const ticket: import("drizzle-orm/pg-core").PgTableWithColumns<{
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        customerUserId: import("drizzle-orm/pg-core").PgColumn<{
+            name: "customer_user_id";
+            tableName: "ticket";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        visibility: import("drizzle-orm/pg-core").PgColumn<{
+            name: "visibility";
+            tableName: "ticket";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         lastMessageId: import("drizzle-orm/pg-core").PgColumn<{
             name: "last_message_id";
             tableName: "ticket";
@@ -1285,6 +1319,7 @@ export declare const ticketRelations: import("drizzle-orm").Relations<"ticket", 
     createdBy: import("drizzle-orm").One<"user", true>;
     team: import("drizzle-orm").One<"team", false>;
     assignedTo: import("drizzle-orm").One<"user", false>;
+    customerUser: import("drizzle-orm").One<"user", false>;
     messages: import("drizzle-orm").Many<"ticket_message">;
     attachments: import("drizzle-orm").Many<"ticket_attachment">;
     tags: import("drizzle-orm").Many<"ticket_tag_relation">;

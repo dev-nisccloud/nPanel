@@ -9,6 +9,7 @@ import { team, teamMember } from "@npanel/db/schema/teams";
 import { ticket, ticketActivityLog, ticketAttachment, ticketMessage, } from "@npanel/db/schema/tickets";
 import { clearSupportGuestCookie, loadActiveGuestSession, } from "../lib/support-guest-session";
 import { supportGuestSession } from "@npanel/db/schema/support-guest-sessions";
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS - Independent from database schema (no shared types)
 // ============================================================================
@@ -98,6 +99,8 @@ const ticketSchema = z.object({
     createdById: z.string(),
     teamId: z.string().nullable(),
     assignedToId: z.string().nullable(),
+    customerUserId: z.string().nullable(),
+    visibility: z.enum(["CUSTOMER", "AGENCY"]),
     lastMessageId: z.string().nullable(),
     lastMessageAt: z.date().nullable(),
     lastMessagePreview: z.string().nullable(),
@@ -117,6 +120,7 @@ const ticketSchema = z.object({
     createdBy: userSchema.optional(),
     team: teamSchema.nullable().optional(),
     assignedTo: userSchema.nullable().optional(),
+    customerUser: userSchema.nullable().optional(),
 });
 // Ticket List Item Schema (for chat list)
 const ticketListItemSchema = z.object({
@@ -129,6 +133,7 @@ const ticketListItemSchema = z.object({
     customerName: z.string().optional(), // For agency side
     assignedToName: z.string().nullable().optional(), // For customer side
     isGuest: z.boolean().optional(),
+    visibility: z.enum(["CUSTOMER", "AGENCY"]),
     status: ticketStatusSchema,
     priority: ticketPrioritySchema,
 });
@@ -141,6 +146,8 @@ const createTicketInputSchema = z.object({
     source: ticketSourceSchema.default("WEB"),
     teamId: z.string().optional(),
     metadata: z.unknown().optional(),
+    visibility: z.enum(["CUSTOMER", "AGENCY"]).optional(),
+    customerUserId: z.string().optional(),
 });
 const updateTicketInputSchema = z.object({
     id: z.string(),
@@ -205,6 +212,9 @@ function extractGuestContact(metadata) {
         phone: contact?.phone?.trim() || null,
     };
 }
+function asTicketVisibility(value) {
+    return value === "AGENCY" ? "AGENCY" : "CUSTOMER";
+}
 function transformTicket(ticket) {
     const guestContact = extractGuestContact(ticket.metadata);
     return {
@@ -219,6 +229,8 @@ function transformTicket(ticket) {
         createdById: ticket.createdById,
         teamId: ticket.teamId,
         assignedToId: ticket.assignedToId,
+        customerUserId: ticket.customerUserId ?? null,
+        visibility: asTicketVisibility(ticket.visibility),
         lastMessageId: ticket.lastMessageId,
         lastMessageAt: ticket.lastMessageAt,
         lastMessagePreview: ticket.lastMessagePreview,
@@ -249,6 +261,11 @@ function transformTicket(ticket) {
             id: ticket.assignedTo.id,
             name: ticket.assignedTo.name,
             email: ticket.assignedTo.email,
+        } : null,
+        customerUser: ticket.customerUser ? {
+            id: ticket.customerUser.id,
+            name: ticket.customerUser.name,
+            email: ticket.customerUser.email,
         } : null,
     };
 }
@@ -293,6 +310,7 @@ function transformTicketListItem(ticket, isAgency) {
         unreadCount: isAgency ? ticket.unreadCount : ticket.customerUnreadCount,
         status: ticket.status,
         priority: ticket.priority,
+        visibility: asTicketVisibility(ticket.visibility),
     };
     if (isAgency) {
         // For agency: show customer name (prefer guest contact from landing FAB)
@@ -302,6 +320,9 @@ function transformTicketListItem(ticket, isAgency) {
             result.customerName = guestContact.email
                 ? `${guestContact.name} (${guestContact.email})`
                 : guestContact.name;
+        }
+        else if (ticket.visibility === "AGENCY" && ticket.customerUser) {
+            result.customerName = ticket.customerUser.name || ticket.customerUser.email;
         }
         else if (ticket.createdBy) {
             result.customerName = ticket.createdBy.name || ticket.createdBy.email;
@@ -402,10 +423,19 @@ async function ensureTeamReadAccess(teamId, userId, role) {
         throw new TRPCError({ code: "FORBIDDEN", message: "You do not have access to this team" });
     }
 }
+function hideAgencyOnlyTickets() {
+    return ne(ticket.visibility, "AGENCY");
+}
 function ensureTicketMutationAccess(ticketRow, userId, role, ownerIds) {
     // Agency staff can reply / update any ticket; customers only own / cookie-bound guest tickets.
     if (roleIsAgency(role))
         return;
+    if (ticketRow.visibility === "AGENCY") {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You do not have permission to modify this ticket",
+        });
+    }
     const allowed = ownerIds?.length
         ? customerOwnsTicket(ticketRow.createdById, ownerIds)
         : ticketRow.createdById === userId;
@@ -420,6 +450,7 @@ const ticketWithRelations = {
     createdBy: { columns: { id: true, name: true, email: true } },
     team: { columns: { id: true, name: true, slug: true } },
     assignedTo: { columns: { id: true, name: true, email: true } },
+    customerUser: { columns: { id: true, name: true, email: true } },
 };
 const messageWithRelations = {
     sender: { columns: { id: true, name: true, email: true, role: true } },
@@ -500,6 +531,7 @@ export const ticketsRouter = router({
             conds.push(ownerIds.length === 1
                 ? eq(ticket.createdById, ownerIds[0])
                 : inArray(ticket.createdById, ownerIds));
+            conds.push(hideAgencyOnlyTickets());
         }
         if (input.status) {
             conds.push(eq(ticket.status, input.status));
@@ -518,6 +550,7 @@ export const ticketsRouter = router({
             with: {
                 createdBy: { columns: { id: true, name: true, email: true } },
                 assignedTo: { columns: { id: true, name: true, email: true } },
+                customerUser: { columns: { id: true, name: true, email: true } },
             },
         });
         return ticketsList.map((t) => transformTicketListItem(t, isAgency));
@@ -539,6 +572,7 @@ export const ticketsRouter = router({
             conds.push(ownerIds.length === 1
                 ? eq(ticket.createdById, ownerIds[0])
                 : inArray(ticket.createdById, ownerIds));
+            conds.push(hideAgencyOnlyTickets());
         }
         const ticketRow = await db.query.ticket.findFirst({
             where: and(...conds),
@@ -560,6 +594,43 @@ export const ticketsRouter = router({
         const sessionUser = await getAuthenticatedUser(ctx);
         const userRole = await fetchUserRole(sessionUser.id);
         const isAgency = roleIsAgency(userRole);
+        // Agency-only tickets are an internal thread about a customer. The customer is not a participant.
+        const visibility = isAgency && input.visibility === "AGENCY" ? "AGENCY" : "CUSTOMER";
+        const subject = input.subject?.trim() || null;
+        const description = input.description?.trim() || null;
+        let customerUserId = null;
+        if (visibility === "AGENCY") {
+            if (!subject) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Subject is required",
+                });
+            }
+            if (!description) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Add a message so the team has context",
+                });
+            }
+            if (!input.customerUserId) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Select the customer this ticket is about",
+                });
+            }
+            const [customer] = await db
+                .select({ id: user.id, role: user.role })
+                .from(user)
+                .where(eq(user.id, input.customerUserId))
+                .limit(1);
+            if (!customer || customer.role !== "CUSTOMER") {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Customer not found",
+                });
+            }
+            customerUserId = customer.id;
+        }
         // Customers never attach tickets to teams; agency may still set teamId.
         let teamId = null;
         if (isAgency && input.teamId) {
@@ -569,29 +640,59 @@ export const ticketsRouter = router({
         const ticketNumber = await generateTicketNumber();
         const id = randomUUID();
         const now = new Date();
-        await db.insert(ticket).values({
-            id,
-            ticketNumber,
-            subject: input.subject ?? null,
-            description: input.description ?? null,
-            type: input.type,
-            priority: input.priority,
-            status: "OPEN",
-            source: input.source,
-            createdById: sessionUser.id,
-            teamId,
-            assignedToId: null,
-            lastMessageId: null,
-            lastMessageAt: null,
-            lastMessagePreview: null,
-            unreadCount: 0,
-            customerUnreadCount: 0,
-            metadata: input.metadata,
-            internalNotes: null,
-            createdAt: now,
-            updatedAt: now,
+        const openingMessageId = visibility === "AGENCY" ? randomUUID() : null;
+        const openingPreview = description
+            ? description.length > 100
+                ? `${description.substring(0, 100)}...`
+                : description
+            : null;
+        await db.transaction(async (tx) => {
+            await tx.insert(ticket).values({
+                id,
+                ticketNumber,
+                subject,
+                description,
+                type: input.type,
+                priority: input.priority,
+                status: "OPEN",
+                source: input.source,
+                createdById: sessionUser.id,
+                teamId,
+                assignedToId: null,
+                customerUserId,
+                visibility,
+                lastMessageId: openingMessageId,
+                lastMessageAt: openingMessageId ? now : null,
+                lastMessagePreview: openingMessageId ? openingPreview : null,
+                unreadCount: 0,
+                customerUnreadCount: 0,
+                metadata: input.metadata,
+                internalNotes: null,
+                createdAt: now,
+                updatedAt: now,
+                lastAgentResponseAt: openingMessageId ? now : null,
+            });
+            if (openingMessageId && description) {
+                await tx.insert(ticketMessage).values({
+                    id: openingMessageId,
+                    ticketId: id,
+                    senderId: sessionUser.id,
+                    content: description,
+                    isInternal: true,
+                    isSystem: false,
+                    readStatus: "SENT",
+                    readAt: null,
+                    metadata: null,
+                    createdAt: now,
+                    updatedAt: now,
+                    editedAt: null,
+                    deletedAt: null,
+                });
+            }
         });
-        await logTicketActivity(id, sessionUser.id, "CREATE", `Ticket ${ticketNumber} created`, null, { status: "OPEN", type: input.type, priority: input.priority });
+        await logTicketActivity(id, sessionUser.id, "CREATE", visibility === "AGENCY"
+            ? `Internal ticket ${ticketNumber} opened for a customer`
+            : `Ticket ${ticketNumber} created`, null, { status: "OPEN", type: input.type, priority: input.priority, visibility, customerUserId });
         const full = await db.query.ticket.findFirst({
             where: eq(ticket.id, id),
             with: ticketWithRelations,
@@ -699,6 +800,7 @@ export const ticketsRouter = router({
             ticketConds.push(ownerIds.length === 1
                 ? eq(ticket.createdById, ownerIds[0])
                 : inArray(ticket.createdById, ownerIds));
+            ticketConds.push(hideAgencyOnlyTickets());
         }
         const [ticketRow] = await db
             .select({ id: ticket.id })
@@ -756,10 +858,12 @@ export const ticketsRouter = router({
             });
         }
         ensureTicketMutationAccess(ticketRow, sessionUser.id, userRole, ownerIds);
-        if (input.isInternal && !isAgency) {
+        const agencyOnly = ticketRow.visibility === "AGENCY";
+        const isInternal = agencyOnly || input.isInternal === true;
+        if (isInternal && !isAgency) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Only agency users can send internal messages",
+                message: "Only Nisc HQ staff can send internal messages",
             });
         }
         const result = await db.transaction(async (tx) => {
@@ -772,7 +876,7 @@ export const ticketsRouter = router({
                 ticketId: input.ticketId,
                 senderId: sessionUser.id,
                 content: input.content,
-                isInternal: input.isInternal,
+                isInternal,
                 isSystem: false,
                 readStatus: "SENT",
                 readAt: null,
@@ -806,39 +910,48 @@ export const ticketsRouter = router({
                 })));
             }
             const preview = input.content.length > 100 ? `${input.content.substring(0, 100)}...` : input.content;
-            const isInternal = input.isInternal === true;
             const ticketUpdate = {
                 updatedAt: now,
                 lastResponseAt: now,
             };
-            if (!isInternal) {
+            // Agency-only threads stay off the customer inbox, but the agency list still shows the latest note.
+            if (!isInternal || agencyOnly) {
                 ticketUpdate.lastMessageId = messageRow.id;
                 ticketUpdate.lastMessageAt = now;
                 ticketUpdate.lastMessagePreview = preview;
             }
-            if (isAgency && !isInternal) {
+            if (agencyOnly) {
+                ticketUpdate.lastAgentResponseAt = now;
+                if (ticketRow.firstResponseAt === null) {
+                    ticketUpdate.firstResponseAt = now;
+                }
+                if (ticketRow.status === "OPEN") {
+                    ticketUpdate.status = "IN_PROGRESS";
+                }
+            }
+            else if (isAgency && !isInternal) {
                 ticketUpdate.customerUnreadCount = ticketRow.customerUnreadCount + 1;
             }
             else if (!isAgency) {
                 ticketUpdate.unreadCount = ticketRow.unreadCount + 1;
             }
-            if (ticketRow.firstResponseAt === null && isAgency && !isInternal) {
+            if (!agencyOnly && ticketRow.firstResponseAt === null && isAgency && !isInternal) {
                 ticketUpdate.firstResponseAt = now;
             }
-            if (isAgency && !isInternal) {
+            if (!agencyOnly && isAgency && !isInternal) {
                 ticketUpdate.lastAgentResponseAt = now;
             }
             else if (!isAgency) {
                 ticketUpdate.lastCustomerResponseAt = now;
             }
-            if (ticketRow.status === "OPEN" && isAgency && !isInternal) {
+            if (!agencyOnly && ticketRow.status === "OPEN" && isAgency && !isInternal) {
                 ticketUpdate.status = "IN_PROGRESS";
             }
             if (ticketRow.status === "WAITING" && !isAgency) {
                 ticketUpdate.status = "IN_PROGRESS";
             }
             await tx.update(ticket).set(ticketUpdate).where(eq(ticket.id, input.ticketId));
-            await logTicketActivity(input.ticketId, sessionUser.id, "MESSAGE", "New message sent", null, { messageId: messageRow.id, isInternal: input.isInternal });
+            await logTicketActivity(input.ticketId, sessionUser.id, "MESSAGE", "New message sent", null, { messageId: messageRow.id, isInternal });
             const messageWithAttachments = await tx.query.ticketMessage.findFirst({
                 where: eq(ticketMessage.id, messageRow.id),
                 with: messageWithRelations,
@@ -863,6 +976,7 @@ export const ticketsRouter = router({
                         assignedToId: true,
                         unreadCount: true,
                         customerUnreadCount: true,
+                        visibility: true,
                     },
                 },
             },
@@ -892,14 +1006,14 @@ export const ticketsRouter = router({
                     .update(ticket)
                     .set(isAgency
                     ? {
-                        unreadCount: Math.max(0, t.unreadCount - 1),
+                        unreadCount: Math.max(0, oneRelation(t).unreadCount - 1),
                         updatedAt: now,
                     }
                     : {
-                        customerUnreadCount: Math.max(0, t.customerUnreadCount - 1),
+                        customerUnreadCount: Math.max(0, oneRelation(t).customerUnreadCount - 1),
                         updatedAt: now,
                     })
-                    .where(eq(ticket.id, t.id));
+                    .where(eq(ticket.id, oneRelation(t).id));
             }
             const msg = await tx.query.ticketMessage.findFirst({
                 where: eq(ticketMessage.id, input.messageId),
@@ -949,7 +1063,7 @@ export const ticketsRouter = router({
             if (!assignedUser.role?.includes("AGENCY")) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: "Can only assign tickets to agency users",
+                    message: "Can only assign tickets to Nisc HQ staff",
                 });
             }
         }
@@ -1069,9 +1183,10 @@ export const ticketsRouter = router({
             ticketConds.push(ownerIds.length === 1
                 ? eq(ticket.createdById, ownerIds[0])
                 : inArray(ticket.createdById, ownerIds));
+            ticketConds.push(hideAgencyOnlyTickets());
         }
         const [ticketRow] = await db
-            .select({ id: ticket.id, createdById: ticket.createdById })
+            .select({ id: ticket.id, createdById: ticket.createdById, visibility: ticket.visibility })
             .from(ticket)
             .where(and(...ticketConds))
             .limit(1);
@@ -1154,7 +1269,7 @@ export const ticketsRouter = router({
             }
             else {
                 // Regular users can only see their own tickets
-                whereConditions = eq(ticket.createdById, sessionUser.id);
+                whereConditions = and(eq(ticket.createdById, sessionUser.id), hideAgencyOnlyTickets());
             }
             // Get total count
             const totalResult = await db

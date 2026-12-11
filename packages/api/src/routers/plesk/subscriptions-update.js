@@ -2,7 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
-import { protectedProcedure, router } from '../../trpc';
+import { agencyStaffProcedure, router } from '../../trpc';
 function buildUpdateGenSetupValues(data) {
     const elements = [];
     if (data.name)
@@ -56,7 +56,7 @@ function buildSubscriptionUpdateXml(subscriptionId, data) {
 </packet>`;
 }
 export const subscriptionsUpdateRouter = router({
-    update: protectedProcedure
+    update: agencyStaffProcedure
         .input(z.object({
         id: z.number(),
         name: z.string().optional(),

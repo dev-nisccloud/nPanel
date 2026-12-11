@@ -341,7 +341,7 @@ export function databaseEnginePresentation(
   pleskType: string | undefined,
   version: string | null,
 ): {
-  engine: "mariadb" | "postgresql" | "mysql" | "other";
+  engine: "mariadb" | "postgresql" | "mysql";
   engineLabel: string;
   pleskType: "mysql" | "postgresql";
 } | null {

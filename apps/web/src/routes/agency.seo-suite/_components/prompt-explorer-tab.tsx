@@ -24,10 +24,12 @@ import {
   formatDate,
   getNested,
   type SeoProject,
+  SEO_TOUCH_TARGETS
 } from "./seo-suite-utils";
 
 const MODELS = ["chatgpt", "claude", "gemini", "perplexity"] as const;
 type Model = (typeof MODELS)[number];
+const MODEL_LABEL: Record<Model, string> = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity" };
 
 interface PromptExplorerTabProps {
   projectId: string;
@@ -127,14 +129,15 @@ export function PromptExplorerTab({ projectId }: PromptExplorerTabProps) {
         />
       </div>
 
-      <div className="flex flex-wrap gap-4">
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className="sr-only">Models</legend>
         {MODELS.map((m) => (
-          <label key={m} className="flex items-center gap-2 text-sm capitalize">
+          <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
             <Checkbox checked={selected.has(m)} onCheckedChange={() => toggleModel(m)} />
-            {m}
+            {MODEL_LABEL[m]}
           </label>
         ))}
-      </div>
+      </fieldset>
 
       <div className="flex flex-wrap gap-2">
         <Button disabled={runExplorer.isPending} onClick={requestRun}>
@@ -152,6 +155,7 @@ export function PromptExplorerTab({ projectId }: PromptExplorerTabProps) {
           disabled={saveTracked.isPending || !prompt.trim()}
           onClick={() => saveTracked.mutate({ projectId, prompt: prompt.trim() })}
         >
+          {saveTracked.isPending && <Spinner className="h-4 w-4" />}
           Save tracked prompt
         </Button>
       </div>
@@ -174,12 +178,15 @@ export function PromptExplorerTab({ projectId }: PromptExplorerTabProps) {
           <h3 className="text-sm font-semibold mb-2">Tracked prompts</h3>
           <ul className="space-y-2">
             {(tracked.data ?? []).map((p) => (
-              <li
-                key={p.id}
-                className="rounded-lg border bg-card px-3 py-2 text-sm cursor-pointer hover:bg-muted/50"
-                onClick={() => setPrompt(p.prompt)}
-              >
-                {p.prompt}
+              <li key={p.id}>
+                <button
+                  type="button"
+                  aria-pressed={prompt.trim() === p.prompt.trim()}
+                  className="min-h-11 w-full rounded-lg border bg-card px-3 py-2 text-left text-sm hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary/5"
+                  onClick={() => setPrompt(p.prompt)}
+                >
+                  {p.prompt}
+                </button>
               </li>
             ))}
           </ul>
@@ -202,12 +209,12 @@ export function PromptExplorerTab({ projectId }: PromptExplorerTabProps) {
       )}
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className={SEO_TOUCH_TARGETS}>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm paid AI request</AlertDialogTitle>
             <AlertDialogDescription>
               Prompt Explorer calls paid DataForSEO LLM endpoints for each selected model (
-              {Array.from(selected).join(", ")}). Continue only if you accept the vendor cost.
+              {Array.from(selected).map((m) => MODEL_LABEL[m]).join(", ")}). Continue only if you accept the vendor cost.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -21,6 +21,7 @@ export type KraSalesTransactionInput = Record<string, unknown> & {
     itemList: KraSalesItemInput[];
 };
 export declare function parseInvoiceNumberForKra(invoiceNumber: string | null | undefined): number | null;
+export declare function readMainProductIdFromLineMetadata(metadata: unknown): string | null;
 export type BuildKraTransactionResult = {
     ok: true;
     transaction: KraSalesTransactionInput;
@@ -39,7 +40,6 @@ export declare function parseCreditNoteNumberForKra(creditNumber: string | null 
  * Build KRA saveTrnsSalesOsdc credit note (rcptTyCd=R) from a synced invoice.
  */
 export declare function buildKraCreditNoteTransactionForInvoice(invoiceId: string, creditNoteId: string, rfdRsnCd: KraRefundReasonCode): Promise<BuildKraTransactionResult>;
-export declare function readMainProductIdFromLineMetadata(metadata: unknown): string | null;
 /** Copy the product's KRA tax band onto line metadata when the line does not already have one. */
 export declare function stampInvoiceLineProductTaxBands(lineItems: Array<{
     metadata?: unknown;

@@ -38,7 +38,7 @@ export function ConnectLinkedInButton({
         initiateOAuth.mutate({
           platform: "linkedin_ads",
           flowType: "connect",
-          returnUrl: `${window.location.origin}/agency/social-media-ads/linkedin`,
+          returnUrl: `${window.location.origin}/hq/social-media-ads/linkedin`,
         });
       }}
       disabled={isConnecting}

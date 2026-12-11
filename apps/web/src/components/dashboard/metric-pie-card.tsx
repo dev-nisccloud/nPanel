@@ -12,6 +12,7 @@ import {
 	ChartLegendContent,
 	ChartTooltip,
 	ChartTooltipContent,
+	toChartTooltipItem,
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -133,8 +134,25 @@ export function MetricPieCard({
 									}}
 								/>
 							</Pie>
-							<ChartTooltip content={<ChartTooltipContent hideLabel nameKey="name" />} />
-							<ChartLegend className="mt-2" content={<ChartLegendContent nameKey="name" />} />
+							<ChartTooltip
+								content={(props) => (
+									<ChartTooltipContent
+										active={props.active}
+										label={typeof props.label === "string" || typeof props.label === "number" ? String(props.label) : undefined}
+										payload={props.payload?.map((item) => toChartTooltipItem(item))}
+										hideLabel
+										nameKey="name"
+									/>
+								)}
+							/>
+							<ChartLegend
+								content={(props) => (
+									<ChartLegendContent
+										nameKey="name"
+										payload={props.payload?.map((item) => toChartTooltipItem(item))}
+									/>
+								)}
+							/>
 						</PieChart>
 					</ChartContainer>
 				)}

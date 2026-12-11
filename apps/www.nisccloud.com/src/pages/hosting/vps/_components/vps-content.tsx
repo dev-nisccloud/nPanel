@@ -1,5 +1,4 @@
 import {
-  ComparisonTable,
   ContentBand,
   Glossary,
   PlanFitGrid,
@@ -61,55 +60,6 @@ export function VpsPlanFit() {
   );
 }
 
-/** Shown after the showcase: where a VPS sits among the other hosting types. */
-export function VpsComparison() {
-  return (
-    <ContentBand
-      id="compare-servers"
-      tone="muted"
-      label="Compare"
-      title="Web hosting, VPS, VDS or a dedicated server?"
-      answer="Choose web hosting when you want websites and email managed for you. Choose a VPS when you need root access to run your own software. Choose a VDS when you need resources reserved only for you, and a dedicated server when you need a whole physical machine."
-    >
-      <ComparisonTable
-        caption="Comparison of web hosting, VPS, VDS and dedicated servers"
-        highlight={1}
-        links
-        columns={[
-          { title: "Web Hosting", href: "/hosting/web-hosting" },
-          { title: "VPS", href: "#plans" },
-          { title: "VDS", href: "/hosting/vds" },
-          { title: "Dedicated Server", href: "/hosting/dedicated-servers" },
-        ]}
-        rows={[
-          {
-            label: "Best for",
-            cells: [
-              "Business websites, WordPress and email",
-              "Apps, APIs, stores and developer projects",
-              "Workloads that need steady, reserved performance",
-              "The heaviest workloads and strict isolation",
-            ],
-          },
-          {
-            label: "Access",
-            cells: ["Control panel, SSH and command line", "Full root access", "Full root access", "Full root access to the whole machine"],
-          },
-          {
-            label: "Who manages the server",
-            cells: ["We do", "You do", "You do", "You do"],
-          },
-          {
-            label: "Resources",
-            cells: ["Shared, managed for you", "Virtual cores and memory", "Cores and memory reserved for you", "A whole physical server"],
-          },
-        ]}
-      />
-      <RelatedLinks className="mt-6" links={[{ label: "Compare all cloud products", href: "/hosting" }]} />
-    </ContentBand>
-  );
-}
-
 /** Shown after the buying steps: what the first minutes on a new server look like. */
 export function VpsGettingStarted() {
   return (
@@ -131,8 +81,9 @@ export function VpsGettingStarted() {
             ]}
           />
           <p className="mt-6 max-w-[65ch] text-[15px] leading-relaxed text-muted-foreground">
-            A VPS is unmanaged: you look after the operating system, updates and the software you install. If you would
-            rather we handle the server, choose Web Hosting or WordPress Hosting.
+            A VPS is unmanaged by default: you look after the operating system, updates and the software you install.
+            Server management can be added at checkout where that server offers it. Choose Web Hosting or WordPress
+            Hosting when you want the server managed for you from the start.
           </p>
           <RelatedLinks
             className="mt-5"
@@ -169,8 +120,7 @@ export function VpsExplained() {
           <div>
             <h3 className="type-h3">Where are the servers, and does it matter in Kenya?</h3>
             <p className="mt-3 max-w-[70ch] border-l-4 border-primary pl-4 text-base font-medium leading-relaxed text-foreground md:text-[17px]">
-              Each plan card lists its server locations, currently in the United States. Distance adds a little delay
-              for visitors in Kenya, which matters less for APIs, background work and development than for websites.
+              Each plan card lists the locations that size is available in. Pick the location shown for the server you want.
             </p>
             <Prose
               className="mt-4"

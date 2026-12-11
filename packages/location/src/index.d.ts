@@ -1,9 +1,17 @@
+import { countries } from "./countries-intl";
 /**
  * Geo/locale hints from request headers (e.g. `x-vercel-ip-*` on Vercel).
  * Pass `request.headers` from your server (Hono, RR resource route, etc.).
  * In the browser, there are no geo headers   defaults apply.
  */
 export declare function getCountryCodeSync(headers?: Headers): string;
+export type StorefrontCurrency = "KES" | "USD";
+/**
+ * Read only deployment-controlled country headers and validate the value
+ * against the ISO country catalogue. Unknown/local traffic returns null.
+ */
+export declare function getTrustedCountryCodeSync(headers?: Headers, trustedHeaderNames?: readonly string[]): string | null;
+export declare function storefrontCurrencyForCountry(countryCode: string | null | undefined): StorefrontCurrency;
 export declare function getTimezoneSync(headers?: Headers): string;
 export declare function getLocaleSync(headers?: Headers): string;
 /** @deprecated Prefer `getCountryCodeSync(headers)` with request headers on the server. */
@@ -27,4 +35,4 @@ export declare function getCountry(headers?: Headers): Promise<{
     name: string;
     emoji: string;
 } | undefined>;
-export { countries } from "./countries-intl";
+export { countries };

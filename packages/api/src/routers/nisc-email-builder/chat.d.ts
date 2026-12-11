@@ -1,7 +1,16 @@
 export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /** Step 1: generate Nano Banana creative mockup */
@@ -35,6 +44,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Step 2: user approved mockup → build HTML + hydrate images */
     approveBuild: import("@trpc/server").TRPCMutationProcedure<{
@@ -45,6 +64,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             jobId: `${string}-${string}-${string}-${string}-${string}`;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Regenerate HTML from the approved creative mockup (new build variation). */
     retryHtmlBuild: import("@trpc/server").TRPCMutationProcedure<{
@@ -55,6 +84,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             jobId: `${string}-${string}-${string}-${string}-${string}`;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Zeepo-style chat - routes by workflow phase */
     sendMessage: import("@trpc/server").TRPCMutationProcedure<{
@@ -74,6 +113,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             refused?: undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getRevisionUndoState: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -85,6 +134,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             canRedo: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     undoAiRevision: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -95,6 +154,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     redoAiRevision: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -105,6 +174,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Generate another design variation - reuses stored brief + webContext */
     generateVariation: import("@trpc/server").TRPCMutationProcedure<{
@@ -115,6 +194,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             jobId: `${string}-${string}-${string}-${string}-${string}`;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Select which variation to use for building the HTML email */
     selectVariation: import("@trpc/server").TRPCMutationProcedure<{
@@ -126,6 +215,16 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             url: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     jobStatus: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -143,5 +242,15 @@ export declare const nebChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

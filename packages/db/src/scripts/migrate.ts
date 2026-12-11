@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 
 // Load local .env only when DATABASE_URL is not already set (CI / explicit env wins).
 // DOTENV_PATH overrides the default apps/server/.env (e.g. .env.production / .env.staging).
-if (!process.env.DATABASE_URL) {
+const urlFromEnvFile = !process.env.DATABASE_URL;
+if (urlFromEnvFile) {
   const envPath =
     process.env.DOTENV_PATH ?? resolve(import.meta.dir, "../../../../apps/server/.env");
   dotenv.config({ path: envPath });
@@ -18,6 +19,22 @@ if (!databaseUrl) {
     "DATABASE_URL is not set. In CI, set it as an env var. Locally, ensure apps/server/.env exists.",
   );
   process.exit(1);
+}
+
+// apps/server/.env in a dev environment points at a shared remote database. Migrating it
+// must be a deliberate choice: pass DATABASE_URL explicitly, or name the host.
+if (urlFromEnvFile) {
+  let host = "";
+  try {
+    host = new URL(databaseUrl.replace(/^postgres(ql)?:/, "http:")).hostname;
+  } catch {}
+  const isLocal = ["localhost", "127.0.0.1", "::1", "postgres"].includes(host);
+  if (!isLocal && process.env.MIGRATE_CONFIRM_HOST !== host) {
+    console.error(
+      `Refusing to migrate ${host || "an unparsed host"} read from an env file. Pass DATABASE_URL explicitly, or set MIGRATE_CONFIRM_HOST to that host after approval.`,
+    );
+    process.exit(1);
+  }
 }
 
 // Log host only (never credentials) for CI debugging.

@@ -115,8 +115,16 @@ export function LocalReviewsTab({ projectId, project }: LocalReviewsTabProps) {
                 return (
                   <TableRow
                     key={i}
-                    className="cursor-pointer hover:bg-muted/50"
-                    onClick={() => pid && setPlaceId(pid)}
+                    tabIndex={pid ? 0 : undefined}
+                    aria-selected={!!pid && placeId === pid}
+                    data-state={pid && placeId === pid ? "selected" : undefined}
+                    className={pid ? "cursor-pointer hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring data-[state=selected]:bg-muted" : undefined}
+                    onClick={() => pid && setPlaceId((current) => (current === pid ? "" : pid))}
+                    onKeyDown={(e) => {
+                      if (!pid || (e.key !== "Enter" && e.key !== " ")) return;
+                      e.preventDefault();
+                      setPlaceId((current) => (current === pid ? "" : pid));
+                    }}
                   >
                     <TableCell className="pl-6 font-medium">
                       {String(r.title ?? r.name ?? "")}
@@ -157,7 +165,7 @@ export function LocalReviewsTab({ projectId, project }: LocalReviewsTabProps) {
           {reviews.isPending ? (
             <>
               <Spinner className="mr-2 h-4 w-4" />
-              Posting…
+              Fetching…
             </>
           ) : (
             "Fetch reviews"

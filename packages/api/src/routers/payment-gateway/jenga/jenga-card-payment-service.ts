@@ -392,15 +392,17 @@ export class JengaCardPaymentService {
    * Process payment callback from Jenga redirect.
    */
   static processCallback(queryParams: Record<string, string>): PaymentCallback {
+    // Values are passed through exactly as received (a missing param stays undefined at runtime).
+    const param = (key: string): string => queryParams[key] as string;
     return {
-      transactionId: queryParams.transactionId,
-      status: queryParams.status,
-      date: queryParams.date,
-      desc: queryParams.desc as PaymentCallback['desc'],
-      amount: queryParams.amount,
-      orderReference: queryParams.orderReference,
-      hash: queryParams.hash,
-      extraData: queryParams.extraData,
+      transactionId: param('transactionId'),
+      status: param('status'),
+      date: param('date'),
+      desc: param('desc') as PaymentCallback['desc'],
+      amount: param('amount'),
+      orderReference: param('orderReference'),
+      hash: param('hash'),
+      extraData: param('extraData'),
     };
   }
 
@@ -543,7 +545,7 @@ ${inputs}
       '"': '&quot;',
       "'": '&#039;',
     };
-    return text.replace(/[&<>"']/g, (m) => map[m]);
+    return text.replace(/[&<>"']/g, (m) => map[m] ?? m);
   }
 }
 

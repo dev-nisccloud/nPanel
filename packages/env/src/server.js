@@ -20,6 +20,14 @@ export const env = createEnv({
         DIGITAX_API_URL: z.string().url().default("https://api.digitax.tech/ke/v2"),
         /** Required only when DigiTax / eTIMS routes are used */
         DIGITAX_API_KEY: z.string().min(1).optional(),
+        /**
+         * BioTime Cloud attendance. Optional at boot.
+         * Base URL is the company host, e.g. https://company.biotimecloud.com
+         */
+        BIOTIME_BASE_URL: z.string().url().optional(),
+        BIOTIME_EMAIL: z.string().min(1).optional(),
+        BIOTIME_PASSWORD: z.string().min(1).optional(),
+        BIOTIME_COMPANY: z.string().min(1).optional(),
         QSTASH_ZEEPO_CANVAS_WORKER_ENDPOINT: z.string().url(),
         /** Optional until Replicate webhooks are configured for this environment */
         REPLICATE_ZEEPO_CANVAS_WEBHOOK_URL: z.string().url().optional(),
@@ -42,8 +50,12 @@ export const env = createEnv({
         QSTASH_SEO_SUITE_AUDIT_WORKER_ENDPOINT: z.string().url().optional(),
         /** Nisc Email Builder (neb) - standalone AI HTML builder */
         QSTASH_NISC_EMAIL_BUILDER_WORKER_ENDPOINT: z.string().url().optional(),
-        QSTASH_META_ADS_ANALYSIS_WORKER_ENDPOINT: z.string().url(),
+        /** Email Builder AI generation worker. Optional until that queue is configured. */
+        QSTASH_EMAIL_BUILDER_AI_WORKER_ENDPOINT: z.string().url().optional(),
+        QSTASH_META_ADS_ANALYSIS_WORKER_ENDPOINT: z.string().url().optional(),
         REPLICATE_META_ADS_ANALYSIS_WEBHOOK_URL: z.string().url().optional(),
+        /** Email Builder AI image webhook. Optional until that worker is configured. */
+        REPLICATE_EMAIL_BUILDER_AI_WEBHOOK_URL: z.string().url().optional(),
         REPLICATE_API_TOKEN: z.string().min(1),
         /** MinIO / S3-compatible object storage (optional until UploadThing migration) */
         S3_ENDPOINT: z.string().url().optional(),
@@ -53,6 +65,13 @@ export const env = createEnv({
         S3_REGION: z.string().min(1).default("us-east-1"),
         /** Public base URL for object reads, e.g. https://storage.nisccloud.com/npanel-uploads */
         S3_PUBLIC_BASE_URL: z.string().url().optional(),
+        /** Customer object storage on objects.nisccloud.com. Separate from S3_* application media. */
+        NISC_STORAGE_ENDPOINT: z.string().url().optional(),
+        NISC_STORAGE_REGION: z.string().min(1).optional(),
+        NISC_STORAGE_ACCESS_KEY: z.string().min(1).optional(),
+        NISC_STORAGE_SECRET_KEY: z.string().min(1).optional(),
+        NISC_STORAGE_CLUSTER_ID: z.string().min(1).optional(),
+        NISC_STORAGE_COMMERCIAL_CAPACITY_BYTES: z.string().regex(/^\d+$/).optional(),
     },
     runtimeEnv: process.env,
     emptyStringAsUndefined: true,

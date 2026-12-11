@@ -40,6 +40,9 @@ async function getOrCreateActiveWindow(now) {
         updatedAt: now,
     })
         .returning();
+    if (!created) {
+        throw new Error("Failed to create the email quota window.");
+    }
     return created;
 }
 async function computeReservedEmailsForWindow(windowId) {
@@ -77,7 +80,7 @@ export async function reserveQuotaForSendJob(params) {
     const lockTtlSeconds = 10;
     // Optional: prevent obvious race when many workers reserve at once.
     const lockHeld = redis
-        ? await redis.set(lockKey, "1", "EX", lockTtlSeconds, "NX")
+        ? await redis.set(lockKey, "1", { ex: lockTtlSeconds, nx: true })
         : true;
     if (redis && !lockHeld) {
         const status = await getQuotaStatus(now);

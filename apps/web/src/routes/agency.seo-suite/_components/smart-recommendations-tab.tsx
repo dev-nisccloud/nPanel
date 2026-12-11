@@ -7,9 +7,42 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { toast } from "@/components/ui/sonner";
 import { trpc } from "@/utils/trpc";
+import { useSeoSuiteScope } from "./seo-suite-scope";
 import { CheckCircle2Icon, XIcon, AlertTriangleIcon, TrendingUpIcon } from "lucide-react";
 import { useCredentialsConfigured } from "./credentials-banner";
 import { CREDENTIALS_TOAST, type SeoProject } from "./seo-suite-utils";
+import { seoSuiteTabHref } from "./seo-suite-tab";
+import { Link } from "react-router";
+
+const SOURCE_LABEL: Record<string, string> = {
+  audit: "Audit",
+  searchConsole: "Search Console",
+  rankTracking: "Rank tracking",
+  aiVisibility: "AI visibility",
+  businessProfile: "Business profile",
+};
+
+const STATE_TEXT: Record<string, string> = {
+  present: "used",
+  empty: "no data yet",
+  missing: "not run",
+  not_connected: "not connected",
+  error: "couldn't load",
+};
+
+/** Which data the recommendation was built from; missing data is shown as missing, not as a bad result. */
+function EvidenceSources({ evidence }: { evidence: unknown }) {
+  const sources = (evidence as { sources?: Record<string, { state?: string }> } | null)?.sources;
+  if (!sources) return null;
+  return (
+    <p className="mt-2 text-xs text-muted-foreground">
+      {Object.entries(SOURCE_LABEL)
+        .filter(([key]) => sources[key]?.state)
+        .map(([key, label]) => `${label}: ${STATE_TEXT[sources[key]!.state!] ?? sources[key]!.state}`)
+        .join(" · ")}
+    </p>
+  );
+}
 
 interface SmartRecommendationsTabProps {
   projectId: string;
@@ -18,6 +51,7 @@ interface SmartRecommendationsTabProps {
 
 export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabProps) {
   const { configured } = useCredentialsConfigured();
+  const { isCustomer } = useSeoSuiteScope();
   const utils = trpc.useUtils();
 
   const recommendations = trpc.seoSuite.listRecommendations.useQuery(
@@ -34,9 +68,18 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
   });
 
   const dismissRec = trpc.seoSuite.dismissRecommendation.useMutation({
-    onSuccess: () => {
-      utils.seoSuite.listRecommendations.invalidate({ projectId });
+    onMutate: async ({ id }) => {
+      await utils.seoSuite.listRecommendations.cancel({ projectId });
+      const previous = utils.seoSuite.listRecommendations.getData({ projectId });
+      utils.seoSuite.listRecommendations.setData({ projectId }, (rows) => rows?.map((r) => (r.id === id ? { ...r, dismissed: 1 } : r)));
+      return { previous };
     },
+    onError: (e, _vars, context) => {
+      utils.seoSuite.listRecommendations.setData({ projectId }, context?.previous);
+      toast.error("Could not dismiss the recommendation", { description: e.message });
+    },
+    onSuccess: () => toast.success("Recommendation dismissed"),
+    onSettled: () => utils.seoSuite.listRecommendations.invalidate({ projectId }),
   });
 
   if (!configured) {
@@ -91,12 +134,12 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
         <div>
           <h2 className="text-sm font-semibold tracking-tight">Smart Recommendations</h2>
           <p className="text-xs text-muted-foreground">
-            AI-powered insights and actionable opportunities
+            From the latest audit, Search Console, rank tracking, AI visibility and your business profile
           </p>
         </div>
+        {!isCustomer && (
         <Button
           variant="outline"
-          size="sm"
           onClick={() => {
             if (!configured) {
               toast.error(CREDENTIALS_TOAST);
@@ -109,18 +152,21 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
           {generateRecs.isPending ? (
             <>
               <Spinner className="mr-2 h-4 w-4" />
-              Generating...
+              Generating…
             </>
           ) : (
-            "Generate Recommendations"
+            "Generate recommendations"
           )}
         </Button>
+        )}
       </div>
 
       {activeRecs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <p className="text-sm text-muted-foreground mb-4">
-            No recommendations yet. Click "Generate Recommendations" to get started.
+            {isCustomer
+              ? "No recommendations yet. They appear here after your site has been analysed."
+              : 'No recommendations yet. Click "Generate recommendations" to get started.'}
           </p>
         </div>
       ) : (
@@ -128,7 +174,7 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
           {activeRecs.map((rec) => (
             <div
               key={rec.id}
-              className="rounded-lg border bg-card p-6 shadow-sm hover:bg-accent/50 transition-colors"
+              className="rounded-lg border bg-card p-6 shadow-sm"
             >
               <div className="flex items-start gap-4">
                 <div className="mt-0.5">{getTypeIcon(rec.type)}</div>
@@ -139,11 +185,28 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
                       <p className="text-sm text-muted-foreground mt-1">
                         {rec.description}
                       </p>
+                      {rec.pageUrl && (
+                        <a href={rec.pageUrl} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-muted-foreground hover:underline">
+                          {rec.pageUrl}
+                        </a>
+                      )}
+                      {rec.proposedImprovement && (
+                        <p className="mt-2 text-sm">
+                          <span className="font-medium">Suggested: </span>
+                          {rec.proposedImprovement}
+                        </p>
+                      )}
+                      {rec.businessRelevance && (
+                        <p className="mt-1 text-xs text-muted-foreground">Why it matters for you: {rec.businessRelevance}</p>
+                      )}
+                      <EvidenceSources evidence={rec.evidence} />
                     </div>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 shrink-0"
+                      className="size-11 shrink-0"
+                      aria-label={`Dismiss: ${rec.title}`}
+                      title="Dismiss"
                       onClick={() => dismissRec.mutate({ id: rec.id })}
                     >
                       <XIcon className="h-4 w-4" />
@@ -151,26 +214,20 @@ export function SmartRecommendationsTab({ projectId }: SmartRecommendationsTabPr
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={getImpactColor(rec.impact)}>
-                      Impact: {rec.impact || "unknown"}
+                      {rec.impact ? `${rec.impact[0]!.toUpperCase()}${rec.impact.slice(1)} impact` : "Impact unknown"}
                     </Badge>
-                    <Badge variant="outline">Effort: {rec.effort || "unknown"}</Badge>
-                    <Badge variant="secondary">{rec.category}</Badge>
-                    {rec.priority != null && (
-                      <Badge>Priority: {rec.priority}</Badge>
-                    )}
+                    <span className="text-xs text-muted-foreground">
+                      Effort: {rec.effort || "unknown"} · {rec.category}
+                      {rec.priority != null ? ` · Priority ${rec.priority}` : ""}
+                    </span>
                   </div>
-                  {rec.actionUrl && (
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="h-auto p-0"
-                      onClick={() => {
-                        // Navigate to action URL
-                        window.location.hash = rec.actionUrl || "";
-                      }}
+                  {rec.automationEligibility === "fix_object" && (
+                    <Link
+                      to={seoSuiteTabHref("automation")}
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
                     >
-                      Take Action →
-                    </Button>
+                      Review the fix proposal in Automation
+                    </Link>
                   )}
                 </div>
               </div>

@@ -189,6 +189,7 @@ export async function ensureKenicIntegration(
 		}
 
 		profile = {
+			email: userRow.email,
 			firstName: userRow.firstName!,
 			lastName: userRow.lastName!,
 			address: userRow.address!,
@@ -293,7 +294,6 @@ export async function ensureKenicIntegration(
 			throw new Error(`KENIC contact create failed: ${contactResult.msg}`);
 		}
 
-		const now = new Date();
 		const resolvedId =
 			contactResult.code === EPP_CODE_SUCCESS
 				? (getResData(contactParsed)?.["contact:creData"] as Record<string, unknown>)?.["contact:id"] ?? contactId

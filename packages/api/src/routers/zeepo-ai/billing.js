@@ -14,7 +14,7 @@ import { isZeepoAiAgencyUser, listZeepoAiTokenLedger, } from "../../lib/zeepo-ai
 import { ZEEPO_AI_SUPPORT_FAB_SURFACE } from "../../lib/zeepo-ai-support";
 import { convertPriceWithCeil } from "../../lib/convert-price";
 import { checkWelcomeTokenEligibility, teamHasQualifyingService, } from "../../lib/zeepo-ai-free-token-grant";
-import { ZEEPO_AI_MIN_TOKENS_TO_START, ZEEPO_AI_WELCOME_TOKEN_GRANT, } from "../../lib/zeepo-ai-billing";
+import { ZEEPO_AI_MIN_TOKENS_TO_START, ZEEPO_AI_PLAN_IDS, ZEEPO_AI_PRODUCT_ID, ZEEPO_AI_WELCOME_TOKEN_GRANT, } from "../../lib/zeepo-ai-billing";
 async function fetchUsdToKesRate() {
     try {
         const resp = await fetch("https://api.exchangerate-api.com/v4/latest/USD");
@@ -156,7 +156,7 @@ export const zeepoAiBillingRouter = router({
         if (!isZeepoAiAgencyUser(ctx.session?.user?.role)) {
             throw new TRPCError({
                 code: "FORBIDDEN",
-                message: "Activity usage is available to agency users only.",
+                message: "Activity usage is available to Nisc HQ staff only.",
             });
         }
         const where = buildUsageWhere(input);
@@ -360,7 +360,7 @@ export const zeepoAiBillingRouter = router({
     }),
     listPaygPacks: zeepoAiProcedure.query(async () => {
         const packs = await db.query.niscProductPlan.findMany({
-            where: and(eq(niscProductPlan.productId, ZEEPO_AI_PRODUCT_ID), eq(niscProductPlan.isActive, true)),
+            where: and(eq(niscProductPlan.productId, ZEEPO_AI_PRODUCT_ID), eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false)),
             orderBy: (t, { asc }) => [asc(t.sortOrder)],
         });
         return packs.filter((p) => {
@@ -380,11 +380,15 @@ export const zeepoAiBillingRouter = router({
         const product = await db.query.niscProduct.findFirst({
             where: eq(niscProduct.id, ZEEPO_AI_PRODUCT_ID),
         });
-        if (!product?.isActive) {
-            return { data: [] };
+        if (!product?.isActive || product.hidden) {
+            return {
+                data: [],
+                productId: ZEEPO_AI_PRODUCT_ID,
+                productName: product?.name ?? "Zeepo",
+            };
         }
         const plans = await db.query.niscProductPlan.findMany({
-            where: and(eq(niscProductPlan.productId, ZEEPO_AI_PRODUCT_ID), eq(niscProductPlan.isActive, true)),
+            where: and(eq(niscProductPlan.productId, ZEEPO_AI_PRODUCT_ID), eq(niscProductPlan.isActive, true), eq(niscProductPlan.hidden, false)),
             orderBy: (p, { asc }) => [asc(p.sortOrder)],
         });
         let kesRate = null;

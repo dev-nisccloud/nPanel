@@ -6,7 +6,16 @@
 export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -41,9 +50,9 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 userId: string;
                 createdById: string;
                 teamId: string | null;
-                notes: string | null;
                 metadata: unknown;
                 closedAt: Date | null;
+                notes: string | null;
                 settings: {
                     webhookUrl?: string;
                     webhookSecret?: string;
@@ -62,13 +71,23 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * List merchants (filtered by user/team based on role)
      */
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            status?: "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED" | undefined;
+            status?: "ACTIVE" | "PENDING" | "CLOSED" | "SUSPENDED" | undefined;
             teamIds?: string[] | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
@@ -108,6 +127,16 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get merchant details by ID
@@ -146,6 +175,16 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update merchant details
@@ -200,6 +239,16 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update merchant status (activate, suspend, close)
@@ -207,7 +256,7 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "SUSPENDED";
             reason?: string | undefined;
         };
         output: {
@@ -241,6 +290,16 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get stats for all merchants based on user's access level
@@ -256,5 +315,15 @@ export declare const merchantsRouter: import("@trpc/server").TRPCBuiltRouter<{
             successfulTransactions: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

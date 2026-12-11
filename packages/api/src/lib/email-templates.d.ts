@@ -71,6 +71,20 @@ export declare function renderQuotationDeliveryEmail({ customerName, quotationNu
     supportEmail?: string;
     supportPhone?: string;
 }): Promise<string>;
+export declare function renderServiceOrderDeliveryEmail({ customerName, orderNumber, issueDate, validUntil, totalAmount, currency, services, }: {
+    customerName?: string;
+    orderNumber?: string;
+    issueDate?: string;
+    validUntil?: string;
+    totalAmount?: string;
+    currency?: string;
+    services?: Array<{
+        name: string;
+        description?: string;
+        quantity?: number;
+        price?: string;
+    }>;
+}): Promise<string>;
 export declare function renderOrderConfirmationEmail({ customerName, orderNumber, orderDate, totalAmount, currency, orderItems, supportEmail, supportPhone, orderLink, }: {
     customerName?: string;
     orderNumber?: string;
@@ -188,4 +202,20 @@ export declare function renderStorefrontWelcomeEmail({ firstName, email, tempora
     loginLink: string;
     verificationLink?: string;
     planName?: string;
+}): Promise<string>;
+export declare function renderCheckoutEmailCodeEmail(props: {
+    otpCode: string;
+    expiresInMinutes: number;
+} | {
+    signInLink: string;
+}): Promise<string>;
+/** Staff email: a new website lead is waiting in the CRM. Never includes the visitor's message. */
+export declare function renderNewLeadEmail(props: {
+    leadName: string;
+    company?: string;
+    service: string;
+    budget?: string;
+    form: string;
+    existingCustomer: boolean;
+    leadLink: string;
 }): Promise<string>;

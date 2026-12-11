@@ -1,12 +1,21 @@
 export declare const zeepoAiCloudPlansRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
-            kind: "vps" | "vds" | "dedicated";
+            kind: "dedicated" | "vds" | "vps";
             search?: string | undefined;
             limit?: number | undefined;
             cursor?: number | undefined;
@@ -18,5 +27,15 @@ export declare const zeepoAiCloudPlansRouter: import("@trpc/server").TRPCBuiltRo
         };
         output: import("../../lib/agent-internal-tools").CloudPlansResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

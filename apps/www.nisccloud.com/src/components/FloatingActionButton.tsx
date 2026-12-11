@@ -20,6 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover.tsx";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
 import { trpcMutation } from "@/lib/domain-search/api.ts";
 import { cn } from "@/lib/utils.ts";
 import { useNavbarAuth } from "@/pages/_components/NavbarAuth.tsx";
@@ -77,6 +78,7 @@ export function FloatingActionButton({ className }: { className?: string }) {
   const [loadingChat, setLoadingChat] = useState(false);
   const [sending, setSending] = useState(false);
   const [startingGuest, setStartingGuest] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const claimedRef = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -217,17 +219,23 @@ export function FloatingActionButton({ className }: { className?: string }) {
     }
     setStartingGuest(true);
     try {
+      if (TURNSTILE_SITE_KEY && !captchaToken) {
+        setFormError("Please complete the security check.");
+        return;
+      }
       await trpcMutation("storefront.leads.submit", {
         name: guestName.trim(),
         email: guestEmail.trim(),
         phone: guestPhone.trim() || undefined,
         message: "Started a conversation from the website.",
         source: "chat",
+        ...(captchaToken ? { captchaToken } : {}),
       });
       await startGuestSupportSession({
         name: guestName.trim(),
         email: guestEmail.trim(),
         phone: guestPhone.trim() || null,
+        captchaToken,
       });
       setGuestReady(true);
       if (activeTab !== "ai") {
@@ -311,7 +319,8 @@ export function FloatingActionButton({ className }: { className?: string }) {
         <button
           type="button"
           className={cn(
-            "fixed z-50 bottom-4 right-4 h-12 w-12 sm:bottom-6 sm:right-6 sm:h-14 sm:w-14",
+            "fixed z-50 right-4 h-12 w-12 sm:right-6 sm:h-14 sm:w-14",
+            "bottom-[calc(var(--cookie-banner-offset,0px)+1rem)] sm:bottom-[calc(var(--cookie-banner-offset,0px)+1.5rem)]",
             "flex items-center justify-center rounded-full",
             "bg-primary shadow-lg hover:shadow-xl hover:scale-105",
             "transition-all duration-200 active:scale-95",
@@ -521,12 +530,13 @@ export function FloatingActionButton({ className }: { className?: string }) {
                         autoComplete="tel"
                       />
                     </label>
+                    <Turnstile onToken={setCaptchaToken} />
                     {formError ? (
                       <p className="text-xs text-red-600">{formError}</p>
                     ) : null}
                     <button
                       type="submit"
-                      disabled={startingGuest}
+                      disabled={startingGuest || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
                       className="mt-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                     >
                       {startingGuest ? "Starting..." : "Continue to chat"}
@@ -784,10 +794,11 @@ export function FloatingActionButton({ className }: { className?: string }) {
                         autoComplete="email"
                       />
                     </label>
+                    <Turnstile onToken={setCaptchaToken} />
                     {formError ? <p className="text-xs text-red-600">{formError}</p> : null}
                     <button
                       type="submit"
-                      disabled={startingGuest}
+                      disabled={startingGuest || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
                       className="mt-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                     >
                       {startingGuest ? "Starting..." : "Continue"}

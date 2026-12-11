@@ -138,7 +138,7 @@ export const ourFileRouter = {
   // Zeepo Canvas Media upload (supports images, audio and videos for AI nodes)
   zeepoCanvasMedia: f({
     image: { maxFileSize: "32MB", maxFileCount: 5 },
-    video: { maxFileSize: "500MB", maxFileCount: 1 },
+    video: { maxFileSize: "1GB", maxFileCount: 1 },
     audio: { maxFileSize: "64MB", maxFileCount: 1 },
     pdf: { maxFileSize: "32MB", maxFileCount: 1 },
     text: { maxFileSize: "8MB", maxFileCount: 1 },

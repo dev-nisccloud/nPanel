@@ -2,7 +2,10 @@ import { XMLParser } from 'fast-xml-parser';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
+import { escapeXml } from '../../lib/plesk/xml-utils';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
+import { assertParentDomainOnSite } from '../../lib/plesk/site-domain-access';
 
 /**
  * Build XML request to fetch subdomains for a given parent domain.
@@ -13,7 +16,7 @@ function buildSubdomainGetXml(parentDomain: string): string {
   <subdomain>
     <get>
       <filter>
-        <parent-name>${parentDomain}</parent-name>
+        <parent-name>${escapeXml(parentDomain)}</parent-name>
       </filter>
     </get>
   </subdomain>
@@ -23,10 +26,21 @@ function buildSubdomainGetXml(parentDomain: string): string {
 export const subdomainsRouter = router({
   // Get subdomains for a parent domain
   getByParentDomain: protectedProcedure
-    .input(z.object({ domain: z.string() }))
-    .query(async ({ input }: { input: { domain: string } }) => {
+    .input(z.object({
+      domain: z.string().min(1),
+      siteId: z.number().int().positive(),
+    }))
+    .query(async ({ input, ctx }) => {
       const { domain } = input;
-      
+      await assertCanAccessPleskSite({
+        siteId: input.siteId,
+        userId: ctx.session.user.id,
+        role: ctx.session.user.role,
+        key: "hosting.subdomains",
+        access: "read",
+      });
+      await assertParentDomainOnSite(input.siteId, domain);
+
       try {
         // Check if required environment variables are set
         if (!process.env.PLESK_XML_ENDPOINT) {

@@ -412,7 +412,9 @@ export interface EmailCreateRequest {
         subject?: string;
         contentType?: 'text/plain' | 'text/html' | 'text/rich';
         content?: string;
+        endDate?: string;
     };
+    aliases?: string[];
     alias?: string;
     antivir?: 'off' | 'inout' | 'in' | 'out';
     cpAccess?: boolean;
@@ -428,8 +430,23 @@ export interface EmailUpdateRequest {
     outgoingMessagesLimit?: number;
     description?: string;
     forwarding?: {
+        enabled?: boolean;
         addresses?: string[];
     };
+    aliases?: string[];
+    previousAliases?: string[];
+    autoresponder?: {
+        enabled?: boolean;
+        subject?: string;
+        content?: string;
+        contentType?: string;
+        endDate?: string;
+    };
+    mailbox?: {
+        enabled?: boolean;
+        quota?: number;
+    };
+    password?: string;
 }
 export interface EmailCreateResponse {
     id: number;

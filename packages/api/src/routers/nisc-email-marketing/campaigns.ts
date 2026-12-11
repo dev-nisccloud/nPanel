@@ -16,7 +16,9 @@ import {
   campaignSendInputSchema,
   campaignSummarySchema,
 } from "../email-marketing/schemas";
-import { enqueueNiscEmDispatch } from "../../lib/qstash/nisc-em-dispatch";
+import { startNiscCampaignDispatch } from "../../lib/nisc-em-start-dispatch";
+import { SendBlockedError } from "../../lib/outreach-send-guard";
+import { syncOutreachActionsForCampaign } from "../../lib/ai-action-service";
 import { assertTeamModulePermission, assertTeamPermission } from "../../lib/team-permissions/assert";
 import {
   assertCanLinkNiscEmResource,
@@ -471,58 +473,25 @@ export const niscEmailMarketingCampaignsRouter = router({
     if (!userId) throw new TRPCError({ code: "UNAUTHORIZED", message: "User session not found" });
 
     const campaign = await assertCampaignOwnerAccess(input.id, userId, userRole);
-    const now = new Date();
-
-    if (["SENDING", "SENT", "CANCELLED"].includes(campaign.status)) {
-      return { ok: true, status: campaign.status };
+    if (campaign.teamId) {
+      await assertTeamPermission({
+        teamId: campaign.teamId,
+        userId,
+        userRole,
+        key: "email_marketing.campaigns",
+        access: "write",
+      });
     }
-
-    const scheduledAt = campaign.scheduledAt;
-    const shouldSchedule = Boolean(
-      !input.immediate && scheduledAt && scheduledAt > now,
-    );
-    const previousStatus = campaign.status;
-    const nextStatus = shouldSchedule ? "SCHEDULED" : "SENDING";
-
-    // -------------------------------------------------------------------------
-    // Two-phase send:
-    //   1. Flip the campaign to SENDING/SCHEDULED so the dispatcher is allowed
-    //      to claim its queued rows. We must do this BEFORE publishing to QStash
-    //        otherwise QStash can fire the worker before the row-level status is
-    //      committed and the dispatcher's claim query will select nothing.
-    //   2. Publish the QStash job. If this fails, roll the campaign back to its
-    //      previous status so the user can retry without getting stuck in
-    //      SENDING/SCHEDULED with no dispatcher ever touching it.
-    // -------------------------------------------------------------------------
-    await db
-      .update(niscEmCampaign)
-      .set({
-        status: nextStatus,
-        updatedAt: now,
-        sentAt: shouldSchedule ? null : campaign.sentAt ?? null,
-      })
-      .where(eq(niscEmCampaign.id, campaign.id));
-
-    let dispatchResult: Awaited<ReturnType<typeof enqueueNiscEmDispatch>>;
     try {
-      dispatchResult = await enqueueNiscEmDispatch(
-        campaign.id,
-        shouldSchedule ? scheduledAt : null,
-      );
+      return await startNiscCampaignDispatch({
+        campaignId: input.id,
+        immediate: Boolean(input.immediate),
+        channel: "manual",
+      });
     } catch (err) {
-      // Rollback: only if nobody else has moved the campaign since   we don't
-      // want to clobber a concurrent cancel or a dispatcher that already
-      // transitioned us to SENT.
-      await db
-        .update(niscEmCampaign)
-        .set({ status: previousStatus, updatedAt: new Date() })
-        .where(
-          and(
-            eq(niscEmCampaign.id, campaign.id),
-            eq(niscEmCampaign.status, nextStatus),
-          ),
-        );
-
+      if (err instanceof SendBlockedError) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message, cause: err });
+      }
       const message = err instanceof Error ? err.message : "Failed to enqueue dispatch";
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
@@ -530,8 +499,6 @@ export const niscEmailMarketingCampaignsRouter = router({
         cause: err instanceof Error ? err : undefined,
       });
     }
-
-    return { ok: true, qstashMessageId: dispatchResult.messageId };
   }),
 
   cancel: protectedProcedure.input(campaignCancelInputSchema).mutation(async ({ ctx, input }) => {
@@ -545,10 +512,15 @@ export const niscEmailMarketingCampaignsRouter = router({
     }
 
     const now = new Date();
-    await db
+    const cancelled = await db
       .update(niscEmCampaign)
       .set({ status: "CANCELLED", scheduledAt: null, updatedAt: now })
-      .where(eq(niscEmCampaign.id, campaign.id));
+      .where(and(eq(niscEmCampaign.id, campaign.id), eq(niscEmCampaign.status, "SCHEDULED")))
+      .returning({ id: niscEmCampaign.id });
+    if (cancelled.length === 0) {
+      throw new TRPCError({ code: "CONFLICT", message: "Campaign started sending before it could be cancelled" });
+    }
+    await syncOutreachActionsForCampaign(campaign.id, null);
 
     return { cancelledAt: now.toISOString() };
   }),

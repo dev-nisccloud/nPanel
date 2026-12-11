@@ -14,6 +14,7 @@ import {
 import { serviceSubscription, serviceSubscriptionActivityLog } from "@npanel/db/schema/service-subscriptions";
 import { team, teamMember } from "@npanel/db/schema/teams";
 
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // ZOD SCHEMAS - Independent from database schema
 // ============================================================================
@@ -510,7 +511,7 @@ export const serviceSubscriptionsRouter = router({
 				id: serviceSubscriptionRes.id,
 				niscServicePlanId: serviceSubscriptionRes.niscServicePlanId,
 				teamId: serviceSubscriptionRes.teamId,
-				teamName: serviceSubscriptionRes.team?.name ?? null,
+				teamName: oneRelation(serviceSubscriptionRes.team)?.name ?? null,
 				orderId: serviceSubscriptionRes.orderId,
 				subscriptionDate: serviceSubscriptionRes.subscriptionDate,
 				billingCycle: serviceSubscriptionRes.billingCycle as any,
@@ -521,9 +522,9 @@ export const serviceSubscriptionsRouter = router({
 				notes: serviceSubscriptionRes.notes,
 				createdAt: serviceSubscriptionRes.createdAt,
 				updatedAt: serviceSubscriptionRes.updatedAt,
-				planType: serviceSubscriptionRes.niscServicePlan.planType as any,
-				hostingSubType: serviceSubscriptionRes.niscServicePlan.hostingSubType as any,
-				planName: serviceSubscriptionRes.niscServicePlan.name,
+				planType: oneRelation(serviceSubscriptionRes.niscServicePlan).planType as any,
+				hostingSubType: oneRelation(serviceSubscriptionRes.niscServicePlan).hostingSubType as any,
+				planName: oneRelation(serviceSubscriptionRes.niscServicePlan).name,
 			};
 		}),
 

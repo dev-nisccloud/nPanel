@@ -18,6 +18,7 @@ export interface TextNodeProps {
 
     // Tiptap text content
     text?: string;
+    history?: Array<{ role: string; text: string }>;
   };
   id: string;
 }

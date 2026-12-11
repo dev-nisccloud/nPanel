@@ -28,6 +28,31 @@ export declare const StkPushRequestSchema: z.ZodObject<{
     callbackUrl: z.ZodOptional<z.ZodString>;
     teamId: z.ZodOptional<z.ZodString>;
     checkoutTotalIncVat: z.ZodOptional<z.ZodNumber>;
+    billedForUserId: z.ZodOptional<z.ZodString>;
+    invoiceId: z.ZodOptional<z.ZodString>;
+    orderIntent: z.ZodOptional<z.ZodObject<{
+        items: z.ZodArray<z.ZodObject<{
+            productId: z.ZodString;
+            productPlanId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            billingCycle: z.ZodOptional<z.ZodEnum<{
+                MONTHLY: "MONTHLY";
+                YEARLY: "YEARLY";
+                BIENNIALLY: "BIENNIALLY";
+                CUSTOM: "CUSTOM";
+                TRIENNIALLY: "TRIENNIALLY";
+                QUADRENNIALLY: "QUADRENNIALLY";
+                ONE_TIME: "ONE_TIME";
+            }>>;
+            primaryDomain: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+            itemPrice: z.ZodString;
+            itemSubtotal: z.ZodString;
+            domainSubscriptionId: z.ZodOptional<z.ZodString>;
+            metadata: z.ZodNullable<z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
+        }, z.core.$strip>>;
+        currency: z.ZodDefault<z.ZodString>;
+        skipInvoice: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strip>>;
 }, z.core.$strip>;
 export type StkPushRequest = z.infer<typeof StkPushRequestSchema>;
 /**

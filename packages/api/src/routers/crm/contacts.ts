@@ -1,9 +1,10 @@
-import { and, db, desc, eq, ilike, isNull, or, sql } from "@npanel/db";
+import { and, db, desc, eq, ilike, isNull, notInArray, or, sql } from "@npanel/db";
 import { crmActivityLog, crmContact, crmContactTag } from "@npanel/db/schema";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 
 import { protectedProcedure, router } from "../../trpc";
+import { HELD_LEAD_STATUSES } from "../../lib/lead-screening";
 import { logCreation, logDeletion, logUpdate, generateChanges } from "./lib/activity-log";
 import {
   assertCanAccessResource,
@@ -47,6 +48,12 @@ export const contactsRouter = router({
       else if (input.companyId) conditions.push(eq(crmContact.companyId, input.companyId));
       if (input.ownerId) conditions.push(eq(crmContact.ownerId, input.ownerId));
       if (input.leadStatus) conditions.push(eq(crmContact.leadStatus, input.leadStatus));
+      else {
+        // Leads held by screening live in the Lead review queue, not in the sales contact list.
+        conditions.push(
+          or(isNull(crmContact.leadStatus), notInArray(crmContact.leadStatus, [...HELD_LEAD_STATUSES])),
+        );
+      }
       if (input.leadSource) conditions.push(eq(crmContact.leadSource, input.leadSource));
       if (input.isActive !== undefined) conditions.push(eq(crmContact.isActive, input.isActive));
       if (input.tags && input.tags.length > 0) {
@@ -61,7 +68,7 @@ export const contactsRouter = router({
 
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      const data = await db.query.crmContact.findMany({
+      const dataQuery = db.query.crmContact.findMany({
         where: whereClause,
         with: {
           company: { columns: { id: true, name: true } },
@@ -73,10 +80,11 @@ export const contactsRouter = router({
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmContact)
         .where(whereClause);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,

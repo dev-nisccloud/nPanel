@@ -242,7 +242,7 @@ export async function assertHivelocityDeviceLinkedToTeam(params: {
 	});
 }
 
-type SessionUser = { id: string; role: string | null };
+type SessionUser = { id: string; role?: string | null };
 
 export async function maybeAssertTeamHivelocityDeviceAccess(params: {
 	ctx: { session: { user: SessionUser } | null };

@@ -89,7 +89,7 @@ function useTldsBatchFetch() {
         });
         
         try {
-          const result = await utils.openProvider.tlds.getTlds.fetch({
+          const result = await utils.registrar.tlds.getTlds.fetch({
             limit: batchSize,
             offset: offset,
             status: 'ACT',

@@ -1,12 +1,12 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "@npanel/db";
+import { desc, eq } from "@npanel/db";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@npanel/db";
 import { imageGenAiGeneration, imageGenAiGenerationActivityLog, } from "@npanel/db/schema/imagegen-studio";
 import { protectedProcedure, router } from "../../trpc";
 import { getAiGenerationsSchema, deleteAiGenerationSchema, getAiGenerationsResponseSchema, imageGenAiGenerationSchema, } from "./schemas";
-import { getUserTeamIds, orUserOrTeamMember, personalScope } from "./team-scope";
+import { getUserTeamIds, personalScope } from "./team-scope";
 const isAgencyUserRole = (role) => ["AGENCY_USER", "AGENCY_ADMIN", "AGENCY_SUPER_ADMIN"].includes(role ?? "");
 const isAgencySuperAdminRole = (role) => role === "AGENCY_SUPER_ADMIN";
 /**
@@ -108,7 +108,6 @@ export const imageGenAiGenerationsRouter = router({
         }
         const ipAddress = undefined;
         const userAgent = undefined;
-        const userTeamIds = await getUserTeamIds(userId);
         const existingGeneration = await db.query.imageGenAiGeneration.findFirst({
             where: eq(imageGenAiGeneration.id, input.id),
         });

@@ -111,7 +111,7 @@ function buildPlanFeatures(config: {
 		feature("free_ssl"),
 		feature("dns_management"),
 		feature("scheduled_tasks", true, "Unlimited"),
-		feature("php_versions", true, "8.1, 8.0, 7.4, 7.3, 5.6"),
+		feature("php_versions", true, "8.3, 8.4, 8.5 and 8.6; 8.2 until 31 December 2026"),
 		feature("dev_stack"),
 		feature("uptime_guarantee", true, "99.9%"),
 		feature("support_247"),

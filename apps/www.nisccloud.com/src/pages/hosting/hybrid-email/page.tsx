@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Mail, Network, Users, ArrowRight, Check } from "lucide-react";
 import Navbar from "@/pages/_components/Navbar.tsx";
 import Footer from "@/pages/_components/Footer.tsx";
+import { HybridCostEstimate } from "./_components/HybridCostEstimate.tsx";
 
 export default function HybridEmailPage() {
   return (
@@ -36,9 +37,9 @@ export default function HybridEmailPage() {
               </Link>
               <a
                 className="rounded-full border border-border px-6 py-3 font-semibold"
-                href="#how-it-works"
+                href="#estimate"
               >
-                See how it works
+                Estimate your costs
               </a>
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
@@ -127,6 +128,7 @@ export default function HybridEmailPage() {
             </div>
           </div>
         </section>
+        <HybridCostEstimate />
         <section className="mx-auto max-w-7xl px-4 py-16 md:px-8">
           <p className="text-sm font-semibold text-primary">
             Cloud productivity options

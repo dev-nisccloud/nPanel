@@ -114,7 +114,7 @@ function parsePriceOverrideInput(raw: string | undefined): number | null {
   return Math.round(n * 100) / 100;
 }
 
-const PROFILE_FIELD_LABELS: Record<string, string> = {
+const PROFILE_FIELD_LABELS = {
   firstName: "First name",
   lastName: "Last name",
   address: "Street address",
@@ -261,7 +261,7 @@ export function GlobalBuyNowDialog() {
   const [duration, setDuration] = React.useState(1);
   const [selectedAddOns, setSelectedAddOns] = React.useState<SelectedAddOn[]>([]);
   const [selectedUpsellPlans, setSelectedUpsellPlans] = React.useState<SelectedUpsellPlan[]>([]);
-  const [selectedMainPlan, setSelectedMainPlan] = React.useState<SelectedUpsellPlan | null>(null);
+  const [selectedMainPlan, setSelectedMainPlan] = React.useState<Omit<SelectedUpsellPlan, "hostingType"> | null>(null);
   const [planSelectionProductId, setPlanSelectionProductId] = React.useState<string | null>(null);
   const [planSelectionProductName, setPlanSelectionProductName] = React.useState<string>("");
   const [selectedPlanId, setSelectedPlanId] = React.useState<string | null>(null);
@@ -350,14 +350,7 @@ export function GlobalBuyNowDialog() {
   const isDomainProduct = React.useMemo(() => {
     if (isTransferMode) return true;
     if (isCartMode) {
-      return items.some(
-        (i) =>
-          i.type === "domain" ||
-          i.type === "domain_bundle" ||
-          i.productId === domainsProductId ||
-          !!i.description?.toLowerCase().includes("domain") ||
-          !!i.productName?.toLowerCase().includes("domain"),
-      );
+      return items.some((i) => i.type === "domain" || i.type === "domain_bundle");
     }
     const isDomain = hasDomain || isDomainBundle || !!ctx?.productName?.toLowerCase().includes("domain");
     return !!isDomain;
@@ -1788,7 +1781,7 @@ export function GlobalBuyNowDialog() {
         setCurrentStep("registrant_info");
         return;
       }
-      if (isCartMode) return;
+      if (isCartMode || !ctx) return;
       if (selectedMainPlan) {
         setPlanSelectionProductId(ctx.productId);
         setPlanSelectionProductName(ctx.productName);
@@ -1930,7 +1923,8 @@ export function GlobalBuyNowDialog() {
       setSelectedPlanId(null);
       setIsSelectingMainProductPlan(false);
       goToReviewOrRegistrant();
-    } else {
+    } else if (upsellBrowseTarget) {
+      const hostingType = upsellBrowseTarget.hostingType;
       setSelectedUpsellPlans((prev) => [
         ...prev.filter((p) => p.productId !== planSelectionProductId),
         {
@@ -1941,6 +1935,7 @@ export function GlobalBuyNowDialog() {
           billingCycle: selectedBillingCycle,
           price: Math.round(totalPrice * 100) / 100,
           currency: plan.currency ?? "KES",
+          hostingType,
         },
       ]);
       setPlanSelectionProductId(null);
@@ -2554,7 +2549,7 @@ export function GlobalBuyNowDialog() {
                 <PaymentMethodContent>
                     {showPaymentWaiting ? (
                       <div className="py-8 flex flex-col items-center">
-                        <Spinner variant="ellipsis" size={48} className="mb-4 text-primary" />
+                        <Spinner size={48} className="mb-4 text-primary" />
                         <p className="text-sm font-medium">Waiting for payment confirmation...</p>
                       </div>
                     ) : (

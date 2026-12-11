@@ -80,7 +80,7 @@ const emailPlans: OrderPlan[] = [
     period: "mo",
     features: [
       "Everything in Standard",
-      "Protect up to 50 mailboxes",
+      "Protect up to 50 mailboxes, instead of 10",
       "Advanced anti-spoofing rules",
       "URL rewrite & click-time checks where supported",
       "Priority incident support",
@@ -186,7 +186,7 @@ export default function EmailSecurityPage() {
         primary={{ label: "View Email Security Plans", href: "#email-security-plans" }}
         secondary={{ label: "Talk to an Expert", href: "/contact" }}
         points={["Setup guidance included", "Pay with M-Pesa or card"]}
-        details={{ variant: "shield" }}
+        details={{ variant: "shield", items: ["Spam filtering", "Phishing checks", "Malware scanning", "Domain authentication"] }}
       />
       </main>
       <Footer />

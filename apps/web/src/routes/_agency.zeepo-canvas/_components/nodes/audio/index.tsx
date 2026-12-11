@@ -18,6 +18,13 @@ export interface AudioNodeProps {
     instructions?: string;
     width?: number;
     height?: number;
+    settings?: {
+      pitch?: number;
+      speed?: number;
+      volume?: number;
+      emotion?: string;
+      voice_id?: string;
+    };
   };
   id: string;
 }

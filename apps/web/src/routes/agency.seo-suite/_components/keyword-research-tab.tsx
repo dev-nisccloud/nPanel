@@ -160,6 +160,7 @@ export function KeywordResearchTab({ projectId, project }: KeywordResearchTabPro
           onClick={saveSelected}
           disabled={saveKeywords.isPending || selected.size === 0}
         >
+          {saveKeywords.isPending && <Spinner className="h-4 w-4" />}
           Save selected ({selected.size})
         </Button>
       </div>
@@ -188,12 +189,15 @@ export function KeywordResearchTab({ projectId, project }: KeywordResearchTabPro
                 const kw = keywordFromItem(item) || `row-${idx}`;
                 return (
                   <TableRow key={`${kw}-${idx}`}>
-                    <TableCell className="pl-6">
-                      <Checkbox
-                        checked={selected.has(kw)}
-                        onCheckedChange={() => toggle(kw)}
-                        disabled={!keywordFromItem(item)}
-                      />
+                    <TableCell className="pl-4">
+                      <label className="flex size-11 cursor-pointer items-center justify-center">
+                        <Checkbox
+                          checked={selected.has(kw)}
+                          onCheckedChange={() => toggle(kw)}
+                          disabled={!keywordFromItem(item)}
+                          aria-label={`Select ${keywordFromItem(item) || "keyword"}`}
+                        />
+                      </label>
                     </TableCell>
                     <TableCell className="font-medium">{keywordFromItem(item) || ""}</TableCell>
                     <TableCell>{formatNumber(searchVolumeFromItem(item))}</TableCell>
@@ -202,8 +206,8 @@ export function KeywordResearchTab({ projectId, project }: KeywordResearchTabPro
                     <TableCell>
                       <Button
                         variant="ghost"
-                        size="sm"
                         disabled={!keywordFromItem(item)}
+                        aria-label={`View overview for ${keywordFromItem(item) || "keyword"}`}
                         onClick={() => {
                           if (!configured) {
                             toast.error(CREDENTIALS_TOAST);

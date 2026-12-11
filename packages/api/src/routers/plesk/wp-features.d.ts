@@ -1,7 +1,16 @@
 export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getIntegrityInfo: import("@trpc/server").TRPCQueryProcedure<{
@@ -10,6 +19,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/wp-meta-parser").ParsedIntegrityInfo;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateDebugStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -18,6 +37,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getDebugSettings: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -25,6 +54,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateDebugSettings: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -37,6 +76,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateHotlinkProtectionStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -45,6 +94,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getHotlinkProtectionSettings: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -68,6 +127,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             source: "settings";
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateHotlinkProtectionSettings: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -82,6 +151,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     resetHotlinkProtectionSettings: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -94,6 +173,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     toggleIndexing: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -102,6 +191,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getMaintenanceSettings: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -109,6 +208,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateMaintenanceSettings: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -129,6 +238,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     toggleMaintenanceMode: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -137,6 +256,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getMaintenanceTemplateUrl: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -146,6 +275,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             url: string | null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     restoreMaintenanceTemplate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -153,6 +292,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getBackupsMeta: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -161,6 +310,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSmartUpdateResult: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -168,6 +327,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSmartPhpUpdateStub: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -175,6 +344,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSmartPhpUpdateResult: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -182,6 +361,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     acceptSmartPhpUpdate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -189,6 +378,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     discardSmartPhpUpdate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -196,6 +395,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     runSmartPhpUpdate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -208,6 +417,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     toggleNginxCaching: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -216,6 +435,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getPasswordProtection: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -223,6 +452,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updatePasswordProtection: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -235,6 +474,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     toggleSmartUpdate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -243,6 +492,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     applySmartUpdate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -250,6 +509,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     discardSmartUpdate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -257,11 +526,31 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSecurityMeasures: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSecurityStatus: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -270,6 +559,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: any;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     resolveSecurityMeasure: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -278,6 +577,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     revertSecurityMeasure: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -286,6 +595,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createBackup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -299,6 +618,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             started: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     restoreBackup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -310,6 +639,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getBackups: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -317,6 +656,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteBackup: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -325,6 +674,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getBackupsList: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -338,6 +697,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             dirName: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getUpdatesChecker: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -345,6 +714,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     startUpdatesCheck: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -352,6 +731,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getVulnerabilities: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -359,6 +748,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     startVulnerabilityCheck: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -366,6 +765,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     startSecurityCheck: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -373,6 +782,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getSecurityPolicies: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -380,6 +799,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateSecurityPolicies: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -400,6 +829,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateVulnerabilityFiltering: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -408,6 +847,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     applyVirtualPatches: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -417,6 +866,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getWpCronTakeoverMeta: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -433,6 +892,16 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
             data: null;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateWpCronTakeover: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -442,15 +911,45 @@ export declare const wpFeaturesRouter: import("@trpc/server").TRPCBuiltRouter<{
         };
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getLicenseInfo: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     refreshLicenseInfo: import("@trpc/server").TRPCMutationProcedure<{
         input: void;
         output: import("../../lib/plesk/rest-client").PleskRestResult;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

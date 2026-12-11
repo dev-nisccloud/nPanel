@@ -1,6 +1,5 @@
 import Replicate from "replicate";
-import { isReplicateHostedMediaUrl } from "../replicate-hosted-url";
-import { NebImagePersistError, persistUrlToUploadThing } from "./imagen";
+import { persistUrlToUploadThing } from "./imagen";
 function extractImageUrl(output) {
     if (typeof output === "string" && output.startsWith("http"))
         return output;
@@ -41,7 +40,12 @@ export async function generateNanoBananaPro(replicate, input) {
         result = await replicate.predictions.get(result.id);
     }
     if (result.status !== "succeeded") {
-        throw new Error(result.error ?? `Nano Banana prediction ${result.status}: ${result.id}`);
+        const detail = typeof result.error === "string"
+            ? result.error
+            : result.error
+                ? JSON.stringify(result.error)
+                : `${result.status}: ${result.id}`;
+        throw new Error(`Nano Banana prediction ${detail}`);
     }
     const replicateUrl = extractImageUrl(result.output);
     return persistUrlToUploadThing(replicateUrl);

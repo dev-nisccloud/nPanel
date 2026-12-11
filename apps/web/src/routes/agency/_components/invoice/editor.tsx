@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@npanel/ui/components/cn";
+import { cn } from "@npanel/ui/lib/utils/cn";
 import { Editor as BaseEditor } from "@npanel/ui/components/editor";
 import type { Editor as EditorInstance, JSONContent } from "@tiptap/react";
 import { useCallback, useState } from "react";

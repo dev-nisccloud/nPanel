@@ -41,7 +41,7 @@ import {
 import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 import type { InvoiceSummary } from "@/routes/agency.invoicing/api/schemas";
-import type { InvoiceDetail } from "@/routes/agency.invoices/create/api/schemas";
+import type { InvoiceDetail } from "@npanel/api/routers/invoicing/schemas";
 import { buildInvoicePdfDetails } from "@npanel/api/agency-invoice-pdf/build-invoice-pdf-details";
 import { captureEvent } from "@/lib/posthog";
 import { formatInvoiceDate } from "@/lib/invoice-date";

@@ -1,5 +1,6 @@
 import { auth } from "@npanel/auth";
 import type { Context as HonoContext } from "hono";
+import { db } from "@npanel/db";
 export declare const SUPPORT_GUEST_COOKIE = "nisc_support_guest";
 export type CookieOptions = {
     path?: string;
@@ -58,7 +59,7 @@ export type Context = {
     /** Set a response cookie (used by guest support sessions). */
     setCookie: (name: string, value: string, options?: CookieOptions) => void;
     /** Drizzle client used by customer OAuth routers. */
-    db: typeof import("@npanel/db").db;
+    db: typeof db;
     ip: string | null;
     userAgent: string | null;
 };

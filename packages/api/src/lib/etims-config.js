@@ -1,7 +1,8 @@
 import { TRPCError } from "@trpc/server";
-import { db } from "@npanel/db";
+import { db, eq } from "@npanel/db";
 import { eTimsConfiguration } from "@npanel/db/schema/etims";
-import { getEtimsClient } from "./etims-client";
+import { EtimsApiError, getEtimsClient, createEtimsClient } from "./etims-client";
+import { extractSdcIdFromKraBody } from "./etims-scu-print";
 export { getEtimsClient };
 function trimUrl(value, fallback) {
     const raw = (value && value.trim()) || fallback;
@@ -27,8 +28,8 @@ export function buildTokenUrl(isSandbox) {
     return trimUrl(process.env.ETIMS_PROD_TOKEN_URL ?? process.env.ETIMS_TOKEN_URL, 'https://api.kra.go.ke/v1/token/generate');
 }
 /**
- * Build EtimsClientConfig from environment variables (no DB).
- * Used during device initialization before the DB record exists.
+ * Build EtimsClientConfig from the live process env (apps/server/.env).
+ * Certification/test OAuth lives in .env.etims-certification and is not read here.
  */
 export function buildClientConfigFromEnv(isSandbox) {
     const consumerKey = process.env.ETIMS_CONSUMER_KEY ?? '';
@@ -83,5 +84,132 @@ export async function getEtimsContext() {
         bhfId: config.branchId,
         cmcKey: config.cmcKey,
     };
-    return { client, oscu, isSandbox: config.isSandbox };
+    const sdcId = await loadDeviceSdcId(config);
+    return { client, oscu, isSandbox: config.isSandbox, sdcId };
+}
+let sdcIdBackfill = null;
+let cachedDeviceSdcId;
+/** Last loaded device CU ID. Sync fallback for invoice mapping. */
+export function peekDeviceSdcId() {
+    return cachedDeviceSdcId ?? null;
+}
+/**
+ * CU ID (`sdcId`) is assigned once at device initialize and does not change.
+ * Read it from `etims_configuration`. If an older install never stored it,
+ * persist it once from initialize, then reuse the saved value.
+ */
+export async function loadDeviceSdcId(config) {
+    if (!config && cachedDeviceSdcId)
+        return cachedDeviceSdcId;
+    try {
+        const row = config ??
+            (await db.select().from(eTimsConfiguration).limit(1))[0];
+        if (!row) {
+            cachedDeviceSdcId = cachedDeviceSdcId ?? null;
+            return null;
+        }
+        const stored = row.sdcId?.trim() || null;
+        if (stored) {
+            cachedDeviceSdcId = stored;
+            return stored;
+        }
+        if (!row.isInitialized)
+            return cachedDeviceSdcId ?? null;
+        if (!sdcIdBackfill) {
+            sdcIdBackfill = persistSdcIdFromInit(row)
+                .then((id) => {
+                cachedDeviceSdcId = id;
+                return id;
+            })
+                .catch((error) => {
+                console.warn("[eTIMS] could not persist sdcId from initialize", error);
+                sdcIdBackfill = null;
+                return cachedDeviceSdcId ?? null;
+            });
+        }
+        return sdcIdBackfill;
+    }
+    catch (error) {
+        console.warn("[eTIMS] could not load device sdcId; continuing without it", error);
+        if (cachedDeviceSdcId === undefined)
+            cachedDeviceSdcId = null;
+        return cachedDeviceSdcId;
+    }
+}
+async function persistSdcIdFromInit(config) {
+    const payload = {
+        tin: config.kraPin,
+        bhfId: config.branchId,
+        dvcSrlNo: config.deviceSerialNumber,
+    };
+    const clients = [
+        getEtimsClient(buildClientConfigFromEnv(config.isSandbox)),
+        createClassicOscuClient(config.isSandbox),
+    ];
+    let fetched = null;
+    for (const client of clients) {
+        try {
+            fetched = extractSdcIdFromKraBody(await client.selectInitOsdcInfo(payload));
+        }
+        catch (error) {
+            if (error instanceof EtimsApiError) {
+                fetched = extractSdcIdFromKraBody(error.response);
+            }
+        }
+        if (fetched)
+            break;
+    }
+    if (!fetched)
+        return null;
+    await db
+        .update(eTimsConfiguration)
+        .set({ sdcId: fetched, updatedAt: new Date() })
+        .where(eq(eTimsConfiguration.id, config.id));
+    return fetched;
+}
+const CLASSIC_SANDBOX_BASE = "https://etims-api-sbx.kra.go.ke/etims-api";
+const CLASSIC_PROD_BASE = "https://etims-api.kra.go.ke/etims-api";
+/** Gava item catalog is separate from classic OSCU. `saveItem` often lands on classic. */
+export function isClassicOscuFallbackError(message) {
+    return /does not exist in your inventory/i.test(message)
+        || /Item itemCd provided/i.test(message)
+        || /item management package/i.test(message)
+        || /Expected a value but found null/i.test(message)
+        || /getTestSessionApiLog/i.test(message)
+        || /TestSessionApiLog/i.test(message)
+        || /getApiNo\(\)/i.test(message)
+        || /HTTP 400:\s*Error:?\s*$/i.test(message)
+        || /HTTP 400:\s*Error:\s*—/i.test(message);
+}
+export function createClassicOscuClient(isSandbox) {
+    return createEtimsClient({
+        ...buildClientConfigFromEnv(isSandbox),
+        baseUrl: isSandbox ? CLASSIC_SANDBOX_BASE : CLASSIC_PROD_BASE,
+        memoryTokenOnly: true,
+    });
+}
+export async function withClassicOscuFallback(client, isSandbox, action, label) {
+    try {
+        return await action(client);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!isClassicOscuFallbackError(message))
+            throw error;
+        const classic = createClassicOscuClient(isSandbox);
+        console.warn(`[eTIMS] ${label} Gava failed, retrying classic OSCU`);
+        return await action(classic);
+    }
+}
+/**
+ * Gava `/sendSalesTransaction` checks its own item catalog. Service items are often
+ * saved on classic OSCU (`saveItem` fallback), so retry the sale there. Services have
+ * no stock — this is an item-list lookup, not stock I/O.
+ */
+export async function saveTrnsSalesOnKra(client, oscu, isSandbox, transaction) {
+    return withClassicOscuFallback(client, isSandbox, (c) => c.saveTrnsSalesOsdc(oscu, transaction), "saveTrnsSalesOsdc");
+}
+/** Gava `/sendPurchaseTransactionInfo` often 400s with a null TestSessionApiLog. */
+export async function insertTrnsPurchaseOnKra(client, oscu, isSandbox, purchase) {
+    return withClassicOscuFallback(client, isSandbox, (c) => c.insertTrnsPurchase(oscu, purchase), "insertTrnsPurchase");
 }

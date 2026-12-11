@@ -7,6 +7,7 @@ import { and, count, desc, eq, ilike, inArray, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user } from "@npanel/db/schema/auth";
 import { userProfile } from "@npanel/db/schema/auth-extras";
+import { sealSecret, sealTransferCodeMetadata } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
 import { niscOrder, niscOrderItem, niscOrderProcessingLog } from "@npanel/db/schema/nisc-orders";
 import {
@@ -22,7 +23,8 @@ import {
 	NISC_RESEND_KINDS,
 	resendNiscOrderNotifications,
 } from "../lib/nisc-order-resend-notifications";
-import { team, teamMember, teamBillingSettings } from "@npanel/db/schema/teams";
+import { team, teamMember } from "@npanel/db/schema/teams";
+import { oneRelation } from "@npanel/db/one-relation";
 import { protectedProcedure, router } from "../trpc";
 import {
 	computeCeilVatTotals,
@@ -657,7 +659,7 @@ export const niscServiceOrdersRouter = router({
 					itemCurrency: currency,
 					primaryDomain,
 					domainSubscriptionId: item.domainSubscriptionId ?? null,
-					metadata: metadata ?? null,
+					metadata: sealTransferCodeMetadata(metadata) ?? null,
 				});
 			}
 
@@ -1342,7 +1344,7 @@ export const niscServiceOrdersRouter = router({
 							primaryDomain: item.primaryDomain ?? null,
 							domainSubscriptionId: item.domainSubscriptionId ?? null,
 							description: item.description ?? null,
-							metadata: mergedMetadata ?? null,
+							metadata: sealTransferCodeMetadata(mergedMetadata) ?? null,
 						});
 					}
 
@@ -1430,72 +1432,9 @@ export const niscServiceOrdersRouter = router({
 				}
 			}
 
-			// Fire-and-forget: send "order received" email (skipped for agency manual provision).
-			if (!skipInvoice) {
-				void (async () => {
-					try {
-						const orderWithUser = await db.query.niscOrder.findFirst({
-							where: eq(niscOrder.id, order.id),
-							with: {
-								orderItems: {
-									with: {
-										product: { columns: { name: true, serviceType: true } },
-										productPlan: { columns: { name: true } },
-									},
-								},
-								user: { columns: { id: true, name: true, email: true } },
-							},
-						});
-						if (!orderWithUser) return;
-						const { resolveNiscCustomerNotificationRecipient } = await import(
-							"../lib/nisc-order-invoice-billing"
-						);
-						const recipient = await resolveNiscCustomerNotificationRecipient({
-							teamId: orderWithUser.teamId,
-							userId: orderWithUser.userId,
-						});
-						if (!recipient) return;
-						const { sendEmail } = await import("../lib/email");
-						const { renderNiscOrderReceivedEmail } = await import("../lib/email-templates");
-						const { buildNiscOrderReceivedEmailItems } = await import(
-							"../lib/nisc-order-received-email"
-						);
-						const { formatNiscDateTime } = await import("../lib/nisc-datetime-format");
-						const { orderItems, totalAmount } = buildNiscOrderReceivedEmailItems({
-							createdAt: orderWithUser.createdAt,
-							currency: orderWithUser.currency,
-							subtotal: orderWithUser.subtotal,
-							orderItems: orderWithUser.orderItems.map((i) => ({
-								itemPrice: i.itemPrice,
-								itemSubtotal: i.itemSubtotal,
-								primaryDomain: i.primaryDomain,
-								billingCycle: i.billingCycle,
-								description: i.description,
-								product: {
-									name: i.product?.name ?? "Service",
-									serviceType: i.product?.serviceType ?? null,
-								},
-								productPlan: i.productPlan,
-							})),
-						});
-						const html = await renderNiscOrderReceivedEmail({
-							customerName: recipient.name,
-							orderNumber: orderWithUser.orderNumber,
-							orderDate: formatNiscDateTime(orderWithUser.createdAt),
-							totalAmount,
-							currency: orderWithUser.currency,
-							orderItems,
-						});
-						await sendEmail({
-							to: recipient.email,
-							subject: `Order ${orderWithUser.orderNumber} received`,
-							html,
-						});
-					} catch (e) {
-						console.error("Failed to send order received email:", e);
-					}
-				})();
-			}
+			// No "order received" email here. The payment receipt already says the order is
+			// being provisioned. A second note is sent only if that receipt did not go out
+			// and the first provision pass does not finish. The confirmation waits until it does.
 
 			return db.query.niscOrder.findFirst({
 				where: eq(niscOrder.id, order.id),
@@ -1821,7 +1760,8 @@ export const niscServiceOrdersRouter = router({
 				}
 				for (const [orderItemId] of authCodeByItemId) {
 					const item = retryItems.find((row) => row.id === orderItemId);
-					if (!item || !isDomainTransferOrderItem(item)) {
+					const product = item ? oneRelation(item.product) : undefined;
+					if (!item || !isDomainTransferOrderItem({ ...item, product })) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
 							message: "Authorization code can only be updated on a domain transfer item.",
@@ -1829,7 +1769,13 @@ export const niscServiceOrdersRouter = router({
 					}
 				}
 				for (const item of retryItems) {
-					if (!transferItemNeedsNewAuthCode(item, order.failureReason)) continue;
+					if (
+						!transferItemNeedsNewAuthCode(
+							{ ...item, product: oneRelation(item.product) },
+							order.failureReason,
+						)
+					)
+						continue;
 					if (!authCodeByItemId.get(item.id)) {
 						const domain = item.primaryDomain?.trim() || "this domain";
 						throw new TRPCError({
@@ -1853,7 +1799,7 @@ export const niscServiceOrdersRouter = router({
 						item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
 							? { ...(item.metadata as Record<string, unknown>) }
 							: {};
-					existing.transferAuthCode = authCode;
+					existing.transferAuthCode = sealSecret(authCode);
 					await tx
 						.update(niscOrderItem)
 						.set({ metadata: existing, updatedAt: now })

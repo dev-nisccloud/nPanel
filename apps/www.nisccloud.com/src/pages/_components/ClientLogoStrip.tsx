@@ -64,14 +64,7 @@ export function ClientLogoStrip({ className, variant = "tiles" }: { className?: 
           <span className="absolute inset-0 rounded-full bg-primary/50 motion-safe:animate-ping" />
           <span className="relative size-2.5 rounded-full bg-primary" />
         </span>
-        <div>
-          <p className="type-label text-foreground">
-            Trusted by growing businesses
-          </p>
-          <p className="mt-1 text-xs leading-snug text-muted-foreground">
-            From small businesses to corporate teams.
-          </p>
-        </div>
+        <p className="type-label text-foreground">Trusted by small to enterprise businesses</p>
       </div>
 
       <div className="logo-marquee relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">

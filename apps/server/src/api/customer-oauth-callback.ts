@@ -17,7 +17,7 @@ const FALLBACK_BY_SLUG: Record<string, string> = {
   google: "/hq/social-media-ads/google",
 };
 
-const FALLBACK_PATH = FALLBACK_BY_SLUG.meta;
+const FALLBACK_PATH = FALLBACK_BY_SLUG.meta ?? "/hq/social-media-ads/facebook";
 
 function publicOrigin(c: Context): string {
   const configured = process.env.VITE_PUBLIC_APP_URL || process.env.FRONTEND_URL;
@@ -25,7 +25,9 @@ function publicOrigin(c: Context): string {
   const host = c.req.header("x-forwarded-host");
   const proto = c.req.header("x-forwarded-proto") || "http";
   if (host) return `${proto}://${host}`;
-  return new URL(c.req.url).origin;
+  const requestUrl = c.req.url;
+  if (!requestUrl) return "http://localhost";
+  return new URL(requestUrl).origin;
 }
 
 function safeReturnUrl(value: string | null | undefined, c: Context): string {
@@ -64,9 +66,9 @@ function redirectWith(c: Context, target: string, params: Record<string, string>
 }
 
 export async function handleCustomerOAuthCallback(c: Context) {
-  const slug = c.req.param("platform");
+  const slug = c.req.param("platform") ?? "";
   const platform = PLATFORM_BY_SLUG[slug as keyof typeof PLATFORM_BY_SLUG];
-  const fallbackPath = FALLBACK_BY_SLUG[slug] || FALLBACK_PATH;
+  const fallbackPath = FALLBACK_BY_SLUG[slug] ?? FALLBACK_PATH;
   const fallback = safeReturnUrl(fallbackPath, c);
 
   if (!platform) {

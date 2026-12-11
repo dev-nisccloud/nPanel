@@ -257,9 +257,9 @@
    * display > h1 > h2 > h3 > body. Phone / tablet / desktop.
    */
 
-  /* Homepage hero only: 42 / 60 / 72 / 80px. */
+  /* Homepage hero only: 40 / 58 / 70 / 78px. */
   .type-display {
-    font-size: 2.625rem;
+    font-size: 2.5rem;
     font-weight: 700;
     line-height: 1.02;
     letter-spacing: -0.03em;
@@ -298,7 +298,7 @@
 
   @media (min-width: 640px) {
     .type-display {
-      font-size: 3.75rem;
+      font-size: 3.625rem;
     }
   }
 
@@ -319,13 +319,13 @@
 
   @media (min-width: 1024px) {
     .type-display {
-      font-size: 4.5rem;
+      font-size: 4.375rem;
     }
   }
 
   @media (min-width: 1280px) {
     .type-display {
-      font-size: 5rem;
+      font-size: 4.875rem;
     }
     .type-h1 {
       font-size: 3.125rem;

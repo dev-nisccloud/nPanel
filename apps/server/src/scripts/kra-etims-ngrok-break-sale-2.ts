@@ -1,3 +1,4 @@
+export {};
 const BASE = "https://498a-197-232-51-43.ngrok-free.app";
 const AUDITOR = { regrId: "Admin", regrNm: "Admin", modrId: "Admin", modrNm: "Admin" };
 

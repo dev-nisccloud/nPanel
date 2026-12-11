@@ -5,12 +5,14 @@ import { enqueueNiscEmDispatch } from "@npanel/api/lib/qstash/nisc-em-dispatch";
 import type { NiscEmDispatchJobPayload } from "@npanel/api/lib/qstash/types";
 
 import { verifySignature } from "../../lib/qstash-verify";
-
 /**
  * Backoff applied when a dispatcher run claimed rows but made no forward progress
  * (sent === 0). Prevents a tight QStash self-chain loop if SES / the DB is stuck.
  */
 const CHAIN_BACKOFF_MS_ON_NO_PROGRESS = 30_000;
+
+/** Follow-up run that marks unrecorded SES attempts UNCERTAIN once they pass the visibility timeout. */
+const SWEEP_FOLLOW_UP_MS = 4 * 60_000;
 
 function pickQStashHeaders(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
@@ -91,7 +93,15 @@ export async function handleNiscEmDispatch(c: Context) {
   let chainError: string | null = null;
   let chainStrategy: "none" | "immediate" | "backoff" = "none";
 
-  if (result.ran && result.workRemaining && result.remainingEligible > 0) {
+  if (result.ran && !result.workRemaining && result.awaitingSweep > 0) {
+    chainStrategy = "backoff";
+    try {
+      const next = await enqueueNiscEmDispatch(payload.campaignId, new Date(Date.now() + SWEEP_FOLLOW_UP_MS));
+      chainedMessageId = next.messageId ?? null;
+    } catch (err) {
+      chainError = err instanceof Error ? err.message : "Unknown enqueue error";
+    }
+  } else if (result.ran && result.workRemaining && result.remainingEligible > 0) {
     const madeProgress = result.sent > 0;
     const attemptedButStuck = result.claimed > 0 && result.sent === 0;
     chainStrategy = attemptedButStuck ? "backoff" : "immediate";

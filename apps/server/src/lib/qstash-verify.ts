@@ -13,6 +13,10 @@ export async function verifySignature(
   request: Request,
   config: VerifySignatureConfig = {},
 ): Promise<boolean> {
+  if (!config.currentSigningKey && !config.nextSigningKey) {
+    throw new Error("QStash signing keys are not configured");
+  }
+
   const signature = request.headers.get("upstash-signature");
   if (!signature) {
     throw new Error("Missing QStash signature header");

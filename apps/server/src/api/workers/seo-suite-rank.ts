@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import { processSeoSuiteRankTracker } from "@npanel/api/lib/seo-suite-jobs";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 
 interface Payload {
   trackerId: string;
@@ -24,7 +25,7 @@ export async function handleSeoSuiteRankCheck(c: Context) {
 
   let body: Payload;
   try {
-    body = await request.clone().json();
+    body = parseJsonObject(await request.clone().json()) as typeof body;
   } catch {
     return c.json({ error: "Invalid JSON body" }, 400);
   }

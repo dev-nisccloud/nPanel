@@ -108,6 +108,7 @@ export function CompetitorsTab({ projectId, project }: CompetitorsTabProps) {
             guard(() => keywordGap.mutate({ projectId, competitor: competitor.trim() }))
           }
         >
+          {keywordGap.isPending && <Spinner className="h-4 w-4" />}
           Keyword gap
         </Button>
         <Button
@@ -119,6 +120,7 @@ export function CompetitorsTab({ projectId, project }: CompetitorsTabProps) {
             )
           }
         >
+          {linkGap.isPending && <Spinner className="h-4 w-4" />}
           Link gap
         </Button>
       </div>

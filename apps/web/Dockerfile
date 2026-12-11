@@ -1,4 +1,4 @@
-FROM oven/bun:1.3.4 AS base
+FROM oven/bun:1.4.5 AS base
 
 # Install necessary tools for node-gyp and nodejs
 # Configure apt retries to handle transient mirror sync issues
@@ -59,7 +59,7 @@ RUN bun run turbo build --filter=web...
 # apps/web/server.ts   → the Bun HTTP server
 # apps/web/build/      → static assets produced by react-router build
 # node_modules         → runtime deps (bun itself + any CJS polyfills imported by server.ts)
-FROM oven/bun:1.3.4 AS runner
+FROM oven/bun:1.4.5 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

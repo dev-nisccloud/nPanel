@@ -1,43 +1,49 @@
 /**
  * KENIC EPP greeting router.
- * Connect to the registry and receive the server greeting to inspect
- * capabilities and response format before implementing login/domain commands.
+ * Connect to the registry and confirm the server greeting arrived.
+ * The greeting itself stays on the server.
  */
 export declare const kenicGreetingRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
-     * Connect to KENIC EPP server and return the server greeting.
-     * No login is required for the greeting; it is sent immediately on connect.
-     * Use this to see actual capabilities and response structure for building
-     * the rest of the EPP routes.
+     * Connect to KENIC EPP and confirm the server greeting arrived.
+     * No login is required; the greeting is sent immediately on connect.
+     * The greeting itself stays on the server. No screen calls this.
      */
     getGreeting: import("@trpc/server").TRPCQueryProcedure<{
         input: Record<string, never> | undefined;
         output: {
-            raw: string;
-            parsed: null;
-            parseError: string;
+            received: boolean;
             configUsed: {
                 host: string;
                 port: number;
                 timeoutMs: number;
                 tlsServername: string | null;
             };
-        } | {
-            raw: string;
-            parsed: unknown;
-            configUsed: {
-                host: string;
-                port: number;
-                timeoutMs: number;
-                tlsServername: string | null;
-            };
-            parseError?: undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

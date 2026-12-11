@@ -25,10 +25,15 @@ export declare function orderLineExVatAmount(item: {
 }): number;
 /** Subscription agreed price = line ex-VAT + ceil VAT (what the customer pays for that line). */
 export declare function agreedPriceIncVatFromExVat(exVatAmount: string | number | null | undefined, vatRate?: number): string;
-/** agreedPrice from an order line (ex-VAT subtotal preferred). */
+/**
+ * agreedPrice from an order line.
+ * actualPlanPrice is the price chosen at checkout (catalog or an override) and is saved as-is.
+ * Otherwise the price is the line ex-VAT plus ceil VAT.
+ */
 export declare function agreedPriceIncVatFromOrderLine(item: {
     itemSubtotal?: string | number | null;
     itemPrice?: string | number | null;
+    metadata?: unknown;
 }, vatRate?: number): string;
 /** Whole-number string for M-Pesa / payment inputs. */
 export declare function paymentTotalString(total: number): string;

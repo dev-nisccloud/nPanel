@@ -1,6 +1,6 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect } from "react";
@@ -15,16 +15,23 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { redirectToTarget } from "@/lib/auth-redirect";
 import { captureEvent } from "@/lib/posthog";
-import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { Turnstile } from "@/components/turnstile";
+import { passwordChoiceIsReady, passwordQualityMessage } from "@npanel/auth/password-policy";
+import { EMAIL_FORMAT_MESSAGE, useEmailFormatCheck } from "@/routes/auth/_components/use-email-format";
+import { AuthCardOverlay } from "@/routes/auth/_components/auth-card";
+import { NewPasswordFields } from "@/routes/auth/_components/new-password-fields";
 
 const FormSchema = z
   .object({
     name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-    email: z.string().email({ message: "Please enter a valid email address." }),
-    password: z.string().min(8, { message: "Password must be at least 8 characters." }),
-    confirmPassword: z.string().min(8, { message: "Confirm Password must be at least 8 characters." }),
+    email: z.string().email({ message: EMAIL_FORMAT_MESSAGE }),
+    password: z.string(),
+    confirmPassword: z.string(),
     acceptTerms: z.boolean(),
+  })
+  .superRefine((data, ctx) => {
+    const message = passwordQualityMessage(data.password, { name: data.name, email: data.email });
+    if (message) ctx.addIssue({ code: "custom", message, path: ["password"] });
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match.",
@@ -38,9 +45,16 @@ const FormSchema = z
 type RegisterFormProps = {
   termsAccepted: boolean;
   onTermsAcceptedChange: (accepted: boolean) => void;
+  onBusyChange?: (busy: boolean) => void;
+  onEmailSentChange?: (sent: boolean) => void;
 };
 
-export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterFormProps) {
+export function RegisterForm({
+  termsAccepted,
+  onTermsAcceptedChange,
+  onBusyChange,
+  onEmailSentChange,
+}: RegisterFormProps) {
   const [searchParams] = useSearchParams();
   const returnUrl = searchParams.get("returnUrl");
   const redirectPath = searchParams.get("redirect");
@@ -49,14 +63,12 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
   const { data: session, isPending } = authClient.useSession();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEmailSent, setIsEmailSent] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [redirectFailed, setRedirectFailed] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -66,7 +78,14 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
     },
   });
 
+  useEmailFormatCheck(form);
   const acceptTermsValue = form.watch("acceptTerms");
+  const passwordValue = form.watch("password");
+  const confirmPasswordValue = form.watch("confirmPassword");
+  const nameValue = form.watch("name");
+  const emailValue = form.watch("email");
+  const passwordOwner = { name: nameValue, email: emailValue };
+  const passwordReady = passwordChoiceIsReady(passwordValue, confirmPasswordValue, passwordOwner);
   useEffect(() => {
     onTermsAcceptedChange(acceptTermsValue === true);
   }, [acceptTermsValue, onTermsAcceptedChange]);
@@ -168,16 +187,17 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
     }
   };
 
-  // Redirecting already-logged-in user (don't flash the form).
-  // If the redirect failed, fall through and show the form.
-  if (!isPending && session && !redirectFailed) {
-    return (
-      <div className="flex flex-col items-center justify-center space-y-4 p-8">
-        <Spinner variant="ellipsis" className="text-primary" />
-        <p className="text-sm text-muted-foreground">Redirecting…</p>
-      </div>
-    );
-  }
+  // Redirecting an already signed-in user; if the redirect fails, show the form.
+  const isRedirectingSession = !isPending && Boolean(session) && !redirectFailed;
+  const isBusy = !isEmailSent && (isSubmitting || isRedirectingSession);
+
+  useEffect(() => {
+    onBusyChange?.(isBusy);
+  }, [isBusy, onBusyChange]);
+
+  useEffect(() => {
+    onEmailSentChange?.(isEmailSent);
+  }, [isEmailSent, onEmailSentChange]);
 
   if (isEmailSent) {
     const successMessage = redirectPath && inviteCode
@@ -185,23 +205,26 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
       : "We've sent a verification link to your email address. Please click the link to verify your account and get started.";
     
     return (
-      <div className="text-center">
-        <div className="mb-6">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900">
-            <svg className="h-8 w-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
+      <div className="space-y-4 py-2 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-300">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <svg aria-hidden className="size-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          </svg>
         </div>
-        <h1 className="mb-4 text-xl font-medium">Check Your Email</h1>
-        <p className="mb-6 text-muted-foreground">
-          {successMessage}
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Check your email</h1>
+        <p className="text-sm text-muted-foreground">{successMessage}</p>
       </div>
     );
   }
 
+  const overlay = isRedirectingSession
+    ? { title: "You're already signed in", description: "Opening your nPanel dashboard." }
+    : isSubmitting
+      ? { title: "Creating your account", description: "Setting up your nPanel account." }
+      : null;
+
   return (
+    <>
     <Form {...form}>
       <form 
         onSubmit={(e) => {
@@ -229,8 +252,8 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
             });
           });
         }} 
-        className="space-y-3"
       >
+        <fieldset disabled={isBusy} className="min-w-0 space-y-1.5">
         <FormField
           control={form.control}
           name="name"
@@ -238,7 +261,7 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
             <FormItem>
               <FormLabel className="sr-only">Full name</FormLabel>
               <FormControl>
-                <Input id="name" type="text" placeholder="Full name" autoComplete="name" className="h-12" {...field} />
+                <Input id="name" type="text" placeholder="Full name" autoComplete="name" className="h-11" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -251,70 +274,13 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
             <FormItem>
               <FormLabel className="sr-only">Email address</FormLabel>
               <FormControl>
-                <Input id="email" type="email" placeholder="Email address" autoComplete="email" className="h-12" {...field} />
+                <Input id="email" type="email" placeholder="Email address" autoComplete="email" className="h-11" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="sr-only">Password</FormLabel>
-              <FormControl>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Password (8+ characters)"
-                    autoComplete="new-password"
-                    className="h-12 pr-16"
-                    {...field}
-                  />
-                  <button
-                    type="button"
-                    className="absolute top-0 right-3 h-full text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="confirmPassword"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="sr-only">Confirm password</FormLabel>
-              <FormControl>
-                <div className="relative">
-                  <Input
-                    id="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm password"
-                    autoComplete="new-password"
-                    className="h-12 pr-16"
-                    {...field}
-                  />
-                  <button
-                    type="button"
-                    className="absolute top-0 right-3 h-full text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  >
-                    {showConfirmPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <NewPasswordFields control={form.control} setValue={form.setValue} owner={passwordOwner} />
         <FormField
           control={form.control}
           name="acceptTerms"
@@ -324,20 +290,16 @@ export function RegisterForm({ termsAccepted, onTermsAcceptedChange }: RegisterF
         />
         <Turnstile onToken={setCaptchaToken} resetKey={captchaResetKey} />
         <Button
-          className="h-12 w-full"
+          className="h-11 w-full text-base"
           type="submit"
-          disabled={isSubmitting || !termsAccepted}
+          disabled={isSubmitting || !termsAccepted || !passwordReady}
         >
-          {isSubmitting ? (
-            <div className="flex items-center gap-2">
-              <Spinner variant="ellipsis" className="text-background" size="sm" />
-              <span>Creating account...</span>
-            </div>
-          ) : (
-            "Create account"
-          )}
+          Create account
         </Button>
+        </fieldset>
       </form>
     </Form>
+    {overlay ? <AuthCardOverlay title={overlay.title} description={overlay.description} /> : null}
+    </>
   );
 }

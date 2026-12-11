@@ -10,6 +10,7 @@ import {
 } from "@npanel/db/schema/nisc-email-builder";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import { enqueueNebBuildJob } from "@npanel/api/lib/qstash/nisc-email-builder";
+import { failNebJob } from "@npanel/api/lib/nisc-email-builder/job-failure";
 import {
 	runNebBuildEmail,
 	runNebChatFullRevamp,
@@ -210,7 +211,7 @@ export async function handleNiscEmailBuilder(c: Context) {
 				await enqueueNebBuildJob(regenJobId);
 			} else if (chat.action === "ready_to_build") {
 				await appendAssistant(
-					`${chat.assistant_text}\n\nClick **Approve & build email** when you're ready - I'll turn this into your HTML email.`,
+					`${chat.assistantText}\n\nClick **Approve & build email** when you're ready - I'll turn this into your HTML email.`,
 					{ action: chat.action },
 				);
 			} else {
@@ -269,6 +270,18 @@ export async function handleNiscEmailBuilder(c: Context) {
 		return c.json({ success: true });
 	} catch (error) {
 		console.error("[NebWorker] Build failed:", error);
+		// Most failures are already recorded by the build code. This covers the ones thrown
+		// before it started (logo fetch, database), which would otherwise leave the job and
+		// the design looking "in progress" with no reason.
+		try {
+			await failNebJob({
+				jobId,
+				designId: design.id,
+				rawMessage: error instanceof Error ? error.message : String(error),
+			});
+		} catch (recordError) {
+			console.error("[NebWorker] Could not record the failure:", recordError);
+		}
 		return c.json({ error: "Build failed" }, 500);
 	}
 }

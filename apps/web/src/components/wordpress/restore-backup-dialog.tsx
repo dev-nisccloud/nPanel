@@ -68,6 +68,7 @@ export function RestoreBackupDialog({
         {taskUrl ? (
           <WpTaskProgress
             taskUrl={taskUrl}
+            installationId={installationId}
             onComplete={() => {
               setTaskUrl(null);
               onOpenChange(false);

@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * One-time free token grant for Zeepo AI (customer teams).
  *
@@ -93,7 +94,7 @@ async function ensurePaygWallet(params) {
     const now = new Date();
     await db.insert(niscClientSubscription).values({
         id: subId,
-        name: `${plan.product?.name ?? "Zeepo AI"} - ${plan.name}`,
+        name: `${oneRelation(plan.product)?.name ?? "Zeepo AI"} - ${plan.name}`,
         description: "Pay-as-you-go Zeepo AI wallet",
         userId: params.userId,
         teamId: params.teamId,

@@ -32,7 +32,6 @@ const isAgencyUserRole = (role: string | null | undefined) =>
 // Latest Instagram API with Instagram Login endpoints
 // Docs: https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login/
 const IG_AUTHORIZE_URL = `https://www.facebook.com/${getMetaApiVersion()}/dialog/oauth`;
-const IG_TOKEN_URL = 'https://api.instagram.com/oauth/access_token';
 const IG_GRAPH_URL = 'https://graph.instagram.com';
 
 // Default scopes for the Instagram standalone integration. These are the
@@ -77,7 +76,7 @@ const getFrontendUrl = () =>
 	process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3001';
 
 const getDefaultRedirectUri = () =>
-	`${getFrontendUrl()}/agency/social-media-marketing/instagram/callback`;
+	`${getFrontendUrl()}/hq/social-media-marketing/instagram/callback`;
 
 // ============================================================================
 // Zod schemas

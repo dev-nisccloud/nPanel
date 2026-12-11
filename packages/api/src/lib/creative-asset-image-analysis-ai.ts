@@ -343,7 +343,10 @@ export async function invokeCreativeAssetImageAnalysis(params: {
 	internalVersionNumber: number;
 	userContext?: string | null;
 	maxMs?: number;
-}): Promise<{ rawText: string; detail: CreativeAssetImageAnalysisDetail }> {
+}): Promise<{
+	rawText: string;
+	detail: CreativeAssetImageAnalysisDetail & { modelLabel: string };
+}> {
 	const system_prompt = buildCreativeAssetImageAnalysisSystemPrompt();
 	const prompt = buildCreativeAssetImageAnalysisUserPrompt({
 		fileName: params.fileName,
@@ -367,7 +370,7 @@ export async function invokeCreativeAssetImageAnalysis(params: {
 	const detailParsed = parseCreativeAssetImageAnalysisJson(rawText);
 
 	const via = ` (${CREATIVE_ASSET_IMAGE_ANALYSIS_MODEL} via Replicate)`;
-	const detail: CreativeAssetImageAnalysisDetail = {
+	const detail: CreativeAssetImageAnalysisDetail & { modelLabel: string } = {
 		...detailParsed,
 		modelLabel:
 			detailParsed.modelLabel && detailParsed.modelLabel.trim().length > 0

@@ -185,18 +185,18 @@ export default function DigitaxSalesPage() {
 																<Eye className="mr-2 h-4 w-4" />
 																View details
 															</DropdownMenuItem>
-															{sale.offline_url && (
+															{typeof sale.offline_url === "string" && sale.offline_url ? (
 																<DropdownMenuItem onSelect={() => window.open(String(sale.offline_url), "_blank")}>
 																	<Download className="mr-2 h-4 w-4" />
 																	Receipt
 																</DropdownMenuItem>
-															)}
-															{sale.etims_url && (
+															) : null}
+															{typeof sale.etims_url === "string" && sale.etims_url ? (
 																<DropdownMenuItem onSelect={() => window.open(String(sale.etims_url), "_blank")}>
 																	<QrCode className="mr-2 h-4 w-4" />
 																	Verify on KRA
 																</DropdownMenuItem>
-															)}
+															) : null}
 															{status === "COMPLETED" && (
 																<>
 																	<DropdownMenuSeparator />

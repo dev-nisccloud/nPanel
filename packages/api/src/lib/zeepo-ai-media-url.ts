@@ -1,9 +1,11 @@
 /**
- * Allowlist for Zeepo AI attachment / reference / edit image URLs (SSRF guard).
+ * Allowlist for Zeepo AI attachment / reference / edit image URLs.
+ * The server fetches these, so only our public image host is accepted.
+ * A data URL is allowed for an in-browser mask; it is not a remote request.
  */
 import { TRPCError } from "@trpc/server";
-import { isDurablePublicMediaUrl } from "./object-storage/persist";
-import { getObjectStorageConfig, isObjectStorageConfigured } from "./object-storage/config";
+
+const ZEEPO_AI_IMAGE_HOST = "storage.nisccloud.com";
 
 /** data: URLs are allowed for in-browser masks (base64), not for remote SSRF. */
 export function isZeepoAiDataImageUrl(url: string): boolean {
@@ -14,21 +16,18 @@ export function isAllowedZeepoAiMediaUrl(url: string): boolean {
 	const trimmed = url.trim();
 	if (!trimmed) return false;
 	if (isZeepoAiDataImageUrl(trimmed)) return true;
-	if (isDurablePublicMediaUrl(trimmed)) return true;
 
-	if (isObjectStorageConfigured()) {
-		try {
-			const { publicBaseUrl } = getObjectStorageConfig();
-			const base = new URL(publicBaseUrl);
-			const target = new URL(trimmed);
-			if (target.protocol !== "http:" && target.protocol !== "https:") return false;
-			if (target.hostname.toLowerCase() === base.hostname.toLowerCase()) return true;
-		} catch {
-			/* ignore */
-		}
+	let target: URL;
+	try {
+		target = new URL(trimmed);
+	} catch {
+		return false;
 	}
-
-	return false;
+	if (target.protocol !== "https:") return false;
+	if (target.username || target.password) return false;
+	if (target.port && target.port !== "443") return false;
+	const host = target.hostname.toLowerCase().replace(/\.$/, "");
+	return host === ZEEPO_AI_IMAGE_HOST;
 }
 
 export function assertAllowedZeepoAiMediaUrl(url: string, label = "Image URL"): void {

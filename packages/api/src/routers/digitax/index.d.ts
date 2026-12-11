@@ -1,19 +1,47 @@
 export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     branches: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getETimsInfo: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
             output: import("../../lib/digitax-client").DigiTaxBranch;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getBranches: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -21,12 +49,31 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxBranch[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     items: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -40,6 +87,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxItem[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -58,6 +115,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxItem;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -79,6 +146,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxItem;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -88,6 +165,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -95,12 +182,31 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxItem;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     customers: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -114,6 +220,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxCustomer[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         create: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -124,6 +240,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxCustomer;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -131,6 +257,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxCustomer;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -143,6 +279,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxCustomer;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         delete: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -152,12 +298,31 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 message: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     purchases: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -174,6 +339,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxPurchase[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -181,6 +356,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxPurchase;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         linkItems: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -192,12 +377,31 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxPurchase;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     sales: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -213,6 +417,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxSale[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getSummary: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -226,6 +440,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 }>;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         add: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -258,6 +482,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxSale;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         addWithItems: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -297,6 +531,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxSale;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -304,6 +548,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxSale;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getOfflineUrl: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -312,6 +566,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: any;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         addExpressCreditNote: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -323,12 +587,31 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxSale;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     notices: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -340,12 +623,31 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxNotice[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     verifications: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -359,6 +661,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("../../lib/digitax-client").DigiTaxInvoiceVerification[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         verify: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -369,6 +681,16 @@ export declare const digitaxRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: import("../../lib/digitax-client").DigiTaxInvoiceVerification;
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

@@ -5,7 +5,7 @@ import {
   imageGeneratorGeneration,
   emailBuilderLibrary
 } from "@npanel/db/schema";
-import { validateWebhook } from "replicate";
+import { readVerifiedReplicateBody } from "./replicate-signature";
 import { UTApi } from "uploadthing/server";
 import { randomUUID } from "node:crypto";
 import { deductOneCreditForTeamImageGenerator } from "@npanel/api/lib/image-generator-credits";
@@ -44,21 +44,11 @@ export async function handleReplicateWebhook(c: Context) {
   let payload: ReplicatePredictionPayload | null = null;
 
   try {
-    const secret = process.env.REPLICATE_WEBHOOK_SIGNING_SECRET;
-    if (secret) {
-      // Use a cloned request for validation so we can still read the original body.
-      const cloned = request.clone();
-      const isValid = await validateWebhook(cloned as any, secret);
-      if (!isValid) {
-        console.error("[Webhook][Replicate] Invalid signature");
-        return c.json({ error: "Invalid webhook signature" }, 401);
-      }
-      const rawBody = await request.text();
-      payload = JSON.parse(rawBody) as ReplicatePredictionPayload;
-    } else {
-      // If no signing secret configured, fall back to trusting JSON body (dev only).
-      payload = (await request.json()) as ReplicatePredictionPayload;
+    const verified = await readVerifiedReplicateBody(request);
+    if (!verified.ok) {
+      return c.json({ error: verified.error }, 401);
     }
+    payload = verified.body as unknown as ReplicatePredictionPayload;
   } catch (err) {
     console.error("[Webhook][Replicate] Validation failed:", err);
     return c.json({ error: "Invalid webhook" }, 400);

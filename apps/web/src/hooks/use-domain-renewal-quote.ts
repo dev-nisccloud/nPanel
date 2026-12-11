@@ -73,7 +73,7 @@ export function useDomainRenewalQuote({
     [yearsFromNow],
   );
 
-  const renewPricingQuery = trpc.openProvider.domains.getPricing.useQuery(
+  const renewPricingQuery = trpc.registrar.domains.getPricing.useQuery(
     {
       domain: {
         name: parsed?.name ?? "",

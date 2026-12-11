@@ -1,6 +1,7 @@
 import { Context } from "hono";
 import { appRouter } from "@npanel/api/routers/index";
 import { createContext, t } from "@npanel/api";
+import { rejectUnlessInfra } from "./infra-http-auth";
 
 const appCaller = t.createCallerFactory(appRouter);
 
@@ -8,6 +9,9 @@ const appCaller = t.createCallerFactory(appRouter);
  * API route for Nisc Backup health check endpoint.
  */
 export async function handleNiscBackupHealthCheck(c: Context) {
+  const denied = await rejectUnlessInfra(c);
+  if (denied) return denied;
+
   try {
     // Create standard tRPC context
     const ctx = await createContext({

@@ -11,12 +11,13 @@ import {
   crmCompany,
   crmContact,
   crmDeal,
-  crmActivity,
-  crmTask,
   crmTag,
   crmAiConfig,
 } from "../schema";
-import { nanoid } from "nanoid";
+import { randomUUID } from "node:crypto";
+
+/** Local id helper: the db package has no nanoid dependency. */
+const nanoid = (): string => randomUUID();
 
 interface SeedOptions {
   userId: string; // Agency user who creates the seed data
@@ -107,6 +108,7 @@ export async function seedCrmData(options: SeedOptions) {
   const stageIds: Record<string, string> = {};
   for (let i = 0; i < stages.length; i++) {
     const stage = stages[i];
+    if (!stage) continue;
     const stageId = nanoid();
     stageIds[stage.name] = stageId;
     
@@ -510,6 +512,9 @@ export async function seedCrmData(options: SeedOptions) {
     ];
 
     for (const deal of testDeals) {
+      if (!deal.stageId) {
+        throw new Error("Seed stage missing for deal: " + deal.name);
+      }
       await db.insert(crmDeal).values({
         id: nanoid(),
         name: deal.name,

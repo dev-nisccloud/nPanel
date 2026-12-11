@@ -18,6 +18,7 @@ import {
 	rescheduleLinkedInPublish,
 } from '../../../lib/qstash/linkedin-content-calendar';
 
+import { oneRelation } from "@npanel/db/one-relation";
 // ============================================================================
 // INDEPENDENT API LAYER SCHEMAS - Not shared with database layer
 // ============================================================================
@@ -1170,7 +1171,7 @@ export const linkedinContentCalendarRouter = router({
 			await ensureCalendarPostAccess(user.id, user.role, mediaItem.calendarPostId);
 
 			// Don't allow updating media for published posts
-			if (mediaItem.calendarPost.published) {
+			if (oneRelation(mediaItem.calendarPost).published) {
 				throw new TRPCError({
 					code: 'BAD_REQUEST',
 					message: 'Cannot update media for a published post',
@@ -1282,7 +1283,7 @@ export const linkedinContentCalendarRouter = router({
 			await ensureCalendarPostAccess(user.id, user.role, mediaItem.calendarPostId);
 
 			// Don't allow deleting media for published posts
-			if (mediaItem.calendarPost.published) {
+			if (oneRelation(mediaItem.calendarPost).published) {
 				throw new TRPCError({
 					code: 'BAD_REQUEST',
 					message: 'Cannot delete media for a published post',

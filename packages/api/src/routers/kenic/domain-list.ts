@@ -3,10 +3,12 @@ import { XMLParser } from "fast-xml-parser";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, isNotNull, isNull, like } from "@npanel/db";
 import { db } from "@npanel/db";
-import { protectedProcedure, router } from "../../trpc";
+import { protectedProcedure, agencyStaffProcedure, router } from "../../trpc";
+import { assertCanManageRegistrarDomain, assertCanTransferRegistrarDomain } from "../../lib/registrar-access";
 import { niscClientSubscription, niscProduct } from "@npanel/db/schema/products";
 import { user as userTable } from "@npanel/db/schema/auth";
 import { team as teamTable } from "@npanel/db/schema/teams";
+import type { TLSSocket } from "node:tls";
 import { createConnection, readFrame, sendFrame } from "../../lib/epp/epp-client";
 import { buildLoginXml, buildLogoutXml, buildDomainInfoXml, buildContactInfoXml, buildDomainUpdateXml, buildHostCheckXml, buildHostCreateXml } from "../../lib/epp/epp-xml";
 import { getKenicEppConfig } from "../../lib/epp/kenic-config";
@@ -44,7 +46,7 @@ export const kenicDomainListRouter = router({
 	 * List all KENIC domains registered through this agency.
 	 * One row per unique primaryDomain (latest non-superseded subscription).
 	 */
-	list: protectedProcedure
+	list: agencyStaffProcedure
 		.input(z.object({}).optional().default({}))
 		.query(async () => {
 			try {
@@ -138,12 +140,14 @@ export const kenicDomainListRouter = router({
 	 */
 	info: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
-		.query(async ({ input }) => {
-			let socket;
+		.query(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
+			let socket: TLSSocket | undefined;
 			try {
 				const config = getKenicEppConfig(true);
 				socket = await createConnection(config);
-				await readFrame(socket); // Greeting
+				const epp = socket;
+				await readFrame(epp); // Greeting
 
 				sendFrame(socket, buildLoginXml(config.username, config.password));
 				const loginResXml = (await readFrame(socket)).toString("utf8");
@@ -204,8 +208,8 @@ export const kenicDomainListRouter = router({
 					const id = String(handle ?? "").trim();
 					if (!id) return null;
 					if (contactCache.has(id)) return contactCache.get(id) ?? null;
-					sendFrame(socket, buildContactInfoXml(id));
-					const contactResXml = (await readFrame(socket)).toString("utf8");
+					sendFrame(epp, buildContactInfoXml(id));
+					const contactResXml = (await readFrame(epp)).toString("utf8");
 					const contactParsed = parser.parse(contactResXml);
 					const contactResult = getEppResult(contactParsed);
 					const info =
@@ -285,8 +289,8 @@ export const kenicDomainListRouter = router({
 								return true;
 							})(),
 						),
-						raw: infoResXml,
-						parsed: infoData,
+						// The registry's raw reply is not sent to the browser: it holds the stored
+						// authorization value, which only the owner may see through getAuthCode.
 					},
 				};
 			} catch (error) {
@@ -309,7 +313,8 @@ export const kenicDomainListRouter = router({
 			domain: z.string().min(1),
 			nameservers: z.array(z.string().min(1)).min(1),
 		}))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanManageRegistrarDomain(ctx.session.user.id, { domainName: input.domain });
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -400,7 +405,8 @@ export const kenicDomainListRouter = router({
 			domain: z.string().min(1),
 			locked: z.boolean(),
 		}))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "lock");
 			let socket;
 			try {
 				const config = getKenicEppConfig(true);
@@ -454,7 +460,8 @@ export const kenicDomainListRouter = router({
 	 */
 	getAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
-		.query(async ({ input }) => {
+		.query(async ({ ctx, input }) => {
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "view");
 			const domain = input.domain.trim();
 			const rows = await db
 				.select({
@@ -508,7 +515,8 @@ export const kenicDomainListRouter = router({
 	 */
 	regenerateAuthCode: protectedProcedure
 		.input(z.object({ domain: z.string().min(1) }))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "change");
 			try {
 				const domain = input.domain.trim();
 				const authCode = await setKenicDomainAuthCode(domain);
@@ -550,7 +558,8 @@ export const kenicDomainListRouter = router({
 			domain: z.string().min(1),
 			authCode: z.string().min(1).max(128),
 		}))
-		.mutation(async ({ input }) => {
+		.mutation(async ({ ctx, input }) => {
+			await assertCanTransferRegistrarDomain(ctx.session.user.id, { domainName: input.domain }, "change");
 			try {
 				const domain = input.domain.trim();
 				const trimmed = input.authCode.trim();

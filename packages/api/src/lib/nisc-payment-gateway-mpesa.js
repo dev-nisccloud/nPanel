@@ -73,15 +73,6 @@ export function getGatewayMpesaCallbackUrl(merchantId) {
     }
     return `${baseUrl}/api/nisc-gateway/webhooks/mpesa/${merchantId}`;
 }
-/**
- * Initiate M-Pesa STK Push for gateway merchant
- *
- * @param credentials - Decrypted M-Pesa credentials
- * @param environment - "SANDBOX" (test) or "PRODUCTION" (live)
- * @param merchantId - Merchant ID (for callback URL)
- * @param request - Payment request details
- * @returns M-Pesa response
- */
 export async function initiateGatewayMpesaStkPush(credentials, environment, merchantId, request) {
     // Get URLs based on merchant's chosen environment
     const mpesaUrls = getMpesaUrls(environment);
@@ -117,5 +108,9 @@ export async function initiateGatewayMpesaStkPush(credentials, environment, merc
     if (!stkResponse.ok) {
         throw new Error(`M-Pesa STK push failed: ${stkResponse.statusText}`);
     }
-    return stkResponse.json();
+    const payload = await stkResponse.json();
+    if (!payload || typeof payload !== "object") {
+        throw new Error("M-Pesa STK push returned an empty response");
+    }
+    return payload;
 }

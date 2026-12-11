@@ -104,6 +104,14 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
+type ChartTooltipItem = {
+  dataKey?: string | number
+  name?: string
+  value?: string | number
+  color?: string
+  payload?: { fill?: string }
+}
+
 function ChartTooltipContent({
   active,
   payload,
@@ -119,16 +127,29 @@ function ChartTooltipContent({
   nameKey,
   labelKey,
   config: configProp,
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-  React.ComponentProps<"div"> & {
-    hideLabel?: boolean
-    hideIndicator?: boolean
-    indicator?: "line" | "dot" | "dashed"
-    nameKey?: string
-    labelKey?: string
-    /** Pass when tooltip is rendered in a portal (e.g. Recharts) so useChart context is available */
-    config?: ChartConfig
-  }) {
+}: {
+  active?: boolean
+  payload?: ChartTooltipItem[]
+  className?: string
+  indicator?: "line" | "dot" | "dashed"
+  hideLabel?: boolean
+  hideIndicator?: boolean
+  label?: React.ReactNode
+  labelFormatter?: (value: React.ReactNode, payload: ChartTooltipItem[]) => React.ReactNode
+  labelClassName?: string
+  formatter?: (
+    value: string | number,
+    name: string,
+    item: ChartTooltipItem,
+    index: number,
+    payload: ChartTooltipItem["payload"],
+  ) => React.ReactNode
+  color?: string
+  nameKey?: string
+  labelKey?: string
+  /** Pass when tooltip is rendered in a portal (e.g. Recharts) so useChart context is available */
+  config?: ChartConfig
+}) {
   const context = React.useContext(ChartContext)
   const config = configProp ?? context?.config
   if (!config) {
@@ -189,7 +210,7 @@ function ChartTooltipContent({
         {payload.map((item, index) => {
           const key = `${nameKey || item.name || item.dataKey || "value"}`
           const itemConfig = getPayloadConfigFromPayload(config, item, key)
-          const indicatorColor = color || item.payload.fill || item.color
+          const indicatorColor = color || item.payload?.fill || item.color
 
           return (
             <div
@@ -263,11 +284,13 @@ function ChartLegendContent({
   payload,
   verticalAlign = "bottom",
   nameKey,
-}: React.ComponentProps<"div"> &
-  Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
-    hideIcon?: boolean
-    nameKey?: string
-  }) {
+}: {
+  className?: string
+  hideIcon?: boolean
+  payload?: ChartTooltipItem[]
+  verticalAlign?: "top" | "bottom" | "middle"
+  nameKey?: string
+}) {
   const { config } = useChart()
 
   if (!payload?.length) {
@@ -348,6 +371,19 @@ function getPayloadConfigFromPayload(
   return configLabelKey in config
     ? config[configLabelKey]
     : config[key as keyof typeof config]
+}
+
+export function toChartTooltipItem(item: object): ChartTooltipItem {
+  const dataKey = "dataKey" in item ? item.dataKey : undefined
+  const name = "name" in item ? item.name : undefined
+  const value = "value" in item ? item.value : undefined
+  const color = "color" in item ? item.color : undefined
+  return {
+    dataKey: typeof dataKey === "string" || typeof dataKey === "number" ? dataKey : undefined,
+    name: typeof name === "string" || typeof name === "number" ? String(name) : undefined,
+    value: typeof value === "string" || typeof value === "number" ? value : undefined,
+    color: typeof color === "string" ? color : undefined,
+  }
 }
 
 export {

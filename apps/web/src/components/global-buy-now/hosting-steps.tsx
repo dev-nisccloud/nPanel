@@ -239,10 +239,11 @@ function HostingServiceCard({
   onRemove,
 }: {
   type: HostingPlanType;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: typeof Globe;
   title: string;
   description: string;
   fromPrice: number | null;
+  pricePeriodLabel?: string;
   isLoadingPrice: boolean;
   selected?: SelectedServiceUpsell;
   onBrowse: () => void;

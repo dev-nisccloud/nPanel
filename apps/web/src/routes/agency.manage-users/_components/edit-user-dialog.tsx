@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { KeyRound } from "lucide-react";
@@ -68,7 +68,7 @@ export function EditUserDialog({
   onSuccess,
 }: EditUserDialogProps) {
   const form = useForm<FormData>({
-    resolver: zodResolver(editFormSchema),
+    resolver: zodFormResolver(editFormSchema),
     defaultValues: {
       name: initialData.name,
       email: initialData.email,

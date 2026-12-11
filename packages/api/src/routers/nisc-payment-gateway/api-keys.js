@@ -9,8 +9,8 @@ import { eq, and, desc } from "@npanel/db";
 import { protectedProcedure, router } from "../..";
 import { db } from "@npanel/db";
 import { niscPaymentGatewayApiKey, niscPaymentGatewayMerchant, } from "@npanel/db/schema/nisc-payment-gateway";
-import { generateApiKey, DEFAULT_PERMISSIONS, ALL_PERMISSIONS, getKeyPrefix, maskApiKeyPartial, } from "../../lib/nisc-payment-gateway-api-key";
-import { assertGatewayMutationAccess, assertGatewayReadAccess, } from "../../lib/nisc-payment-gateway-access";
+import { generateApiKey, DEFAULT_PERMISSIONS, ALL_PERMISSIONS, } from "../../lib/nisc-payment-gateway-api-key";
+import { assertGatewayMutationAccess, } from "../../lib/nisc-payment-gateway-access";
 // =============================================================================
 // SCHEMAS
 // =============================================================================

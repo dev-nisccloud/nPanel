@@ -4,9 +4,9 @@ export type TeamHivelocityResourceCategory = "vps" | "vds" | "dedicated";
 export declare const teamHivelocityAccessSchema: z.ZodObject<{
     teamSlug: z.ZodOptional<z.ZodString>;
     teamResourceCategory: z.ZodOptional<z.ZodEnum<{
-        vps: "vps";
-        vds: "vds";
         dedicated: "dedicated";
+        vds: "vds";
+        vps: "vps";
     }>>;
 }, z.core.$strip>;
 export declare const isAgencyUserRole: (role: string | null | undefined) => boolean;
@@ -52,7 +52,7 @@ export declare function assertHivelocityDeviceLinkedToTeam(params: {
 }): Promise<void>;
 type SessionUser = {
     id: string;
-    role: string | null;
+    role?: string | null;
 };
 export declare function maybeAssertTeamHivelocityDeviceAccess(params: {
     ctx: {

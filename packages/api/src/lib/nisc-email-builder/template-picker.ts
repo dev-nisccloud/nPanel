@@ -300,6 +300,7 @@ function keywordPick(brief: NebBrief): TemplateInfo[] {
 	})).sort((a, b) => b.score - a.score);
 
 	const [first, second, third] = scored;
+	if (!first) return [];
 
 	const results: TemplateInfo[] = [first.template];
 

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 
 interface AutoUpdateSettings {
   core: 'major' | 'minor' | 'none';
@@ -40,13 +41,13 @@ async function updateWpUpdateSettings(installationId: number, settings: AutoUpda
 }
 
 export const wpUpdatesSettingsRouter = router({
-  get: protectedProcedure
+  get: wpInstallationProcedure
     .input(z.object({ installationId: z.number() }))
     .query(async ({ input }) => {
       const data = await getWpUpdateSettings(input.installationId);
       return { data };
     }),
-  update: protectedProcedure
+  update: wpInstallationProcedure
     .input(z.object({
       installationId: z.number(),
       settings: z.object({

@@ -283,7 +283,7 @@ export const agencysidebarItems: NavGroup[] = [
         icon: (props: any) => React.createElement(Icons.Seo, { ...props, className: "!size-[20px] !mt-1 !-mr1.5" }),
         subItems: [
           { title: "Analytics", url: "/hq/seo-reports", },
-          { title: "SEO Suite", url: "/hq/seo-suite", },
+          { title: "Ovnia Discover", url: "/hq/seo-suite", icon: (props: any) => React.createElement(Icons.SearchWithAi, { ...props, className: "!size-[16px]" }) },
         ],
       },
       {

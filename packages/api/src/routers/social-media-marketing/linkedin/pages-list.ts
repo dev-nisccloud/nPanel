@@ -292,6 +292,7 @@ export const linkedinPagesListRouter = router({
 						id: true,
 						pageId: true,
 						pageName: true,
+						teamId: true,
 					},
 				});
 

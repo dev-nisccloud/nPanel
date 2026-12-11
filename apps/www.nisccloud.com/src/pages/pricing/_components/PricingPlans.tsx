@@ -182,7 +182,7 @@ const groups: Group[] = [
       },
       {
         id: "seo",
-        label: "SEO & AI Search",
+        label: "Ovnia Discover",
         section: "Digital marketing",
         description: "Get found on Google, Maps and AI-powered search with technical work, useful content and monthly reporting.",
         href: "/services/seo-ai-search",

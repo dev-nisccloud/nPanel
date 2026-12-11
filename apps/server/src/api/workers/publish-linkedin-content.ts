@@ -10,6 +10,7 @@ import { getStoredLinkedInPageAccessToken } from "@npanel/api/lib/linkedin-crede
 import { LinkedInErrorHandler } from "@npanel/api/lib/linkedin-error-handler";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 import { randomUUID } from "node:crypto";
 
 interface PublishLinkedInContentPayload {
@@ -31,7 +32,7 @@ export async function handlePublishLinkedInContent(c: Context) {
 
 	let body: PublishLinkedInContentPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		return c.json({ error: "Invalid JSON body" }, 400);
 	}

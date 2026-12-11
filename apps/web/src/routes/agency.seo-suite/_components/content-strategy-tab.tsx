@@ -120,7 +120,6 @@ export function ContentStrategyTab({ projectId, project }: ContentStrategyTabPro
             <Button
               onClick={handleAnalyzeGaps}
               disabled={analyzeGaps.isPending}
-              size="sm"
             >
               {analyzeGaps.isPending ? (
                 <>

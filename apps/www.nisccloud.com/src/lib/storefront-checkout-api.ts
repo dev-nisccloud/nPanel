@@ -406,6 +406,7 @@ export async function initiateStorefrontStkPush(input: {
   phone: string;
   cart: StorefrontCartQuoteRequest;
   quoteToken: string;
+  captchaToken?: string;
 }): Promise<{ checkoutRequestId: string; message: string }> {
   return trpcMutation("storefront.payment.initiateStkPush", input);
 }
@@ -450,6 +451,7 @@ export async function initiateStorefrontPaystackCheckout(input: {
   cart: StorefrontCartQuoteRequest;
   quoteToken: string;
   email: string;
+  captchaToken?: string;
 }): Promise<{
   reference: string;
   accessCode: string;

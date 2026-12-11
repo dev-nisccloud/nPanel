@@ -25,8 +25,8 @@ export default function AgencyCronJobsIndexPage() {
   const listQuery = trpc.cronWorkflowRun.list.useQuery({ limit: 100 });
 
   const createMutation = trpc.cronWorkflowRun.create.useMutation({
-    onSuccess: async (data) => {
-      captureEvent("workflow_run_started", { workflow_type: String(data?.jobKey ?? "") });
+    onSuccess: async (data, variables) => {
+      captureEvent("workflow_run_started", { workflow_type: variables.jobKey });
       await utils.cronWorkflowRun.list.invalidate();
       navigate(`/hq/cronjobs/runs/${data.id}`);
     },

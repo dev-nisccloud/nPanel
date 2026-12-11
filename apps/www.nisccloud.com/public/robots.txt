@@ -7,6 +7,7 @@ Allow: /llms.txt
 Allow: /sitemap.xml
 Allow: /humans.txt
 Allow: /.well-known/security.txt
+Allow: /.well-known/microsoft-identity-association.json
 Disallow: /cart
 
 # OpenAI

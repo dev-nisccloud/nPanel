@@ -3,7 +3,7 @@ import { db, eq } from "@npanel/db";
 import { apiKey } from "@npanel/db/schema/auth-extras";
 import { user } from "@npanel/db/schema/auth";
 import type { Context, Next } from "hono";
-import { auth } from "@npanel/auth";
+import { getVerifiedSession } from "../lib/verified-session";
 
 export async function apiKeyAuth(c: Context, next: Next) {
   const authHeader = c.req.header("Authorization");
@@ -17,9 +17,7 @@ export async function apiKeyAuth(c: Context, next: Next) {
   // If it's a standard session token (not an API key starting with npanel_sk_),
   // we can check if there's a session.
   if (!token.startsWith("npanel_sk_")) {
-    const session = await auth.api.getSession({
-      headers: c.req.raw.headers,
-    });
+    const session = await getVerifiedSession(c.req.raw.headers);
 
     if (!session?.user) {
       return c.json({ error: "Invalid session" }, 401);

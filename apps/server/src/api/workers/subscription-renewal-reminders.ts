@@ -10,7 +10,6 @@ import {
 	type SubscriptionRenewalRemindersPayload,
 } from "@npanel/api/lib/subscription-renewal-reminders";
 import { verifySignature } from "../../lib/qstash-verify";
-
 export async function handleSubscriptionRenewalReminders(c: Context) {
 	const request = c.req.raw;
 

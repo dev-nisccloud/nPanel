@@ -1,7 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getKenicBalance } from "../../lib/epp/kenic-balance";
-import { protectedProcedure, router } from "../../trpc";
+// Every procedure in this file is Nisc HQ staff only (see agencyStaffProcedure in trpc.ts).
+import { agencyStaffProcedure as protectedProcedure, router } from "../../trpc";
 
 const balanceEntrySchema = z.object({
 	tld: z.string(),

@@ -1,3 +1,4 @@
+export {};
 /**
  * Register invc-4 itemCds on Gava (qtyUnitCd=U is in the code list), cancel 4, then NS 4.
  */

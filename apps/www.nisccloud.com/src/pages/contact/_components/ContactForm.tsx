@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { CheckCircle, Loader2, Sparkles } from "lucide-react";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/Turnstile.tsx";
 import { trpcMutation } from "@/lib/domain-search/api.ts";
 import { trackEvent } from "@/lib/track.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -96,6 +97,7 @@ function sanitizedMessage(value: string | null): string {
 
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
   const [searchParams] = useSearchParams();
 
@@ -172,6 +174,10 @@ export default function ContactForm() {
     const message = details.length
       ? `${data.message}\n\nOrganisation details\n${details.map(([k, v]) => `${k}: ${v}`).join("\n")}`
       : data.message;
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      toast.error("Please complete the security check.");
+      return;
+    }
     try {
       await trpcMutation("storefront.leads.submit", {
         name: data.name,
@@ -184,6 +190,7 @@ export default function ContactForm() {
         plan: prefilledPlan ?? undefined,
         planPrice: prefilledPlanPrice ?? undefined,
         source: "contact",
+        ...(captchaToken ? { captchaToken } : {}),
       });
       setSubmitted(true);
       trackEvent("contact_form_submit_success", {
@@ -414,10 +421,11 @@ export default function ContactForm() {
             )}
           </div>
 
+          <Turnstile onToken={setCaptchaToken} className="mt-1" />
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting}
+            disabled={isSubmitting || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
             className="w-full cursor-pointer gap-2 font-semibold"
           >
             {isSubmitting ? (

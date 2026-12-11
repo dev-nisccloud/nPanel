@@ -8,6 +8,7 @@ import {
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
+  toChartTooltipItem,
   type ChartConfig,
 } from "@/components/ui/chart";
 import {
@@ -174,7 +175,13 @@ export function RevenueTrendAreaChart({
           tickFormatter={(v) => `${(Number(v) / 1000).toFixed(0)}k`}
         />
         <ChartTooltip content={<ChartTooltipContent formatter={(value) => fmtKes(Number(value))} />} />
-        <ChartLegend content={<ChartLegendContent />} />
+        <ChartLegend
+          content={(props) => (
+            <ChartLegendContent
+              payload={props.payload?.map((item) => toChartTooltipItem(item))}
+            />
+          )}
+        />
         <Area
           type="monotone"
           dataKey="invoiced"
@@ -264,12 +271,13 @@ export function StatusPieChart({
           verticalAlign="bottom"
           layout="horizontal"
           wrapperStyle={{ width: "100%", paddingTop: 12 }}
-          content={
+          content={(props) => (
             <ChartLegendContent
               nameKey={nameKey}
               className="flex flex-wrap justify-center gap-x-4 gap-y-2 max-w-full [&_*]:whitespace-normal [&_*]:text-center"
+              payload={props.payload?.map((item) => toChartTooltipItem(item))}
             />
-          }
+          )}
         />
       </PieChart>
     </ChartContainer>
@@ -329,7 +337,7 @@ export function SimpleBarChart({
           <LabelList
             dataKey={dataKey}
             position="top"
-            formatter={(v: number) => formatValue(Number(v))}
+            formatter={(v) => formatValue(Number(v))}
             className="fill-foreground"
             fontSize={10}
           />
@@ -376,7 +384,7 @@ export function MrrWaterfallChart({
           <LabelList
             dataKey="value"
             position="top"
-            formatter={(v: number) => fmtKes(Number(v))}
+            formatter={(v) => fmtKes(Number(v))}
             className="fill-foreground"
             fontSize={10}
           />

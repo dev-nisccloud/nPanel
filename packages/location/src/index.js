@@ -1,5 +1,6 @@
 import flags from "./country-flags";
 import { currencies } from "./currencies";
+import { countries } from "./countries-intl";
 import { EU_COUNTRY_CODES } from "./eu-countries";
 import timezones from "./timezones.json";
 function header(headers, name, fallback) {
@@ -14,6 +15,28 @@ function header(headers, name, fallback) {
  */
 export function getCountryCodeSync(headers) {
     return header(headers, "x-vercel-ip-country", "SE");
+}
+const knownCountryCodes = new Set(countries.map((country) => country.alpha2.toUpperCase()));
+/**
+ * Read only deployment-controlled country headers and validate the value
+ * against the ISO country catalogue. Unknown/local traffic returns null.
+ */
+export function getTrustedCountryCodeSync(headers, trustedHeaderNames = [
+    "cf-ipcountry",
+    "x-vercel-ip-country",
+    "cloudfront-viewer-country",
+]) {
+    if (!headers)
+        return null;
+    for (const name of trustedHeaderNames) {
+        const value = headers.get(name)?.trim().toUpperCase();
+        if (value && knownCountryCodes.has(value))
+            return value;
+    }
+    return null;
+}
+export function storefrontCurrencyForCountry(countryCode) {
+    return countryCode?.trim().toUpperCase() === "KE" ? "KES" : countryCode ? "USD" : "KES";
 }
 export function getTimezoneSync(headers) {
     return header(headers, "x-vercel-ip-timezone", "Europe/Berlin");
@@ -67,4 +90,4 @@ export async function getCountry(headers) {
     }
     return undefined;
 }
-export { countries } from "./countries-intl";
+export { countries };

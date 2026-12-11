@@ -5,9 +5,7 @@ import { BrandWebFlagshipArt, HostingFlagshipArt, SeoFlagshipArt } from "@/compo
 import { NpanelAgencyArt, NpanelBusinessArt, NpanelDeveloperArt } from "@/components/artwork/npanel-art.tsx";
 import ProposalEnquiry from "@/components/ProposalEnquiry.tsx";
 import { BentoSection, BentoTile, GlassCta, Highlight, TileText } from "@/components/signature/index.ts";
-import BuildRunGrow from "@/pages/_components/BuildRunGrow.tsx";
 import HomeClosing from "@/pages/_components/HomeClosing.tsx";
-import WhyNisc from "@/pages/_components/WhyNisc.tsx";
 import AutomateDetail from "@/pages/services/_components/AutomateDetail.tsx";
 import CreateDetail from "@/pages/services/_components/CreateDetail.tsx";
 import LaunchDetail from "@/pages/services/_components/LaunchDetail.tsx";
@@ -57,54 +55,6 @@ const REASONS = [
   { icon: Sprout, title: "A partner that grows with you", body: "Start with one product today and add services as your business and your customers' needs change." },
 ];
 
-function ProposedWhy() {
-  return (
-    <section className="bg-background px-4 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-7xl">
-        <div className="text-center">
-          <p className="type-label text-[#38b6ff]">Why Nisc Cloud</p>
-          <h3 className="type-h2 mx-auto mt-3 max-w-3xl text-balance">
-            Built for more than <Highlight>getting online</Highlight>
-          </h3>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-            Technology, expertise and accountability as your business evolves.
-          </p>
-        </div>
-        <ul className="mt-12 grid gap-px overflow-hidden rounded-[28px] border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {REASONS.map((item) => (
-            <li key={item.title} className="flex flex-col bg-card px-6 py-8">
-              <span className="grid size-11 place-items-center rounded-2xl bg-[#38b6ff]/10 text-[#38b6ff]">
-                <item.icon className="size-5" aria-hidden />
-              </span>
-              <h4 className="mt-5 text-xl font-semibold">{item.title}</h4>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 grid overflow-hidden rounded-[28px] border border-border md:grid-cols-[1fr_1fr_auto]">
-          <p className="flex gap-3 border-b border-border p-5 text-sm leading-relaxed md:border-b-0 md:border-r">
-            <Unlock className="mt-0.5 size-5 shrink-0 text-[#38b6ff]" aria-hidden />
-            <span>
-              <span className="font-semibold">Your domain, code and data remain yours.</span>{" "}
-              <span className="text-muted-foreground">Subject to paid invoices and agreed third-party licence terms, you can move without losing the assets you own.</span>
-            </span>
-          </p>
-          <p className="flex gap-3 border-b border-border p-5 text-sm leading-relaxed md:border-b-0 md:border-r">
-            <CalendarCheck className="mt-0.5 size-5 shrink-0 text-[#38b6ff]" aria-hidden />
-            <span>
-              <span className="font-semibold">Milestones agreed up front.</span>{" "}
-              <span className="text-muted-foreground">For defined managed services, we agree first-month milestones during onboarding and review progress within 30 days.</span>
-            </span>
-          </p>
-          <Link to="/work" className="inline-flex items-center gap-2 p-5 text-sm font-semibold text-[#38b6ff] hover:underline">
-            See work we have delivered <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const PILLARS = [
   { tag: "Build", title: "Make your ideas real.", items: "Brand identity, websites, ecommerce and custom applications.", href: "/services", cta: "Explore Build solutions", Art: BrandWebFlagshipArt, span: "md:col-span-3 md:row-span-2" },
   { tag: "Run", title: "Keep your digital business running.", items: "Domains, hosting, email, VPS and servers.", href: "/hosting", cta: "Explore cloud products", tone: "brand" as const, span: "md:col-span-3" },
@@ -112,39 +62,12 @@ const PILLARS = [
   { tag: "Zepo AI", title: "Smarter tools, built into the way you work.", items: "Customer conversations, follow-ups and repetitive workflows, where available.", href: "/services/zepo-ai", cta: "Explore Zepo AI", tone: "dark" as const, span: "md:col-span-3" },
 ];
 
-function ProposedPillars() {
-  return (
-    <BentoSection
-      eyebrow="Build. Run. Grow."
-      title={<>One partner for <Highlight>every stage</Highlight> of your digital business.</>}
-      intro="Start with the stage you need now. The same team can add the rest as the business changes."
-    >
-      {PILLARS.map((item, index) => (
-        <BentoTile key={item.tag} index={index} tone={item.tone ?? "card"} className={`flex flex-col p-6 md:p-8 ${item.span}`}>
-          <p className="text-sm font-semibold text-[#38b6ff]">{item.tag}</p>
-          <div className="mt-3">
-            <TileText title={item.title} text={item.items} tone={item.tone ?? "card"} />
-          </div>
-          {"Art" in item && item.Art ? (
-            <div className="mt-6">
-              <item.Art />
-            </div>
-          ) : null}
-          <Link to={item.href} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
-            {item.cta} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </BentoTile>
-      ))}
-    </BentoSection>
-  );
-}
-
 const BUY = [
   ["Domains", "/hosting/domains"],
   ["Website hosting", "/hosting/web-hosting"],
   ["Business email", "/hosting/email"],
   ["VPS & servers", "/hosting/vps"],
-  ["SSL certificates", "/security/ssl"],
+  ["SSL certificates", "/hosting/ssl"],
   ["Microsoft 365", "/hosting/microsoft-365"],
 ] as const;
 
@@ -326,7 +249,7 @@ function ProposedPlatformServices() {
       <BentoTile index={2} tone="dark" className="p-6 md:col-span-6 md:p-8">
         <TileText tone="dark" title="Grow" text="Connect campaigns and customer activity to an agreed growth plan." />
         <div className="mt-5 flex flex-wrap gap-2">
-          {[["SEO & AI Search", "/services/seo-ai-search"], ["Paid advertising", "/services/paid-ads"], ["Social media", "/services/social-media"], ["Email marketing", "/services/email-marketing"]].map(([label, href]) => (
+          {[["Ovnia Discover", "/services/seo-ai-search"], ["Paid advertising", "/services/paid-ads"], ["Social media", "/services/social-media"], ["Email marketing", "/services/email-marketing"]].map(([label, href]) => (
             <Link key={label} to={href} className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">{label}</Link>
           ))}
         </div>
@@ -355,8 +278,6 @@ export default function SectionPreviewPage() {
         Each block shows the current section, then the proposed one underneath. Nothing here is on the live Home, Services or Platform pages yet.
       </p>
 
-      <Compare id="home-why" title="Home · Built for more than getting online" live="/" current={<WhyNisc />} proposed={<ProposedWhy />} />
-      <Compare id="home-pillars" title="Home · One partner for every stage" live="/" current={<BuildRunGrow />} proposed={<ProposedPillars />} />
       <Compare id="home-close" title="Home · Two ways to get started" live="/" current={<HomeClosing />} proposed={<ProposedHomeClose />} />
 
       <Compare

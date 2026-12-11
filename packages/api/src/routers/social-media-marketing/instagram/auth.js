@@ -22,7 +22,6 @@ const isAgencyUserRole = (role) => role === 'AGENCY_USER' || role === 'AGENCY_AD
 // Latest Instagram API with Instagram Login endpoints
 // Docs: https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login/
 const IG_AUTHORIZE_URL = `https://www.facebook.com/${getMetaApiVersion()}/dialog/oauth`;
-const IG_TOKEN_URL = 'https://api.instagram.com/oauth/access_token';
 const IG_GRAPH_URL = 'https://graph.instagram.com';
 // Default scopes for the Instagram standalone integration. These are the
 // post-Jan-2025 scope names that replaced business_basic, business_content_publish,
@@ -59,7 +58,7 @@ const getInstagramAppSecret = () => {
     return appSecret;
 };
 const getFrontendUrl = () => process.env.FRONTEND_URL || process.env.VITE_PUBLIC_APP_URL || 'http://localhost:3001';
-const getDefaultRedirectUri = () => `${getFrontendUrl()}/agency/social-media-marketing/instagram/callback`;
+const getDefaultRedirectUri = () => `${getFrontendUrl()}/hq/social-media-marketing/instagram/callback`;
 // ============================================================================
 // Zod schemas
 // ============================================================================
@@ -182,7 +181,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Instagram integration tokens',
+                    message: 'Only Nisc HQ staff can manage Instagram integration tokens',
                 });
             }
             const appId = getInstagramAppId();
@@ -242,7 +241,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(userRole)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Instagram integration tokens',
+                    message: 'Only Nisc HQ staff can manage Instagram integration tokens',
                 });
             }
             const redirectUri = input.redirectUri || getDefaultRedirectUri();
@@ -427,7 +426,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(userRole)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can manage Instagram integration tokens',
+                    message: 'Only Nisc HQ staff can manage Instagram integration tokens',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({
@@ -520,7 +519,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can view Instagram integration credentials',
+                    message: 'Only Nisc HQ staff can view Instagram integration credentials',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({
@@ -575,7 +574,7 @@ export const instagramAuthRouter = router({
             if (!isAgencyUserRole(ctx.session?.user?.role)) {
                 throw new TRPCError({
                     code: 'FORBIDDEN',
-                    message: 'Only agency users can view Instagram profile',
+                    message: 'Only Nisc HQ staff can view Instagram profile',
                 });
             }
             const integration = await db.query.socialMediaIntegration.findFirst({
@@ -635,7 +634,7 @@ export const instagramAuthRouter = router({
         if (!isAgencyUserRole(ctx.session?.user?.role)) {
             throw new TRPCError({
                 code: 'FORBIDDEN',
-                message: 'Only agency users can manage Instagram integration tokens',
+                message: 'Only Nisc HQ staff can manage Instagram integration tokens',
             });
         }
         const integration = await db.query.socialMediaIntegration.findFirst({

@@ -20,12 +20,24 @@ export const ZEEPO_AI_INTERNAL_USD_PER_TOKEN = 0.01;
 /** Anthropic provider label stored on usage/ledger rows (internal only). */
 export const ZEEPO_AI_PROVIDER = "anthropic";
 
-/** Default Messages API model  overridable via env / future UI picker. */
-export const ZEEPO_AI_DEFAULT_MODEL = "claude-sonnet-4-5";
+/**
+ * Default Messages API model, overridable via env / future UI picker.
+ * Claude Sonnet 4.5 (`claude-sonnet-4-5`, dated id `claude-sonnet-4-5-20250929`)
+ * was retired on 30 November 2026 and now returns not_found_error.
+ */
+export const ZEEPO_AI_DEFAULT_MODEL = "claude-sonnet-5-5";
+
+const RETIRED_ZEEPO_AI_MODEL_IDS = new Set([
+	"claude-sonnet-4-5",
+	"claude-sonnet-4-5-20250929",
+]);
 
 export function resolveZeepoAiModelId(requested?: string | null): string {
 	const fromEnv = process.env.ZEEPO_AI_CHAT_MODEL_ID?.trim();
 	const candidate = requested?.trim() || fromEnv || ZEEPO_AI_DEFAULT_MODEL;
+	if (RETIRED_ZEEPO_AI_MODEL_IDS.has(candidate.toLowerCase())) {
+		return ZEEPO_AI_DEFAULT_MODEL;
+	}
 	return candidate;
 }
 
@@ -34,20 +46,21 @@ export function resolveZeepoAiSupportModelId(): string {
 	return resolveZeepoAiModelId(null);
 }
 
-/** Approximate Anthropic Sonnet 4.5 list prices (USD per million tokens).
+/** Claude Sonnet 5.5 list prices (USD per million tokens).
+ * Cache hits on this model are 0.05× base input, not the 0.1× rate used by older models.
  * @see https://platform.claude.com/docs/en/about-claude/pricing
  */
 export const ZEEPO_AI_PRICE_USD_PER_MTOK = {
-	input: 3,
-	output: 15,
-	/** Cache hit / refresh  0.1× base input. */
-	cacheRead: 0.3,
-	/** 5-minute ephemeral cache write  1.25× base input. */
-	cacheWrite5m: 3.75,
-	/** 1-hour ephemeral cache write  2× base input. */
-	cacheWrite1h: 6,
+	input: 2,
+	output: 10,
+	/** Cache hit / refresh. 0.05× base input on Sonnet 5.5. */
+	cacheRead: 0.1,
+	/** 5-minute ephemeral cache write. */
+	cacheWrite5m: 2.5,
+	/** 1-hour ephemeral cache write. */
+	cacheWrite1h: 4,
 	/** @deprecated Prefer cacheWrite5m; kept for older call sites. */
-	cacheWrite: 3.75,
+	cacheWrite: 2.5,
 } as const;
 
 /** Web search tool: USD per 1,000 searches (Anthropic list). Web fetch has no per-call fee. */

@@ -120,7 +120,11 @@ export default function ETimsCustomersPage() {
     const deleteCustomer = trpc.etims.branch.saveCustomer.useMutation({
         onSuccess: (res) => {
             if (res?.success === false) {
-                toast.error(res?.errorMessage ?? "Failed to remove customer");
+                toast.error(
+                    "errorMessage" in res && typeof res.errorMessage === "string"
+                        ? res.errorMessage
+                        : "Failed to remove customer",
+                );
                 return;
             }
             toast.success("Customer removed from branch");

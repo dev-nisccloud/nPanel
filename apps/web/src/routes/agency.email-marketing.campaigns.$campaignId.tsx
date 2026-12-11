@@ -136,7 +136,7 @@ function CardEmptyState({
 	description,
 	className,
 }: {
-	icon: React.ElementType;
+	icon: React.ComponentType<{ className?: string }>;
 	title: string;
 	description: string;
 	className?: string;

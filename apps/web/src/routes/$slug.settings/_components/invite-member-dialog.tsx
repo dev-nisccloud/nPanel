@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import { toast } from "@/components/ui/sonner";
 
@@ -56,7 +56,7 @@ export function InviteMemberDialog({
   onSuccess,
 }: InviteMemberDialogProps) {
   const form = useForm<FormData>({
-    resolver: zodResolver(inviteFormSchema),
+    resolver: zodFormResolver(inviteFormSchema),
     defaultValues: {
       email: "",
       role: "MEMBER",

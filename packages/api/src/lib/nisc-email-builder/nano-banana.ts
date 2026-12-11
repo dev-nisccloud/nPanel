@@ -1,7 +1,6 @@
 import Replicate from "replicate";
 
-import { isReplicateHostedMediaUrl } from "../replicate-hosted-url";
-import { NebImagePersistError, persistUrlToUploadThing } from "./imagen";
+import { persistUrlToUploadThing } from "./imagen";
 
 export type NanoBananaAspectRatio =
 	| "1:1"
@@ -70,9 +69,13 @@ export async function generateNanoBananaPro(
 	}
 
 	if (result.status !== "succeeded") {
-		throw new Error(
-			result.error ?? `Nano Banana prediction ${result.status}: ${result.id}`,
-		);
+		const detail =
+			typeof result.error === "string"
+				? result.error
+				: result.error
+					? JSON.stringify(result.error)
+					: `${result.status}: ${result.id}`;
+		throw new Error(`Nano Banana prediction ${detail}`);
 	}
 
 	const replicateUrl = extractImageUrl(result.output);

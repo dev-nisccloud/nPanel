@@ -1,6 +1,6 @@
 "use client";
 
-import type { ElementType } from "react";
+import type { ComponentType } from "react";
 import { Link } from "react-router";
 import { Mail, Send, Users, Globe, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { TeamProductUpgradeButton } from "@/routes/agency.subscriptions/_compone
 export default function NiscEmailMarketingHubPage() {
 	const route = useNiscEmailMarketingRoute();
 
-	const cards: { title: string; description: string; href: string; icon: ElementType }[] = [
+	const cards: { title: string; description: string; href: string; icon: ComponentType<{ className?: string }> }[] = [
 		{
 			title: "Campaigns",
 			description: "View and manage your email campaigns.",

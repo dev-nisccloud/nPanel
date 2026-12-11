@@ -1,4 +1,5 @@
-import { boolean, date, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, check, date, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /** Roles the agency publishes to the public careers page. */
 export const careerOpening = pgTable(
@@ -30,6 +31,10 @@ export const careerOpening = pgTable(
 	(table) => [
 		uniqueIndex("career_opening_slug_unique").on(table.slug),
 		index("career_opening_published_idx").on(table.published),
+		check(
+			"career_opening_status_check",
+			sql`${table.status} in ('draft', 'scheduled', 'published', 'closed')`,
+		),
 	],
 );
 

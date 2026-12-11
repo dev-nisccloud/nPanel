@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
@@ -59,7 +59,7 @@ export function CreateDatabaseUserSheet({
   const [showPassword, setShowPassword] = React.useState(false);
   const [revealed, setRevealed] = React.useState<RevealedDatabaseCredentials | null>(null);
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodFormResolver(FormSchema),
     defaultValues: {
       login: database.name?.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 32) || "",
       password: generateDatabasePassword(),

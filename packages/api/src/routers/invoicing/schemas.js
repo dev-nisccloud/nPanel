@@ -6,11 +6,13 @@ import { z } from "zod";
 export const invoiceStatusSchema = z.enum([
     "DRAFT",
     "SENT",
+    "UNPAID",
     "PARTIALLY_PAID",
     "PAID",
     "OVERDUE",
     "CANCELLED",
     "WRITTEN_OFF",
+    "REFUNDED",
 ]);
 export const invoicePaymentStatusSchema = z.enum([
     "PENDING",
@@ -54,15 +56,30 @@ export const nullableDateInputSchema = z
     .union([z.string().datetime(), z.coerce.date()])
     .optional()
     .nullable();
+/** Database dates arrive on the client as strings after tRPC serialization. */
+const serializedDate = z.union([z.date(), z.string()]);
 /** KRA eTIMS fiscal footer + verification URL (customer-safe when synced). */
 export const etimsFiscalFieldsSchema = z.object({
-    rcptSign: z.string(),
+    rcptSign: nullableStringSchema,
     intrlData: nullableStringSchema,
     curRcptNo: nullableStringSchema,
     totRcptNo: nullableStringSchema,
     sdcDateTime: nullableStringSchema,
     sdcDateTimeDisplay: nullableStringSchema,
     verificationUrl: nullableStringSchema,
+    sdcId: nullableStringSchema,
+    receiptLabel: nullableStringSchema,
+    cuInvoiceNo: nullableStringSchema,
+    intrlDataDashed: nullableStringSchema,
+    rcptSignDashed: nullableStringSchema,
+    scuDate: nullableStringSchema,
+    scuTime: nullableStringSchema,
+    tisReceiptNumber: nullableStringSchema,
+    tisDate: nullableStringSchema,
+    tisTime: nullableStringSchema,
+    originalCuInvoiceNo: nullableStringSchema,
+    itemCount: z.number().int().min(0).nullable().optional(),
+    salesTyCd: nullableStringSchema,
 });
 export const invoiceKraFieldsSchema = z.object({
     kraInvoiceNumber: nullableStringSchema,
@@ -97,8 +114,8 @@ export const invoiceLineItemInputSchema = z.object({
 });
 export const invoiceLineItemOutputSchema = invoiceLineItemInputSchema.extend({
     id: z.string().uuid(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
 });
 /**
  * Activity log schema shape shared across invoice entities.
@@ -111,7 +128,7 @@ export const activityLogSchema = z.object({
     metadata: nullableJsonSchema,
     ipAddress: nullableStringSchema,
     userAgent: nullableStringSchema,
-    createdAt: z.date(),
+    createdAt: serializedDate,
 });
 /**
  * Invoice transaction schemas.
@@ -135,10 +152,10 @@ export const invoiceTransactionInputSchema = z.object({
 export const invoiceTransactionOutputSchema = invoiceTransactionInputSchema.extend({
     id: z.string().uuid(),
     status: invoicePaymentStatusSchema,
-    paidAt: z.date().nullable(),
+    paidAt: serializedDate.nullable(),
     metadata: nullableJsonSchema,
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
     activityLogs: z.array(activityLogSchema).optional(),
 });
 /**
@@ -163,10 +180,10 @@ export const creditNoteInputSchema = z.object({
 export const creditNoteOutputSchema = creditNoteInputSchema.extend({
     id: z.string().uuid(),
     status: creditNoteStatusSchema,
-    issuedAt: z.date().nullable(),
-    appliedAt: z.date().nullable(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    issuedAt: serializedDate.nullable(),
+    appliedAt: serializedDate.nullable(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
     activityLogs: z.array(activityLogSchema).optional(),
     kraRefundReasonCode: nullableStringSchema,
     originalInvoiceNumber: nullableStringSchema,
@@ -174,11 +191,11 @@ export const creditNoteOutputSchema = creditNoteInputSchema.extend({
     kraReceiptNumber: nullableStringSchema,
     kraSignature: nullableStringSchema,
     kraQrCode: nullableStringSchema,
-    kraVerifiedDate: z.date().nullable().optional(),
+    kraVerifiedDate: serializedDate.nullable().optional(),
     kraStatus: invoiceKraStatusSchema.nullable().optional(),
     kraError: nullableStringSchema,
-    kraSubmittedAt: z.date().nullable().optional(),
-    kraLastAttemptAt: z.date().nullable().optional(),
+    kraSubmittedAt: serializedDate.nullable().optional(),
+    kraLastAttemptAt: serializedDate.nullable().optional(),
     kraAttemptCount: z.number().int().min(0).nullable().optional(),
     kraVerificationUrl: nullableStringSchema,
     kraSyncPayload: nullableJsonSchema,
@@ -194,11 +211,11 @@ export const creditNoteSummarySchema = z.object({
     status: creditNoteStatusSchema,
     amount: z.string(),
     currency: z.string(),
-    issuedAt: z.date().nullable(),
+    issuedAt: serializedDate.nullable(),
     kraStatus: invoiceKraStatusSchema.nullable().optional(),
     originalInvoiceNumber: nullableStringSchema,
     teamId: nullableStringSchema,
-    createdAt: z.date(),
+    createdAt: serializedDate,
 });
 export const creditNoteListFiltersSchema = z.object({
     teamId: z.string().uuid().optional(),
@@ -225,12 +242,20 @@ export const creditNoteDetailSchema = creditNoteOutputSchema.extend({
     taxPercentage: z.coerce.number().min(0).max(100).optional().nullable(),
     note: nullableStringSchema,
     etimsFiscal: etimsFiscalFieldsSchema.nullable().optional(),
+    originalCuInvoiceNo: nullableStringSchema,
 });
 export const issueCreditNoteInputSchema = z.object({
     invoiceId: z.string().uuid(),
     rfdRsnCd: z.enum(["01", "02", "03", "04", "05", "06"]),
     reason: nullableStringSchema,
     note: nullableStringSchema,
+});
+export const refundInvoiceInputSchema = z.object({
+    invoiceId: z.string().uuid(),
+    reason: z.string().min(1, "Refund reason is required"),
+    note: nullableStringSchema,
+    /** KRA refund reason code (01-06). Only required if invoice was KRA-synced. */
+    rfdRsnCd: z.enum(["01", "02", "03", "04", "05", "06"]).optional(),
 });
 /**
  * Core invoice schemas.
@@ -262,6 +287,8 @@ const invoiceBaseSchemaFields = {
     currency: z.string().min(1).default("KES"),
     creditedAmount: nullableStringSchema,
     creditBalance: nullableStringSchema,
+    amountPaid: nullableStringSchema,
+    amountRemaining: nullableStringSchema,
     issueDate: nullableDateInputSchema,
     dueDate: nullableDateInputSchema,
     paidAt: nullableDateInputSchema,
@@ -305,9 +332,9 @@ export const invoiceSummarySchema = z.object({
     status: invoiceStatusSchema,
     amount: nullableStringSchema,
     currency: z.string(),
-    dueDate: z.date().nullable(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    dueDate: serializedDate.nullable().optional(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
     teamId: nullableStringSchema,
     teamName: nullableStringSchema,
     kraStatus: invoiceKraStatusSchema.nullable().optional(),
@@ -321,11 +348,13 @@ export const invoiceDetailSchema = invoiceSummarySchema.extend({
     discount: nullableStringSchema,
     creditedAmount: nullableStringSchema,
     creditBalance: nullableStringSchema,
-    issueDate: z.date().nullable(),
-    paidAt: z.date().nullable(),
-    sentAt: z.date().nullable(),
-    reminderSentAt: z.date().nullable(),
-    viewedAt: z.date().nullable(),
+    amountPaid: nullableStringSchema,
+    amountRemaining: nullableStringSchema,
+    issueDate: serializedDate.nullable().optional(),
+    paidAt: serializedDate.nullable().optional(),
+    sentAt: serializedDate.nullable().optional(),
+    reminderSentAt: serializedDate.nullable().optional(),
+    viewedAt: serializedDate.nullable().optional(),
     note: nullableStringSchema,
     internalNote: nullableStringSchema,
     metadata: nullableJsonSchema,
@@ -344,10 +373,10 @@ export const invoiceDetailSchema = invoiceSummarySchema.extend({
     kraReceiptNumber: nullableStringSchema,
     kraSignature: nullableStringSchema,
     kraQrCode: nullableStringSchema,
-    kraVerifiedDate: z.date().nullable().optional(),
+    kraVerifiedDate: serializedDate.nullable().optional(),
     kraError: nullableStringSchema,
-    kraSubmittedAt: z.date().nullable().optional(),
-    kraLastAttemptAt: z.date().nullable().optional(),
+    kraSubmittedAt: serializedDate.nullable().optional(),
+    kraLastAttemptAt: serializedDate.nullable().optional(),
     kraAttemptCount: z.number().int().min(0).nullable().optional(),
     kraVerificationUrl: nullableStringSchema,
     kraSyncPayload: nullableJsonSchema,
@@ -374,7 +403,7 @@ export const invoiceTeamSummarySchema = z.object({
     teamName: z.string(),
     invoiceCount: z.number().int().nonnegative(),
     unpaidCount: z.number().int().nonnegative(),
-    lastInvoiceAt: z.date().nullable(),
+    lastInvoiceAt: serializedDate.nullable(),
 });
 export const invoiceTeamsSummaryFiltersSchema = z.object({
     search: z.string().optional(),
@@ -392,6 +421,9 @@ export const updatePaymentInputSchema = z.object({
 }).refine((data) => data.type !== "PARTIAL" || (data.amountPaid != null && data.amountPaid.trim() !== ""), {
     message: "Amount paid is required for partial payment",
     path: ["amountPaid"],
+});
+export const applyCheckoutPaymentInputSchema = z.object({
+    checkoutRequestId: z.string().min(1),
 });
 /**
  * Schema for next invoice number response
@@ -422,9 +454,9 @@ export const teamETimsSettingsSchema = z.object({
     cmcKey: z.string().nullable(),
     isInitialized: z.boolean(),
     isSandbox: z.boolean(),
-    lastSyncAt: z.date().nullable(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    lastSyncAt: serializedDate.nullable(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
 });
 /**
  * Schema for initial eTIMS setup/initialization
@@ -462,8 +494,8 @@ export const teamETimsItemSchema = z.object({
     prc: z.string().nullable(),
     isService: z.boolean(),
     metadata: nullableJsonSchema,
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
 });
 export const registerETimsItemSchema = z.object({
     teamId: z.string().uuid(),
@@ -489,6 +521,6 @@ export const teamETimsBranchSchema = z.object({
     mgrNm: z.string().nullable(),
     mgrTelNo: z.string().nullable(),
     metadata: nullableJsonSchema,
-    createdAt: z.date(),
-    updatedAt: z.date(),
+    createdAt: serializedDate,
+    updatedAt: serializedDate,
 });

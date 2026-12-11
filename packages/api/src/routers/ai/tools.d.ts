@@ -38,10 +38,14 @@ export declare const getUserContextTool: (userId: string) => {
     execute: (_input: {}) => Promise<{
         teamMemberships: {
             team: {
-                id: string;
-                name: string;
-                slug: string;
-            };
+                id: any;
+                slug: any;
+                name: any;
+            } | {
+                id: any;
+                slug: any;
+                name: any;
+            }[];
         }[];
         id: string;
         name: string;
@@ -85,7 +89,7 @@ export declare const getActiveServicesTool: (userId: string) => {
         wordpress: {
             id: string;
             url: string | null;
-            status: string | undefined;
+            status: any;
         }[];
         error?: undefined;
     }>;

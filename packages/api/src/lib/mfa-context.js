@@ -1,17 +1,18 @@
-import { and, db, eq, isNull } from "@npanel/db";
+import { db, eq } from "@npanel/db";
 import { userMfaSession, userMfaSettings } from "@npanel/db/schema/auth-extras";
 /**
  * Single round-trip MFA lookup for tRPC context creation.
- * Replaces two sequential queries (settings, then pending session).
+ * With MFA on, a session counts as verified only when its MFA row has `verifiedAt`;
+ * a missing row means not verified.
  */
 export async function resolveMfaContextState(sessionUserId, sessionId) {
     const rows = await db
         .select({
         emailOtpEnabled: userMfaSettings.emailOtpEnabled,
-        pendingMfaSessionId: userMfaSession.id,
+        verifiedAt: userMfaSession.verifiedAt,
     })
         .from(userMfaSettings)
-        .leftJoin(userMfaSession, and(eq(userMfaSession.sessionId, sessionId), isNull(userMfaSession.verifiedAt)))
+        .leftJoin(userMfaSession, eq(userMfaSession.sessionId, sessionId))
         .where(eq(userMfaSettings.userId, sessionUserId))
         .limit(1);
     const row = rows[0];
@@ -20,6 +21,6 @@ export async function resolveMfaContextState(sessionUserId, sessionId) {
     }
     return {
         mfaRequired: true,
-        mfaVerified: !row.pendingMfaSessionId,
+        mfaVerified: row.verifiedAt != null,
     };
 }

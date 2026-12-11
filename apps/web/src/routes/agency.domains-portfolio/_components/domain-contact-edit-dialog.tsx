@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { z } from "zod";
 import {
   Dialog,
@@ -391,7 +391,7 @@ function HandlerForm({
   onSubmit: (values: ContactFormValues) => Promise<void>;
 }) {
   const form = useForm<ContactFormValues>({
-    resolver: zodResolver(contactFormSchema),
+    resolver: zodFormResolver(contactFormSchema),
     defaultValues: initial,
   });
 
@@ -472,7 +472,7 @@ export function DomainContactEditDialog({
   }, [open]);
 
   const domainId = Number.parseInt(String(domain.id), 10);
-  const liveHandlesQuery = trpc.openProvider.domains.getHandles.useQuery(
+  const liveHandlesQuery = trpc.registrar.domains.getHandles.useQuery(
     { domainId: Number.isFinite(domainId) ? domainId : 0 },
     { enabled: open && !isKenic && Number.isFinite(domainId) && domainId > 0, staleTime: 0 },
   );
@@ -488,19 +488,19 @@ export function DomainContactEditDialog({
     billing: (isKenic ? kenicHandlers?.billing?.handle : liveHandles?.billing || domain.billingHandle) || "",
   };
 
-  const ownerQuery = trpc.openProvider.customers.getByHandle.useQuery(
+  const ownerQuery = trpc.registrar.customers.getByHandle.useQuery(
     { handle: handles.owner },
     { enabled: open && !isKenic && !!handles.owner && !opCustomer, staleTime: 0 },
   );
-  const adminQuery = trpc.openProvider.customers.getByHandle.useQuery(
+  const adminQuery = trpc.registrar.customers.getByHandle.useQuery(
     { handle: handles.admin },
     { enabled: open && !isKenic && !!handles.admin, staleTime: 0 },
   );
-  const techQuery = trpc.openProvider.customers.getByHandle.useQuery(
+  const techQuery = trpc.registrar.customers.getByHandle.useQuery(
     { handle: handles.tech },
     { enabled: open && !isKenic && !!handles.tech, staleTime: 0 },
   );
-  const billingQuery = trpc.openProvider.customers.getByHandle.useQuery(
+  const billingQuery = trpc.registrar.customers.getByHandle.useQuery(
     { handle: handles.billing },
     { enabled: open && !isKenic && !!handles.billing, staleTime: 0 },
   );
@@ -552,7 +552,7 @@ export function DomainContactEditDialog({
   }, [open, formLoading]);
 
   const utils = trpc.useUtils();
-  const opMutation = trpc.openProvider.domains.updateContact.useMutation();
+  const opMutation = trpc.registrar.domains.updateContact.useMutation();
   const kenicMutation = trpc.kenic.contactUpdate.update.useMutation();
 
   const refreshContactCard = async (nextHandle?: string) => {
@@ -562,12 +562,12 @@ export function DomainContactEditDialog({
       return;
     }
     await Promise.all([
-      utils.openProvider.domains.list.invalidate(),
-      utils.openProvider.domains.getHandles.invalidate(),
-      utils.openProvider.customers.getByHandle.invalidate(),
+      utils.registrar.domains.list.invalidate(),
+      utils.registrar.domains.getHandles.invalidate(),
+      utils.registrar.customers.getByHandle.invalidate(),
     ]);
     if (nextHandle) {
-      await utils.openProvider.customers.getByHandle.fetch({ handle: nextHandle });
+      await utils.registrar.customers.getByHandle.fetch({ handle: nextHandle });
     }
     await onUpdated?.();
   };

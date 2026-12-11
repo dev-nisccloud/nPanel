@@ -1,7 +1,16 @@
 export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     create: import("@trpc/server").TRPCMutationProcedure<{
@@ -23,6 +32,16 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             unsubscribedCount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -41,6 +60,16 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             unsubscribedCount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     list: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -63,6 +92,16 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -83,6 +122,16 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             unsubscribedCount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -92,6 +141,16 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     addContact: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -101,7 +160,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress?: string | null | undefined;
             description?: string | null | undefined;
             company?: string | null | undefined;
-            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | undefined;
         };
         output: {
             id: string;
@@ -111,11 +170,21 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress: string | null;
             description: string | null;
             company: string | null;
-            status: "SUBSCRIBED" | "UNSUBSCRIBED" | null;
+            status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
             createdAt: Date;
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     addContactsBulk: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -126,13 +195,23 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
                 emailAddress?: string | null | undefined;
                 description?: string | null | undefined;
                 company?: string | null | undefined;
-                status?: "SUBSCRIBED" | "UNSUBSCRIBED" | null | undefined;
+                status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
             }[];
         };
         output: {
             added: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateContact: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -143,7 +222,7 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress?: string | null | undefined;
             description?: string | null | undefined;
             company?: string | null | undefined;
-            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | null | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null | undefined;
         };
         output: {
             id: string;
@@ -153,11 +232,21 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             emailAddress: string | null;
             description: string | null;
             company: string | null;
-            status: "SUBSCRIBED" | "UNSUBSCRIBED" | null;
+            status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
             createdAt: Date;
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteContact: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -168,6 +257,16 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     deleteAllContacts: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -177,12 +276,22 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
             deleted: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listContacts: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             audienceId: string;
             search?: string | undefined;
-            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | undefined;
+            status?: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | undefined;
             from?: unknown;
             to?: unknown;
             limit?: number | undefined;
@@ -197,12 +306,22 @@ export declare const emailMarketingAudiencesRouter: import("@trpc/server").TRPCB
                 emailAddress: string | null;
                 description: string | null;
                 company: string | null;
-                status: "SUBSCRIBED" | "UNSUBSCRIBED" | null;
+                status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | null;
                 createdAt: Date;
                 updatedAt: Date;
             }[];
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -7,7 +7,7 @@
  */
 
 import { TRPCError } from "@trpc/server";
-import { eq, or, and, inArray, type SQL } from "@npanel/db";
+import { eq, or, inArray, type SQL } from "@npanel/db";
 
 type ActorRole = string | null | undefined;
 

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc";
 // Static model registry. In the future, this could be fetched dynamically from Replicate or a database.
 export const MODELS = [
@@ -432,10 +431,9 @@ export const zeepoCanvasModelsRouter = router({
         .query(() => {
         // Group by category
         const grouped = MODELS.reduce((acc, model) => {
-            if (!acc[model.category]) {
-                acc[model.category] = [];
-            }
-            acc[model.category].push(model);
+            const bucket = acc[model.category] ?? [];
+            bucket.push(model);
+            acc[model.category] = bucket;
             return acc;
         }, {});
         return { data: grouped };

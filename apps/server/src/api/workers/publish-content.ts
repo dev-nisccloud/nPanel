@@ -10,6 +10,7 @@ import { getStoredPageAccessToken } from "@npanel/api/lib/meta-credentials";
 import { MetaErrorHandler } from "@npanel/api/lib/meta-error-handler";
 import { getQStashSigningKeys } from "@npanel/api/lib/qstash/client";
 import { verifySignature } from "../../lib/qstash-verify";
+import { parseJsonObject } from "../../lib/json-body";
 import { randomUUID } from "node:crypto";
 
 interface PublishContentPayload {
@@ -31,7 +32,7 @@ export async function handlePublishContent(c: Context) {
 
 	let body: PublishContentPayload;
 	try {
-		body = await request.clone().json();
+		body = parseJsonObject(await request.clone().json()) as typeof body;
 	} catch {
 		return c.json({ error: "Invalid JSON body" }, 400);
 	}

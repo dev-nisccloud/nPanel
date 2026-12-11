@@ -6,26 +6,29 @@ import * as crypto from "crypto";
 import { and, eq, sql } from "@npanel/db";
 import { isTeamBillingComplete } from "../schemas/team-billing";
 import { db } from "@npanel/db";
-import { invoice, invoiceActivityLog, invoiceCounter, invoiceLineItem, } from "@npanel/db/schema/invoicing";
+import { invoice, invoiceActivityLog, invoiceCounter, invoiceLineItem, invoiceTransaction, } from "@npanel/db/schema/invoicing";
 import { niscOrder } from "@npanel/db/schema/nisc-orders";
+import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
 import { buildNiscOrderInvoiceLineItemCopy, resolveHostingServiceLabel } from "./nisc-order-invoice-line-items";
 import { buildHivelocityCollapsedInvoiceLineCopy, isHivelocityOrderItem, } from "./hivelocity-billing-utils";
 import { buildInvoiceKraInsertFields } from "./invoice-kra-db-fields";
-import { NISC_ORDER_VAT_PERCENTAGE, computeNiscOrderTotalsWithTax } from "./nisc-order-tax";
+import { NISC_ORDER_VAT_PERCENTAGE } from "./nisc-order-tax";
+import { computeTaxTotals } from "./tax-policy";
 import { buildDomainBundleInvoiceLineDescription, buildDomainBundleInvoiceLineName, buildDomainBundleKraItemName, groupDomainBundleItemsForInvoice, } from "./domain-bundle-order";
 import { buildNiscInvoiceLineMetadata } from "./invoice-kra-mapper";
 import { COMPANY_LOGO_URL } from "./company-branding";
-import { invoicePaymentMethodFromGateway } from "./invoice-payment-method";
-const FROM_DETAILS = {
+import { invoicePaymentMethodFromGateway, mapGatewayPaymentToInvoiceTransaction } from "./invoice-payment-method";
+import { computeInvoicePaymentState, parseInvoiceMoney } from "./invoice-payment-state";
+export const NISC_INVOICE_FROM_DETAILS = {
     name: "Nisc Cloud Limited",
-    email: "accounts@nisccloud.com",
+    email: "billing@nisccloud.com",
     address: "P.O BOX 21615 - 00505",
     city: "Nairobi",
     country: "Kenya",
     taxId: "P052377334H",
     logoUrl: COMPANY_LOGO_URL,
 };
-const BANK_PAYMENT_DETAILS = {
+export const NISC_INVOICE_BANK_PAYMENT_DETAILS = {
     paymentMethod: "BANK_TRANSFER",
     method: "BANK_TRANSFER",
     bankName: "Absa Bank Plc",
@@ -35,7 +38,7 @@ const BANK_PAYMENT_DETAILS = {
     accountName: "Nisc Cloud Limited",
     swiftCode: "BARCKENX",
 };
-function paymentDetailsForPaidOrder(gateway) {
+export function paymentDetailsForPaidOrder(gateway) {
     const method = invoicePaymentMethodFromGateway(gateway);
     if (method === "MPESA") {
         return { paymentMethod: "MPESA", method: "MPESA" };
@@ -47,7 +50,7 @@ function paymentDetailsForPaidOrder(gateway) {
         return { paymentMethod: "OTHER", method: "OTHER" };
     }
     // Unpaid / unknown: keep bank instructions for settlement.
-    return { ...BANK_PAYMENT_DETAILS };
+    return { ...NISC_INVOICE_BANK_PAYMENT_DETAILS };
 }
 const TAX_PERCENTAGE = NISC_ORDER_VAT_PERCENTAGE;
 export { isTeamBillingComplete };
@@ -57,13 +60,54 @@ function resolveOrderItemProductId(item) {
 export async function createInvoiceForNiscOrder(_prisma, order, billing, createdBy, options) {
     const now = new Date();
     const issueDate = now;
-    const dueDate = null; // Already paid; schema allows null
     const subtotalNum = order.orderItems.reduce((sum, i) => sum + parseFloat(i.itemSubtotal || "0"), 0);
-    const { subtotal: subtotalRounded, tax: taxAmount, total: totalNum } = computeNiscOrderTotalsWithTax(subtotalNum);
-    const subtotal = subtotalRounded.toFixed(2);
-    const tax = taxAmount.toFixed(2);
-    const total = totalNum.toFixed(2);
     const currency = order.currency || "KES";
+    const [orderPayment] = await db
+        .select({
+        paymentTransactionId: niscOrder.paymentTransactionId,
+        sourceSubtotal: niscOrder.sourceSubtotal,
+        sourceTotal: niscOrder.sourceTotal,
+        sourceCurrency: niscOrder.sourceCurrency,
+        fxRate: niscOrder.fxRate,
+        fxProvider: niscOrder.fxProvider,
+        fxTimestamp: niscOrder.fxTimestamp,
+        billingCountry: niscOrder.billingCountry,
+        ipCountry: niscOrder.ipCountry,
+        paymentCountry: niscOrder.paymentCountry,
+        taxPolicyId: niscOrder.taxPolicyId,
+        taxRate: niscOrder.taxRate,
+        taxEvidence: niscOrder.taxEvidence,
+    })
+        .from(niscOrder)
+        .where(eq(niscOrder.id, order.id))
+        .limit(1);
+    const effectiveTaxRate = Number(orderPayment?.taxRate ?? TAX_PERCENTAGE / 100);
+    const taxTotals = computeTaxTotals(subtotalNum, effectiveTaxRate, currency);
+    const subtotal = taxTotals.subtotal.toFixed(2);
+    const tax = taxTotals.taxAmount.toFixed(2);
+    const totalNum = taxTotals.total;
+    const total = totalNum.toFixed(2);
+    const paymentTxId = orderPayment?.paymentTransactionId?.trim() || null;
+    let paymentRow = null;
+    if (paymentTxId) {
+        const [pt] = await db
+            .select()
+            .from(paymentTransaction)
+            .where(eq(paymentTransaction.id, paymentTxId))
+            .limit(1);
+        paymentRow = pt ?? null;
+    }
+    const paidNum = paymentRow
+        ? parseInvoiceMoney(paymentRow.paidAmount || paymentRow.amount)
+        : 0;
+    const paymentState = computeInvoicePaymentState({
+        amount: totalNum,
+        amountPaid: paidNum,
+        status: "SENT",
+    });
+    const fullyPaid = paymentState.fullyPaid;
+    const invoiceStatus = paymentState.status;
+    const dueDate = fullyPaid ? null : new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const customerDetails = {
         name: billing.legalName,
         email: billing.billingEmail,
@@ -98,16 +142,35 @@ export async function createInvoiceForNiscOrder(_prisma, order, billing, created
         customerName: billing.legalName,
         customerEmail: billing.billingEmail,
         invoiceNumber: generatedInvoiceNumber,
-        status: "PAID",
+        status: invoiceStatus,
         amount: total,
         subtotal,
         tax,
-        taxPercentage: TAX_PERCENTAGE,
+        taxPercentage: Number(orderPayment?.taxRate ?? TAX_PERCENTAGE / 100) * 100,
         currency,
+        sourceSubtotal: orderPayment?.sourceSubtotal ?? subtotal,
+        sourceAmount: orderPayment?.sourceTotal ?? total,
+        sourceCurrency: orderPayment?.sourceCurrency ?? currency,
+        fxRate: orderPayment?.fxRate ?? "1",
+        fxProvider: orderPayment?.fxProvider ?? "IDENTITY",
+        fxTimestamp: orderPayment?.fxTimestamp ?? issueDate,
+        kesFiscalAmount: orderPayment?.sourceCurrency === "KES"
+            ? (orderPayment.sourceTotal ?? total)
+            : currency === "KES"
+                ? total
+                : null,
+        billingCountry: orderPayment?.billingCountry,
+        ipCountry: orderPayment?.ipCountry,
+        paymentCountry: orderPayment?.paymentCountry,
+        taxPolicyId: orderPayment?.taxPolicyId,
+        taxEvidence: orderPayment?.taxEvidence,
         issueDate,
         dueDate,
-        paidAt: now,
-        fromDetails: FROM_DETAILS,
+        paidAt: fullyPaid ? now : null,
+        amountPaid: paymentState.amountPaid,
+        amountRemaining: paymentState.amountRemaining,
+        creditBalance: paymentState.creditBalance,
+        fromDetails: NISC_INVOICE_FROM_DETAILS,
         customerDetails,
         paymentDetails,
         template: { logoUrl: COMPANY_LOGO_URL },
@@ -224,10 +287,32 @@ export async function createInvoiceForNiscOrder(_prisma, order, billing, created
         invoiceId: newInvoiceId,
         userId: createdBy,
         action: "CREATE",
-        description: "Auto-generated invoice from Nisc order (already paid)",
+        description: fullyPaid
+            ? "Auto-generated invoice from Nisc order (paid in full)"
+            : paymentState.paid > 0
+                ? `Auto-generated invoice from Nisc order (partial payment ${currency} ${paymentState.amountPaid})`
+                : "Auto-generated invoice from Nisc order",
         metadata: { niscOrderId: order.id, orderNumber: order.orderNumber },
         createdAt: now,
     });
+    if (paymentRow) {
+        const mapped = mapGatewayPaymentToInvoiceTransaction(newInvoiceId, paymentRow);
+        await db.insert(invoiceTransaction).values({
+            id: crypto.randomUUID(),
+            invoiceId: mapped.invoiceId,
+            reference: mapped.reference,
+            providerReference: mapped.providerReference,
+            status: mapped.status,
+            method: mapped.method,
+            amount: mapped.amount,
+            currency: mapped.currency,
+            paidAt: mapped.paidAt,
+            notes: mapped.notes,
+            recordedBy: mapped.recordedBy,
+            createdAt: mapped.createdAt,
+            updatedAt: mapped.updatedAt,
+        });
+    }
     const claimed = await db
         .update(niscOrder)
         .set({
@@ -240,6 +325,7 @@ export async function createInvoiceForNiscOrder(_prisma, order, billing, created
     if (!claimed[0]) {
         // Another worker linked an invoice  delete the orphan we created, return the existing one.
         await db.delete(invoiceActivityLog).where(eq(invoiceActivityLog.invoiceId, newInvoiceId));
+        await db.delete(invoiceTransaction).where(eq(invoiceTransaction.invoiceId, newInvoiceId));
         await db.delete(invoiceLineItem).where(eq(invoiceLineItem.invoiceId, newInvoiceId));
         await db.delete(invoice).where(eq(invoice.id, newInvoiceId));
         const [current] = await db

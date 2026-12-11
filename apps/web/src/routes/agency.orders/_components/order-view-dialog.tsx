@@ -35,7 +35,7 @@ export function OrderViewDialog({ open, onOpenChange, orderId }: OrderViewDialog
 
 	const getStatusBadge = (status: string) => {
 		const isActive = status === "COMPLETED" || status === "PROCESSING";
-		const icons: Record<string, React.ElementType> = {
+		const icons: Record<string, React.ComponentType<{ className?: string }>> = {
 			PENDING: Clock,
 			PROCESSING: AlertCircle,
 			COMPLETED: CheckCircle2,

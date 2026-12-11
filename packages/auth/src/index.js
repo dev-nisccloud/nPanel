@@ -9,25 +9,109 @@ import { sendAuthEmail } from "./transactional-email";
 import { completeSignupSideEffects, isGoogleOAuthCallbackPath, isNewGoogleRegistration, sendGoogleSignupWelcomeEmail, } from "./signup-side-effects";
 import { applyStandardSessionExpiryByToken, validateAndRefreshIdleSessionById, } from "./session-enforcement";
 import { invalidateSessionCache } from "./session-cache";
+import { authRateLimitStorage } from "./rate-limit-storage";
+import { consumeSignupVerificationSuppression, SET_PASSWORD_LINK_TTL_SEC, } from "./admin-created-account";
+import { PARKED_AGENCY_SESSION_TTL_SEC, ensureParkedAgencySession, keepParkedAgencySessionAlive, parseAdminSessionCookieValue, } from "./parked-agency-session";
 import { ensurePendingMfaSession, handleIpAnomaly, maybeNotifyNewSignIn, } from "./session-security";
 import { readCachedUserEnrichment, writeCachedUserEnrichment, } from "./user-enrich-cache";
 import { parseSignupTermsCookie, recordTermsAcceptance, rollbackSignupWithoutTerms, signupRequestAcceptsTerms, } from "./signup-terms";
-import { STANDARD_SESSION_MAX_AGE_SEC, SESSION_TOUCH_THROTTLE_MS } from "./session-policy";
+import { PASSWORD_MAX_LENGTH, passwordQualityMessage } from "./password-policy";
+import { STANDARD_SESSION_MAX_AGE_SEC, SESSION_TOUCH_THROTTLE_MS, resolveClientIp } from "./session-policy";
 import { getRequestBrowserOrigin, isAllowedStorefrontBrowserRequest, isLandingPageOrigin, resolveLandingPageOrigins, } from "./landing-page-origins";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
-import { admin } from "better-auth/plugins";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { admin, captcha } from "better-auth/plugins";
 import { eq } from "@npanel/db";
 import { adminAccessRoles, adminAcController, agencyAdminRoles, IMPERSONATION_SESSION_DURATION_SEC, } from "./admin-access";
 import { isImpersonatedSession } from "./impersonation";
 function resolveRequestIp(headers) {
-    if (!headers)
+    return resolveClientIp(headers);
+}
+function isImpersonateUserPath(path) {
+    return path === "/admin/impersonate-user" || path.endsWith("/admin/impersonate-user");
+}
+function isStopImpersonatingPath(path) {
+    return (path === "/admin/stop-impersonating" || path.endsWith("/admin/stop-impersonating"));
+}
+async function findPasswordOwner(ctx, record) {
+    try {
+        let userId = null;
+        if (ctx.path.endsWith("/reset-password")) {
+            const query = (ctx.query ?? {});
+            const token = typeof record.token === "string" ? record.token : typeof query.token === "string" ? query.token : null;
+            if (token) {
+                const verification = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`);
+                userId = verification?.value ?? null;
+            }
+        }
+        else if (ctx.path.endsWith("/admin/set-user-password")) {
+            userId = typeof record.userId === "string" ? record.userId : null;
+        }
+        else if (ctx.path.endsWith("/change-password")) {
+            const current = await getSessionFromCtx(ctx);
+            return { name: current?.user.name, email: current?.user.email };
+        }
+        if (!userId)
+            return {};
+        const owner = await ctx.context.internalAdapter.findUserById(userId);
+        return { name: owner?.name, email: owner?.email };
+    }
+    catch {
+        return {};
+    }
+}
+/** Sign-up, reset, change and staff-set passwords. Sign-in is left alone. */
+async function rejectWeakNewPassword(ctx) {
+    const { path, body } = ctx;
+    if (!body || typeof body !== "object")
+        return;
+    const record = body;
+    const isSignUp = path.startsWith("/sign-up");
+    const isNewPasswordPath = path.endsWith("/reset-password") ||
+        path.endsWith("/change-password") ||
+        path.endsWith("/admin/set-user-password");
+    const candidate = isSignUp ? record.password : isNewPasswordPath ? record.newPassword : undefined;
+    if (typeof candidate !== "string" || candidate.length === 0)
+        return;
+    const owner = isSignUp
+        ? {
+            name: typeof record.name === "string" ? record.name : null,
+            email: typeof record.email === "string" ? record.email : null,
+        }
+        : await findPasswordOwner(ctx, record);
+    const message = passwordQualityMessage(candidate, owner);
+    if (message) {
+        throw new APIError("BAD_REQUEST", { message });
+    }
+}
+function adminSessionCookieName(ctx) {
+    const created = ctx.context.createAuthCookie?.("admin_session");
+    if (created?.name)
+        return created.name;
+    return null;
+}
+async function readAdminSessionCookie(ctx) {
+    const name = adminSessionCookieName(ctx);
+    if (!name || typeof ctx.getSignedCookie !== "function")
         return null;
-    return (headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
-        headers.get("x-real-ip")?.trim() ||
-        headers.get("cf-connecting-ip")?.trim() ||
-        null);
+    try {
+        const raw = await ctx.getSignedCookie(name, ctx.context.secret);
+        return parseAdminSessionCookieValue(raw);
+    }
+    catch {
+        return null;
+    }
+}
+async function writeAdminSessionCookie(ctx, value) {
+    const name = adminSessionCookieName(ctx);
+    if (!name || typeof ctx.setSignedCookie !== "function")
+        return;
+    const attributes = {
+        ...(ctx.context.authCookies?.sessionToken?.attributes ?? {}),
+        maxAge: PARKED_AGENCY_SESSION_TTL_SEC,
+    };
+    await ctx.setSignedCookie(name, `${value.token}:${value.dontRememberMe ?? ""}`, ctx.context.secret, attributes);
 }
 const resolvedTrustedOrigins = (() => {
     const addUrlToList = (list, url) => {
@@ -149,7 +233,11 @@ export const auth = betterAuth({
                             message: "Stop the current login-as-customer session before starting another",
                         });
                     }
-                    const actorId = session.impersonatedBy;
+                    const actorId = "impersonatedBy" in session && typeof session.impersonatedBy === "string"
+                        ? session.impersonatedBy
+                        : "";
+                    if (!actorId)
+                        return;
                     const targetId = session.userId;
                     const [actor] = await db
                         .select({ id: user.id, role: user.role, status: user.status })
@@ -188,27 +276,20 @@ export const auth = betterAuth({
             roles: adminAccessRoles,
             impersonationSessionDuration: IMPERSONATION_SESSION_DURATION_SEC,
         }),
+        // Off until TURNSTILE_SECRET_KEY is set; the web app sends the token as x-captcha-response.
+        ...(process.env.TURNSTILE_SECRET_KEY?.trim()
+            ? [
+                captcha({
+                    provider: "cloudflare-turnstile",
+                    secretKey: process.env.TURNSTILE_SECRET_KEY.trim(),
+                    endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset"],
+                }),
+            ]
+            : []),
     ],
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
-            const isForgetPassword = ctx.path === "/request-password-reset" ||
-                ctx.path === "/forget-password" ||
-                ctx.path === "/forgot-password";
-            if (isForgetPassword) {
-                const email = ctx.body?.email;
-                if (email && typeof email === "string") {
-                    const rows = await db
-                        .select({ id: user.id })
-                        .from(user)
-                        .where(eq(user.email, email))
-                        .limit(1);
-                    if (!rows[0]) {
-                        throw new APIError("NOT_FOUND", {
-                            message: "No account found with this email address. The email may be invalid or not registered. Please check the address or sign up for an account.",
-                        });
-                    }
-                }
-            }
+            await rejectWeakNewPassword(ctx);
             if (ctx.path.startsWith("/sign-up")) {
                 if (!signupRequestAcceptsTerms(ctx.body)) {
                     throw new APIError("BAD_REQUEST", {
@@ -234,9 +315,7 @@ export const auth = betterAuth({
                             action: "LOGIN_BLOCKED",
                             description: `Login blocked due to account status: ${u.status}`,
                             metadata: { status: u.status, reason: "Account not active" },
-                            ipAddress: ctx.headers?.get("x-forwarded-for") ||
-                                ctx.headers?.get("x-real-ip") ||
-                                "unknown",
+                            ipAddress: resolveRequestIp(ctx.headers) || "unknown",
                             userAgent: ctx.headers?.get("user-agent") || "unknown",
                             createdAt: new Date(),
                         })
@@ -245,6 +324,60 @@ export const auth = betterAuth({
                             message: `Account is ${u.status.toLowerCase()}. Please contact support.`,
                         });
                     }
+                }
+            }
+            // Better Auth restores the parked agency session from the admin_session
+            // cookie. Idle TTL would otherwise expire that cookie/row while the actor
+            // is still impersonating. Revive it before stop-impersonating runs.
+            if (isStopImpersonatingPath(ctx.path)) {
+                try {
+                    const sessionCookieName = ctx.context.authCookies?.sessionToken?.name;
+                    const currentToken = sessionCookieName && typeof ctx.getSignedCookie === "function"
+                        ? await ctx.getSignedCookie(sessionCookieName, ctx.context.secret)
+                        : null;
+                    if (typeof currentToken === "string" && currentToken.length > 0) {
+                        const currentRows = await db
+                            .select({
+                            impersonatedBy: session.impersonatedBy,
+                        })
+                            .from(session)
+                            .where(eq(session.token, currentToken))
+                            .limit(1);
+                        const actorId = currentRows[0]?.impersonatedBy;
+                        if (typeof actorId === "string" && actorId.length > 0) {
+                            const adminCookie = await readAdminSessionCookie(ctx);
+                            const parked = await ensureParkedAgencySession({
+                                actorUserId: actorId,
+                                sessionToken: adminCookie?.token ?? null,
+                                ipAddress: resolveRequestIp(ctx.headers),
+                                userAgent: ctx.headers?.get("user-agent") ?? null,
+                            });
+                            const cookiePayload = `${parked.token}:${adminCookie?.dontRememberMe ?? ""}`;
+                            const adminCookieName = adminSessionCookieName(ctx);
+                            await writeAdminSessionCookie(ctx, {
+                                token: parked.token,
+                                dontRememberMe: adminCookie?.dontRememberMe ?? "",
+                            });
+                            // Before hooks receive a shallow copy of ctx. Return the patched
+                            // reader so the stop-impersonating handler sees the revived token
+                            // even when the browser dropped the expired admin_session cookie.
+                            if (adminCookieName && typeof ctx.getSignedCookie === "function") {
+                                const originalGetSignedCookie = ctx.getSignedCookie.bind(ctx);
+                                return {
+                                    context: {
+                                        getSignedCookie: async (name, secret, ...rest) => {
+                                            if (name === adminCookieName)
+                                                return cookiePayload;
+                                            return originalGetSignedCookie(name, secret, ...rest);
+                                        },
+                                    },
+                                };
+                            }
+                        }
+                    }
+                }
+                catch (error) {
+                    console.error("Failed to keep parked agency session for return:", error);
                 }
             }
         }),
@@ -271,13 +404,38 @@ export const auth = betterAuth({
                     console.error("Failed to apply standard session expiry:", error);
                 }
             }
-            const isImpersonatePath = ctx.path === "/admin/impersonate-user" ||
-                ctx.path.endsWith("/admin/impersonate-user");
+            const isImpersonatePath = isImpersonateUserPath(ctx.path);
             if (isImpersonatePath && newSessionIsImpersonation && ctx.context.newSession) {
                 const impersonatedSession = ctx.context.newSession.session;
                 const actorId = impersonatedSession.impersonatedBy;
                 const targetUserId = impersonatedSession.userId;
                 if (actorId && targetUserId) {
+                    try {
+                        const sessionCookieName = ctx.context.authCookies?.sessionToken?.name;
+                        const originalAgencyToken = sessionCookieName && typeof ctx.getSignedCookie === "function"
+                            ? await ctx.getSignedCookie(sessionCookieName, ctx.context.secret)
+                            : null;
+                        const adminCookie = await readAdminSessionCookie(ctx);
+                        const parkedToken = (typeof originalAgencyToken === "string" && originalAgencyToken.length > 0
+                            ? originalAgencyToken
+                            : null) ??
+                            adminCookie?.token ??
+                            null;
+                        const parked = await keepParkedAgencySessionAlive({
+                            actorUserId: actorId,
+                            sessionToken: parkedToken,
+                            force: true,
+                        });
+                        if (parked) {
+                            await writeAdminSessionCookie(ctx, {
+                                token: parked.token,
+                                dontRememberMe: adminCookie?.dontRememberMe ?? "",
+                            });
+                        }
+                    }
+                    catch (error) {
+                        console.error("Failed to keep parked agency session alive:", error);
+                    }
                     void db
                         .insert(userActivityLog)
                         .values({
@@ -296,8 +454,7 @@ export const auth = betterAuth({
                         .catch((error) => console.error("Failed to log impersonation start:", error));
                 }
             }
-            const isStopImpersonatePath = ctx.path === "/admin/stop-impersonating" ||
-                ctx.path.endsWith("/admin/stop-impersonating");
+            const isStopImpersonatePath = isStopImpersonatingPath(ctx.path);
             if (isStopImpersonatePath) {
                 const prior = ctx.context.session?.session;
                 if (isImpersonatedSession(prior) && prior?.impersonatedBy) {
@@ -345,6 +502,27 @@ export const auth = betterAuth({
                 }
                 const sessionId = ctx.context.session?.session?.id;
                 if (typeof sessionId === "string" && sessionId.length > 0) {
+                    const sessionUserId = sessionUser && typeof sessionUser.id === "string"
+                        ? sessionUser.id
+                        : null;
+                    if (sessionUserId) {
+                        const [accountRow] = await db
+                            .select({ status: user.status })
+                            .from(user)
+                            .where(eq(user.id, sessionUserId))
+                            .limit(1);
+                        if (!accountRow || accountRow.status !== "ACTIVE") {
+                            await db.delete(session).where(eq(session.id, sessionId));
+                            await invalidateSessionCache(sessionId);
+                            ctx.context.session = null;
+                            const returned = ctx.context.returned;
+                            if (returned && typeof returned === "object") {
+                                returned.session = null;
+                                returned.user = null;
+                            }
+                            return;
+                        }
+                    }
                     const requestUa = ctx.headers?.get("user-agent") ?? null;
                     const requestIp = resolveRequestIp(ctx.headers);
                     const softFail = isLandingPageOrigin(getRequestBrowserOrigin(ctx.headers ?? new Headers())) ||
@@ -382,6 +560,28 @@ export const auth = betterAuth({
                             }
                         }
                         return;
+                    }
+                    if (!softFail) {
+                        const currentSession = ctx.context.session?.session;
+                        const actorId = currentSession?.impersonatedBy;
+                        if (typeof actorId === "string" && actorId.length > 0) {
+                            try {
+                                const adminCookie = await readAdminSessionCookie(ctx);
+                                const parked = await keepParkedAgencySessionAlive({
+                                    actorUserId: actorId,
+                                    sessionToken: adminCookie?.token ?? null,
+                                });
+                                if (parked?.extended) {
+                                    await writeAdminSessionCookie(ctx, {
+                                        token: parked.token,
+                                        dontRememberMe: adminCookie?.dontRememberMe ?? "",
+                                    });
+                                }
+                            }
+                            catch (error) {
+                                console.error("Failed to refresh parked agency session:", error);
+                            }
+                        }
                     }
                     if (lifetime.ipAnomaly && lifetime.userId && !softFail) {
                         try {
@@ -515,7 +715,8 @@ export const auth = betterAuth({
                     })
                         .catch((error) => console.error("Failed to update login-related data:", error));
                     if (loginSessionId) {
-                        void ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) => console.error("Failed to ensure MFA session on login:", error));
+                        // Awaited: the API treats a session with no pending MFA row as verified.
+                        await ensurePendingMfaSession(loginUserId, loginSessionId).catch((error) => console.error("Failed to ensure MFA session on login:", error));
                         void maybeNotifyNewSignIn({
                             userId: loginUserId,
                             sessionId: loginSessionId,
@@ -573,15 +774,28 @@ export const auth = betterAuth({
             }
             if (ctx.path.startsWith("/sign-up")) {
                 const newSession = ctx.context.newSession;
-                if (newSession?.user?.id) {
-                    void recordTermsAcceptance(newSession.user.id).catch((error) => console.error("Failed to record terms acceptance on sign-up:", error));
-                    void completeSignupSideEffects({
-                        userId: newSession.user.id,
-                        sessionId: newSession.session?.id,
-                        emailVerified: Boolean(newSession.user.emailVerified),
-                        signupMethod: "email_password",
-                        headers: ctx.headers,
-                    }).catch((error) => console.error("Failed to log signup / create signup notification:", error));
+                // With requireEmailVerification there is no session, and a repeat sign-up for an
+                // existing email returns a synthetic user that is not in the database.
+                const returnedUser = ctx.context.returned?.user;
+                const signupUserId = newSession?.user?.id ?? returnedUser?.id;
+                if (signupUserId) {
+                    void (async () => {
+                        const [created] = await db
+                            .select({ id: user.id, emailVerified: user.emailVerified })
+                            .from(user)
+                            .where(eq(user.id, signupUserId))
+                            .limit(1);
+                        if (!created)
+                            return;
+                        await recordTermsAcceptance(created.id).catch((error) => console.error("Failed to record terms acceptance on sign-up:", error));
+                        await completeSignupSideEffects({
+                            userId: created.id,
+                            sessionId: newSession?.session?.id,
+                            emailVerified: Boolean(created.emailVerified),
+                            signupMethod: "email_password",
+                            headers: ctx.headers,
+                        });
+                    })().catch((error) => console.error("Failed to log signup / create signup notification:", error));
                 }
             }
             if (isGoogleOAuthCallbackPath(ctx.path)) {
@@ -670,9 +884,7 @@ export const auth = betterAuth({
                                 userId: sess.user.id,
                                 action: "LOGOUT",
                                 description: "User logged out",
-                                ipAddress: ctx.headers?.get("x-forwarded-for") ||
-                                    ctx.headers?.get("x-real-ip") ||
-                                    "unknown",
+                                ipAddress: resolveRequestIp(ctx.headers) || "unknown",
                                 userAgent: ctx.headers?.get("user-agent") || "unknown",
                                 createdAt: new Date(),
                             });
@@ -694,17 +906,13 @@ export const auth = betterAuth({
                                 action: "EMAIL_VERIFIED",
                                 description: "User email address verified",
                                 metadata: { email: newSession.user.email },
-                                ipAddress: ctx.headers?.get("x-forwarded-for") ||
-                                    ctx.headers?.get("x-real-ip") ||
-                                    "unknown",
+                                ipAddress: resolveRequestIp(ctx.headers) || "unknown",
                                 userAgent: ctx.headers?.get("user-agent") || "unknown",
                                 createdAt: new Date(),
                             });
                         });
                         try {
-                            const ipAddress = ctx.headers?.get("x-forwarded-for") ||
-                                ctx.headers?.get("x-real-ip") ||
-                                null;
+                            const ipAddress = resolveRequestIp(ctx.headers);
                             const verificationTime = new Date().toLocaleString("en-US", {
                                 year: "numeric",
                                 month: "long",
@@ -844,7 +1052,10 @@ export const auth = betterAuth({
     },
     emailAndPassword: {
         enabled: true,
-        sendResetPassword: async ({ user: u, url, token }) => {
+        maxPasswordLength: PASSWORD_MAX_LENGTH,
+        // No session until the address is confirmed, for customers and staff alike.
+        requireEmailVerification: true,
+        sendResetPassword: async ({ user: u, token }) => {
             void (async () => {
                 try {
                     await db.insert(userActivityLog).values({
@@ -884,6 +1095,14 @@ export const auth = betterAuth({
             })();
         },
         onPasswordReset: async ({ user: u }) => {
+            if (!u.emailVerified) {
+                // The reset link was opened from this inbox, which confirms the address.
+                await db
+                    .update(user)
+                    .set({ emailVerified: true, updatedAt: new Date() })
+                    .where(eq(user.id, u.id))
+                    .catch((error) => console.error("Failed to mark email verified after reset:", error));
+            }
             void (async () => {
                 try {
                     await db.insert(userActivityLog).values({
@@ -970,10 +1189,13 @@ export const auth = betterAuth({
         },
     },
     emailVerification: {
-        sendVerificationEmail: async ({ user: u, url, token }) => {
+        sendVerificationEmail: async ({ user: u, token }) => {
             void (async () => {
                 const tokenPayload = peekEmailVerificationToken(token);
                 const isEmailChangeVerification = tokenPayload?.requestType === "change-email-verification";
+                if (!isEmailChangeVerification && consumeSignupVerificationSuppression(u.email)) {
+                    return;
+                }
                 try {
                     await db.insert(userActivityLog).values({
                         id: crypto.randomUUID(),
@@ -1079,12 +1301,27 @@ export const auth = betterAuth({
             })();
         },
         sendOnSignUp: true,
+        // Better Auth only resends after the password is correct, so strangers cannot trigger it.
+        sendOnSignIn: true,
         autoSignInAfterVerification: true,
         expiresIn: 3600,
     },
+    rateLimit: {
+        enabled: env.NODE_ENV === "production" || process.env.AUTH_RATE_LIMIT === "true",
+        window: 60,
+        max: 100,
+        customStorage: authRateLimitStorage,
+        customRules: {
+            "/sign-up/email": { window: 3600, max: 5 },
+            "/sign-in/email": { window: 60, max: 5 },
+            "/send-verification-email": { window: 600, max: 3 },
+            "/request-password-reset": { window: 600, max: 3 },
+            "/forget-password": { window: 600, max: 3 },
+        },
+    },
     advanced: {
         ipAddress: {
-            ipAddressHeaders: ["x-forwarded-for", "x-real-ip", "cf-connecting-ip"],
+            ipAddressHeaders: ["cf-connecting-ip", "true-client-ip", "x-real-ip", "x-forwarded-for"],
         },
         defaultCookieAttributes: {
             // In production, the web SPA (npanel-web) and the API server (npanel-server) are on
@@ -1146,3 +1383,14 @@ export const auth = betterAuth({
         },
     },
 });
+/** Single-use "set your password" link for accounts created by Nisc HQ staff. */
+export async function createSetPasswordLink(userId) {
+    const ctx = await auth.$context;
+    const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+    await ctx.internalAdapter.createVerificationValue({
+        value: userId,
+        identifier: `reset-password:${token}`,
+        expiresAt: new Date(Date.now() + SET_PASSWORD_LINK_TTL_SEC * 1000),
+    });
+    return `${frontendBaseUrl()}/auth/reset-password?token=${token}&welcome=1`;
+}

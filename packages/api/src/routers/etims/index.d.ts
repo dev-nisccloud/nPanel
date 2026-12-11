@@ -1,13 +1,31 @@
 export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     auth: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getConfiguration: import("@trpc/server").TRPCQueryProcedure<{
@@ -22,16 +40,36 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                     branchId: string;
                     deviceSerialNumber: string;
                     isSandbox: boolean;
+                    sdcId: string | null;
                     updatedAt: Date;
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     initialization: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         initializeDevice: import("@trpc/server").TRPCMutationProcedure<{
@@ -44,6 +82,7 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 success: boolean;
                 cmcKey: string;
+                kraInitUrl: string;
                 configId: string;
                 info: {
                     cmcKey?: string;
@@ -55,23 +94,158 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 reusedExistingCmcKey: boolean;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     data: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getCodeList: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                lastReqDt: string;
-            };
+                lastReqDt?: string | undefined;
+            } | undefined;
             output: {
                 success: boolean;
-                data: unknown;
+                data: {
+                    clsList: never[];
+                    codeList: never[];
+                };
+                source: "db";
+                empty: boolean;
+                needsSync: boolean;
+                errorMessage: string;
+            } | {
+                success: boolean;
+                data: {
+                    resultCd: string;
+                    resultMsg: string;
+                    resultDt: string;
+                    data: {
+                        clsList: {
+                            cdCls: string;
+                            cdClsNm: string;
+                            dtllist: import("../../lib/etims-code-store").EtimsCodeRow[];
+                        }[];
+                        codeList: {
+                            cdCls: string;
+                            cdClsNm: string;
+                            cd: string;
+                            cdNm: string;
+                            useYn: string;
+                        }[];
+                    };
+                    meta: import("../../lib/etims-code-store").EtimsCodeMeta;
+                };
+                source: "db";
+                empty: boolean;
+                needsSync: boolean;
+                errorMessage?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        listCodes: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                cdCls?: string | undefined;
+                search?: string | undefined;
+                includeUnused?: boolean | undefined;
+            } | undefined;
+            output: {
+                errorMessage: string | undefined;
+                items: import("../../lib/etims-code-store").EtimsCodeRow[];
+                classes: import("../../lib/etims-code-store").EtimsCodeClassSummary[];
+                total: number;
+                needsSync: boolean;
+                empty: boolean;
+                meta: import("../../lib/etims-code-store").EtimsCodeMeta | null;
+                success: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        getCodeMeta: import("@trpc/server").TRPCQueryProcedure<{
+            input: void;
+            output: {
+                success: boolean;
+                meta: import("../../lib/etims-code-store").EtimsCodeMeta | null;
+                empty: boolean;
+                needsSync: boolean;
+                errorMessage: string | undefined;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        syncCodeList: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                reset?: boolean | undefined;
+                lastReqDt?: string | undefined;
+            } | undefined;
+            output: {
+                rowsFetched: number;
+                totalSynced: number;
+                isComplete: boolean;
+                meta: import("../../lib/etims-code-store").EtimsCodeMeta | null;
+                success: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getItemClassList: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -79,16 +253,34 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 success: boolean;
-                data: unknown;
-                source: "db";
-                errorMessage?: undefined;
-            } | {
-                success: boolean;
                 data: null;
                 source: "db";
                 errorMessage: string;
+            } | {
+                success: boolean;
+                data: {
+                    resultCd: string;
+                    resultMsg: string;
+                    resultDt: string;
+                    data: {
+                        itemClsList: import("../../lib/etims-item-classification-store").EtimsItemClassification[];
+                    };
+                    meta: import("../../lib/etims-item-classification-store").EtimsItemClassMeta;
+                };
+                source: "db";
+                errorMessage?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getItemClassMeta: import("@trpc/server").TRPCQueryProcedure<{
             input: void;
@@ -98,9 +290,19 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 empty: boolean;
                 needsSync: boolean;
                 allowAutoSync: boolean;
-                errorMessage?: string;
+                errorMessage: string | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         listItemClassifications: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -116,9 +318,31 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 pageSize: number;
                 totalPages: number;
                 needsSync: boolean;
+                empty: boolean;
                 success: boolean;
+                errorMessage?: undefined;
+            } | {
+                success: boolean;
+                items: never[];
+                total: number;
+                page: number;
+                pageSize: number;
+                totalPages: number;
+                needsSync: boolean;
+                empty: boolean;
+                errorMessage: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getItemClassification: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -127,9 +351,23 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
             output: {
                 success: boolean;
                 item: import("../../lib/etims-item-classification-store").EtimsItemClassification | null;
-                errorMessage?: string;
+                errorMessage?: undefined;
+            } | {
+                success: boolean;
+                item: null;
+                errorMessage: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         lookupCustomer: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -143,6 +381,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: null;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getCustomerList: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -153,6 +401,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: import("./data").EtimsBranchCustomer[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getNoticeList: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -163,6 +421,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getNotices: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -173,6 +441,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getTaxPayerInfo: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -180,15 +458,48 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 success: boolean;
-                data: unknown;
+                data: {
+                    tin: string;
+                    taxprNm: string;
+                    taxprSttsCd: string;
+                    locDesc: string;
+                    sctrNm: string;
+                    dstrtNm: string;
+                    prvncNm: string;
+                    bhfId: string;
+                    bhfNm: string;
+                    bsnsActv: string;
+                    mgrNm: string;
+                    mgrTelNo: string;
+                    mgrEmail: string;
+                };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     branch: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getBranchList: import("@trpc/server").TRPCQueryProcedure<{
@@ -200,6 +511,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         saveCustomer: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -229,6 +550,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 errorMessage?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         saveBranchUser: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -252,6 +583,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         saveBranchInsurance: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -271,12 +612,31 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     items: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getItemList: import("@trpc/server").TRPCQueryProcedure<{
@@ -288,6 +648,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         saveItem: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -331,6 +701,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 errorMessage: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         saveItemComposition: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -349,12 +729,31 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     imports: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getImportedItems: import("@trpc/server").TRPCQueryProcedure<{
@@ -366,6 +765,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         confirmImportedItem: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -387,12 +796,31 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     sales: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         sendSalesTransaction: import("@trpc/server").TRPCMutationProcedure<{
@@ -484,6 +912,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 errorMessage: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         sendCreditNote: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -574,6 +1012,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 errorMessage?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getSalesTransactions: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -584,6 +1032,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getInvoiceDetails: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -594,12 +1052,254 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        sendCopyReceipt: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                transaction: {
+                    trdInvcNo: string | number;
+                    invcNo: number;
+                    orgInvcNo: number;
+                    rcptTyCd: string;
+                    salesSttsCd: string;
+                    cfmDt: string;
+                    salesDt: string;
+                    totItemCnt: number;
+                    taxblAmtA: number;
+                    taxblAmtB: number;
+                    taxblAmtC: number;
+                    taxblAmtD: number;
+                    taxblAmtE: number;
+                    taxRtA: number;
+                    taxRtB: number;
+                    taxRtC: number;
+                    taxRtD: number;
+                    taxRtE: number;
+                    taxAmtA: number;
+                    taxAmtB: number;
+                    taxAmtC: number;
+                    taxAmtD: number;
+                    taxAmtE: number;
+                    totTaxblAmt: number;
+                    totTaxAmt: number;
+                    totAmt: number;
+                    prchrAcptcYn: "Y" | "N";
+                    regrId: string;
+                    regrNm: string;
+                    modrId: string;
+                    modrNm: string;
+                    receipt: {
+                        rcptPbctDt: string;
+                        prchrAcptcYn: "Y" | "N";
+                        custTin?: string | null | undefined;
+                        custMblNo?: string | null | undefined;
+                        trdeNm?: string | null | undefined;
+                        adrs?: string | null | undefined;
+                        topMsg?: string | null | undefined;
+                        btmMsg?: string | null | undefined;
+                    };
+                    itemList: {
+                        itemSeq: number;
+                        itemCd: string;
+                        itemNm: string;
+                        pkgUnitCd: string;
+                        pkg: number;
+                        qtyUnitCd: string;
+                        qty: number;
+                        prc: number;
+                        splyAmt: number;
+                        dcRt: number;
+                        dcAmt: number;
+                        taxTyCd: "A" | "B" | "C" | "D" | "E";
+                        taxblAmt: number;
+                        taxAmt: number;
+                        totAmt: number;
+                        itemClsCd?: string | null | undefined;
+                        bcd?: string | null | undefined;
+                        isrccCd?: string | null | undefined;
+                        isrccNm?: string | null | undefined;
+                        isrcRt?: number | null | undefined;
+                        isrcAmt?: number | null | undefined;
+                    }[];
+                    salesTyCd: "C";
+                    custTin?: string | null | undefined;
+                    custNm?: string | null | undefined;
+                    pmtTyCd?: string | null | undefined;
+                    cnclReqDt?: string | null | undefined;
+                    cnclDt?: string | null | undefined;
+                    rfdDt?: string | null | undefined;
+                    rfdRsnCd?: string | null | undefined;
+                    remark?: string | null | undefined;
+                    stockRlsDt?: null | undefined;
+                };
+            };
+            output: {
+                success: boolean;
+                data: null;
+                errorMessage: string;
+            } | {
+                success: boolean;
+                data: unknown;
+                errorMessage?: undefined;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        listOpenPartials: import("@trpc/server").TRPCQueryProcedure<{
+            input: void;
+            output: {
+                seeds: {
+                    seedInvcNo: number;
+                    hasRemaining: boolean;
+                }[];
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        getPartialRemaining: import("@trpc/server").TRPCQueryProcedure<{
+            input: {
+                seedInvcNo: number;
+            };
+            output: {
+                seedInvcNo: number;
+                trdInvcNo: string | null;
+                custTin: string | null;
+                custNm: string | null;
+                pmtTyCd: string | null;
+                lines: {
+                    orderedQty: number;
+                    invoicedQty: number;
+                    remainingQty: number;
+                    inclusivePrc: number;
+                    dcRt: number;
+                    id: string;
+                    seedInvcNo: number;
+                    trdInvcNo: string | null;
+                    itemCd: string;
+                    itemNm: string;
+                    itemClsCd: string | null;
+                    pkgUnitCd: string | null;
+                    qtyUnitCd: string | null;
+                    taxTyCd: string | null;
+                    custTin: string | null;
+                    custNm: string | null;
+                    pmtTyCd: string | null;
+                    createdAt: Date;
+                    updatedAt: Date;
+                }[];
+                hasRemaining: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        savePartialOrder: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                seedInvcNo: number;
+                lines: {
+                    itemCd: string;
+                    itemNm: string;
+                    inclusivePrc: number;
+                    orderedQty: number;
+                    invoicedQty: number;
+                    itemClsCd?: string | null | undefined;
+                    pkgUnitCd?: string | null | undefined;
+                    qtyUnitCd?: string | null | undefined;
+                    taxTyCd?: string | null | undefined;
+                    dcRt?: number | undefined;
+                }[];
+                trdInvcNo?: string | null | undefined;
+                custTin?: string | null | undefined;
+                custNm?: string | null | undefined;
+                pmtTyCd?: string | null | undefined;
+            };
+            output: {
+                success: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
+        }>;
+        applyPartialInvoice: import("@trpc/server").TRPCMutationProcedure<{
+            input: {
+                seedInvcNo: number;
+                lines: {
+                    itemCd: string;
+                    invoicedQty: number;
+                }[];
+            };
+            output: {
+                success: boolean;
+            };
+            meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     purchases: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getPurchaseTransactions: import("@trpc/server").TRPCQueryProcedure<{
@@ -611,6 +1311,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 data: unknown;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         sendPurchaseTransaction: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -691,12 +1401,31 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 errorMessage: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     stock: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getStockMovements: import("@trpc/server").TRPCQueryProcedure<{
@@ -705,14 +1434,58 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 success: boolean;
-                data: unknown;
-                errorMessage?: undefined;
+                data: {
+                    itemList: {
+                        itemCd: string;
+                        itemNm: string;
+                        sarTyCd: string;
+                        sarNo: number | null;
+                        qty: string;
+                        ocrnDt: string;
+                        remark: string | null;
+                        createdAt: string;
+                    }[];
+                    stockList: {
+                        itemCd: string;
+                        itemNm: string;
+                        rsdQty: string | null;
+                        updatedAt: string;
+                    }[];
+                    kra: unknown;
+                };
             } | {
                 success: boolean;
-                data: null;
-                errorMessage: string;
+                data: {
+                    itemList: {
+                        itemCd: string;
+                        itemNm: string;
+                        sarTyCd: string;
+                        sarNo: number | null;
+                        qty: string;
+                        ocrnDt: string;
+                        remark: string | null;
+                        createdAt: string;
+                    }[];
+                    stockList: {
+                        itemCd: string;
+                        itemNm: string;
+                        rsdQty: string | null;
+                        updatedAt: string;
+                    }[];
+                    kra?: undefined;
+                };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         sendStockIO: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -757,14 +1530,24 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
             output: {
                 success: boolean;
-                data: unknown;
-                errorMessage?: undefined;
-            } | {
-                success: boolean;
                 data: null;
                 errorMessage: string;
+            } | {
+                success: boolean;
+                data: unknown;
+                errorMessage?: undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         saveStockMaster: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -787,6 +1570,16 @@ export declare const etimsRouter: import("@trpc/server").TRPCBuiltRouter<{
                 errorMessage: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

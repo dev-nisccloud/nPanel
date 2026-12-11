@@ -1,7 +1,16 @@
 export declare const zeepoAgentBillingRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /** Customer token balance for a team (agency users see balance but are not debited). */
@@ -17,6 +26,16 @@ export declare const zeepoAgentBillingRouter: import("@trpc/server").TRPCBuiltRo
             unlimited: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /** Customer-facing usage history (tokens only - no USD). */
     listTokenActivity: import("@trpc/server").TRPCQueryProcedure<{
@@ -27,15 +46,25 @@ export declare const zeepoAgentBillingRouter: import("@trpc/server").TRPCBuiltRo
         output: {
             data: {
                 id: string;
-                createdAt: Date;
                 description: string | null;
+                createdAt: Date;
+                balanceAfter: string;
                 operationType: string;
                 direction: string;
                 tokens: string;
-                balanceAfter: string;
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Plans for purchase UI. Prices stored in USD; pass displayCurrency=KES to get
@@ -46,10 +75,6 @@ export declare const zeepoAgentBillingRouter: import("@trpc/server").TRPCBuiltRo
             displayCurrency?: string | undefined;
         };
         output: {
-            data: Array<Record<string, unknown>>;
-            productId?: undefined;
-            productName?: undefined;
-        } | {
             data: {
                 id: string;
                 name: string;
@@ -72,5 +97,15 @@ export declare const zeepoAgentBillingRouter: import("@trpc/server").TRPCBuiltRo
             productName: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

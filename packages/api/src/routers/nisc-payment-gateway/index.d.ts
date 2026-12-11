@@ -26,13 +26,31 @@
 export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     merchants: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         create: import("@trpc/server").TRPCMutationProcedure<{
@@ -64,9 +82,9 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                     userId: string;
                     createdById: string;
                     teamId: string | null;
-                    notes: string | null;
                     metadata: unknown;
                     closedAt: Date | null;
+                    notes: string | null;
                     settings: {
                         webhookUrl?: string;
                         webhookSecret?: string;
@@ -85,10 +103,20 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 } | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
-                status?: "ACTIVE" | "PENDING" | "SUSPENDED" | "CLOSED" | undefined;
+                status?: "ACTIVE" | "PENDING" | "CLOSED" | "SUSPENDED" | undefined;
                 teamIds?: string[] | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;
@@ -128,6 +156,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -163,6 +201,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -214,11 +262,21 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 } | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         updateStatus: import("@trpc/server").TRPCMutationProcedure<{
             input: {
                 id: string;
-                status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+                status: "ACTIVE" | "CLOSED" | "SUSPENDED";
                 reason?: string | undefined;
             };
             output: {
@@ -252,6 +310,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 } | undefined;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getStats: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -264,12 +332,31 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 successfulTransactions: number;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     credentials: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         add: import("@trpc/server").TRPCMutationProcedure<{
@@ -289,6 +376,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -307,6 +404,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 }[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getDecrypted: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -318,6 +425,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 environment: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         update: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -329,6 +446,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 success: boolean;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         deactivate: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -338,6 +465,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 success: boolean;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         test: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -350,12 +487,31 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 message: any;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     apiKeys: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         create: import("@trpc/server").TRPCMutationProcedure<{
@@ -374,10 +530,10 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                     id: string;
                     name: string;
                     createdAt: Date;
+                    expiresAt: Date | null;
                     isActive: boolean;
                     createdById: string;
                     metadata: unknown;
-                    expiresAt: Date | null;
                     permissions: string[];
                     keyHash: string;
                     lastUsedAt: Date | null;
@@ -392,6 +548,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 key: string;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -415,6 +581,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 }[];
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         revoke: import("@trpc/server").TRPCMutationProcedure<{
             input: {
@@ -424,18 +600,37 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 success: boolean;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     transactions: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
             input: {
                 merchantId: string;
-                status?: "PENDING" | "PROCESSING" | "CANCELLED" | "SUCCESS" | "FAILED" | undefined;
+                status?: "PENDING" | "PROCESSING" | "FAILED" | "CANCELLED" | "SUCCESS" | undefined;
                 provider?: string | undefined;
                 limit?: number | undefined;
                 offset?: number | undefined;
@@ -478,6 +673,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -516,12 +721,31 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     requestLogs: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         list: import("@trpc/server").TRPCQueryProcedure<{
@@ -554,6 +778,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getById: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -595,12 +829,31 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
     accessLogs: import("@trpc/server").TRPCBuiltRouter<{
         ctx: import("../..").Context;
         meta: object;
-        errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
         transformer: false;
     }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
         getMonthlyStats: import("@trpc/server").TRPCQueryProcedure<{
@@ -616,6 +869,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 stats: import("../../lib/nisc-payment-gateway-access-log").AccessLogStats;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getCurrentMonthStats: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -628,6 +891,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 stats: import("../../lib/nisc-payment-gateway-access-log").AccessLogStats;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getDailyStats: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -644,6 +917,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 stats: import("../../lib/nisc-payment-gateway-access-log").AccessLogStats;
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
         getBillingSummary: import("@trpc/server").TRPCQueryProcedure<{
             input: {
@@ -665,6 +948,16 @@ export declare const niscPaymentGatewayRouter: import("@trpc/server").TRPCBuiltR
                 };
             };
             meta: object;
+            errorShape: {
+                message: string;
+                data: {
+                    stack: string | undefined;
+                    code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                    httpStatus: number;
+                    path?: string;
+                };
+                code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+            };
         }>;
     }>>;
 }>>;

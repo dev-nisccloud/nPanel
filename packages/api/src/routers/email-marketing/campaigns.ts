@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, ilike, or, sql } from "@npanel/db";
+import { and, count, desc, eq, ilike, inArray, or, sql } from "@npanel/db";
 import * as crypto from "crypto";
 import { db } from "@npanel/db";
 import { user as userTable } from "@npanel/db/schema/auth";
@@ -34,6 +34,8 @@ import {
 } from "./schemas";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc";
+import { decideCampaignSend } from "../../lib/ai-action-rules";
+import { loadActionPolicy, OUTREACH_SEND_ACTION } from "../../lib/outreach-send-guard";
 
 /** Build campaign view link using VITE_PUBLIC_APP_URL as-is (no extra redirects). */
 function getCampaignViewLink(campaignId: string): string {
@@ -55,18 +57,6 @@ function mapRecipient(r: {
 		resendId: r.resendId ?? null,
 		resendMessageId: r.resendMessageId ?? null,
 	});
-}
-
-async function assertTeamMember(teamId: string, userId: string) {
-	const [member] = await db
-		.select({ id: teamMember.id })
-		.from(teamMember)
-		.where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
-		.limit(1);
-
-	if (!member) {
-		throw new TRPCError({ code: "FORBIDDEN", message: "Access denied" });
-	}
 }
 
 const isAgencyUserRole = (role: string | null | undefined) =>
@@ -605,19 +595,44 @@ export const emailMarketingCampaignsRouter = router({
 						? campaign.scheduledAt
 						: null;
 
-			const [sendJob] = await db
-				.insert(emailCampaignSendJob)
-				.values({
-					id: crypto.randomUUID(),
-					campaignId: campaign.id,
-					status: "QUEUED",
-					scheduledFor,
-					createdAt: now,
-					updatedAt: now,
-				})
-				.returning({
-					id: emailCampaignSendJob.id,
-				});
+			if (campaign.teamId) {
+				const policy = await loadActionPolicy(campaign.teamId, OUTREACH_SEND_ACTION);
+				const decision = decideCampaignSend({ mode: policy.mode, channel: "manual" });
+				if (!decision.allowed) {
+					throw new TRPCError({ code: "PRECONDITION_FAILED", message: decision.message });
+				}
+			}
+
+			const sendJob = await db.transaction(async (tx) => {
+				await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`email_campaign_send:${campaign.id}`}))`);
+				const [open] = await tx
+					.select({ id: emailCampaignSendJob.id })
+					.from(emailCampaignSendJob)
+					.where(
+						and(
+							eq(emailCampaignSendJob.campaignId, campaign.id),
+							inArray(emailCampaignSendJob.status, ["QUEUED", "RUNNING"]),
+						),
+					)
+					.limit(1);
+				if (open) {
+					throw new TRPCError({ code: "CONFLICT", message: "This campaign is already queued to send." });
+				}
+				const [job] = await tx
+					.insert(emailCampaignSendJob)
+					.values({
+						id: crypto.randomUUID(),
+						campaignId: campaign.id,
+						status: "QUEUED",
+						scheduledFor,
+						createdAt: now,
+						updatedAt: now,
+					})
+					.returning({
+						id: emailCampaignSendJob.id,
+					});
+				return job;
+			});
 
 			if (!sendJob) {
 				throw new TRPCError({

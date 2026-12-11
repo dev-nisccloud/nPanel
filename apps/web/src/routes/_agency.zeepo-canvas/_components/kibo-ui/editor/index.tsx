@@ -603,7 +603,11 @@ export const EditorProvider = ({
     Slash.configure({
       suggestion: {
         items: async ({ editor, query }) => {
-          const items = await defaultSlashSuggestions({ editor, query });
+          const items = await defaultSlashSuggestions({
+            editor,
+            query,
+            signal: new AbortController().signal,
+          });
 
           if (!query) {
             return items;

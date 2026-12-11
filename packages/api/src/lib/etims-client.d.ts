@@ -9,6 +9,11 @@ export interface EtimsClientConfig {
      * Defaults to consumerKey when omitted.
      */
     apigeeAppId?: string;
+    /**
+     * Isolated cert client: OAuth token stays in this process only.
+     * Never read/write the shared Redis key used by the live nPanel app.
+     */
+    memoryTokenOnly?: boolean;
 }
 export interface EtimsOscuHeaders {
     tin: string;
@@ -27,6 +32,8 @@ export declare class EtimsApiError extends Error {
     readonly response: Record<string, unknown>;
     constructor(endpointKey: string, resultCd: string, resultMsg: string, response: Record<string, unknown>);
 }
+/** Gava wraps OSCU errors as HTTP 400 + responseHeader.customerMessage "Validation failed". The useful text is debugMessage. */
+export declare function kraGatewayErrorMessage(endpointKey: string, statusCode: number, bodyJson: unknown, bodyText: string): string;
 /**
  * KRA Developer Platform (Apigee / etims-oscu) endpoint paths.
  * Matches Postman collection + docs/kra-etims-api.md.
@@ -75,9 +82,10 @@ export declare class EtimsOscuClient {
     private memTokenExpiresAt;
     constructor(config: EtimsClientConfig);
     /**
-     * Get a valid OAuth access token, using Redis as the primary cache
-     * and an in-memory fallback. Never fetches more than once per TTL.
+     * Get a valid OAuth access token.
+     * Live app: Redis then in-memory. Isolated cert client: in-memory only.
      */
+    private redisTokenCacheEnabled;
     getToken(forceRefresh?: boolean): Promise<string>;
     clearToken(): Promise<void>;
     private fetchToken;
@@ -140,9 +148,11 @@ export declare class EtimsOscuClient {
     insertStockIO(oscu: EtimsOscuHeaders, stockData: Record<string, unknown>): Promise<unknown>;
     saveStockMaster(oscu: EtimsOscuHeaders, stockMaster: Record<string, unknown>): Promise<unknown>;
 }
+/** Dedicated client that does not share the live-app singleton or Redis token. */
+export declare function createEtimsClient(config: EtimsClientConfig): EtimsOscuClient;
 /**
  * Get (or create) the module-level eTIMS client singleton.
- * All routers must use this instead of `new EtimsOscuClient(...)` to share the token cache.
+ * Live routers must use this instead of `new EtimsOscuClient(...)` to share the token cache.
  */
 export declare function getEtimsClient(config: EtimsClientConfig): EtimsOscuClient;
 export {};

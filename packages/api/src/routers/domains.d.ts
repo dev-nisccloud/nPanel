@@ -1,7 +1,16 @@
 export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -52,6 +61,16 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             };
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get domain by ID.
@@ -89,6 +108,16 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get domain by domain name (our DB Domain, if any)
@@ -125,6 +154,16 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         } | null;
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get domains by team.
@@ -161,6 +200,59 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
+    }>;
+    /**
+     * Get all domains in portfolio (for agency use - no user restrictions)
+     */
+    getAllForAgency: import("@trpc/server").TRPCQueryProcedure<{
+        input: void;
+        output: {
+            id: string;
+            domainName: string;
+            userId: string;
+            teamId: string | null;
+            openProviderId: number;
+            activationDate: Date | null;
+            expirationDate: Date | null;
+            renewalDate: Date | null;
+            registrationDate: Date;
+            openProviderPrice: string | null;
+            niscPrice: string | null;
+            notes: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+            user: {
+                id: string;
+                name: string;
+                email: string;
+            } | undefined;
+            team: {
+                id: string;
+                name: string;
+                slug: string;
+            } | null;
+        }[];
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get domains by user
@@ -194,6 +286,16 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update domain notes
@@ -230,6 +332,16 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Unlink domain from team
@@ -265,6 +377,16 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update domain team link (link existing Domain to a team)
@@ -305,5 +427,15 @@ export declare const domainsRouter: import("@trpc/server").TRPCBuiltRouter<{
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

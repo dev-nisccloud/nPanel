@@ -312,11 +312,13 @@ function extractSuggestionRows(parsed: unknown): unknown[] {
   }
 
   // Common mistake: [[{...}, ...]] - one outer array wrapping the real list
-  if (cur.length === 1 && Array.isArray(cur[0])) {
-    cur = cur[0] as unknown[];
+  const rows: unknown[] = cur;
+  const first = rows[0];
+  if (rows.length === 1 && Array.isArray(first)) {
+    return first;
   }
 
-  return cur;
+  return rows;
 }
 
 /**

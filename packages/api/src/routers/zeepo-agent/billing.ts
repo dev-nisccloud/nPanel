@@ -94,7 +94,11 @@ export const zeepoAgentBillingRouter = router({
 				where: eq(niscProduct.id, ZEEPO_AI_AGENT_PRODUCT_ID),
 			});
 			if (!product?.isActive || product.hidden) {
-				return { data: [] as Array<Record<string, unknown>> };
+				return {
+					data: [],
+					productId: ZEEPO_AI_AGENT_PRODUCT_ID,
+					productName: product?.name ?? "Zeepo AI Agent",
+				};
 			}
 
 			const plans = await db.query.niscProductPlan.findMany({

@@ -103,7 +103,10 @@ export function buildHivelocityPurchasedAddons(
 	meta: Pick<HivelocityItemMetadata, "osPriceUsd" | "addonsPriceUsd">,
 	lines: HivelocityInvoiceLine[],
 ): HivelocityPurchasedAddon[] {
-	const extras = lines.filter((line) => line.kind === "os" || line.kind === "addon");
+	const extras = lines.filter(
+		(line): line is HivelocityInvoiceLine & { kind: "os" | "addon" } =>
+			line.kind === "os" || line.kind === "addon",
+	);
 	const addonLines = extras.filter((line) => line.kind === "addon");
 	const addonResellerTotal = addonLines.reduce((sum, line) => sum + line.amountExVat, 0);
 

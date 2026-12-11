@@ -1,7 +1,16 @@
 export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -11,7 +20,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -58,6 +67,16 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -68,7 +87,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -115,6 +134,16 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -122,8 +151,6 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             background: string;
             objectives: string;
             requirements: string;
-            timelineStartDate: unknown;
-            timelineEndDate: unknown;
             teamId?: string | undefined;
             approverUserId?: string | undefined;
             comments?: string | undefined;
@@ -131,6 +158,8 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             copy?: string | undefined;
             mandatoryElements?: string | undefined;
             designPreference?: string | undefined;
+            timelineStartDate?: unknown;
+            timelineEndDate?: unknown;
             referenceImages?: {
                 fileUrl: string;
                 fileKey: string;
@@ -145,7 +174,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -192,12 +221,20 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            timelineStartDate: unknown;
-            timelineEndDate: unknown;
             name?: string | undefined;
             teamId?: string | undefined;
             background?: string | undefined;
@@ -208,6 +245,8 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             copy?: string | undefined;
             mandatoryElements?: string | undefined;
             designPreference?: string | undefined;
+            timelineStartDate?: unknown;
+            timelineEndDate?: unknown;
             referenceImages?: {
                 fileUrl: string;
                 fileKey: string;
@@ -222,7 +261,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -269,11 +308,21 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     updateStatus: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             id: string;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             comment?: string | undefined;
         };
         output: {
@@ -281,7 +330,7 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             userId: string;
             teamId: string | null;
-            status: "DRAFT" | "APPROVED" | "REJECTED" | "REVIEWING";
+            status: "DRAFT" | "REVIEWING" | "APPROVED" | "REJECTED";
             background: string;
             objectives: string;
             requirements: string;
@@ -328,6 +377,16 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listUsersForApprover: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -337,6 +396,16 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             email: string;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -346,5 +415,15 @@ export declare const creativeBriefsRouter: import("@trpc/server").TRPCBuiltRoute
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "../../trpc";
-import { FilePermission, NiscBackupListResponse } from "../../types/nisc-backup";
+import {} from "../../types/nisc-backup";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 export const niscBackupFilePermissionsRouter = router({
     list: protectedProcedure

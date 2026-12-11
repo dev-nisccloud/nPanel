@@ -323,7 +323,6 @@ export function mapRankCheckResults(rawItems) {
  * Transform raw audit page item to clean result
  */
 export function mapAuditPage(rawItem) {
-    const onPageInfo = rawItem?.onpage_score;
     const meta = rawItem?.meta;
     const checks = rawItem?.checks;
     return {

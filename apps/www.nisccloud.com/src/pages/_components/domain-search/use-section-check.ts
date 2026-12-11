@@ -52,7 +52,8 @@ export function useSectionDomainCheck(
           price?: DomainSearchResult["price"];
         }>;
       };
-    }>("openProvider.domains.checkAvailability", {
+      meta?: { pricesIncludeMargin?: boolean };
+    }>("registrar.domains.checkAvailability", {
       name: nameForOpenProvider(searchQuery),
       extensions,
       with_price: true,
@@ -79,7 +80,13 @@ export function useSectionDomainCheck(
             price: r.price,
           }))
           .sort((a, b) => (order.get(getExt(a.domain)) ?? 999) - (order.get(getExt(b.domain)) ?? 999));
-        setRawData(rawResults);
+        // Public API already applied the margin. Re-running it here doubles the price and adds delay.
+        if (response.meta?.pricesIncludeMargin) {
+          setProcessedResults(rawResults);
+          setRawData(null);
+        } else {
+          setRawData(rawResults);
+        }
         setIsLoading(false);
       })
       .catch(() => {

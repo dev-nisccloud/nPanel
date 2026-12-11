@@ -15,6 +15,30 @@ export function asArray(value) {
         return [];
     return Array.isArray(value) ? value : [value];
 }
+/**
+ * fast-xml-parser turns an empty `<packet></packet>` into a string (""),
+ * and namespaced XML may use a `*:packet` key. Zod expects an object.
+ */
+export function normalizePleskPacket(value) {
+    if (value == null || value === "")
+        return {};
+    if (Array.isArray(value)) {
+        const first = value[0];
+        if (first && typeof first === "object" && !Array.isArray(first)) {
+            return first;
+        }
+        return {};
+    }
+    if (typeof value === "object")
+        return value;
+    return {};
+}
+function extractPacket(parsed) {
+    if ("packet" in parsed)
+        return parsed.packet;
+    const namespaced = Object.keys(parsed).find((key) => key.endsWith(":packet"));
+    return namespaced ? parsed[namespaced] : undefined;
+}
 export function pleskXmlScalar(value) {
     if (value == null)
         return undefined;
@@ -39,7 +63,11 @@ export function pleskXmlInt(value) {
     return n;
 }
 export function parsePleskXml(xml) {
-    return parser.parse(xml);
+    const parsed = parser.parse(xml);
+    return {
+        ...parsed,
+        packet: normalizePleskPacket(extractPacket(parsed)),
+    };
 }
 export async function sendPleskXmlOrThrow(xmlRequest) {
     if (!process.env.PLESK_XML_ENDPOINT) {

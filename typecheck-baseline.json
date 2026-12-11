@@ -1,0 +1,15 @@
+{
+  "db": {
+    "src/schema/crm-types.ts TS2411": 6,
+    "src/schema/customer-oauth.ts TS7022": 1,
+    "src/schema/customer-oauth.ts TS7024": 1,
+    "src/schema/nisc-email-builder.ts TS6133": 1,
+    "src/schema/seo-suite.ts TS2554": 7,
+    "src/seed/crm-seed.example.ts TS18048": 6,
+    "src/seed/crm-seed.example.ts TS2307": 1,
+    "src/seed/crm-seed.example.ts TS2769": 1,
+    "src/seed/crm-seed.example.ts TS6133": 2
+  },
+  "api": {},
+  "server": {}
+}

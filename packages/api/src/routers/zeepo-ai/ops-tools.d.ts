@@ -1,5 +1,5 @@
 import type { ToolUnion } from "@anthropic-ai/sdk/resources/messages";
-export declare const ZEEPO_AI_OPS_TOOL_NAMES: readonly ["get_user_session", "check_domain_availability", "get_domains_portfolio", "get_domain_detail", "get_web_hosting_plans", "get_email_hosting_plans", "get_wordpress_hosting_plans", "get_vps_plans", "get_vds_plans", "get_dedicated_server_plans", "get_cloud_servers", "get_hosting_resources", "get_hosting_detail", "get_wordpress_sites", "create_support_ticket"];
+export declare const ZEEPO_AI_OPS_TOOL_NAMES: readonly ["get_user_session", "check_domain_availability", "get_domains_portfolio", "get_domain_detail", "get_web_hosting_plans", "get_email_hosting_plans", "get_wordpress_hosting_plans", "get_vps_plans", "get_vds_plans", "get_dedicated_server_plans", "get_cloud_servers", "get_hosting_resources", "get_hosting_detail", "get_wordpress_sites", "create_support_ticket", "marketing_email", "marketing_seo", "submit_creative_brief", "propose_campaign_send"];
 export type ZeepoAiOpsToolName = (typeof ZEEPO_AI_OPS_TOOL_NAMES)[number];
 export declare function isZeepoAiOpsToolName(name: string): name is ZeepoAiOpsToolName;
 /** Anthropic client tools for live Nisc Cloud operations. */
@@ -284,6 +284,123 @@ export declare const ZEEPO_AI_OPS_CLIENT_TOOLS: readonly [{
             };
         };
         readonly required: readonly ["subject", "summary", "intent"];
+    };
+}, {
+    readonly name: "marketing_email";
+    readonly description: "Email marketing campaigns with SQL-aggregated totals (opens, clicks, bounces) plus the campaign HTML as creative context. Never request per-recipient dumps  totals are already aggregated.";
+    readonly input_schema: {
+        readonly type: "object";
+        readonly properties: {
+            readonly action: {
+                readonly type: "string";
+                readonly enum: readonly ["list_campaigns", "get_campaign", "get_totals"];
+                readonly description: "list_campaigns: summaries. get_campaign: one campaign with HTML + aggregates. get_totals: account-level aggregates.";
+            };
+            readonly campaignId: {
+                readonly type: "string";
+            };
+            readonly status: {
+                readonly type: "string";
+                readonly description: "Optional status filter for list_campaigns.";
+            };
+            readonly includeHtml: {
+                readonly type: "boolean";
+                readonly description: "Default true on get_campaign. Set false if you only need metrics.";
+            };
+            readonly limit: {
+                readonly type: "integer";
+                readonly description: "Max campaigns to list (default 40).";
+            };
+        };
+        readonly required: readonly ["action"];
+    };
+}, {
+    readonly name: "marketing_seo";
+    readonly description: "Ovnia Discover projects (rankings, organic traffic, audits, backlinks) and stored monthly SEO reports. Use list_projects, then get_overview / get_rankings for a project, or get_reports for GSC/GA4 monthly reports.";
+    readonly input_schema: {
+        readonly type: "object";
+        readonly properties: {
+            readonly action: {
+                readonly type: "string";
+                readonly enum: readonly ["list_projects", "get_overview", "get_rankings", "get_reports"];
+            };
+            readonly projectId: {
+                readonly type: "string";
+            };
+            readonly domain: {
+                readonly type: "string";
+                readonly description: "Find a project or filter reports by domain.";
+            };
+            readonly reportId: {
+                readonly type: "string";
+            };
+            readonly limit: {
+                readonly type: "integer";
+            };
+        };
+        readonly required: readonly ["action"];
+    };
+}, {
+    readonly name: "submit_creative_brief";
+    readonly description: "Submit a creative brief to the Nisc Cloud design team when new ads, emails, or brand assets need to be produced. Do not generate the finished agency creatives yourself unless the user explicitly asked for image generation. Use this when performance advice depends on new design work.";
+    readonly input_schema: {
+        readonly type: "object";
+        readonly properties: {
+            readonly name: {
+                readonly type: "string";
+                readonly description: "Short brief title, e.g. Diamond Coffee Meta retargeting  May.";
+            };
+            readonly background: {
+                readonly type: "string";
+                readonly description: "Client, product, campaign, platforms, and why new creatives are needed.";
+            };
+            readonly objectives: {
+                readonly type: "string";
+                readonly description: "What success looks like (CTR, ROAS, brand, offer).";
+            };
+            readonly requirements: {
+                readonly type: "string";
+                readonly description: "Formats, sizes, quantities, copy, brand rules, must-include elements.";
+            };
+            readonly comments: {
+                readonly type: "string";
+            };
+            readonly style: {
+                readonly type: "string";
+            };
+            readonly copy: {
+                readonly type: "string";
+                readonly description: "Headlines, CTAs, legal lines to include.";
+            };
+            readonly mandatoryElements: {
+                readonly type: "string";
+            };
+            readonly designPreference: {
+                readonly type: "string";
+            };
+            readonly timelineStartDate: {
+                readonly type: "string";
+                readonly description: "ISO date if known.";
+            };
+            readonly timelineEndDate: {
+                readonly type: "string";
+                readonly description: "ISO date if known.";
+            };
+        };
+        readonly required: readonly ["name", "background", "objectives", "requirements"];
+    };
+}, {
+    readonly name: "propose_campaign_send";
+    readonly description: "Request approval to send an existing Nisc Outreach email campaign (draft or scheduled). This does NOT send anything: it creates an approval request that a person must approve and then start from the Approvals page. Only call it when the user asks for the campaign to be sent or scheduled. Get the campaign id from marketing_email list_campaigns first. Afterwards, tell the user that nothing has been sent yet and where to approve it. Never say a campaign was sent because of this tool.";
+    readonly input_schema: {
+        readonly type: "object";
+        readonly properties: {
+            readonly campaignId: {
+                readonly type: "string";
+                readonly description: "Campaign id from marketing_email.";
+            };
+        };
+        readonly required: readonly ["campaignId"];
     };
 }];
 export declare function getZeepoAiOpsTools(): ToolUnion[];

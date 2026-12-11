@@ -4,17 +4,29 @@ import { TRPCError } from "@trpc/server";
 import { db, eq, and } from "@npanel/db";
 import { apiKey } from "@npanel/db/schema/auth-extras";
 import { createHash, randomBytes } from "node:crypto";
+import {
+  isApiKeyBlockedPath,
+  validateNewApiKeyExpiry,
+  validateNewApiKeyPermissions,
+} from "../lib/api-key-policy";
 
 export const apiKeysRouter = router({
   create: protectedProcedure
     .input(
       z.object({
         name: z.string().min(1, "Name is required"),
-        permissions: z.array(z.string()).default(["*"]),
-        expiresAt: z.date().optional().nullable(),
+        permissions: z.array(z.string()).min(1),
+        expiresAt: z.coerce.date(),
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const policyError =
+        validateNewApiKeyPermissions(input.permissions, await getAvailableProcedurePaths()) ??
+        validateNewApiKeyExpiry(input.expiresAt, new Date());
+      if (policyError) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: policyError });
+      }
+
       const rawKey = `npanel_sk_${randomBytes(32).toString("hex")}`;
       const keyHash = createHash("sha256").update(rawKey).digest("hex");
       const id = crypto.randomUUID();
@@ -107,10 +119,11 @@ export const apiKeysRouter = router({
     }),
 
   getAvailableProcedures: protectedProcedure.query(async () => {
-    const { appRouter } = await import("./index");
-    
-    // Extract fully qualified paths from the tRPC router procedures record
-    const record = appRouter._def.procedures;
-    return Object.keys(record);
+    return [...(await getAvailableProcedurePaths())];
   }),
 });
+
+async function getAvailableProcedurePaths(): Promise<Set<string>> {
+  const { appRouter } = await import("./index");
+  return new Set(Object.keys(appRouter._def.procedures).filter((path) => !isApiKeyBlockedPath(path)));
+}

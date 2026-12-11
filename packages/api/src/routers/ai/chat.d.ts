@@ -1,7 +1,16 @@
 export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     start: import("@trpc/server").TRPCMutationProcedure<{
@@ -14,7 +23,7 @@ export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             userId: string;
             teamId: string | null;
             title: string | null;
-            status: "ACTIVE" | "ESCALATED" | "CLOSED";
+            status: "ACTIVE" | "CLOSED" | "ESCALATED";
             createdAt: Date;
             updatedAt: Date;
             closedAt: Date | null;
@@ -30,6 +39,16 @@ export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     sendMessage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -47,6 +66,16 @@ export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             createdAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     escalate: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -59,6 +88,16 @@ export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             ticketNumber: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -68,5 +107,15 @@ export declare const aiChatRouter: import("@trpc/server").TRPCBuiltRouter<{
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

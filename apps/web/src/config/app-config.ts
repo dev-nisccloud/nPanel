@@ -2,10 +2,16 @@
  * App config used by root layout (metadata) and elsewhere.
  * Must never throw at module load: root layout is loaded for GET "/" and any throw = 500.
  */
+function copyrightNotice(): string {
+  return ` © ${new Date().getFullYear()}, Nisc Cloud®`;
+}
+
 const FALLBACK_CONFIG = {
   name: "Nisc Cloud - npanel",
   version: "1.0.0",
-  copyright: " © 2026, Nisc Cloud®",
+  get copyright() {
+    return copyrightNotice();
+  },
   meta: { title: "Nisc Cloud", description: "Nisc Cloud" },
 };
 
@@ -15,11 +21,12 @@ function buildAppConfig(): typeof FALLBACK_CONFIG {
       typeof process.env.VITE_PUBLIC_APP_VERSION === "string" && process.env.VITE_PUBLIC_APP_VERSION
         ? process.env.VITE_PUBLIC_APP_VERSION
         : "1.0.0";
-    const currentYear = new Date().getFullYear();
     return {
       name: "Nisc Cloud - npanel",
       version,
-      copyright: ` © ${currentYear}, Nisc Cloud®`,
+      get copyright() {
+        return copyrightNotice();
+      },
       meta: { title: "Nisc Cloud", description: "Nisc Cloud" },
     };
   } catch {

@@ -1,10 +1,11 @@
-import { eq } from "@npanel/db";
+import { eq, inArray } from "@npanel/db";
 import { db } from "@npanel/db";
 import { invoice } from "@npanel/db/schema/invoicing";
 import { niscOrder } from "@npanel/db/schema/nisc-orders";
 import { niscProduct } from "@npanel/db/schema/products";
 import { groupDomainBundleItemsForInvoice, buildDomainBundleKraItemName, parseDomainBundleMetadata, } from "./domain-bundle-order";
 import { isInvoiceKraSynced } from "./invoice-kra-status";
+import { oneRelation } from "@npanel/db/one-relation";
 const TAX_RATES = {
     A: 0,
     B: 16,
@@ -38,7 +39,7 @@ function normalizeTaxBand(value) {
     }
     return "B";
 }
-function readMainProductIdFromLineMetadata(metadata) {
+export function readMainProductIdFromLineMetadata(metadata) {
     if (!metadata || typeof metadata !== "object")
         return null;
     const meta = metadata;
@@ -179,7 +180,7 @@ async function resolveMainProductIdsFromNiscOrder(invoiceId) {
     }
     return productIds;
 }
-async function resolveEtimsFieldsForInvoiceLine(line, invoiceId, lineIndex, fallbackProductIds) {
+async function resolveEtimsFieldsForInvoiceLine(line, _invoiceId, lineIndex, fallbackProductIds) {
     const itemNmOverride = readKraItemNameFromLineMetadata(line.metadata, line.name);
     const mainProductId = readMainProductIdFromLineMetadata(line.metadata);
     if (mainProductId) {
@@ -298,7 +299,7 @@ export async function buildKraSalesTransactionForInvoice(invoiceId) {
         salesSttsCd: "02",
         cfmDt: dt14,
         salesDt,
-        stockRlsDt: dt14,
+        stockRlsDt: null,
         totItemCnt: itemList.length,
         ...taxBands,
         totAmt: taxBands.totTaxblAmt,
@@ -347,7 +348,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         return { ok: false, reason: "Original invoice must be synced to KRA before issuing a credit note" };
     }
     const cn = inv.creditNote;
-    if (!cn || cn.id !== creditNoteId) {
+    if (!cn || oneRelation(cn).id !== creditNoteId) {
         return { ok: false, reason: "Credit note not found for this invoice" };
     }
     if ((inv.currency ?? "KES").toUpperCase() !== "KES") {
@@ -357,9 +358,9 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
     if (orgInvcNo == null) {
         return { ok: false, reason: `Invalid original invoice number for KRA: ${inv.invoiceNumber ?? "missing"}` };
     }
-    const invcNo = parseCreditNoteNumberForKra(cn.creditNumber);
+    const invcNo = parseCreditNoteNumberForKra(oneRelation(cn).creditNumber);
     if (invcNo == null) {
-        return { ok: false, reason: `Invalid credit note number for KRA: ${cn.creditNumber ?? "missing"}` };
+        return { ok: false, reason: `Invalid credit note number for KRA: ${oneRelation(cn).creditNumber ?? "missing"}` };
     }
     const lines = inv.lineItems ?? [];
     if (lines.length === 0) {
@@ -382,7 +383,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         }
         itemList.push(buildKraSalesItem(i + 1, productFields, taxblAmt));
     }
-    const issueDate = cn.issuedAt ?? new Date();
+    const issueDate = oneRelation(cn).issuedAt ?? new Date();
     const dt14 = formatKraDateTime(issueDate);
     const salesDt = formatKraDate(issueDate);
     const customer = (inv.customerDetails ?? {});
@@ -391,7 +392,7 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         : null;
     const custNm = (inv.customerName ?? customer.name ?? "Customer").toString().slice(0, 60);
     const taxBands = aggregateTaxBands(itemList);
-    const trdInvcNo = (cn.creditNumber ?? cn.id).slice(0, 50);
+    const trdInvcNo = (oneRelation(cn).creditNumber ?? oneRelation(cn).id).slice(0, 50);
     const transaction = {
         trdInvcNo,
         invcNo,
@@ -404,14 +405,14 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         salesSttsCd: "02",
         cfmDt: dt14,
         salesDt,
-        stockRlsDt: dt14,
+        stockRlsDt: null,
         rfdDt: dt14,
         rfdRsnCd: rfdRsnCd,
         totItemCnt: itemList.length,
         ...taxBands,
         totAmt: taxBands.totTaxblAmt,
         prchrAcptcYn: "N",
-        remark: cn.reason?.slice(0, 400) ?? null,
+        remark: oneRelation(cn).reason?.slice(0, 400) ?? null,
         regrId: "system",
         regrNm: "nPanel",
         modrId: "system",
@@ -425,6 +426,35 @@ export async function buildKraCreditNoteTransactionForInvoice(invoiceId, creditN
         itemList,
     };
     return { ok: true, transaction };
+}
+/** Copy the product's KRA tax band onto line metadata when the line does not already have one. */
+export async function stampInvoiceLineProductTaxBands(lineItems) {
+    const ids = new Set();
+    for (const item of lineItems) {
+        const id = readMainProductIdFromLineMetadata(item.metadata);
+        if (id)
+            ids.add(id);
+    }
+    if (ids.size === 0)
+        return;
+    const products = await db.query.niscProduct.findMany({
+        where: inArray(niscProduct.id, [...ids]),
+        columns: { id: true, etimsTaxTyCd: true },
+    });
+    const taxByProductId = new Map(products.map((product) => [product.id, product.etimsTaxTyCd]));
+    for (const item of lineItems) {
+        const productId = readMainProductIdFromLineMetadata(item.metadata);
+        const band = productId ? taxByProductId.get(productId) : null;
+        if (!productId || !band)
+            continue;
+        const meta = item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
+            ? { ...item.metadata }
+            : {};
+        if (typeof meta.etimsTaxTyCd === "string" && meta.etimsTaxTyCd.trim())
+            continue;
+        meta.etimsTaxTyCd = band;
+        item.metadata = meta;
+    }
 }
 /** Main nisc product id on the invoice line (service; add-ons roll into line total). */
 export function buildNiscInvoiceLineMetadata(input) {

@@ -11,21 +11,22 @@ export declare const billingCycleSchema: z.ZodEnum<{
     CUSTOM: "CUSTOM";
     TRIENNIALLY: "TRIENNIALLY";
     QUADRENNIALLY: "QUADRENNIALLY";
+    ONE_TIME: "ONE_TIME";
 }>;
 export type BillingCycle = z.infer<typeof billingCycleSchema>;
 export declare const niscOrderStatusSchema: z.ZodEnum<{
     PENDING: "PENDING";
     PROCESSING: "PROCESSING";
-    FAILED: "FAILED";
     COMPLETED: "COMPLETED";
+    FAILED: "FAILED";
     PARTIAL: "PARTIAL";
 }>;
 export type NiscOrderStatus = z.infer<typeof niscOrderStatusSchema>;
 export declare const niscOrderItemStatusSchema: z.ZodEnum<{
     PENDING: "PENDING";
     PROCESSING: "PROCESSING";
-    FAILED: "FAILED";
     PROVISIONED: "PROVISIONED";
+    FAILED: "FAILED";
     SKIPPED: "SKIPPED";
 }>;
 export type NiscOrderItemStatus = z.infer<typeof niscOrderItemStatusSchema>;
@@ -111,9 +112,9 @@ export declare const hivelocityItemMetadataSchema: z.ZodObject<{
     totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     productType: z.ZodOptional<z.ZodEnum<{
-        DEDICATED_SERVERS: "DEDICATED_SERVERS";
         VPS: "VPS";
         VDS: "VDS";
+        DEDICATED_SERVERS: "DEDICATED_SERVERS";
     }>>;
     invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -132,7 +133,7 @@ export type HivelocityItemMetadata = z.infer<typeof hivelocityItemMetadataSchema
 export declare const HIVELOCITY_SERVICE_TYPES: readonly ["dedicated_server_hosting", "vps_hosting", "vds_hosting"];
 /** Route metadata to the correct schema. Transfer schema must not run first - it accepts any object. */
 export declare function parseOrderItemMetadata(value: unknown): TransferItemMetadata | HivelocityItemMetadata | undefined | null;
-export declare const orderItemMetadataSchema: z.ZodPipe<z.ZodTransform<{} | null | undefined, unknown>, z.ZodUnion<readonly [z.ZodObject<{
+export declare const orderItemMetadataSchema: z.ZodPreprocess<z.ZodUnion<readonly [z.ZodObject<{
     operation: z.ZodDefault<z.ZodEnum<{
         provision: "provision";
         vps_upgrade: "vps_upgrade";
@@ -168,9 +169,9 @@ export declare const orderItemMetadataSchema: z.ZodPipe<z.ZodTransform<{} | null
     totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
     productType: z.ZodOptional<z.ZodEnum<{
-        DEDICATED_SERVERS: "DEDICATED_SERVERS";
         VPS: "VPS";
         VDS: "VDS";
+        DEDICATED_SERVERS: "DEDICATED_SERVERS";
     }>>;
     invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -205,7 +206,7 @@ export declare const orderItemMetadataSchema: z.ZodPipe<z.ZodTransform<{} | null
         postalCode: z.ZodOptional<z.ZodString>;
         phone: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
-}, z.core.$strip>>, z.ZodUndefined, z.ZodNull]>>;
+}, z.core.$strip>>, z.ZodUndefined, z.ZodNull]>, unknown>;
 export declare const createOrderItemSchema: z.ZodObject<{
     productId: z.ZodString;
     productPlanId: z.ZodString;
@@ -216,10 +217,11 @@ export declare const createOrderItemSchema: z.ZodObject<{
         CUSTOM: "CUSTOM";
         TRIENNIALLY: "TRIENNIALLY";
         QUADRENNIALLY: "QUADRENNIALLY";
+        ONE_TIME: "ONE_TIME";
     }>>;
     primaryDomain: z.ZodOptional<z.ZodString>;
     domainSubscriptionId: z.ZodOptional<z.ZodString>;
-    metadata: z.ZodPipe<z.ZodTransform<{} | null | undefined, unknown>, z.ZodUnion<readonly [z.ZodObject<{
+    metadata: z.ZodPreprocess<z.ZodUnion<readonly [z.ZodObject<{
         operation: z.ZodDefault<z.ZodEnum<{
             provision: "provision";
             vps_upgrade: "vps_upgrade";
@@ -255,9 +257,9 @@ export declare const createOrderItemSchema: z.ZodObject<{
         totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
         usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
         productType: z.ZodOptional<z.ZodEnum<{
-            DEDICATED_SERVERS: "DEDICATED_SERVERS";
             VPS: "VPS";
             VDS: "VDS";
+            DEDICATED_SERVERS: "DEDICATED_SERVERS";
         }>>;
         invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
@@ -292,7 +294,7 @@ export declare const createOrderItemSchema: z.ZodObject<{
             postalCode: z.ZodOptional<z.ZodString>;
             phone: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>>;
-    }, z.core.$strip>>, z.ZodUndefined, z.ZodNull]>>;
+    }, z.core.$strip>>, z.ZodUndefined, z.ZodNull]>, unknown>;
 }, z.core.$strip>;
 export declare const createOrderInputSchema: z.ZodObject<{
     userId: z.ZodOptional<z.ZodString>;
@@ -307,10 +309,11 @@ export declare const createOrderInputSchema: z.ZodObject<{
             CUSTOM: "CUSTOM";
             TRIENNIALLY: "TRIENNIALLY";
             QUADRENNIALLY: "QUADRENNIALLY";
+            ONE_TIME: "ONE_TIME";
         }>>;
         primaryDomain: z.ZodOptional<z.ZodString>;
         domainSubscriptionId: z.ZodOptional<z.ZodString>;
-        metadata: z.ZodPipe<z.ZodTransform<{} | null | undefined, unknown>, z.ZodUnion<readonly [z.ZodObject<{
+        metadata: z.ZodPreprocess<z.ZodUnion<readonly [z.ZodObject<{
             operation: z.ZodDefault<z.ZodEnum<{
                 provision: "provision";
                 vps_upgrade: "vps_upgrade";
@@ -346,9 +349,9 @@ export declare const createOrderInputSchema: z.ZodObject<{
             totalKes: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             usdToKesRate: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             productType: z.ZodOptional<z.ZodEnum<{
-                DEDICATED_SERVERS: "DEDICATED_SERVERS";
                 VPS: "VPS";
                 VDS: "VDS";
+                DEDICATED_SERVERS: "DEDICATED_SERVERS";
             }>>;
             invoiceLines: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 id: z.ZodString;
@@ -383,7 +386,7 @@ export declare const createOrderInputSchema: z.ZodObject<{
                 postalCode: z.ZodOptional<z.ZodString>;
                 phone: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>>;
-        }, z.core.$strip>>, z.ZodUndefined, z.ZodNull]>>;
+        }, z.core.$strip>>, z.ZodUndefined, z.ZodNull]>, unknown>;
     }, z.core.$strip>>;
     promoCode: z.ZodOptional<z.ZodString>;
     notes: z.ZodOptional<z.ZodString>;
@@ -396,8 +399,8 @@ export declare const getAllNiscOrdersInputSchema: z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<{
         PENDING: "PENDING";
         PROCESSING: "PROCESSING";
-        FAILED: "FAILED";
         COMPLETED: "COMPLETED";
+        FAILED: "FAILED";
         PARTIAL: "PARTIAL";
     }>>;
     limit: z.ZodDefault<z.ZodNumber>;
@@ -427,6 +430,7 @@ export declare const createFromPaymentItemSchema: z.ZodObject<{
         CUSTOM: "CUSTOM";
         TRIENNIALLY: "TRIENNIALLY";
         QUADRENNIALLY: "QUADRENNIALLY";
+        ONE_TIME: "ONE_TIME";
     }>>;
     primaryDomain: z.ZodOptional<z.ZodString>;
     description: z.ZodOptional<z.ZodString>;
@@ -448,6 +452,7 @@ export declare const createFromPaymentInputSchema: z.ZodObject<{
             CUSTOM: "CUSTOM";
             TRIENNIALLY: "TRIENNIALLY";
             QUADRENNIALLY: "QUADRENNIALLY";
+            ONE_TIME: "ONE_TIME";
         }>>;
         primaryDomain: z.ZodOptional<z.ZodString>;
         description: z.ZodOptional<z.ZodString>;

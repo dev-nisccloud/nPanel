@@ -151,10 +151,11 @@ export const zeepoAgentSessionsRouter = router({
 				offset,
 			});
 
-			const [{ value: total }] = await db
+			const [totalRow] = await db
 				.select({ value: count() })
 				.from(zeepoAgentSession)
 				.where(and(...conditions));
+			const total = totalRow?.value ?? 0;
 
 			return {
 				data: rows,

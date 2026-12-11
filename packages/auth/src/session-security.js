@@ -6,7 +6,7 @@ import { renderSecurityAlertEmail } from "react-email-starter/src/email-template
 import { sendAuthEmail } from "./transactional-email";
 import { claimIpAnomalyAlert, isSessionReauthRequired, markSessionReauthRequired, } from "./session-cache";
 import { invalidateSessionById } from "./session-enforcement";
-import { normalizeIpAddress, normalizeUserAgent, SESSION_IP_ALERT_DEDUPE_SEC, STANDARD_SESSION_MAX_AGE_SEC, } from "./session-policy";
+import { ipsIndicateNetworkChange, normalizeIpAddress, normalizeUserAgent, SESSION_IP_ALERT_DEDUPE_SEC, STANDARD_SESSION_MAX_AGE_SEC, } from "./session-policy";
 import { env } from "@npanel/env/server";
 function appBaseUrl() {
     return (process.env.APP_URL ||
@@ -133,6 +133,15 @@ export async function notifySessionSecurityEvent(params) {
  * Google-only accounts without MFA cannot password-reauth → session is invalidated.
  */
 export async function handleIpAnomaly(params) {
+    const boundRows = await db
+        .select({ ipAddress: session.ipAddress })
+        .from(session)
+        .where(eq(session.id, params.sessionId))
+        .limit(1);
+    const boundIp = boundRows[0]?.ipAddress ?? null;
+    if (!ipsIndicateNetworkChange(boundIp, params.ipAddress ?? null)) {
+        return { reauthRequired: false, mfaRequired: false };
+    }
     const mfaEnabled = await isMfaEnabledForUser(params.userId);
     if (mfaEnabled) {
         await clearSessionMfaVerification(params.sessionId, params.userId);
@@ -212,14 +221,17 @@ export async function maybeNotifyNewSignIn(params) {
             .limit(5);
         const requestUa = normalizeUserAgent(params.userAgent);
         const requestIp = normalizeIpAddress(params.ipAddress);
-        const differsFromOther = others.some((s) => {
+        const matchesKnownSession = others.some((s) => {
             const otherUa = normalizeUserAgent(s.userAgent);
             const otherIp = normalizeIpAddress(s.ipAddress);
-            return ((otherUa && requestUa && otherUa !== requestUa) ||
-                (otherIp && requestIp && otherIp !== requestIp));
+            const sameBrowser = Boolean(otherUa && requestUa && otherUa === requestUa);
+            const sameNetwork = !ipsIndicateNetworkChange(otherIp, requestIp);
+            return sameBrowser && sameNetwork;
         });
-        // Concurrent session or UA/IP different from another active session.
-        if (others.length > 0 || differsFromOther) {
+        // Only notify when this login does not match any other active session's
+        // browser + network. A second browser on the same LAN is a new device;
+        // a second login from the same browser/network is not.
+        if (others.length > 0 && !matchesKnownSession) {
             await notifySessionSecurityEvent({
                 userId: params.userId,
                 kind: "new_signin",

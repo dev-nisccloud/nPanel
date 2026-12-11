@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, count, desc, eq, gte, inArray, lte } from "@npanel/db";
+import { and, count, desc, gte, inArray, lte } from "@npanel/db";
 import { db } from "@npanel/db";
 import { quotation } from "@npanel/db/schema/quotations";
 import { protectedProcedure, router } from "../../trpc";
@@ -25,7 +25,7 @@ export const niscQuotationsRouter = router({
     }))
     .query(async ({ input, ctx }) => {
       const { from, to, quotationStatuses } = input;
-      const scope = await resolveReportReadScope({
+      await resolveReportReadScope({
         userId: ctx.session.user.id,
         role: ctx.session.user.role,
       });
@@ -116,7 +116,7 @@ export const niscQuotationsRouter = router({
     })))
     .query(async ({ input, ctx }) => {
       const { from, to } = input;
-      const scope = await resolveReportReadScope({
+      await resolveReportReadScope({
         userId: ctx.session.user.id,
         role: ctx.session.user.role,
       });
@@ -173,7 +173,7 @@ export const niscQuotationsRouter = router({
     }))
     .query(async ({ input, ctx }) => {
       const { from, to, quotationStatuses, page, pageSize } = input;
-      const scope = await resolveReportReadScope({
+      await resolveReportReadScope({
         userId: ctx.session.user.id,
         role: ctx.session.user.role,
       });

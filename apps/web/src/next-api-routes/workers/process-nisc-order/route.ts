@@ -187,7 +187,7 @@ export async function POST(request: Request) {
 						totalAmount: confirmationTotal,
 						currency: orderAfter.currency,
 						orderItems: confirmationItems,
-						supportEmail: "accounts@nisccloud.com",
+						supportEmail: "billing@nisccloud.com",
 						supportPhone: "+254 748 777 666",
 						orderLink: customerOrderLink,
 					});

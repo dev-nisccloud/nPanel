@@ -46,7 +46,8 @@ export function BacklinksTab({ projectId, project }: BacklinksTabProps) {
   const { configured } = useCredentialsConfigured();
   const utils = trpc.useUtils();
   const [mode, setMode] = React.useState<ListMode>("backlinks");
-  const [listItems, setListItems] = React.useState<unknown[]>([]);
+  const [lists, setLists] = React.useState<Partial<Record<ListMode, unknown[]>>>({});
+  const listItems = lists[mode] ?? [];
   const [summaryLive, setSummaryLive] = React.useState<unknown>(null);
 
   const snapshot = trpc.seoSuite.latestBacklinkSnapshot.useQuery(
@@ -65,9 +66,9 @@ export function BacklinksTab({ projectId, project }: BacklinksTabProps) {
   });
 
   const listMutation = trpc.seoSuite.backlinksList.useMutation({
-    onSuccess: (data) => {
+    onSuccess: (data, vars) => {
       const items = asArray(getNested(data.items, "items") ?? data.items);
-      setListItems(items);
+      setLists((prev) => ({ ...prev, [vars.mode]: items }));
     },
     onError: (e) => toast.error(e.message || "Failed to load backlink list"),
   });
@@ -101,7 +102,6 @@ export function BacklinksTab({ projectId, project }: BacklinksTabProps) {
         </div>
         <Button
           variant="outline"
-          size="sm"
           disabled={refreshSummary.isPending}
           onClick={() => guard(() => refreshSummary.mutate({ projectId }))}
         >
@@ -117,21 +117,14 @@ export function BacklinksTab({ projectId, project }: BacklinksTabProps) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Backlinks" value={formatNumber(summaryInner.backlinks)} />
-        <Kpi label="Referring domains" value={formatNumber(summaryInner.referring_domains)} />
-        <Kpi label="Rank" value={formatNumber(summaryInner.rank)} />
-        <Kpi label="Broken backlinks" value={formatNumber(summaryInner.broken_backlinks)} />
+        <Kpi label="Backlinks" value={formatNumber(summaryInner.backlinks, "—")} />
+        <Kpi label="Referring domains" value={formatNumber(summaryInner.referring_domains, "—")} />
+        <Kpi label="Rank" value={formatNumber(summaryInner.rank, "—")} />
+        <Kpi label="Broken backlinks" value={formatNumber(summaryInner.broken_backlinks, "—")} />
       </div>
 
-      <Tabs
-        value={mode}
-        onValueChange={(v) => {
-          const m = v as ListMode;
-          setMode(m);
-          loadList(m);
-        }}
-      >
-        <div className="flex items-center gap-2">
+      <Tabs value={mode} onValueChange={(v) => setMode(v as ListMode)}>
+        <div className="flex flex-wrap items-center gap-2">
           <TabsList>
             <TabsTrigger value="backlinks">Backlinks</TabsTrigger>
             <TabsTrigger value="referring_domains">Referring domains</TabsTrigger>
@@ -139,11 +132,11 @@ export function BacklinksTab({ projectId, project }: BacklinksTabProps) {
           </TabsList>
           <Button
             variant="outline"
-            size="sm"
             disabled={listMutation.isPending}
             onClick={() => loadList(mode)}
           >
-            {listMutation.isPending ? <Spinner className="h-4 w-4" /> : "Load list"}
+            {listMutation.isPending && listMutation.variables?.mode === mode && <Spinner className="h-4 w-4" />}
+            {listItems.length ? "Reload list" : "Load list"}
           </Button>
         </div>
 

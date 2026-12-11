@@ -2,7 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
-import { protectedProcedure, router } from '../../trpc';
+import { agencyStaffProcedure, router } from '../../trpc';
 
 /**
  * Build XML request to fetch all service plans
@@ -36,7 +36,7 @@ function buildServicePlanGetByIdXml(servicePlanId: number): string {
 
 export const servicePlansRouter = router({
   // Get all service plans
-  getAll: protectedProcedure
+  getAll: agencyStaffProcedure
     .input(z.object({}).optional().default({}))
     .query(async () => {
       try {
@@ -105,7 +105,7 @@ export const servicePlansRouter = router({
     }),
 
   // Get service plan by ID
-  getById: protectedProcedure
+  getById: agencyStaffProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }: { input: { id: number } }) => {
       const { id } = input;

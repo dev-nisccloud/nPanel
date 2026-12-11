@@ -1,7 +1,16 @@
 export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getAll: import("@trpc/server").TRPCQueryProcedure<{
@@ -9,7 +18,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             userId?: string | undefined;
             teamId?: string | undefined;
             seen?: boolean | undefined;
-            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | undefined;
+            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
             since?: string | undefined;
             limit?: number | undefined;
@@ -19,7 +28,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             id: string;
             userId: string;
             teamId: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             title: string | null;
             message: string;
@@ -41,6 +50,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             } | null | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getUnseenCount: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -51,6 +70,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             count: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getById: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -60,7 +89,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             id: string;
             userId: string;
             teamId: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             title: string | null;
             message: string;
@@ -82,13 +111,23 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             userId: string;
             message: string;
             teamId?: string | undefined;
-            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | undefined;
+            type?: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM" | undefined;
             priority?: "NORMAL" | "LOW" | "HIGH" | "URGENT" | undefined;
             title?: string | undefined;
             link?: string | undefined;
@@ -98,7 +137,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             id: string;
             userId: string;
             teamId: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             title: string | null;
             message: string;
@@ -120,6 +159,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     update: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -134,7 +183,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             id: string;
             userId: string;
             teamId: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             title: string | null;
             message: string;
@@ -156,6 +205,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markAsSeen: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -165,7 +224,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             id: string;
             userId: string;
             teamId: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             title: string | null;
             message: string;
@@ -187,6 +246,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markAsUnseen: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -196,7 +265,7 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             id: string;
             userId: string;
             teamId: string | null;
-            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN";
+            type: "GENERAL" | "DOMAIN" | "HOSTING" | "SYSTEM" | "USER" | "TEAM" | "ORDER" | "PAYMENT" | "INVOICE" | "CREATIVE_BRIEF" | "CREATIVE_ASSET" | "SOCIAL_MEDIA" | "EMAIL_MARKETING" | "AD_CAMPAIGN" | "CRM";
             priority: "NORMAL" | "LOW" | "HIGH" | "URGENT";
             title: string | null;
             message: string;
@@ -218,6 +287,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markAllAsSeen: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -228,6 +307,16 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             count: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     delete: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -237,5 +326,15 @@ export declare const notificationsRouter: import("@trpc/server").TRPCBuiltRouter
             success: boolean;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

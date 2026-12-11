@@ -1,3 +1,4 @@
+import type { TisTaxBand } from "./tis-receipt-totals";
 export type Item = {
     id?: string;
     itemDescription: string;
@@ -38,8 +39,14 @@ export type InvoiceItemDetails = {
     currency?: string;
     /** Smaller, bold line typography (e.g. cron-generated media buying PDFs). */
     compactLineItems?: boolean;
+    /** Credit notes: print line totals and grand total as negative (TIS NC sample). */
     negateAmounts?: boolean;
-    taxBuckets?: Record<string, { taxable: number; vat: number }>;
+    /** A–E taxable/VAT from the KRA sales payload when the invoice is synced. */
+    taxBuckets?: Record<TisTaxBand, {
+        taxable: number;
+        vat: number;
+    }>;
+    /** KRA TIS copy receipt (CS/CC): watermark, COPY header, unofficial-receipt notice. */
     isCopyReceipt?: boolean;
 };
 export type PaymentMethod = "bank" | "mpesa" | "cheque";
@@ -64,7 +71,10 @@ export type PaymentDetails = {
 };
 export type InvoiceTerms = {
     invoiceNumber?: string;
+    /** KRA SCU / CU ID (`sdcId`), printed under the invoice number. */
+    scuId?: string;
     issueDate?: string | Date;
+    /** Full `dd/mm/yyyy hh:mm:ss` from the KRA SCU stamp. Preferred over formatting `issueDate`. */
     issuedAtDisplay?: string;
     dueDate?: string | Date;
     /** Shown on credit notes instead of due date */
@@ -73,5 +83,11 @@ export type InvoiceTerms = {
     numberLabel?: string;
     /** When false, due date row is hidden (credit notes) */
     showDueDate?: boolean;
+    /** KRA SCU receipt number of the original sale (credit notes). */
+    originalCuInvoiceNo?: string;
+    /** Buyer PIN printed near the credit-note header. */
+    buyerPin?: string;
+    /** Invoice or credit-note status, printed as STATUS under the dates. */
+    status?: string;
 };
 export type { EtimsFiscalFields } from "../lib/etims-fiscal-fields";

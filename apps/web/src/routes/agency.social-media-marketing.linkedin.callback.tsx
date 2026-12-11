@@ -76,7 +76,7 @@ export default function LinkedInCallbackPage() {
 			setHasProcessed(true);
 			generateTokenMutation.mutate({
 				code: code,
-				redirectUri: `${window.location.origin}/agency/social-media-marketing/linkedin/callback`,
+				redirectUri: `${window.location.origin}/hq/social-media-marketing/linkedin/callback`,
 			});
 		} else {
 			setStatus("error");

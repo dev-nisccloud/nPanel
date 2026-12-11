@@ -17,7 +17,7 @@ interface VpsNetworkProps {
 
 export function VpsNetwork({ deviceData, vpsData }: VpsNetworkProps) {
   const teamTrpc = useHivelocityTeamTrpcInput();
-  const ipsQuery = trpc.hivelocity.getDeviceIps.useQuery({
+  const ipsQuery = trpc.vps.getDeviceIps.useQuery({
     deviceId: deviceData.deviceId,
     ...teamTrpc,
   });

@@ -105,7 +105,7 @@ function hivelocityRequirement(procedure: string): AgencyRequirement {
 }
 
 function serverTab(name: string): string {
-	if (/console|terminal|wsticket/i.test(name)) return "terminal";
+	if (/console|terminal|wsticket|sshhostkey/i.test(name)) return "terminal";
 	if (/metric/i.test(name)) return "metrics";
 	if (/volume|snapshot/i.test(name)) return "storage";
 	if (/ssh|password|cred|ipmi|whitelist/i.test(name)) return "access";
@@ -150,16 +150,16 @@ function backupRequirement(sub: string): AgencyRequirement {
 
 function crmRequirement(sub: string): AgencyRequirement {
 	if (sub === "companies") return key("crm.companies");
-	if (sub === "contacts") return key("crm.contacts");
-	if (sub === "deals") return key("crm.deals");
+	if (sub === "contacts" || sub === "leadReview") return key("crm.contacts");
+	if (sub === "deals" || sub === "dealWorkflow") return key("crm.deals");
 	return moduleOf("crm");
 }
 
 const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	plesk: (rest) => pleskRequirement(rest.split(".")[0] ?? ""),
-	hivelocity: (rest) => hivelocityRequirement(rest),
-	hivelocityPricingSettings: () => key("products.catalog"),
-	openProvider: () => key("domains.search_register"),
+	vps: (rest) => hivelocityRequirement(rest),
+	vpsPricing: () => key("products.catalog"),
+	registrar: () => key("domains.search_register"),
 	kenic: () => key("domains.search_register"),
 	domainTransfer: () => key("domains.transfer"),
 	nameserverGroups: () => key("domains.nameservers"),
@@ -171,6 +171,7 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	hostingPlans: () => key("hosting.order"),
 	wordpressSubscriptions: () => key("wordpress.list"),
 	niscBackup: (rest) => backupRequirement(rest.split(".")[0] ?? ""),
+	customerBackups: () => key("backup.list"),
 	socialMediaMarketing: () => moduleOf("social"),
 	customerOAuth: () =>
 		anyKeys([
@@ -213,6 +214,7 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 	crm: (rest) => crmRequirement(rest.split(".")[0] ?? ""),
 	invoicing: () => key("billing.invoices"),
 	quotations: () => key("billing.quotations"),
+	salesServiceOrders: () => key("billing.service_orders"),
 	paymentTransactions: () => key("billing.transactions"),
 	paymentGateway: () => key("billing.transactions"),
 	clientSubscriptions: () => key("billing.subscriptions"),
@@ -236,12 +238,15 @@ const NAMESPACE_RULES: Record<string, (rest: string) => AgencyRequirement> = {
 		if (sub === "applications" || sub === "applicationFile") return key("hr.applications");
 		return key("hr.openings");
 	},
+	biotime: () => key("hr.attendance"),
 	apiKeys: () => key("agency_admin.api_keys"),
 	agencyRbac: () => key("agency_admin.roles"),
 	agencyDashboard: () => key("dashboard.view"),
 	ipRecords: () => key("hosting.overview"),
 	objectStorage: () => ({ type: "anyGranted" }),
 	niscStorage: () => key("storage.browse"),
+	mailboxAssignment: () => key("hosting.mail"),
+	assignedMailbox: () => ({ type: "allow" }),
 };
 
 export function resolveAgencyProcedure(path: string): AgencyRequirement | null {

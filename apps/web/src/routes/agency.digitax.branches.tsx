@@ -28,12 +28,25 @@ export default function DigitaxBranchesPage() {
 
 	const branches = React.useMemo(() => {
 		const rawData = branchesData?.data;
-		if (Array.isArray(rawData)) return rawData as Record<string, unknown>[];
-		if (Array.isArray((rawData as Record<string, unknown> | undefined)?.data)) {
-			return (rawData as Record<string, unknown>).data as Record<string, unknown>[];
+		const asRecord = (value: unknown): Record<string, unknown> | null =>
+			value && typeof value === "object" && !Array.isArray(value)
+				? (value as unknown as Record<string, unknown>)
+				: null;
+		if (Array.isArray(rawData)) {
+			return rawData.flatMap((item) => {
+				const record = asRecord(item);
+				return record ? [record] : [];
+			});
 		}
-		if (typeof rawData === "object" && rawData !== null && "branch_office_id" in rawData) {
-			return [rawData as Record<string, unknown>];
+		const record = asRecord(rawData);
+		if (record && Array.isArray(record.data)) {
+			return record.data.flatMap((item) => {
+				const row = asRecord(item);
+				return row ? [row] : [];
+			});
+		}
+		if (record && "branch_office_id" in record) {
+			return [record];
 		}
 		return [];
 	}, [branchesData]);

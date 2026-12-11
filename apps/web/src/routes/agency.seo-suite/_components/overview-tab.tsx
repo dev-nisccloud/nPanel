@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/shadcn-io/spinner";
 import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 import { useCredentialsConfigured } from "./credentials-banner";
@@ -88,37 +89,37 @@ export function OverviewTab({ projectId, project, onNavigateTab }: OverviewTabPr
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
-            variant="outline"
-            size="sm"
+            variant={snapshot.data ? "outline" : "default"}
             disabled={refreshDomain.isPending}
             onClick={() => guard(() => refreshDomain.mutate({ projectId }))}
           >
-            Refresh domain baseline
+            {refreshDomain.isPending && <Spinner className="h-4 w-4" />}
+            {refreshDomain.isPending ? "Refreshing…" : "Refresh domain baseline"}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigateTab("research")}>
+          <Button variant="outline" onClick={() => onNavigateTab("research")}>
             Keyword research
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigateTab("audit")}>
+          <Button variant="outline" onClick={() => onNavigateTab("audit")}>
             Site audit
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigateTab("ranks")}>
+          <Button variant="outline" onClick={() => onNavigateTab("ranks")}>
             Rank tracking
           </Button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label="Organic keywords" value={formatNumber(organicKeywords)} />
-        <KpiCard label="Organic traffic" value={formatNumber(organicTraffic)} />
-        <KpiCard label="Pos. 1 keywords" value={formatNumber(organicPos1)} />
+        <KpiCard label="Organic keywords" value={formatNumber(organicKeywords, "—")} />
+        <KpiCard label="Organic traffic" value={formatNumber(organicTraffic, "—")} />
+        <KpiCard label="Pos. 1 keywords" value={formatNumber(organicPos1, "—")} />
         <KpiCard
           label="Latest audit score"
           value={
             latestAudit?.score != null
-              ? String(latestAudit.score)
+              ? `${latestAudit.score}/100`
               : latestAudit
-                ? latestAudit.status
-                : ""
+                ? latestAudit.status === "failed" ? "Audit failed" : "Audit in progress"
+                : "No audit yet"
           }
         />
       </div>

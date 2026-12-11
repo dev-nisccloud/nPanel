@@ -107,7 +107,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
   const passwordBeforeResetRef = React.useRef<string | undefined>(undefined);
   const pollAbortRef = React.useRef(false);
 
-  const credsQuery = trpc.hivelocity.getDeviceInitialCreds.useQuery({
+  const credsQuery = trpc.vps.getDeviceInitialCreds.useQuery({
     deviceId: deviceData.deviceId,
     ...teamTrpc,
   });
@@ -131,7 +131,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
         await new Promise((resolve) => setTimeout(resolve, PASSWORD_POLL_INTERVAL_MS));
 
         try {
-          const result = await utils.hivelocity.getDeviceInitialCreds.fetch({
+          const result = await utils.vps.getDeviceInitialCreds.fetch({
             deviceId: deviceData.deviceId,
             ...teamTrpc,
           });
@@ -156,7 +156,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
         setCustomerResetPhase("timed_out");
       }
     },
-    [credsQuery, deviceData.deviceId, isCustomerPortal, teamTrpc, utils.hivelocity.getDeviceInitialCreds],
+    [credsQuery, deviceData.deviceId, isCustomerPortal, teamTrpc, utils.vps.getDeviceInitialCreds],
   );
 
   React.useEffect(() => {
@@ -165,7 +165,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
     };
   }, []);
 
-  const requestTokenMutation = trpc.hivelocity.vpsRequestResetPasswordToken.useMutation({
+  const requestTokenMutation = trpc.vps.vpsRequestResetPasswordToken.useMutation({
     onSuccess: (res) => {
       const data = res.data as { token?: string | null } | undefined;
       const apiToken = data?.token?.trim();
@@ -190,7 +190,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
     },
   });
 
-  const finalizeResetMutation = trpc.hivelocity.vpsResetRootPassword.useMutation({
+  const finalizeResetMutation = trpc.vps.vpsResetRootPassword.useMutation({
     onSuccess: () => {
       toast.success("Root password reset submitted. Fetching the new password…");
       setResetStep("finalizing");
@@ -395,7 +395,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
                   </Alert>
                 ) : (
                   <>
-                    <Alert variant="warning" className="bg-amber-500/5 border-amber-500/20">
+                    <Alert className="bg-amber-500/5 border-amber-500/20">
                       <Info className="h-4 w-4 text-amber-600" />
                       <AlertTitle className="text-[10px] font-bold uppercase">Before you request a reset</AlertTitle>
                       <AlertDescription className="text-[10px] font-medium leading-relaxed opacity-90">
@@ -461,7 +461,7 @@ export function VpsAccess({ deviceData, onTabChange }: VpsAccessProps) {
                   <div className="py-6 space-y-6">
                     {resetStep === "idle" && (
                       <div className="space-y-4">
-                        <Alert variant="warning" className="bg-amber-500/5 border-amber-500/20">
+                        <Alert className="bg-amber-500/5 border-amber-500/20">
                           <AlertTriangle className="h-4 w-4 text-amber-600" />
                           <AlertTitle className="text-[10px] font-bold uppercase">Before you start</AlertTitle>
                           <AlertDescription className="text-[10px] font-medium leading-relaxed opacity-90 space-y-1.5">

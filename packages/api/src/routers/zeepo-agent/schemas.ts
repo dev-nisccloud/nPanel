@@ -84,7 +84,7 @@ export const saveEditedImageSchema = z.object({
 		.default("instruction"),
 	label: z.string().max(120).optional(),
 	prompt: z.string().max(1000).optional(),
-	metadata: z.record(z.unknown()).optional(),
+	metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 // ── Style transfer ────────────────────────────────────────────────────────────

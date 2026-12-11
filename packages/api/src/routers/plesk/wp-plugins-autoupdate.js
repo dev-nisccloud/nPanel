@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskRestRequest } from '../../lib/plesk/rest-client';
-import { protectedProcedure, router } from '../../trpc';
+import { router } from '../../trpc';
+import { wpInstallationProcedure } from '../../lib/plesk/wp-access';
 async function updateWpPluginAutoUpdates(installationId, pluginUpdates) {
     const endpoint = `/v1/installations/${installationId}/plugins`;
     // Use PATCH method as per the official API docs for updating settings (autoUpdates, status)
@@ -20,7 +21,7 @@ async function updateWpPluginAutoUpdates(installationId, pluginUpdates) {
     return data;
 }
 export const wpPluginsAutoupdateRouter = router({
-    update: protectedProcedure
+    update: wpInstallationProcedure
         .input(z.object({
         installationId: z.number(),
         plugins: z.array(z.object({ slug: z.string(), autoUpdates: z.boolean().optional(), status: z.boolean().optional() })).min(1),

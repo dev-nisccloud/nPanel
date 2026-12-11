@@ -249,8 +249,21 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+type OrbUniforms = {
+  iTime: { value: number };
+  hue: { value: number };
+  rot: { value: number };
+  noiseScale: { value: number };
+  innerRadius: { value: number };
+  orbScale: { value: number };
+  uColor0: { value: THREE.Vector3 };
+  uColor1: { value: THREE.Vector3 };
+  uColor2: { value: THREE.Vector3 };
+  iResolution: { value: THREE.Vector3 };
+};
+
 function GradientScene({ config }: { config: ResolvedConfig }) {
-  const materialRef = useRef<THREE.ShaderMaterial>(null);
+  const materialRef = useRef<THREE.ShaderMaterial<OrbUniforms>>(null);
   const { size, viewport, gl, scene } = useThree();
   const rotRef = useRef(0);
   const lastTimeRef = useRef(0);

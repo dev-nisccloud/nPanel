@@ -1,5 +1,5 @@
 import { render } from '@react-email/render';
-import { AccountEmailChangeEmail, ResetPasswordEmail, PasswordResetSuccessEmail, WelcomeEmail, TeamInviteEmail, AccountCreatedEmail, AgencyUserCreatedEmail, InvoiceDeliveryEmail, InvoiceSuccessEmail, QuotationDeliveryEmail, OrderConfirmationEmail, OrderReceivedEmail, OrderFailedEmail, NiscAdminOrderConfirmedEmail, PaymentReceiptEmail, CampaignCreatedEmail, CampaignCompletedEmail, CampaignScheduledEmail, CampaignCancelledEmail, ServiceRenewalReminderEmail, StorefrontWelcomeEmail, } from "react-email-starter/emails";
+import { AccountEmailChangeEmail, ResetPasswordEmail, PasswordResetSuccessEmail, WelcomeEmail, TeamInviteEmail, AccountCreatedEmail, AgencyUserCreatedEmail, InvoiceDeliveryEmail, InvoiceSuccessEmail, QuotationDeliveryEmail, ServiceOrderDeliveryEmail, OrderConfirmationEmail, OrderReceivedEmail, OrderFailedEmail, NiscAdminOrderConfirmedEmail, PaymentReceiptEmail, CampaignCreatedEmail, CampaignCompletedEmail, CampaignScheduledEmail, CampaignCancelledEmail, ServiceRenewalReminderEmail, StorefrontWelcomeEmail, CheckoutEmailCodeEmail, NewLeadEmail, } from "react-email-starter/emails";
 export async function renderResetPasswordEmail({ userFirstname, resetPasswordLink, }) {
     return render(ResetPasswordEmail({
         userFirstname,
@@ -36,21 +36,19 @@ export async function renderTeamInviteEmail({ invitedUserEmail, inviterName, tea
         expiresInDays,
     }));
 }
-export async function renderAccountCreatedEmail({ userFirstname, email, password, loginLink, }) {
+export async function renderAccountCreatedEmail({ userFirstname, email, setPasswordLink, }) {
     return render(AccountCreatedEmail({
         userFirstname,
         email,
-        password,
-        loginLink,
+        setPasswordLink,
     }));
 }
-export async function renderAgencyUserCreatedEmail({ userFirstname, email, password, role, loginLink, }) {
+export async function renderAgencyUserCreatedEmail({ userFirstname, email, role, setPasswordLink, }) {
     return render(AgencyUserCreatedEmail({
         userFirstname,
         email,
-        password,
         role,
-        loginLink,
+        setPasswordLink,
     }));
 }
 export async function renderInvoiceDeliveryEmail({ customerName, invoiceNumber, issueDate, dueDate, totalAmount, currency, supportEmail, supportPhone, }) {
@@ -87,6 +85,17 @@ export async function renderQuotationDeliveryEmail({ customerName, quotationNumb
         services,
         supportEmail,
         supportPhone,
+    }));
+}
+export async function renderServiceOrderDeliveryEmail({ customerName, orderNumber, issueDate, validUntil, totalAmount, currency, services, }) {
+    return render(ServiceOrderDeliveryEmail({
+        customerName,
+        orderNumber,
+        issueDate,
+        validUntil,
+        totalAmount,
+        currency,
+        services,
     }));
 }
 export async function renderOrderConfirmationEmail({ customerName, orderNumber, orderDate, totalAmount, currency, orderItems, supportEmail, supportPhone, orderLink, }) {
@@ -207,7 +216,7 @@ export async function renderOpenProviderVerifyEmail({ recipientName, domainName,
     return `<div style="font-family:sans-serif;max-width:600px;">
   <p>Hi ${escapeHtml(recipientName ?? "Customer")},</p>
   <p>To complete your domain purchase for <strong>${escapeHtml(domainName ?? "")}</strong>, please verify your email address.</p>
-  <p>OpenProvider has sent a verification email to this address. Click the link in that email to verify and complete your domain registration.</p>
+  <p>We have sent a verification email to this address. Click the link in that email to verify and complete your domain registration.</p>
   <p><img src="${placeholderImageUrl}" alt="Nisc" width="120" height="60" style="display:block;margin:1em 0;" /></p>
   <p>If you did not request this, you can ignore this message.</p>
 </div>`;
@@ -229,4 +238,11 @@ function escapeHtml(s) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+}
+export async function renderCheckoutEmailCodeEmail(props) {
+    return render(CheckoutEmailCodeEmail(props));
+}
+/** Staff email: a new website lead is waiting in the CRM. Never includes the visitor's message. */
+export async function renderNewLeadEmail(props) {
+    return render(NewLeadEmail(props));
 }

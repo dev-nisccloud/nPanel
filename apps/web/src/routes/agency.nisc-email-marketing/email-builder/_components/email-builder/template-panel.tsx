@@ -158,6 +158,7 @@ interface TemplatePanelProps {
     initialData?: {
         id: string;
         json: string;
+        name?: string;
     };
 }
 
@@ -313,7 +314,7 @@ export function TemplatePanel({ initialData }: TemplatePanelProps) {
 
                 <div className="flex items-center gap-3">
                     {/* Client-side Export */}
-                    {initialData?.id && <ExportPanel designId={initialData.id} designName={initialData.name} />}
+                    {initialData?.id && <ExportPanel designId={initialData.id} designName={initialData.name ?? "Email"} />}
                     
                     <TooltipProvider>
                         <div className="flex items-center gap-1.5 mr-4 px-3 py-1 border-r">

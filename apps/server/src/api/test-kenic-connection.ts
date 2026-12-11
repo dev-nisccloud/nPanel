@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { getKenicEppConfig } from "@npanel/api/lib/epp/kenic-config";
 import { inspectPeerCertificate } from "@npanel/api/lib/epp/epp-client";
 import * as net from "node:net";
+import { rejectUnlessInfra } from "./infra-http-auth";
 
 const CONNECT_TIMEOUT_MS = 8_000;
 
@@ -36,6 +37,9 @@ function testTcpReachability(host: string, port: number): Promise<{ reachable: b
  * 3. TLS handshake + peer cert inspection (rejectUnauthorized=false for diagnostics only)
  */
 export async function handleTestKenicConnection(c: Context) {
+  const denied = await rejectUnlessInfra(c);
+  if (denied) return denied;
+
   try {
     const cfg = getKenicEppConfig(false);
 

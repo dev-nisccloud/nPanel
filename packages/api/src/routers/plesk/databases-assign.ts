@@ -3,6 +3,46 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { fetchPleskDatabaseById } from '../../lib/plesk/database-ops';
+import {
+  assertCanAccessPleskSite,
+  teamIdsLinkedToPleskSite,
+} from '../../lib/plesk/hosting-access';
+import {
+  assertInfraAccess,
+  infraCallerFromContext,
+  type InfraCaller,
+} from '../../lib/infra-access';
+
+/**
+ * Both subscriptions must be writable by the caller. Moving a database between subscriptions
+ * that do not share an owning team crosses customers and needs an infrastructure administrator.
+ */
+export async function assertCanAssignDatabase(params: {
+  sourceSiteId: number;
+  targetSiteId: number;
+  userId: string;
+  role: string | null | undefined;
+  infraCaller: InfraCaller;
+}): Promise<void> {
+  for (const siteId of [params.sourceSiteId, params.targetSiteId]) {
+    await assertCanAccessPleskSite({
+      siteId,
+      userId: params.userId,
+      role: params.role,
+      key: "hosting.databases",
+      access: "write",
+    });
+  }
+  const [sourceTeams, targetTeams] = await Promise.all([
+    teamIdsLinkedToPleskSite(params.sourceSiteId),
+    teamIdsLinkedToPleskSite(params.targetSiteId),
+  ]);
+  const sameCustomer = sourceTeams.some((teamId) => targetTeams.includes(teamId));
+  if (!sameCustomer) {
+    await assertInfraAccess(params.infraCaller, "admin");
+  }
+}
 
 /**
  * Build XML to assign/move a database to a different subscription
@@ -62,16 +102,33 @@ export const databasesAssignRouter = router({
   // Assign/move a database to a different subscription
   assign: protectedProcedure
     .input(z.object({
-      databaseId: z.number(),
-      targetWebspaceId: z.number(),
+      sourceSiteId: z.number().int().positive(),
+      databaseId: z.number().int().positive(),
+      targetWebspaceId: z.number().int().positive(),
     }))
-    .mutation(async ({ input }: { 
-      input: { 
-        databaseId: number; 
-        targetWebspaceId: number;
-      } 
-    }) => {
+    .mutation(async ({ input, ctx }) => {
       try {
+        if (input.sourceSiteId === input.targetWebspaceId) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "The database is already on this subscription",
+          });
+        }
+        await assertCanAssignDatabase({
+          sourceSiteId: input.sourceSiteId,
+          targetSiteId: input.targetWebspaceId,
+          userId: ctx.session.user.id,
+          role: ctx.session.user.role,
+          infraCaller: infraCallerFromContext(ctx),
+        });
+        const database = await fetchPleskDatabaseById(input.sourceSiteId, input.databaseId);
+        if (database.webspaceId !== input.sourceSiteId) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Database not found on this hosting subscription",
+          });
+        }
+
         // Check if required environment variables are set
         if (!process.env.PLESK_XML_ENDPOINT) {
           throw new TRPCError({

@@ -1,6 +1,8 @@
-import { cn } from "@npanel/ui/components/cn";
-import { Input as BaseInput, type InputProps } from "@npanel/ui/components/input";
-import { useState } from "react";
+import { cn } from "@npanel/ui/lib/utils/cn";
+import { Input as BaseInput } from "@npanel/ui/components/input";
+
+type InputProps = ComponentProps<typeof BaseInput>;
+import { useState, type ComponentProps } from "react";
 import { useFormContext } from "react-hook-form";
 
 interface CustomInputProps extends InputProps {

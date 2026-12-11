@@ -3,6 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
+import { assertDnsRecordOnSite } from '../../lib/plesk/dns-record-access';
 /**
  * Enhanced error parsing for better debugging
  */
@@ -90,7 +92,15 @@ export const dnsUpdateRouter = router({
         opt: z.string().optional().or(z.number().optional()),
         ttl: z.number().optional(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ input, ctx }) => {
+        await assertCanAccessPleskSite({
+            siteId: input.siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.dns",
+            access: "write",
+        });
+        await assertDnsRecordOnSite(input.siteId, input.recordId);
         // 1. Delete the existing record
         const deleteXml = `<?xml version="1.0" encoding="UTF-8"?>
 <packet version="1.6.9.1">

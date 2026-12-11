@@ -34,10 +34,12 @@ function isLoopbackUrl(url: string): boolean {
 
 /**
  * Enqueue a Nisc order for background processing via QStash.
- * Delivers immediately (no scheduling).
+ * Delivers immediately unless delaySeconds is set.
+ * A registrar-balance retry is not retried by QStash, so a crash cannot register twice.
  */
 export async function enqueueNiscOrderProcessing(
 	niscOrderId: string,
+	options?: { delaySeconds?: number; registrarBalanceRetry?: boolean },
 ): Promise<NiscOrderJobResult> {
 	const url = getWorkerEndpoint();
 	if (!url) {
@@ -52,12 +54,21 @@ export async function enqueueNiscOrderProcessing(
 	}
 
 	const client = getQStashClient();
-	const payload: NiscOrderJobPayload = { niscOrderId };
+	const payload: NiscOrderJobPayload = {
+		niscOrderId,
+		...(options?.registrarBalanceRetry ? { registrarBalanceRetry: true } : {}),
+	};
+	const delay =
+		options?.delaySeconds != null && options.delaySeconds > 0
+			? Math.floor(options.delaySeconds)
+			: undefined;
 
-	await niscLog("enqueue_start", { niscOrderId, workerUrl: url });
+	await niscLog("enqueue_start", { niscOrderId, workerUrl: url, delaySeconds: delay ?? null });
 	const result = await client.publishJSON({
 		url,
 		body: payload,
+		...(delay !== undefined ? { delay } : {}),
+		...(options?.registrarBalanceRetry ? { retries: 0 } : {}),
 	});
 	await niscLog("enqueue_success", { niscOrderId, qstashMessageId: result.messageId });
 	return { messageId: result.messageId };

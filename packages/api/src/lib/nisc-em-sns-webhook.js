@@ -70,7 +70,7 @@ function extractOccurredAt(ses, eventType, mail) {
     }
     return d ?? new Date();
 }
-function extractRecipient(ses, eventType, mail) {
+function extractRecipient(ses, _eventType, mail) {
     const bounce = asRecord(ses.bounce);
     const complaint = asRecord(ses.complaint);
     const br = bounce?.bouncedRecipients;

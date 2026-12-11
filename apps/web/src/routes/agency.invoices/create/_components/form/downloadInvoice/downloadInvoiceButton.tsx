@@ -192,7 +192,10 @@ export const DownloadInvoiceButton = () => {
             invoiceTerms={{
               ...invoiceTerms,
               status: draftStatus,
-              scuId: invoiceTerms.scuId || etimsFiscal.sdcId || undefined,
+              scuId:
+                ("scuId" in invoiceTerms && typeof invoiceTerms.scuId === "string"
+                  ? invoiceTerms.scuId
+                  : undefined) || etimsFiscal.sdcId || undefined,
             }}
             paymentDetails={paymentDetails}
             yourDetails={yourDetails}

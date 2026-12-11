@@ -79,8 +79,8 @@ export const customerOAuthConnectionsRouter = router({
             accessToken: undefined,
             refreshToken: undefined,
             selectionData: undefined,
-            assetCount: assetCountResult.count,
-            activeAssetCount: activeAssetCountResult.count,
+            assetCount: assetCountResult?.count ?? 0,
+            activeAssetCount: activeAssetCountResult?.count ?? 0,
             needsAction:
               connection.requiresReconnect || connection.awaitingAccountSelection,
           };
@@ -268,8 +268,8 @@ export const customerOAuthConnectionsRouter = router({
           // Show error details only to super admins
           errorMessage: isSuperAdmin(ctx) ? item.errorMessage : undefined,
         })),
-        total: totalResult.count,
-        hasMore: input.offset + input.limit < totalResult.count,
+        total: totalResult?.count ?? 0,
+        hasMore: input.offset + input.limit < (totalResult?.count ?? 0),
       };
     }),
 

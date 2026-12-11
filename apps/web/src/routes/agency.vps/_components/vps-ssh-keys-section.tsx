@@ -61,11 +61,11 @@ export function VpsSshKeysSection({ deviceId }: VpsSshKeysSectionProps) {
   const [newKeyName, setNewKeyName] = React.useState("");
   const [newPublicKey, setNewPublicKey] = React.useState("");
 
-  const sshKeysQuery = trpc.hivelocity.listSshKeys.useQuery(undefined, {
+  const sshKeysQuery = trpc.vps.listSshKeys.useQuery(undefined, {
     staleTime: 30_000,
   });
-  const vpsQuery = trpc.hivelocity.getVpsDetails.useQuery({ deviceId, ...teamTrpc });
-  const powerQuery = trpc.hivelocity.getDevicePowerStatus.useQuery({ deviceId, ...teamTrpc });
+  const vpsQuery = trpc.vps.getVpsDetails.useQuery({ deviceId, ...teamTrpc });
+  const powerQuery = trpc.vps.getDevicePowerStatus.useQuery({ deviceId, ...teamTrpc });
 
   const accountKeys = (sshKeysQuery.data?.data as SshKey[] | undefined) ?? [];
   const deployedKeyIds = React.useMemo(() => {
@@ -93,13 +93,13 @@ export function VpsSshKeysSection({ deviceId }: VpsSshKeysSectionProps) {
     }
   }, [manageOpen, deployedKeyIds]);
 
-  const createKeyMutation = trpc.hivelocity.createSshKey.useMutation({
+  const createKeyMutation = trpc.vps.createSshKey.useMutation({
     onSuccess: (res) => {
       const created = res.data as SshKey | undefined;
       toast.success("SSH key added to your account.");
       setNewKeyName("");
       setNewPublicKey("");
-      void utils.hivelocity.listSshKeys.invalidate();
+      void utils.vps.listSshKeys.invalidate();
       if (created?.sshKeyId) {
         setDraftKeyIds((prev) => (prev.includes(created.sshKeyId) ? prev : [...prev, created.sshKeyId]));
       }
@@ -107,20 +107,20 @@ export function VpsSshKeysSection({ deviceId }: VpsSshKeysSectionProps) {
     onError: (err) => toast.error(resolveClientErrorMessage(err, "Failed to add SSH key")),
   });
 
-  const deleteKeyMutation = trpc.hivelocity.deleteSshKey.useMutation({
+  const deleteKeyMutation = trpc.vps.deleteSshKey.useMutation({
     onSuccess: (_, variables) => {
       toast.success("SSH key removed from account.");
       setDraftKeyIds((prev) => prev.filter((id) => id !== variables.sshKeyId));
-      void utils.hivelocity.listSshKeys.invalidate();
+      void utils.vps.listSshKeys.invalidate();
     },
     onError: (err) => toast.error(resolveClientErrorMessage(err, "Failed to remove SSH key")),
   });
 
-  const applyKeysMutation = trpc.hivelocity.updateVpsSshKeys.useMutation({
+  const applyKeysMutation = trpc.vps.updateVpsSshKeys.useMutation({
     onSuccess: () => {
       toast.success("SSH keys update submitted. Power on the instance when the task completes.");
       setManageOpen(false);
-      void utils.hivelocity.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
+      void utils.vps.getVpsDetails.invalidate({ deviceId, ...teamTrpc });
     },
     onError: (err) => toast.error(resolveClientErrorMessage(err, "Failed to update SSH keys on VPS")),
   });
@@ -172,9 +172,7 @@ export function VpsSshKeysSection({ deviceId }: VpsSshKeysSectionProps) {
       toast.error("Select at least one key to generate install commands.");
       return;
     }
-    const ok = await copyTextToClipboard(manualInstallScript, {
-      sourceElement: installScriptRef.current,
-    });
+    const ok = await copyTextToClipboard(manualInstallScript);
     if (ok) {
       toast.success("Install script copied to clipboard");
     } else {

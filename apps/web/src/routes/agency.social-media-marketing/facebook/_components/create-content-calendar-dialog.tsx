@@ -1,13 +1,22 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "@/lib/zod-form-resolver";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/sonner";
 import { z } from "zod";
 import { Upload, X, Image, Video, File, Plus, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { captureEvent } from "@/lib/posthog";
+
+function scheduledIso(value: unknown): string {
+	if (value instanceof Date) return value.toISOString();
+	if (typeof value === "string" || typeof value === "number") {
+		const date = new Date(value);
+		if (!Number.isNaN(date.getTime())) return date.toISOString();
+	}
+	return new Date().toISOString();
+}
 
 import { Button } from "@/components/ui/button";
 import {
@@ -131,7 +140,7 @@ export function CreateContentCalendarDialog({
 			captureEvent("facebook_content_calendar_created", { posts_count: 1 });
 			captureEvent("facebook_post_scheduled", {
 				post_type: postType,
-				scheduled_date: new Date(variables.scheduledPublishTime).toISOString(),
+				scheduled_date: scheduledIso(variables.scheduledPublishTime),
 			});
 			toast.success("Content calendar post created successfully!");
 			form.reset();
@@ -148,7 +157,7 @@ export function CreateContentCalendarDialog({
 	});
 
 	const form = useForm<z.infer<typeof FormSchema>>({
-		resolver: zodResolver(FormSchema),
+		resolver: zodFormResolver(FormSchema),
 		defaultValues: {
 			message: "",
 			scheduledPublishTime: new Date(),

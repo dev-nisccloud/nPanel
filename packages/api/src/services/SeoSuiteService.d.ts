@@ -49,12 +49,12 @@ export declare function getBacklinksHistory(input: {
 }): Promise<BacklinksHistoryPoint[]>;
 export declare function getSavedKeywords(projectId: string): Promise<{
     id: string;
-    status: string;
     createdAt: Date;
     updatedAt: Date;
+    status: string;
     notes: string | null;
-    source: string;
     tags: string[];
+    source: string;
     locationCode: number | null;
     languageCode: string | null;
     projectId: string;
@@ -76,12 +76,12 @@ export declare function saveKeyword(input: {
     notes?: string;
 }): Promise<{
     id: string;
-    status: string;
     createdAt: Date;
     updatedAt: Date;
+    status: string;
     notes: string | null;
-    source: string;
     tags: string[];
+    source: string;
     locationCode: number | null;
     languageCode: string | null;
     projectId: string;
@@ -127,8 +127,8 @@ export declare function createRankTracker(input: {
     nextRunAt: Date | null;
 } | undefined>;
 export declare function getRankHistory(trackerId: string, days?: number): Promise<{
-    id: string;
     url: string | null;
+    id: string;
     projectId: string;
     rankKeywordId: string;
     checkedAt: Date;

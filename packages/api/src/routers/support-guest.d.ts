@@ -1,18 +1,17 @@
-/**
- * Landing-page guest support tickets.
- *
- * Security:
- *  - Landing-origin gated (storefront browser rules)
- *  - Opaque httpOnly cookie (`nisc_support_guest`); only token hash stored
- *  - Guest may only access tickets created by their shadow GUEST user
- *  - Entering an email never grants access to another account's tickets
- *  - Claim on login uses the cookie, not email match
- */
 import type { Context } from "../context";
 export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getSession: import("@trpc/server").TRPCQueryProcedure<{
@@ -25,12 +24,23 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             token?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     startSession: import("@trpc/server").TRPCMutationProcedure<{
         input: {
             name: string;
             email: string;
             phone?: string | null | undefined;
+            captchaToken?: string | undefined;
         };
         output: {
             active: boolean;
@@ -40,6 +50,16 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             token?: string | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getList: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -57,6 +77,16 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             subject?: string | null | undefined;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     getMessages: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -83,6 +113,16 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     create: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -95,6 +135,16 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             messageId: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     createMessage: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -117,6 +167,16 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             } | null | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     markAllRead: import("@trpc/server").TRPCMutationProcedure<{
         input: {
@@ -126,6 +186,16 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             markedCount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Merge guest-session tickets into the authenticated account.
@@ -139,5 +209,15 @@ export declare const supportGuestRouter: import("@trpc/server").TRPCBuiltRouter<
             ticketCount: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -13,6 +13,59 @@ export class EtimsApiError extends Error {
         this.response = response;
     }
 }
+function asRecord(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        return null;
+    return value;
+}
+/** Gava wraps OSCU errors as HTTP 400 + responseHeader.customerMessage "Validation failed". The useful text is debugMessage. */
+export function kraGatewayErrorMessage(endpointKey, statusCode, bodyJson, bodyText) {
+    const root = asRecord(bodyJson) ?? {};
+    const wrapped = asRecord(root.responseBody);
+    const data = wrapped ?? root;
+    const header = asRecord(root.responseHeader) ?? asRecord(data.responseHeader);
+    const parts = [];
+    const push = (value) => {
+        if (typeof value !== 'string')
+            return;
+        const trimmed = value.trim();
+        if (!trimmed || parts.includes(trimmed))
+            return;
+        parts.push(trimmed);
+    };
+    push(data.resultMsg);
+    push(data.errorMessage);
+    push(data.message);
+    push(data.error);
+    push(header?.customerMessage);
+    push(header?.debugMessage);
+    push(header?.statusMessage);
+    push(header?.responseDescription);
+    push(header?.moreInformation);
+    if (header?.errors != null) {
+        try {
+            push(JSON.stringify(header.errors));
+        }
+        catch {
+            /* ignore */
+        }
+    }
+    if (root.errors != null && root.errors !== header?.errors) {
+        try {
+            push(JSON.stringify(root.errors));
+        }
+        catch {
+            /* ignore */
+        }
+    }
+    const useful = parts.filter((part) => !/^error:?$/i.test(part));
+    const summary = useful.join(" — ") || parts.join(" — ");
+    if (summary && !/^error:?$/i.test(summary)) {
+        return `eTIMS API (${endpointKey}) HTTP ${statusCode}: ${summary}`;
+    }
+    const snippet = bodyText.replace(/\s+/g, " ").trim().slice(0, 400);
+    return `eTIMS API (${endpointKey}) HTTP ${statusCode}: ${summary || snippet || "KRA rejected the request"}`;
+}
 // ─────────────────────────────────────────────
 // Constants
 // ─────────────────────────────────────────────
@@ -103,44 +156,46 @@ export class EtimsOscuClient {
     // Token Management
     // ───────────────────────
     /**
-     * Get a valid OAuth access token, using Redis as the primary cache
-     * and an in-memory fallback. Never fetches more than once per TTL.
+     * Get a valid OAuth access token.
+     * Live app: Redis then in-memory. Isolated cert client: in-memory only.
      */
+    redisTokenCacheEnabled() {
+        return this.config.memoryTokenOnly !== true;
+    }
     async getToken(forceRefresh = false) {
         if (!forceRefresh) {
-            // 1. Try Redis first
-            const redis = getRedisClient();
-            if (redis) {
-                try {
-                    const cached = await redis.get(REDIS_TOKEN_KEY);
-                    if (cached && Date.now() < cached.expiresAt * 1000) {
-                        return cached.token;
+            if (this.redisTokenCacheEnabled()) {
+                const redis = getRedisClient();
+                if (redis) {
+                    try {
+                        const cached = await redis.get(REDIS_TOKEN_KEY);
+                        if (cached && Date.now() < cached.expiresAt * 1000) {
+                            return cached.token;
+                        }
+                    }
+                    catch {
+                        // Redis failure → fall through to in-memory
                     }
                 }
-                catch {
-                    // Redis failure → fall through to in-memory
-                }
             }
-            // 2. Try in-memory cache
             if (this.memToken && this.memTokenExpiresAt && Date.now() < this.memTokenExpiresAt * 1000) {
                 return this.memToken;
             }
         }
-        // 3. Fetch fresh token
         const tokenData = await this.fetchToken();
         const expiresIn = parseInt(tokenData.expires_in ?? '3600', 10);
         const expiresAt = Math.floor(Date.now() / 1000) + expiresIn - TOKEN_BUFFER_SECS;
-        // Persist in-memory
         this.memToken = tokenData.access_token;
         this.memTokenExpiresAt = expiresAt;
-        // Persist to Redis (best-effort)
-        const redis = getRedisClient();
-        if (redis) {
-            try {
-                await redis.set(REDIS_TOKEN_KEY, { token: tokenData.access_token, expiresAt }, { ex: expiresIn - TOKEN_BUFFER_SECS });
-            }
-            catch {
-                // Redis write failure is non-fatal; we still have the in-memory cache
+        if (this.redisTokenCacheEnabled()) {
+            const redis = getRedisClient();
+            if (redis) {
+                try {
+                    await redis.set(REDIS_TOKEN_KEY, { token: tokenData.access_token, expiresAt }, { ex: expiresIn - TOKEN_BUFFER_SECS });
+                }
+                catch {
+                    // Redis write failure is non-fatal; we still have the in-memory cache
+                }
             }
         }
         return tokenData.access_token;
@@ -148,6 +203,8 @@ export class EtimsOscuClient {
     async clearToken() {
         this.memToken = null;
         this.memTokenExpiresAt = null;
+        if (!this.redisTokenCacheEnabled())
+            return;
         const redis = getRedisClient();
         if (redis) {
             try {
@@ -305,17 +362,18 @@ export class EtimsOscuClient {
             throw new Error(`eTIMS API (${endpointKey}): invalid JSON response (${statusCode}): ${bodyText}`);
         }
         let data = bodyJson;
+        const header = asRecord(data.responseHeader);
+        const headerCode = header?.responseCode;
+        if (headerCode != null && Number(headerCode) >= 400) {
+            throw new Error(kraGatewayErrorMessage(endpointKey, Number(headerCode) || statusCode, bodyJson, bodyText));
+        }
         // Developer Platform often wraps the OSCU body in responseBody
         const wrapped = data.responseBody;
         if (wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)) {
             data = wrapped;
         }
         if (statusCode !== 200) {
-            const msg = data.resultMsg
-                ?? data.errorMessage
-                ?? data.responseHeader?.customerMessage
-                ?? bodyText;
-            throw new Error(`eTIMS API (${endpointKey}) HTTP ${statusCode}: ${msg}`);
+            throw new Error(kraGatewayErrorMessage(endpointKey, statusCode, bodyJson, bodyText));
         }
         // Validate KRA business result code
         const resultCd = data.resultCd;
@@ -516,9 +574,13 @@ export class EtimsOscuClient {
 // Module-level Singleton
 // ─────────────────────────────────────────────
 let _singleton = null;
+/** Dedicated client that does not share the live-app singleton or Redis token. */
+export function createEtimsClient(config) {
+    return new EtimsOscuClient(config);
+}
 /**
  * Get (or create) the module-level eTIMS client singleton.
- * All routers must use this instead of `new EtimsOscuClient(...)` to share the token cache.
+ * Live routers must use this instead of `new EtimsOscuClient(...)` to share the token cache.
  */
 export function getEtimsClient(config) {
     if (!_singleton) {
@@ -526,7 +588,11 @@ export function getEtimsClient(config) {
     }
     else {
         const prev = _singleton.config;
-        if (prev.tokenUrl !== config.tokenUrl || prev.baseUrl !== config.baseUrl) {
+        if (prev.tokenUrl !== config.tokenUrl ||
+            prev.baseUrl !== config.baseUrl ||
+            prev.consumerKey !== config.consumerKey ||
+            prev.consumerSecret !== config.consumerSecret ||
+            (prev.apigeeAppId ?? "") !== (config.apigeeAppId ?? "")) {
             _singleton.clearToken().catch(() => undefined);
             _singleton = new EtimsOscuClient(config);
         }

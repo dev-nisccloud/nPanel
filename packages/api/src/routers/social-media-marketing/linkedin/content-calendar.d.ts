@@ -2,7 +2,16 @@ import { type Context } from '../../../trpc';
 export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     /**
@@ -32,7 +41,7 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             pageName: string | null;
             message: string | null;
             scheduledPublishTime: Date;
-            status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+            status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
             published: boolean;
             publishedAt: Date | null;
             publishedPostId: string | null;
@@ -65,6 +74,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get calendar posts with filters
@@ -72,7 +91,7 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
     getAll: import("@trpc/server").TRPCQueryProcedure<{
         input: {
             pageTokenId?: string | undefined;
-            status?: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED" | undefined;
+            status?: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED" | undefined;
             limit?: number | undefined;
             offset?: number | undefined;
         };
@@ -83,7 +102,7 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
                 pageName: string | null;
                 message: string | null;
                 scheduledPublishTime: Date;
-                status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+                status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
                 published: boolean;
                 publishedAt: Date | null;
                 publishedPostId: string | null;
@@ -118,6 +137,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             total: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get calendar post by ID
@@ -132,7 +161,7 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             pageName: string | null;
             message: string | null;
             scheduledPublishTime: Date;
-            status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+            status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
             published: boolean;
             publishedAt: Date | null;
             publishedPostId: string | null;
@@ -165,6 +194,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update calendar post
@@ -175,7 +214,7 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             id: string;
             message?: string | undefined;
             scheduledPublishTime?: unknown;
-            status?: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED" | undefined;
+            status?: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED" | undefined;
             mediaItems?: {
                 mediaType: "PHOTO" | "VIDEO";
                 url: string;
@@ -192,7 +231,7 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             pageName: string | null;
             message: string | null;
             scheduledPublishTime: Date;
-            status: "DRAFT" | "SCHEDULED" | "CANCELLED" | "FAILED" | "PUBLISHED";
+            status: "DRAFT" | "SCHEDULED" | "FAILED" | "CANCELLED" | "PUBLISHED";
             published: boolean;
             publishedAt: Date | null;
             publishedPostId: string | null;
@@ -225,6 +264,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             }[] | undefined;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Delete calendar post
@@ -239,6 +288,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Get activity logs for a calendar post
@@ -259,6 +318,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             createdAt: Date;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Update a single media item (caption/description)
@@ -283,6 +352,16 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             updatedAt: Date;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Delete a single media item
@@ -296,5 +375,15 @@ export declare const linkedinContentCalendarRouter: import("@trpc/server").TRPCB
             message: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

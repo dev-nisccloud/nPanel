@@ -9,6 +9,7 @@ import {
 import { ticket } from "@npanel/db/schema/tickets";
 import { teamMember } from "@npanel/db/schema/teams";
 
+import { oneRelation } from "@npanel/db/one-relation";
 // Mock navigation items for now to avoid circular dependency/monorepo import issues
 const sidebarItems = [
   { label: "Dashboard", items: [{ title: "Overview", url: "/dashboard" }] },
@@ -186,13 +187,14 @@ export const getActiveServicesTool = (userId: string) => ({
         }),
       ]);
 
-      const wordpress = wpInstances.map((wp) => ({
-        id: wp.id,
-        url: wp.hostingSubscription?.primaryDomain
-          ? `https://${wp.hostingSubscription.primaryDomain}`
-          : null,
-        status: wp.hostingSubscription?.status,
-      }));
+      const wordpress = wpInstances.map((wp) => {
+        const domain = oneRelation(wp.hostingSubscription)?.primaryDomain;
+        return {
+          id: wp.id,
+          url: domain ? `https://${domain}` : null,
+          status: oneRelation(wp.hostingSubscription)?.status,
+        };
+      });
 
       return { hosting, domains, wordpress };
     } catch (e) {

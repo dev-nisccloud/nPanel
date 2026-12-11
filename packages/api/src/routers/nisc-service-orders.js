@@ -6,22 +6,31 @@ import { and, count, desc, eq, ilike, inArray, or, sql } from "@npanel/db";
 import { db } from "@npanel/db";
 import { user } from "@npanel/db/schema/auth";
 import { userProfile } from "@npanel/db/schema/auth-extras";
+import { sealSecret, sealTransferCodeMetadata } from "@npanel/db/secret-at-rest";
 import { domainTransferRequest } from "@npanel/db/schema/domain-transfer-requests";
-import { niscOrder, niscOrderItem } from "@npanel/db/schema/nisc-orders";
-import { niscClientSubscription, niscProduct, niscProductPlan, } from "@npanel/db/schema/products";
+import { niscOrder, niscOrderItem, niscOrderProcessingLog } from "@npanel/db/schema/nisc-orders";
+import { niscClientSubscription, niscClientSubscriptionActivityLog, niscProduct, niscProductPlan, } from "@npanel/db/schema/products";
+import { invoice as invoiceTable } from "@npanel/db/schema/invoicing";
 import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
-import { team, teamMember, teamBillingSettings } from "@npanel/db/schema/teams";
+import { getNiscOrderNotificationDraft, NISC_RESEND_KINDS, resendNiscOrderNotifications, } from "../lib/nisc-order-resend-notifications";
+import { team, teamMember } from "@npanel/db/schema/teams";
+import { oneRelation } from "@npanel/db/one-relation";
 import { protectedProcedure, router } from "../trpc";
 import { computeCeilVatTotals, paymentTotalString, reverseCeilVatToExVat, } from "../lib/convert-price";
+import { readStoredOrderIntent } from "../lib/stored-order-intent";
 import { enqueueNiscOrderProcessing } from "../lib/qstash/nisc-order-worker";
 import { userIsAgencyStaff } from "../lib/domain-transfer-access";
 import { isKenicDomain } from "../lib/epp/kenic-tlds";
 import { isDomainBundleLeadItem, orderItemsIncludeDomainBundle, } from "../lib/domain-bundle-order";
 import { processNiscOrder } from "../lib/nisc-order-processor";
 import { runPreProvisioningInvoiceForOrder } from "../lib/nisc-order-invoice-delivery";
+import { isDomainTransferOrderItem, transferItemNeedsNewAuthCode, } from "../lib/transfer-auth-retry";
 import { isZeepoAiAgentProduct } from "../lib/zeepo-agent-order-provisioning";
 import { resolveActiveNiscProductById } from "../lib/planless-product-resolver";
 import { resolveDomainBillingCycle } from "../lib/nisc-subscription-dates";
+import { assertCustomerOrderMeetsPriceFloor } from "../lib/customer-order-price-floor";
+import { domainProviderAudienceFromContext, sanitizeDomainProviderMessage, } from "../lib/domain-provider-copy";
+import { ensureOneTimeServicesProduct, NISC_ONE_TIME_SERVICES_PRODUCT_ID, } from "../lib/one-time-services";
 import { createFromPaymentInputSchema, createOrderInputSchema, getAllNiscOrdersInputSchema, getNiscOrderByIdInputSchema, retryNiscOrderInputSchema, hivelocityItemMetadataSchema, HIVELOCITY_SERVICE_TYPES, } from "./nisc-service-orders-schemas";
 function generateNiscOrderNumber() {
     const year = new Date().getFullYear();
@@ -71,7 +80,14 @@ async function isTeamMember(teamId, userId) {
         .from(teamMember)
         .where(and(eq(teamMember.teamId, teamId), eq(teamMember.userId, userId)))
         .limit(1);
-    return Boolean(member);
+    if (member)
+        return true;
+    const [owned] = await db
+        .select({ id: team.id })
+        .from(team)
+        .where(and(eq(team.id, teamId), eq(team.createdById, userId)))
+        .limit(1);
+    return Boolean(owned);
 }
 async function canAccessOrderRead(orderId, userId, role) {
     const [order] = await db
@@ -210,6 +226,7 @@ export const niscServiceOrdersRouter = router({
                 .where(whereClause ?? sql `true`),
         ]);
         const total = Number(totalRow[0]?.c ?? 0);
+        const audience = domainProviderAudienceFromContext(ctx);
         return {
             orders: orders.map((o) => ({
                 id: o.id,
@@ -221,7 +238,7 @@ export const niscServiceOrdersRouter = router({
                 total: o.total,
                 currency: o.currency,
                 notes: o.notes,
-                failureReason: o.failureReason,
+                failureReason: sanitizeDomainProviderMessage(o.failureReason, audience) ?? o.failureReason,
                 invoiceId: o.invoiceId,
                 invoiceNumber: o.invoiceNumber,
                 metadata: o.metadata,
@@ -240,7 +257,7 @@ export const niscServiceOrdersRouter = router({
                     itemPrice: i.itemPrice,
                     itemSubtotal: i.itemSubtotal,
                     status: i.status,
-                    provisioningError: i.provisioningError,
+                    provisioningError: sanitizeDomainProviderMessage(i.provisioningError, audience) ?? i.provisioningError,
                     niscClientSubscriptionId: i.niscClientSubscriptionId,
                 })),
             })),
@@ -284,7 +301,17 @@ export const niscServiceOrdersRouter = router({
                 message: "Nisc order not found",
             });
         }
-        return order;
+        const audience = domainProviderAudienceFromContext(ctx);
+        return {
+            ...order,
+            failureReason: sanitizeDomainProviderMessage(order.failureReason, audience) ?? order.failureReason,
+            orderItems: order.orderItems.map((item) => ({
+                ...item,
+                provisioningError: sanitizeDomainProviderMessage(item.provisioningError, audience) ??
+                    item.provisioningError,
+            })),
+            processingLogs: audience === "customer" ? [] : order.processingLogs,
+        };
     }),
     create: protectedProcedure
         .input(createOrderInputSchema)
@@ -301,7 +328,7 @@ export const niscServiceOrdersRouter = router({
             if (input.userId && input.userId !== session.user.id) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "Only agency super admin can create orders for other users",
+                    message: "Only a Nisc HQ super admin can create orders for other users",
                 });
             }
         }
@@ -338,7 +365,7 @@ export const niscServiceOrdersRouter = router({
                 });
             }
             const plan = product.plans[0];
-            if (!plan || !plan.isActive) {
+            if (!plan || !plan.isActive || product.hidden || plan.hidden) {
                 throw new TRPCError({
                     code: "NOT_FOUND",
                     message: `Plan ${item.productPlanId} not found or inactive`,
@@ -527,7 +554,7 @@ export const niscServiceOrdersRouter = router({
                 itemCurrency: currency,
                 primaryDomain,
                 domainSubscriptionId: item.domainSubscriptionId ?? null,
-                metadata: metadata ?? null,
+                metadata: sealTransferCodeMetadata(metadata) ?? null,
             });
         }
         let qstashMessageId = null;
@@ -583,10 +610,20 @@ export const niscServiceOrdersRouter = router({
         }
         const userId = session.user.id;
         const userRole = session.user.role;
+        const billedFor = input.billedForUserId?.trim();
+        const isAgencyUser = canAssignBilledForUserId(userRole) ||
+            (await userIsAgencyStaff(userId));
+        const txConditions = [
+            eq(paymentTransaction.checkoutRequestId, input.checkoutRequestId),
+            eq(paymentTransaction.status, "SUCCESS"),
+        ];
+        if (!isAgencyUser) {
+            txConditions.push(eq(paymentTransaction.userId, userId));
+        }
         const txRows = await db
             .select()
             .from(paymentTransaction)
-            .where(and(eq(paymentTransaction.checkoutRequestId, input.checkoutRequestId), eq(paymentTransaction.userId, userId), eq(paymentTransaction.status, "SUCCESS")))
+            .where(and(...txConditions))
             .limit(1);
         const transaction = txRows[0];
         if (!transaction) {
@@ -615,8 +652,19 @@ export const niscServiceOrdersRouter = router({
                 },
             });
         }
-        // Paid STK amounts are tax-inclusive. Never allow underpayment vs checkout lines.
-        // Agency overpay may scale lines UP only; underpay is always rejected.
+        // M-Pesa checkouts store the cart that the server already checked and priced before the
+        // customer paid. Customers always get that stored cart, never prices re-sent by the
+        // browser, so a catalogue change or a closed tab cannot strand a paid order.
+        const storedIntent = !isAgencyUser ? readStoredOrderIntent(transaction.metadata) : null;
+        const intentPreVerified = storedIntent != null &&
+            transaction.metadata?.source === "npanel_checkout";
+        if (storedIntent && intentPreVerified) {
+            input.items = structuredClone(storedIntent.items);
+            input.currency = storedIntent.currency;
+            input.teamId = storedIntent.teamId;
+            input.skipInvoice = undefined;
+        }
+        // Paid STK amounts are tax-inclusive. Browser line prices are only trusted for staff.
         const paidAmountRaw = transaction.paidAmount ?? transaction.amount;
         const paidAmountNum = Number.parseFloat(paidAmountRaw);
         const clientSubtotalExVat = input.items.reduce((sum, i) => sum + (Number.parseFloat(i.itemSubtotal || i.itemPrice || "0") || 0), 0);
@@ -628,11 +676,29 @@ export const niscServiceOrdersRouter = router({
             });
         }
         const paidIncVat = Math.ceil(paidAmountNum);
-        if (paidIncVat < expectedPaidIncVat) {
-            throw new TRPCError({
-                code: "BAD_REQUEST",
-                message: `Paid amount (${paidIncVat}) is less than the order total (${expectedPaidIncVat}). Underpayment is not allowed.`,
-            });
+        if (!isAgencyUser) {
+            // Customers: lines must meet the catalogue price, the payment must cover the total,
+            // and the payment currency must match. Partial payments are a staff-only tool.
+            if (!intentPreVerified) {
+                await assertCustomerOrderMeetsPriceFloor(input.items, {
+                    userId,
+                    checkoutRequestId: input.checkoutRequestId,
+                });
+            }
+            if (paidIncVat < expectedPaidIncVat) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: `Payment of ${transaction.currency} ${paidIncVat} is less than the order total of ${expectedPaidIncVat}. Contact support if you believe this is wrong.`,
+                });
+            }
+            const txCurrency = (transaction.currency ?? "KES").trim().toUpperCase();
+            const orderCurrency = (input.currency || "KES").trim().toUpperCase();
+            if (txCurrency !== orderCurrency) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: `Payment currency (${txCurrency}) does not match the order currency (${orderCurrency}).`,
+                });
+            }
         }
         const isBundleOrder = orderItemsIncludeDomainBundle(input.items);
         const bundleLeadIndex = isBundleOrder
@@ -670,6 +736,9 @@ export const niscServiceOrdersRouter = router({
             }
         }
         for (const item of input.items) {
+            if (item.productId === NISC_ONE_TIME_SERVICES_PRODUCT_ID) {
+                item.productId = await ensureOneTimeServicesProduct();
+            }
             const product = await resolveActiveNiscProductById(item.productId);
             if (!product) {
                 throw new TRPCError({
@@ -964,21 +1033,21 @@ export const niscServiceOrdersRouter = router({
         } while (existing);
         const subtotalNum = input.items.reduce((sum, i) => sum + parseFloat(i.itemSubtotal || "0"), 0);
         const { totalIncVat } = computeCeilVatTotals(subtotalNum);
-        const totalNum = Number.isFinite(paidAmountNum) && paidAmountNum > 0
+        const paidIncVatRounded = Number.isFinite(paidAmountNum) && paidAmountNum > 0
             ? Math.ceil(paidAmountNum)
-            : totalIncVat;
+            : 0;
         const subtotal = String(subtotalNum);
-        const total = paymentTotalString(totalNum);
+        const total = paymentTotalString(totalIncVat);
         const currency = input.currency || "KES";
+        const isPartialPayment = paidIncVatRounded > 0 && paidIncVatRounded < totalIncVat;
         let orderUserId = userId;
-        const billedFor = input.billedForUserId?.trim();
         const orderTeamId = input.teamId?.trim() || null;
         if (billedFor) {
             const role = session.user.role;
             if (!canAssignBilledForUserId(role) && !(await userIsAgencyStaff(userId))) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "Only agency users can assign an order to another user.",
+                    message: "Only Nisc HQ staff can assign an order to another user.",
                 });
             }
             const targetRows = await db.select({ id: user.id }).from(user).where(eq(user.id, billedFor)).limit(1);
@@ -1002,7 +1071,7 @@ export const niscServiceOrdersRouter = router({
             if (!canAssignBilledForUserId(role) && !(await userIsAgencyStaff(userId))) {
                 throw new TRPCError({
                     code: "FORBIDDEN",
-                    message: "Only agency users can create orders without invoices.",
+                    message: "Only Nisc HQ staff can create orders without invoices.",
                 });
             }
         }
@@ -1052,14 +1121,17 @@ export const niscServiceOrdersRouter = router({
                     total,
                     currency,
                     paymentTransactionId: transaction.id,
-                    ...(skipInvoice
-                        ? {
-                            metadata: {
+                    metadata: {
+                        ...(skipInvoice
+                            ? {
                                 skipInvoice: true,
                                 agencyManualCreate: true,
-                            },
-                        }
-                        : {}),
+                            }
+                            : {}),
+                        amountPaid: String(paidIncVatRounded),
+                        expectedTotalIncVat: String(totalIncVat),
+                        isPartialPayment,
+                    },
                 })
                     .returning();
                 const created = payOrderIns[0];
@@ -1090,7 +1162,7 @@ export const niscServiceOrdersRouter = router({
                         primaryDomain: item.primaryDomain ?? null,
                         domainSubscriptionId: item.domainSubscriptionId ?? null,
                         description: item.description ?? null,
-                        metadata: mergedMetadata ?? null,
+                        metadata: sealTransferCodeMetadata(mergedMetadata) ?? null,
                     });
                 }
                 for (const requestId of transferRequestIdsByIndex) {
@@ -1172,64 +1244,9 @@ export const niscServiceOrdersRouter = router({
                 });
             }
         }
-        // Fire-and-forget: send "order received" email (skipped for agency manual provision).
-        if (!skipInvoice) {
-            void (async () => {
-                try {
-                    const orderWithUser = await db.query.niscOrder.findFirst({
-                        where: eq(niscOrder.id, order.id),
-                        with: {
-                            orderItems: {
-                                with: {
-                                    product: { columns: { name: true, serviceType: true } },
-                                    productPlan: { columns: { name: true } },
-                                },
-                            },
-                            user: { columns: { id: true, name: true, email: true } },
-                        },
-                    });
-                    if (!orderWithUser?.user?.email)
-                        return;
-                    const { sendEmail } = await import("../lib/email");
-                    const { renderNiscOrderReceivedEmail } = await import("../lib/email-templates");
-                    const { buildNiscOrderReceivedEmailItems } = await import("../lib/nisc-order-received-email");
-                    const { formatNiscDateTime } = await import("../lib/nisc-datetime-format");
-                    const { orderItems, totalAmount } = buildNiscOrderReceivedEmailItems({
-                        createdAt: orderWithUser.createdAt,
-                        currency: orderWithUser.currency,
-                        subtotal: orderWithUser.subtotal,
-                        orderItems: orderWithUser.orderItems.map((i) => ({
-                            itemPrice: i.itemPrice,
-                            itemSubtotal: i.itemSubtotal,
-                            primaryDomain: i.primaryDomain,
-                            billingCycle: i.billingCycle,
-                            description: i.description,
-                            product: {
-                                name: i.product?.name ?? "Service",
-                                serviceType: i.product?.serviceType ?? null,
-                            },
-                            productPlan: i.productPlan,
-                        })),
-                    });
-                    const html = await renderNiscOrderReceivedEmail({
-                        customerName: orderWithUser.user.name ?? undefined,
-                        orderNumber: orderWithUser.orderNumber,
-                        orderDate: formatNiscDateTime(orderWithUser.createdAt),
-                        totalAmount,
-                        currency: orderWithUser.currency,
-                        orderItems,
-                    });
-                    await sendEmail({
-                        to: orderWithUser.user.email,
-                        subject: `Order ${orderWithUser.orderNumber} received`,
-                        html,
-                    });
-                }
-                catch (e) {
-                    console.error("Failed to send order received email:", e);
-                }
-            })();
-        }
+        // No "order received" email here. The payment receipt already says the order is
+        // being provisioned. A second note is sent only if that receipt did not go out
+        // and the first provision pass does not finish. The confirmation waits until it does.
         return db.query.niscOrder.findFirst({
             where: eq(niscOrder.id, order.id),
             with: {
@@ -1243,6 +1260,229 @@ export const niscServiceOrdersRouter = router({
                 team: { columns: { id: true, name: true } },
             },
         });
+    }),
+    /**
+     * Move this order and every subscription it created onto another organization.
+     * The order user becomes that organization's owner (or its creator).
+     */
+    reassignSubscriptions: protectedProcedure
+        .input(z.object({
+        niscOrderId: z.string().min(1),
+        teamId: z.string().min(1),
+    }))
+        .mutation(async ({ ctx, input }) => {
+        const userId = ctx.session?.user?.id;
+        const userRole = ctx.session?.user?.role;
+        if (!userId) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to reassign order subscriptions",
+            });
+        }
+        if (!isAgencyUserRole(userRole)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can reassign order subscriptions",
+            });
+        }
+        const [order] = await db
+            .select({
+            id: niscOrder.id,
+            userId: niscOrder.userId,
+            teamId: niscOrder.teamId,
+            invoiceId: niscOrder.invoiceId,
+            paymentTransactionId: niscOrder.paymentTransactionId,
+        })
+            .from(niscOrder)
+            .where(eq(niscOrder.id, input.niscOrderId))
+            .limit(1);
+        if (!order) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Nisc order not found" });
+        }
+        const [targetTeam] = await db
+            .select({ id: team.id, name: team.name, createdById: team.createdById })
+            .from(team)
+            .where(eq(team.id, input.teamId))
+            .limit(1);
+        if (!targetTeam) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Organization not found" });
+        }
+        const [ownerMember] = await db
+            .select({ userId: teamMember.userId })
+            .from(teamMember)
+            .where(and(eq(teamMember.teamId, targetTeam.id), eq(teamMember.role, "OWNER")))
+            .limit(1);
+        let nextUserId = ownerMember?.userId ?? null;
+        if (!nextUserId) {
+            const [creator] = await db
+                .select({ id: user.id })
+                .from(user)
+                .where(eq(user.id, targetTeam.createdById))
+                .limit(1);
+            nextUserId = creator?.id ?? null;
+        }
+        if (!nextUserId) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "This organization has no user to assign the order to.",
+            });
+        }
+        const itemLinks = await db
+            .select({ subscriptionId: niscOrderItem.niscClientSubscriptionId })
+            .from(niscOrderItem)
+            .where(eq(niscOrderItem.niscOrderId, order.id));
+        const itemSubscriptionIds = itemLinks
+            .map((row) => row.subscriptionId)
+            .filter((id) => typeof id === "string" && id.length > 0);
+        const subscriptions = await db
+            .select({
+            id: niscClientSubscription.id,
+            teamId: niscClientSubscription.teamId,
+        })
+            .from(niscClientSubscription)
+            .where(itemSubscriptionIds.length > 0
+            ? or(eq(niscClientSubscription.niscOrderId, order.id), inArray(niscClientSubscription.id, itemSubscriptionIds))
+            : eq(niscClientSubscription.niscOrderId, order.id));
+        const now = new Date();
+        await db.transaction(async (tx) => {
+            if (subscriptions.length > 0) {
+                await tx
+                    .update(niscClientSubscription)
+                    .set({ teamId: targetTeam.id, userId: nextUserId, updatedAt: now })
+                    .where(inArray(niscClientSubscription.id, subscriptions.map((sub) => sub.id)));
+                await tx.insert(niscClientSubscriptionActivityLog).values(subscriptions.map((sub) => ({
+                    id: randomUUID(),
+                    subscriptionId: sub.id,
+                    userId,
+                    action: "REASSIGN_TEAM",
+                    description: `Reassigned to ${targetTeam.name}`,
+                    metadata: {
+                        niscOrderId: order.id,
+                        previousTeamId: sub.teamId,
+                        teamId: targetTeam.id,
+                        userId: nextUserId,
+                    },
+                    ipAddress: null,
+                    userAgent: null,
+                })));
+            }
+            await tx
+                .update(niscOrder)
+                .set({ teamId: targetTeam.id, userId: nextUserId })
+                .where(eq(niscOrder.id, order.id));
+            if (order.invoiceId) {
+                await tx
+                    .update(invoiceTable)
+                    .set({ teamId: targetTeam.id, updatedAt: now })
+                    .where(eq(invoiceTable.id, order.invoiceId));
+            }
+            if (order.paymentTransactionId) {
+                await tx
+                    .update(paymentTransaction)
+                    .set({ teamId: targetTeam.id, userId: nextUserId, updatedAt: now })
+                    .where(eq(paymentTransaction.id, order.paymentTransactionId));
+            }
+            await tx.insert(niscOrderProcessingLog).values({
+                id: randomUUID(),
+                niscOrderId: order.id,
+                step: "subscriptions_reassigned",
+                payload: {
+                    teamId: targetTeam.id,
+                    teamName: targetTeam.name,
+                    previousTeamId: order.teamId,
+                    previousUserId: order.userId,
+                    userId: nextUserId,
+                    subscriptionIds: subscriptions.map((sub) => sub.id),
+                    reassignedBy: userId,
+                },
+            });
+        });
+        return {
+            updated: subscriptions.length,
+            teamId: targetTeam.id,
+            teamName: targetTeam.name,
+        };
+    }),
+    getNotificationDraft: protectedProcedure
+        .input(z.object({ id: z.string().min(1) }))
+        .query(async ({ ctx, input }) => {
+        const userId = ctx.session?.user?.id;
+        const userRole = ctx.session?.user?.role;
+        if (!userId) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to view notification details",
+            });
+        }
+        if (!isAgencyUserRole(userRole)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can resend order notifications",
+            });
+        }
+        await canAccessOrderRead(input.id, userId, userRole);
+        try {
+            return await getNiscOrderNotificationDraft(input.id);
+        }
+        catch (error) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: error instanceof Error ? error.message : "Nisc order not found",
+            });
+        }
+    }),
+    resendNotifications: protectedProcedure
+        .input(z.object({
+        niscOrderId: z.string().min(1),
+        kinds: z.array(z.enum(NISC_RESEND_KINDS)).min(1),
+        to: z.string().trim().email(),
+        cc: z.string().optional(),
+        bcc: z.string().optional(),
+        sendInvoiceAnyway: z.boolean().optional(),
+    }))
+        .mutation(async ({ ctx, input }) => {
+        const userId = ctx.session?.user?.id;
+        const userRole = ctx.session?.user?.role;
+        if (!userId) {
+            throw new TRPCError({
+                code: "UNAUTHORIZED",
+                message: "You must be logged in to resend order notifications",
+            });
+        }
+        if (!isAgencyUserRole(userRole)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can resend order notifications",
+            });
+        }
+        await canAccessOrderRead(input.niscOrderId, userId, userRole);
+        const parseAddresses = (value) => {
+            if (!value?.trim())
+                return [];
+            return value
+                .split(/[,;]+/)
+                .map((part) => part.trim())
+                .filter((part) => part.length > 0);
+        };
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const cc = parseAddresses(input.cc);
+        const bcc = parseAddresses(input.bcc);
+        const invalid = [...cc, ...bcc].filter((address) => !emailPattern.test(address));
+        if (invalid.length > 0) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `Invalid email address: ${invalid[0]}`,
+            });
+        }
+        const results = await resendNiscOrderNotifications({
+            niscOrderId: input.niscOrderId,
+            kinds: input.kinds,
+            to: input.to.trim(),
+            cc,
+            bcc,
+            sendInvoiceAnyway: input.sendInvoiceAnyway === true,
+        });
+        return { results };
     }),
     retry: protectedProcedure
         .input(retryNiscOrderInputSchema)
@@ -1272,11 +1512,86 @@ export const niscServiceOrdersRouter = router({
                 message: "Only failed, partial, or stuck processing orders can be retried",
             });
         }
+        const agencyRetry = isAgencyUserRole(userRole);
+        if (!agencyRetry && (input.transferAuthCodes?.length ?? 0) > 0) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "Only Nisc HQ staff can update a transfer authorization code when retrying.",
+            });
+        }
+        const retryItems = agencyRetry
+            ? await db.query.niscOrderItem.findMany({
+                where: eq(niscOrderItem.niscOrderId, order.id),
+                with: {
+                    product: { columns: { serviceType: true } },
+                },
+            })
+            : [];
+        const authCodeByItemId = new Map();
+        if (agencyRetry) {
+            for (const entry of input.transferAuthCodes ?? []) {
+                const code = entry.authCode.trim();
+                if (!code)
+                    continue;
+                authCodeByItemId.set(entry.orderItemId, code);
+            }
+            for (const [orderItemId] of authCodeByItemId) {
+                const item = retryItems.find((row) => row.id === orderItemId);
+                const product = item ? oneRelation(item.product) : undefined;
+                if (!item || !isDomainTransferOrderItem({ ...item, product })) {
+                    throw new TRPCError({
+                        code: "BAD_REQUEST",
+                        message: "Authorization code can only be updated on a domain transfer item.",
+                    });
+                }
+            }
+            for (const item of retryItems) {
+                if (!transferItemNeedsNewAuthCode({ ...item, product: oneRelation(item.product) }, order.failureReason))
+                    continue;
+                if (!authCodeByItemId.get(item.id)) {
+                    const domain = item.primaryDomain?.trim() || "this domain";
+                    throw new TRPCError({
+                        code: "BAD_REQUEST",
+                        message: `Enter a new transfer authorization code for ${domain} before retrying.`,
+                    });
+                }
+            }
+        }
         // Reset status to PENDING BEFORE enqueuing so the worker never sees a non-PENDING order.
         // Previously the enqueue happened first, causing a race condition: QStash delivered the
         // message before the DB update completed, so the worker loaded the order in FAILED status
         // and skipped it with worker_order_skip_not_pending.
         await db.transaction(async (tx) => {
+            const now = new Date();
+            for (const [orderItemId, authCode] of authCodeByItemId) {
+                const item = retryItems.find((row) => row.id === orderItemId);
+                if (!item)
+                    continue;
+                const existing = item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
+                    ? { ...item.metadata }
+                    : {};
+                existing.transferAuthCode = sealSecret(authCode);
+                await tx
+                    .update(niscOrderItem)
+                    .set({ metadata: existing, updatedAt: now })
+                    .where(eq(niscOrderItem.id, item.id));
+                const requestId = typeof existing.domainTransferRequestId === "string"
+                    ? existing.domainTransferRequestId.trim()
+                    : "";
+                if (requestId) {
+                    await tx
+                        .update(domainTransferRequest)
+                        .set({ authCode, updatedAt: now })
+                        .where(eq(domainTransferRequest.id, requestId));
+                }
+                const domain = item.primaryDomain?.trim();
+                if (domain) {
+                    await tx
+                        .update(domainTransferRequest)
+                        .set({ authCode, updatedAt: now })
+                        .where(and(eq(domainTransferRequest.niscOrderId, order.id), sql `lower(${domainTransferRequest.domainName}) = ${domain.toLowerCase()}`));
+                }
+            }
             await tx
                 .update(niscOrder)
                 .set({

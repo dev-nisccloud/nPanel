@@ -122,7 +122,7 @@ export default function EmailHostingPage() {
         },
         {
           title: "Mailboxes stay with the business",
-          visual: "security",
+          visual: "businessMail",
           desc: "When someone leaves, their mailbox and customer conversations stay with you, ready to forward or reassign.",
         },
         {

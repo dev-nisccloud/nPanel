@@ -45,7 +45,7 @@ export function ConnectFacebook({ onConnected }: ConnectFacebookProps) {
 		try {
 			setIsConnecting(true);
 			generateAuthUrlMutation.mutate({
-				redirectUri: `${window.location.origin}/agency/social-media-marketing/facebook/callback`,
+				redirectUri: `${window.location.origin}/hq/social-media-marketing/facebook/callback`,
 			});
 		} catch (error) {
 			console.error("Error initiating Facebook connection:", error);

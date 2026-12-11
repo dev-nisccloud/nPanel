@@ -4,6 +4,7 @@ import { db } from "@npanel/db";
 import { creditNote, invoice, invoiceTransaction } from "@npanel/db/schema/invoicing";
 import { niscOrder } from "@npanel/db/schema/nisc-orders";
 import { niscClientSubscription, niscClientSubscriptionRenewal, niscProduct, niscProductPromoRedeem, } from "@npanel/db/schema/products";
+import { oneRelation } from "@npanel/db/one-relation";
 const ACTIVE = "ACTIVE";
 const CANCELLED = "CANCELLED";
 const EXPIRED = "EXPIRED";
@@ -48,7 +49,7 @@ export async function computeSalesReportOverview(params) {
     const endOfPrevMonth = endOfMonth(subMonths(now, 1));
     // --- Active subscriptions for MRR (current: ACTIVE, not upgraded/downgraded) ---
     const activeSubs = await db.query.niscClientSubscription.findMany({
-        where: and(eq(niscClientSubscription.status, ACTIVE), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId)),
+        where: and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId)),
         with: {
             product: { columns: { category: true, serviceType: true, name: true } },
             team: { columns: { id: true, name: true } },
@@ -63,7 +64,7 @@ export async function computeSalesReportOverview(params) {
         }
         // COMMISSION: no base in DB for now -> 0
         mrrTotal += mrr;
-        const cat = sub.product.category;
+        const cat = oneRelation(sub.product).category;
         const existing = mrrByCategoryMap.get(cat) ?? { mrr: 0, count: 0 };
         mrrByCategoryMap.set(cat, {
             mrr: existing.mrr + mrr,
@@ -72,7 +73,7 @@ export async function computeSalesReportOverview(params) {
     }
     // New MRR: subscriptions that started this month (subscriptionDate in range)
     const newSubs = await db.query.niscClientSubscription.findMany({
-        where: and(gte(niscClientSubscription.subscriptionDate, startOfThisMonth), lte(niscClientSubscription.subscriptionDate, endOfThisMonth)),
+        where: and(eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscription.subscriptionDate, startOfThisMonth), lte(niscClientSubscription.subscriptionDate, endOfThisMonth)),
         with: { product: { columns: { category: true, name: true } } },
     });
     let newMrr = 0;
@@ -82,7 +83,7 @@ export async function computeSalesReportOverview(params) {
     }
     // Lost MRR: subscriptions that left (cancelled/expired) this month (updatedAt or expiryDate in range)
     const churnedSubs = await db.query.niscClientSubscription.findMany({
-        where: and(inArray(niscClientSubscription.status, [CANCELLED, EXPIRED]), gte(niscClientSubscription.updatedAt, startOfThisMonth), lte(niscClientSubscription.updatedAt, endOfThisMonth)),
+        where: and(inArray(niscClientSubscription.status, [CANCELLED, EXPIRED]), eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscription.updatedAt, startOfThisMonth), lte(niscClientSubscription.updatedAt, endOfThisMonth)),
     });
     let lostMrr = 0;
     for (const sub of churnedSubs) {
@@ -114,7 +115,7 @@ export async function computeSalesReportOverview(params) {
         paidAt: invoice.paidAt,
     })
         .from(invoice)
-        .where(and(gte(invoice.createdAt, trendMonths[0]?.month ?? from), lte(invoice.createdAt, now)));
+        .where(and(eq(invoice.currency, currency), gte(invoice.createdAt, trendMonths[0]?.month ?? from), lte(invoice.createdAt, now)));
     const revenueByMonth = new Map();
     for (const m of trendMonths) {
         revenueByMonth.set(m.label, {
@@ -158,7 +159,7 @@ export async function computeSalesReportOverview(params) {
     const paidInvoices = await db
         .select({ teamId: invoice.teamId })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), gte(invoice.paidAt, from), lte(invoice.paidAt, to)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), gte(invoice.paidAt, from), lte(invoice.paidAt, to)));
     for (const inv of paidInvoices) {
         if (inv.teamId)
             teamIdsFromSubs.add(inv.teamId);
@@ -167,7 +168,7 @@ export async function computeSalesReportOverview(params) {
     const arpc = customerCount > 0 ? mrrTotal / customerCount : 0;
     // Revenue by team (paid amount in period)
     const invoicesWithTeam = await db.query.invoice.findMany({
-        where: and(gte(invoice.createdAt, from), lte(invoice.createdAt, to), eq(invoice.status, "PAID")),
+        where: and(gte(invoice.createdAt, from), lte(invoice.createdAt, to), eq(invoice.status, "PAID"), eq(invoice.currency, currency)),
         with: { team: { columns: { id: true, name: true } } },
     });
     const teamAmounts = new Map();
@@ -176,7 +177,7 @@ export async function computeSalesReportOverview(params) {
         const amount = Number.parseFloat(inv.amount ?? "0") || 0;
         totalPaidInPeriod += amount;
         const tid = inv.teamId ?? "__NO_TEAM__";
-        const name = inv.team?.name ?? "No company";
+        const name = oneRelation(inv.team)?.name ?? "No company";
         const existing = teamAmounts.get(tid);
         if (existing) {
             existing.amount += amount;
@@ -216,7 +217,7 @@ export async function computeSalesReportOverview(params) {
             webHosting += 1;
         if (sub.hostingType === "EMAIL_HOSTING")
             emailHosting += 1;
-        const pc = sub.product.category;
+        const pc = oneRelation(sub.product).category;
         byCategory[pc] = (byCategory[pc] ?? 0) + 1;
     }
     // Domain renewal rate: due in period vs renewed in period
@@ -234,13 +235,14 @@ export async function computeSalesReportOverview(params) {
         const [dueRow] = await db
             .select({ c: count() })
             .from(niscClientSubscription)
-            .where(and(inArray(niscClientSubscription.productId, domainProductIds), eq(niscClientSubscription.status, ACTIVE), gte(niscClientSubscription.nextRenewalDate, startOfThisMonth), lte(niscClientSubscription.nextRenewalDate, endOfThisMonth)));
+            .where(and(inArray(niscClientSubscription.productId, domainProductIds), eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscription.nextRenewalDate, startOfThisMonth), lte(niscClientSubscription.nextRenewalDate, endOfThisMonth)));
         domainsDueInPeriod = Number(dueRow?.c ?? 0);
     }
     const [renewedRow] = await db
         .select({ c: count() })
         .from(niscClientSubscriptionRenewal)
-        .where(and(eq(niscClientSubscriptionRenewal.renewalType, "DOMAIN"), gte(niscClientSubscriptionRenewal.renewalDate, startOfThisMonth), lte(niscClientSubscriptionRenewal.renewalDate, endOfThisMonth)));
+        .innerJoin(niscClientSubscription, eq(niscClientSubscriptionRenewal.subscriptionId, niscClientSubscription.id))
+        .where(and(eq(niscClientSubscriptionRenewal.renewalType, "DOMAIN"), eq(niscClientSubscriptionRenewal.renewalCurrency, currency), eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscriptionRenewal.renewalDate, startOfThisMonth), lte(niscClientSubscriptionRenewal.renewalDate, endOfThisMonth)));
     const renewedInPeriod = Number(renewedRow?.c ?? 0);
     const dueCount = domainsDueInPeriod;
     const renewedCount = renewedInPeriod;
@@ -249,7 +251,7 @@ export async function computeSalesReportOverview(params) {
     const thisMonthInvoices = await db
         .select({ amount: invoice.amount, status: invoice.status })
         .from(invoice)
-        .where(and(gte(invoice.createdAt, startOfThisMonth), lte(invoice.createdAt, endOfThisMonth)));
+        .where(and(eq(invoice.currency, currency), gte(invoice.createdAt, startOfThisMonth), lte(invoice.createdAt, endOfThisMonth)));
     let invoicedThisMonth = 0;
     let paidThisMonth = 0;
     for (const inv of thisMonthInvoices) {
@@ -261,12 +263,12 @@ export async function computeSalesReportOverview(params) {
     const [overdueRow] = await db
         .select({ c: count() })
         .from(invoice)
-        .where(and(eq(invoice.status, "OVERDUE"), lt(invoice.dueDate, now)));
+        .where(and(eq(invoice.status, "OVERDUE"), eq(invoice.currency, currency), lt(invoice.dueDate, now)));
     const overdueInvoices = Number(overdueRow?.c ?? 0);
     const outstandingInvoices = await db
         .select({ amount: invoice.amount })
         .from(invoice)
-        .where(notInArray(invoice.status, ["PAID", "CANCELLED", "WRITTEN_OFF"]));
+        .where(and(eq(invoice.currency, currency), notInArray(invoice.status, ["PAID", "CANCELLED", "WRITTEN_OFF", "REFUNDED"])));
     let outstandingAmount = 0;
     for (const inv of outstandingInvoices) {
         outstandingAmount += Number.parseFloat(inv.amount ?? "0") || 0;
@@ -279,8 +281,8 @@ export async function computeSalesReportOverview(params) {
             mrr = monthlyValue(sub.agreedPrice, sub.billingCycle);
         const pid = sub.productId;
         const existing = productMrrMap.get(pid);
-        const cat = sub.product.category;
-        const pName = sub.product.name ?? sub.productId;
+        const cat = oneRelation(sub.product).category;
+        const pName = oneRelation(sub.product).name ?? sub.productId;
         if (existing) {
             existing.mrr += mrr;
             existing.count += 1;
@@ -305,7 +307,7 @@ export async function computeSalesReportOverview(params) {
         .sort((a, b) => b.mrr - a.mrr);
     // --- Revenue by plan (need productPlan from activeSubs) ---
     const activeSubsWithPlan = await db.query.niscClientSubscription.findMany({
-        where: and(eq(niscClientSubscription.status, ACTIVE), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId)),
+        where: and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId)),
         with: {
             product: { columns: { name: true } },
             productPlan: { columns: { id: true, name: true } },
@@ -317,8 +319,8 @@ export async function computeSalesReportOverview(params) {
         if (sub.pricingModel === FIXED && sub.agreedPrice)
             mrr = monthlyValue(sub.agreedPrice, sub.billingCycle);
         const planId = sub.productPlanId ?? `none-${sub.productId}`;
-        const planName = sub.productPlan?.name ?? "No plan";
-        const productName = sub.product?.name ?? "Unknown";
+        const planName = oneRelation(sub.productPlan)?.name ?? "No plan";
+        const productName = oneRelation(sub.product)?.name ?? "Unknown";
         const existing = planMrrMap.get(planId);
         if (existing) {
             existing.mrr += mrr;
@@ -437,11 +439,11 @@ export async function computeSalesReportOverview(params) {
     }));
     // --- Upgrades / downgrades this month ---
     const upgrades = await db.query.niscClientSubscription.findMany({
-        where: and(eq(niscClientSubscription.status, UPGRADED), gte(niscClientSubscription.upgradedAt, startOfThisMonth), lte(niscClientSubscription.upgradedAt, endOfThisMonth)),
+        where: and(eq(niscClientSubscription.status, UPGRADED), eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscription.upgradedAt, startOfThisMonth), lte(niscClientSubscription.upgradedAt, endOfThisMonth)),
         with: { product: true },
     });
     const downgrades = await db.query.niscClientSubscription.findMany({
-        where: and(eq(niscClientSubscription.status, DOWNGRADED), gte(niscClientSubscription.downgradedAt, startOfThisMonth), lte(niscClientSubscription.downgradedAt, endOfThisMonth)),
+        where: and(eq(niscClientSubscription.status, DOWNGRADED), eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscription.downgradedAt, startOfThisMonth), lte(niscClientSubscription.downgradedAt, endOfThisMonth)),
         with: { product: true },
     });
     let upgradesMrrImpact = 0;
@@ -487,7 +489,7 @@ export async function computeSalesReportOverview(params) {
         pricingModel: niscClientSubscription.pricingModel,
     })
         .from(niscClientSubscription)
-        .where(and(eq(niscClientSubscription.status, ACTIVE), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId), gte(niscClientSubscription.nextRenewalDate, now), lte(niscClientSubscription.nextRenewalDate, in30)));
+        .where(and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId), gte(niscClientSubscription.nextRenewalDate, now), lte(niscClientSubscription.nextRenewalDate, in30)));
     const subsDue60 = await db
         .select({
         agreedPrice: niscClientSubscription.agreedPrice,
@@ -495,7 +497,7 @@ export async function computeSalesReportOverview(params) {
         pricingModel: niscClientSubscription.pricingModel,
     })
         .from(niscClientSubscription)
-        .where(and(eq(niscClientSubscription.status, ACTIVE), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId), gte(niscClientSubscription.nextRenewalDate, in30), lte(niscClientSubscription.nextRenewalDate, in60)));
+        .where(and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId), gte(niscClientSubscription.nextRenewalDate, in30), lte(niscClientSubscription.nextRenewalDate, in60)));
     const subsDue90 = await db
         .select({
         agreedPrice: niscClientSubscription.agreedPrice,
@@ -503,7 +505,7 @@ export async function computeSalesReportOverview(params) {
         pricingModel: niscClientSubscription.pricingModel,
     })
         .from(niscClientSubscription)
-        .where(and(eq(niscClientSubscription.status, ACTIVE), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId), gte(niscClientSubscription.nextRenewalDate, in60), lte(niscClientSubscription.nextRenewalDate, in90)));
+        .where(and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId), gte(niscClientSubscription.nextRenewalDate, in60), lte(niscClientSubscription.nextRenewalDate, in90)));
     const mrrForSubs = (list) => {
         let sum = 0;
         for (const s of list) {
@@ -526,7 +528,7 @@ export async function computeSalesReportOverview(params) {
         pricingModel: niscClientSubscription.pricingModel,
     })
         .from(niscClientSubscription)
-        .where(and(eq(niscClientSubscription.status, ACTIVE), gte(niscClientSubscription.expiryDate, now), lte(niscClientSubscription.expiryDate, in30)));
+        .where(and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), gte(niscClientSubscription.expiryDate, now), lte(niscClientSubscription.expiryDate, in30)));
     const expiringSoon = {
         count: expiringSubs.length,
         mrr: mrrForSubs(expiringSubs),
@@ -541,7 +543,7 @@ export async function computeSalesReportOverview(params) {
         paidAt: invoice.paidAt,
     })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), gte(invoice.paidAt, subMonths(now, 6))));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), gte(invoice.paidAt, subMonths(now, 6))));
     const daysToPay = [];
     for (const inv of paidForVelocity) {
         const fromDate = inv.issueDate ?? inv.createdAt;
@@ -565,7 +567,7 @@ export async function computeSalesReportOverview(params) {
     const overdueInvs = await db
         .select({ amount: invoice.amount, dueDate: invoice.dueDate })
         .from(invoice)
-        .where(and(notInArray(invoice.status, ["PAID", "CANCELLED", "WRITTEN_OFF"]), lt(invoice.dueDate, now)));
+        .where(and(eq(invoice.currency, currency), notInArray(invoice.status, ["PAID", "CANCELLED", "WRITTEN_OFF", "REFUNDED"]), lt(invoice.dueDate, now)));
     const agingBuckets = {
         bucket0_30: { count: 0, amount: 0 },
         bucket31_60: { count: 0, amount: 0 },
@@ -604,11 +606,13 @@ export async function computeSalesReportOverview(params) {
     const statusCounts = await db
         .select({ status: invoice.status, c: count() })
         .from(invoice)
+        .where(eq(invoice.currency, currency))
         .groupBy(invoice.status);
     const statusMap = new Map(statusCounts.map((s) => [s.status, Number(s.c)]));
     const invoiceStatusMix = {
         DRAFT: statusMap.get("DRAFT") ?? 0,
         SENT: statusMap.get("SENT") ?? 0,
+        UNPAID: statusMap.get("UNPAID") ?? 0,
         PARTIALLY_PAID: statusMap.get("PARTIALLY_PAID") ?? 0,
         PAID: statusMap.get("PAID") ?? 0,
         OVERDUE: statusMap.get("OVERDUE") ?? 0,
@@ -620,7 +624,7 @@ export async function computeSalesReportOverview(params) {
     const invoicesForTax = await db
         .select({ tax: invoice.tax, discount: invoice.discount })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), gte(invoice.paidAt, startOfThisMonth), lte(invoice.paidAt, endOfThisMonth)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), gte(invoice.paidAt, startOfThisMonth), lte(invoice.paidAt, endOfThisMonth)));
     let taxCollectedThisMonth = 0;
     let discountsThisMonth = 0;
     for (const inv of invoicesForTax) {
@@ -630,7 +634,7 @@ export async function computeSalesReportOverview(params) {
     const invoicesTaxPeriod = await db
         .select({ tax: invoice.tax })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), gte(invoice.paidAt, from), lte(invoice.paidAt, to)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), gte(invoice.paidAt, from), lte(invoice.paidAt, to)));
     let taxCollectedPeriod = 0;
     for (const inv of invoicesTaxPeriod) {
         taxCollectedPeriod += Number.parseFloat(inv.tax ?? "0") || 0;
@@ -638,7 +642,7 @@ export async function computeSalesReportOverview(params) {
     const creditNotesPeriod = await db
         .select({ amount: creditNote.amount })
         .from(creditNote)
-        .where(and(gte(creditNote.issuedAt, from), lte(creditNote.issuedAt, to)));
+        .where(and(eq(creditNote.currency, currency), gte(creditNote.issuedAt, from), lte(creditNote.issuedAt, to)));
     let creditNotesIssuedPeriod = 0;
     for (const cn of creditNotesPeriod) {
         creditNotesIssuedPeriod += Number.parseFloat(cn.amount ?? "0") || 0;
@@ -654,7 +658,7 @@ export async function computeSalesReportOverview(params) {
     const transactions = await db
         .select({ method: invoiceTransaction.method, amount: invoiceTransaction.amount })
         .from(invoiceTransaction)
-        .where(and(eq(invoiceTransaction.status, "COMPLETED"), gte(invoiceTransaction.paidAt, from), lte(invoiceTransaction.paidAt, to)));
+        .where(and(eq(invoiceTransaction.status, "COMPLETED"), eq(invoiceTransaction.currency, currency), gte(invoiceTransaction.paidAt, from), lte(invoiceTransaction.paidAt, to)));
     const methodMap = new Map();
     for (const t of transactions) {
         const amt = Number.parseFloat(t.amount ?? "0") || 0;
@@ -676,7 +680,7 @@ export async function computeSalesReportOverview(params) {
     const paidInvoicesByTeam = await db
         .select({ teamId: invoice.teamId, paidAt: invoice.paidAt })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), isNotNull(invoice.teamId), isNotNull(invoice.paidAt)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), isNotNull(invoice.teamId), isNotNull(invoice.paidAt)));
     // Sort by paidAt asc so first occurrence per team is earliest
     paidInvoicesByTeam.sort((a, b) => (a.paidAt?.getTime() ?? 0) - (b.paidAt?.getTime() ?? 0));
     const firstPaidByTeam = new Map();
@@ -704,8 +708,8 @@ export async function computeSalesReportOverview(params) {
     const newSubsByProductMap = new Map();
     for (const sub of newSubs) {
         const pid = sub.productId;
-        const cat = sub.product.category;
-        const name = sub.product.name ?? pid;
+        const cat = oneRelation(sub.product).category;
+        const name = oneRelation(sub.product).name ?? pid;
         const existing = newSubsByProductMap.get(pid);
         if (existing) {
             existing.count += 1;
@@ -728,7 +732,7 @@ export async function computeSalesReportOverview(params) {
     const ordersAll = await db
         .select({ status: niscOrder.status, total: niscOrder.total })
         .from(niscOrder)
-        .where(gte(niscOrder.createdAt, subMonths(now, 3)));
+        .where(and(eq(niscOrder.currency, currency), gte(niscOrder.createdAt, subMonths(now, 3))));
     const orderPipelineMap = new Map();
     for (const o of ordersAll) {
         const status = o.status;
@@ -756,28 +760,28 @@ export async function computeSalesReportOverview(params) {
     };
     // --- Promo effectiveness ---
     const redeems = await db.query.niscProductPromoRedeem.findMany({
-        where: and(gte(niscProductPromoRedeem.redeemedAt, from), lte(niscProductPromoRedeem.redeemedAt, to)),
+        where: and(eq(niscProductPromoRedeem.currency, currency), gte(niscProductPromoRedeem.redeemedAt, from), lte(niscProductPromoRedeem.redeemedAt, to)),
         with: { promo: { columns: { code: true } } },
     });
     const promoCountMap = new Map();
     for (const r of redeems) {
-        const code = r.promo?.code ?? "?";
+        const code = oneRelation(r.promo)?.code ?? "?";
         promoCountMap.set(code, (promoCountMap.get(code) ?? 0) + 1);
     }
     const [ordersWithPromoCountRow] = await db
         .select({ c: count() })
         .from(niscOrder)
-        .where(and(isNotNull(niscOrder.niscProductPromoId), gte(niscOrder.createdAt, from), lte(niscOrder.createdAt, to)));
+        .where(and(isNotNull(niscOrder.niscProductPromoId), eq(niscOrder.currency, currency), gte(niscOrder.createdAt, from), lte(niscOrder.createdAt, to)));
     const ordersWithPromoCount = Number(ordersWithPromoCountRow?.c ?? 0);
     const ordersWithPromoValue = await db
         .select({ total: niscOrder.total })
         .from(niscOrder)
-        .where(and(isNotNull(niscOrder.niscProductPromoId), gte(niscOrder.createdAt, from), lte(niscOrder.createdAt, to)));
+        .where(and(isNotNull(niscOrder.niscProductPromoId), eq(niscOrder.currency, currency), gte(niscOrder.createdAt, from), lte(niscOrder.createdAt, to)));
     const revenueWithPromo = ordersWithPromoValue.reduce((s, o) => s + (Number.parseFloat(o.total ?? "0") || 0), 0);
     const ordersNoPromo = await db
         .select({ total: niscOrder.total })
         .from(niscOrder)
-        .where(and(isNull(niscOrder.niscProductPromoId), gte(niscOrder.createdAt, from), lte(niscOrder.createdAt, to)));
+        .where(and(isNull(niscOrder.niscProductPromoId), eq(niscOrder.currency, currency), gte(niscOrder.createdAt, from), lte(niscOrder.createdAt, to)));
     const revenueWithoutPromo = ordersNoPromo.reduce((s, o) => s + (Number.parseFloat(o.total ?? "0") || 0), 0);
     const topPromos = Array.from(promoCountMap.entries())
         .map(([promoCode, redemptions]) => ({ promoCode, redemptions }))
@@ -793,7 +797,7 @@ export async function computeSalesReportOverview(params) {
     };
     // --- Margin by category (revenue - cost) ---
     const subsWithCost = await db.query.niscClientSubscription.findMany({
-        where: and(eq(niscClientSubscription.status, ACTIVE), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId)),
+        where: and(eq(niscClientSubscription.status, ACTIVE), eq(niscClientSubscription.agreedCurrency, currency), eq(niscClientSubscription.agreedCostCurrency, currency), isNull(niscClientSubscription.upgradedToSubscriptionId), isNull(niscClientSubscription.downgradedToSubscriptionId)),
         columns: {
             agreedPrice: true,
             billingCycle: true,
@@ -808,7 +812,7 @@ export async function computeSalesReportOverview(params) {
         const cost = sub.agreedCost
             ? monthlyValue(sub.agreedCost, sub.billingCycle)
             : 0;
-        const cat = sub.product.category;
+        const cat = oneRelation(sub.product).category;
         const e = marginByCatMap.get(cat) ?? { revenue: 0, cost: 0, count: 0 };
         marginByCatMap.set(cat, {
             revenue: e.revenue + mrr,
@@ -865,8 +869,9 @@ export async function computeSalesReportOverview(params) {
     }
     const teamNames = new Map();
     for (const sub of activeSubs) {
-        if (sub.teamId && sub.team?.name)
-            teamNames.set(sub.teamId, sub.team.name);
+        const teamName = oneRelation(sub.team)?.name;
+        if (sub.teamId && teamName)
+            teamNames.set(sub.teamId, teamName);
     }
     const topTeamsByMrr = Array.from(teamMrrNow.entries())
         .sort((a, b) => b[1] - a[1])
@@ -890,7 +895,7 @@ export async function computeSalesReportOverview(params) {
     const paidInvoicesForRisk = await db
         .select({ teamId: invoice.teamId, paidAt: invoice.paidAt })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), isNotNull(invoice.teamId), isNotNull(invoice.paidAt)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), isNotNull(invoice.teamId), isNotNull(invoice.paidAt)));
     for (const inv of paidInvoicesForRisk) {
         if (!inv.teamId || !inv.paidAt)
             continue;
@@ -913,14 +918,14 @@ export async function computeSalesReportOverview(params) {
     const paidPrevMonthInvoices = await db
         .select({ amount: invoice.amount })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), gte(invoice.paidAt, startOfPrevMonth), lte(invoice.paidAt, endOfPrevMonth)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), gte(invoice.paidAt, startOfPrevMonth), lte(invoice.paidAt, endOfPrevMonth)));
     const paidPrevMonth = paidPrevMonthInvoices.reduce((s, inv) => s + (Number.parseFloat(inv.amount ?? "0") || 0), 0);
     const sameMonthLastYear = subYears(startOfThisMonth, 1);
     const endSameMonthLastYear = endOfMonth(sameMonthLastYear);
     const paidYoYInvoices = await db
         .select({ amount: invoice.amount })
         .from(invoice)
-        .where(and(eq(invoice.status, "PAID"), gte(invoice.paidAt, sameMonthLastYear), lte(invoice.paidAt, endSameMonthLastYear)));
+        .where(and(eq(invoice.status, "PAID"), eq(invoice.currency, currency), gte(invoice.paidAt, sameMonthLastYear), lte(invoice.paidAt, endSameMonthLastYear)));
     const paidYoY = paidYoYInvoices.reduce((s, inv) => s + (Number.parseFloat(inv.amount ?? "0") || 0), 0);
     const timeComparison = {
         mrrMonthOverMonthPercent: mrrChangePercent,

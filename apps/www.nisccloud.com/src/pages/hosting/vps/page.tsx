@@ -3,7 +3,8 @@ import { Archive, Globe, KeyRound, Layers, Network, ShieldCheck } from "lucide-r
 import type { ShowcaseBlock } from "@/pages/_components/ServiceShowcaseSection.tsx";
 import { HostingHeroIllustration, vpsHeroConfig } from "../_components/HostingHeroIllustration.tsx";
 import { VpsPlansSection } from "./_components/VpsPlansSection.tsx";
-import { VpsComparison, VpsExplained, VpsGettingStarted, VpsPlanFit } from "./_components/vps-content.tsx";
+import { VpsExplained, VpsGettingStarted, VpsPlanFit } from "./_components/vps-content.tsx";
+import { ComputeComparison } from "../_components/ComputeComparison.tsx";
 import { CloudServersStory } from "@/components/artwork/npanel-stories";
 
 // ─── Showcase blocks ──────────────────────────────────────────────────────────
@@ -104,7 +105,7 @@ export default function VpsHostingPage() {
       whySectionVariant="simple"
       contentSlots={{
         afterPricing: <VpsPlanFit />,
-        afterShowcase: <VpsComparison />,
+        afterShowcase: <ComputeComparison current="vps" />,
         afterProcess: <VpsGettingStarted />,
         beforeFaq: <VpsExplained />,
       }}
@@ -116,7 +117,7 @@ export default function VpsHostingPage() {
         },
         {
           q: "Is the VPS managed?",
-          a: "No. A VPS is unmanaged: you look after the operating system, updates and the software you install. If you want the server managed for you, choose Web Hosting or WordPress Hosting.",
+          a: "A VPS is unmanaged by default: you look after the operating system, updates and the software you install. Server management can be added at checkout where that server offers it. Web Hosting and WordPress Hosting are the alternative when you want the server managed for you from the start.",
         },
         {
           q: "Which operating systems can I choose?",

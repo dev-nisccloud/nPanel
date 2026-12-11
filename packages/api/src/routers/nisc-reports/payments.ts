@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lte, or } from "@npanel/db";
+import { and, count, desc, gte, inArray, isNotNull, isNull, lte, or } from "@npanel/db";
 import { db } from "@npanel/db";
 import { paymentTransaction } from "@npanel/db/schema/payment-transactions";
 import { protectedProcedure, router } from "../../trpc";

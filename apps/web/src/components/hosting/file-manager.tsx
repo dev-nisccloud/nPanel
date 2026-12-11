@@ -54,6 +54,7 @@ import { FileManagerTypeIcon } from "@/components/hosting/file-manager-icon";
 import { FileManagerFolderTree, type FolderTreeNode } from "@/components/hosting/file-manager-folder-tree";
 import type { FileManagerItem } from "@/components/hosting/file-manager-schema";
 import { sortFileManagerItems } from "@/components/hosting/file-manager-schema";
+import { hostingFtpTarget } from "@/components/hosting/ftp-target";
 import { useFtpFileManager } from "@/components/hosting/use-ftp-file-manager";
 import {
   FileManagerSuspendedOverlay,
@@ -219,27 +220,10 @@ function FileManagerContent({
   }, [initialPath]);
 
   // Extract FTP credentials from hosting data
-  const ftpCredentials = React.useMemo(() => {
-    const ftpLogin = hostingData.hosting?.vrt_hst?.property?.find(
-      (prop) => prop.name === "ftp_login",
-    )?.value;
-    const ftpPassword = hostingData.hosting?.vrt_hst?.property?.find(
-      (prop) => prop.name === "ftp_password",
-    )?.value;
-
-    if (!ftpLogin || !ftpPassword) {
-      throw new Error("FTP credentials not found in hosting data");
-    }
-
-    return {
-      host: import.meta.env.VITE_FTP_HOST || "orion.nisccloud.com",
-      port: parseInt(import.meta.env.VITE_FTP_PORT || "21", 10),
-      user: String(ftpLogin),
-      password: String(ftpPassword),
-      secure: true,
-      timeout: 30000,
-    };
-  }, [hostingData]);
+  const ftpCredentials = React.useMemo(
+    () => hostingFtpTarget(hostingData.id),
+    [hostingData.id],
+  );
 
   // Use FTP file manager hook
   const {
@@ -720,13 +704,8 @@ function FileManagerContent({
                     <TableRow>
                       <TableHead className="w-12">
                         <Checkbox
-                          checked={isAllSelected}
-                          ref={(el) => {
-                            if (el) {
-                              (el as HTMLButtonElement).indeterminate = isIndeterminate;
-                            }
-                          }}
-                          onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                          checked={isIndeterminate ? "indeterminate" : isAllSelected}
+                          onCheckedChange={(checked) => handleSelectAll(checked === true)}
                         />
                       </TableHead>
                       <TableHead>Name</TableHead>
@@ -959,14 +938,7 @@ function FileManagerContent({
           open={fileViewerOpen}
           onOpenChange={setFileViewerOpen}
           file={viewingFile}
-          getCredentials={() => ({
-            host: import.meta.env.VITE_PUBLIC_FTP_HOST || "orion.nisccloud.com",
-            port: Number.parseInt(import.meta.env.VITE_PUBLIC_FTP_PORT || "21", 10),
-            user: ftpCredentials.user,
-            password: ftpCredentials.password,
-            secure: true,
-            timeout: 30000,
-          })}
+          getCredentials={() => hostingFtpTarget(hostingData.id)}
         />
       )}
 

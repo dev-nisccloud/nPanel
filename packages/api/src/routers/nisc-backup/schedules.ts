@@ -1,22 +1,22 @@
-import { protectedProcedure, router } from "../../trpc";
-import { NiscBackupListResponse, Schedule } from "../../types/nisc-backup";
+import { router, niscBackupAdminProcedure, niscBackupOwnerProcedure } from "../../trpc";
+import { type NiscBackupListResponse, type Schedule } from "../../types/nisc-backup";
 import { z } from "zod";
 import { idSchema, niscBackupCall, listSchema } from "./_helpers";
 
 export const niscBackupSchedulesRouter = router({
-  list: protectedProcedure
+  list: niscBackupAdminProcedure
     .input(listSchema)
     .query(async ({ input }) => {
       return niscBackupCall<NiscBackupListResponse<Schedule>>("listSchedules", input);
     }),
 
-  get: protectedProcedure
+  get: niscBackupAdminProcedure
     .input(idSchema)
     .query(async ({ input }) => {
       return niscBackupCall<Schedule>("getSchedule", input);
     }),
 
-  manage: protectedProcedure
+  manage: niscBackupOwnerProcedure
     .input(z.object({
       action: z.enum(["create", "modify"]),
       _id: z.string().optional(),
@@ -28,7 +28,7 @@ export const niscBackupSchedulesRouter = router({
       return niscBackupCall("manageSchedule", input);
     }),
 
-  delete: protectedProcedure
+  delete: niscBackupOwnerProcedure
     .input(idSchema)
     .mutation(async ({ input }) => {
       return niscBackupCall("deleteSchedule", input);

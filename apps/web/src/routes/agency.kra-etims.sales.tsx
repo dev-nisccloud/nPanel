@@ -230,7 +230,9 @@ export default function ETimsSalesPage() {
                     transaction: buildCopyReceiptPayload(resolved, invcNo),
                 });
                 const err = res?.success === false
-                    ? (res.errorMessage ?? "Failed to issue copy receipt")
+                    ? ("errorMessage" in res && typeof res.errorMessage === "string"
+                        ? res.errorMessage
+                        : "Failed to issue copy receipt")
                     : kraResultError(res);
                 if (!err) {
                     toast.success("Copy receipt sent to KRA");

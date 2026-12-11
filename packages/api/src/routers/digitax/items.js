@@ -30,7 +30,10 @@ export const digitaxItemsRouter = router({
         .input(itemInputSchema)
         .mutation(async ({ input }) => {
         const client = new DigiTaxClient();
-        return client.createItem(input);
+        return client.createItem({
+            ...input,
+            stock_quantity: input.stock_quantity ?? 0,
+        });
     }),
     update: protectedProcedure
         .input(z.object({

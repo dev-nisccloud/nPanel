@@ -34,30 +34,31 @@ export async function handleResendWebhook(c: Context) {
     const rawBody = await req.text();
     let payload: ResendWebhookPayload;
 
-    const secret = process.env.RESEND_WEBHOOK_SECRET;
+    const secret = process.env.RESEND_WEBHOOK_SECRET?.trim();
     const svixId = req.headers.get("svix-id");
-    if (secret) {
-      const headers = {
-        "svix-id": svixId ?? "",
-        "svix-timestamp": req.headers.get("svix-timestamp") ?? "",
-        "svix-signature": req.headers.get("svix-signature") ?? "",
-      };
-      try {
-        const wh = new Webhook(secret);
-        payload = wh.verify(rawBody, headers) as ResendWebhookPayload;
-      } catch (err) {
-        console.error("[Webhook][Resend] Invalid signature:", err);
-        return c.json({ error: "Invalid webhook signature" }, 401);
-      }
-    } else {
-      payload = JSON.parse(rawBody) as ResendWebhookPayload;
+    if (!secret) {
+      console.error("[Webhook][Resend] Secret is not configured");
+      return c.json({ error: "Webhook is not configured" }, 401);
+    }
+    if (!svixId) {
+      return c.json({ error: "Invalid webhook signature" }, 401);
+    }
+    const headers = {
+      "svix-id": svixId,
+      "svix-timestamp": req.headers.get("svix-timestamp") ?? "",
+      "svix-signature": req.headers.get("svix-signature") ?? "",
+    };
+    try {
+      const wh = new Webhook(secret);
+      payload = wh.verify(rawBody, headers) as ResendWebhookPayload;
+    } catch (err) {
+      console.error("[Webhook][Resend] Invalid signature:", err);
+      return c.json({ error: "Invalid webhook signature" }, 401);
     }
 
-    if (svixId) {
-      const claimed = await claimWebhookEvent("resend", svixId);
-      if (!claimed) {
-        return c.json({ received: true, reason: "duplicate" }, 200);
-      }
+    const claimed = await claimWebhookEvent("resend", svixId);
+    if (!claimed) {
+      return c.json({ received: true, reason: "duplicate" }, 200);
     }
 
     // Svix may wrap the event in { data: { type, created_at, data } }

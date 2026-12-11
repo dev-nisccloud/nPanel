@@ -1,6 +1,7 @@
 ﻿import { ArrowUp, ArrowUpRight, ChevronDown, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils.ts";
+import { BRAND, copyrightLine } from "@/lib/brand.ts";
 import { FooterCredentials } from "./HeroCredentials.tsx";
 
 const DOCS_URL = import.meta.env.VITE_DOCS_URL || "https://docs.nisccloud.com";
@@ -16,16 +17,16 @@ type FooterSection = {
 
 const footerSections: FooterSection[] = [
   {
-    title: "Hosting",
+    title: "Cloud & Infrastructure",
     href: "/hosting",
     links: [
       { label: "Web Hosting", href: "/hosting/web-hosting" },
       { label: "WordPress Hosting", href: "/hosting/wordpress" },
       { label: "Agency Hosting", href: "/hosting/agency" },
-      { label: "VPS Servers", href: "/hosting/vps" },
-      { label: "Dedicated Servers", href: "/hosting/dedicated-servers" },
+      { label: "Cloud Instances (VPS)", href: "/hosting/vps" },
+      { label: "Dedicated Compute (VDS)", href: "/hosting/vds" },
+      { label: "Bare Metal Servers", href: "/hosting/dedicated-servers" },
       { label: "SSL Certificates", href: "/hosting/ssl" },
-      { label: "Migration", href: "/hosting/transfer" },
     ],
   },
   {
@@ -33,27 +34,34 @@ const footerSections: FooterSection[] = [
     links: [
       { label: "Domain Registration", href: "/hosting/domains" },
       { label: "Domain Transfer", href: "/domain-transfer" },
-      { label: "WHOIS Checker", href: "/whois" },
-      { label: "Business Email", href: "/hosting/email" },
-      { label: "Hybrid Email", href: "/hosting/hybrid-email" },
+      { label: "WHOIS Lookup", href: "/whois" },
+      { label: "Nisc Mail", href: "/hosting/email" },
+      { label: "Enterprise Hybrid Email", href: "/hosting/hybrid-email" },
       { label: "Microsoft 365", href: "/hosting/microsoft-365" },
       { label: "Google Workspace", href: "/hosting/google-workspace" },
     ],
   },
   {
-    title: "Services",
-    href: "/services",
+    title: "Marketing & AI",
     links: [
-      { label: "Brand Identity", href: "/services/brand-identity" },
-      { label: "Website Design", href: "/services/website-design" },
-      { label: "E-commerce Websites", href: "/services/ecommerce" },
-      { label: "Custom software", href: "/services/software" },
-      { label: "SEO & AI Search", href: "/services/seo-ai-search" },
-      { label: "Paid Advertising", href: "/services/paid-ads" },
-      { label: "Social Media", href: "/services/social-media" },
+      { label: "Ovnia Discover", href: "/services/seo-ai-search" },
       { label: "Nisc Outreach", href: "/services/email-marketing" },
       { label: "Zepo AI", href: "/services/zepo-ai" },
       { label: "AI Website Builder", href: "/services/ai-website-builder" },
+      { label: "nPanel platform", href: "/platform" },
+    ],
+  },
+  {
+    title: "Managed & Professional",
+    href: "/services",
+    links: [
+      { label: "Managed Advertising", href: "/services/paid-ads" },
+      { label: "Managed Social Media", href: "/services/social-media" },
+      { label: "Website Maintenance", href: "/security/website-maintenance" },
+      { label: "Brand Strategy & Identity", href: "/services/brand-identity" },
+      { label: "Website Design", href: "/services/website-design" },
+      { label: "Ecommerce Development", href: "/services/ecommerce" },
+      { label: "Custom Software", href: "/services/software" },
     ],
   },
   {
@@ -61,21 +69,19 @@ const footerSections: FooterSection[] = [
     href: "/about",
     links: [
       { label: "About", href: "/about" },
-      { label: "Customers", href: "/work" },
-      { label: "nPanel platform", href: "/platform" },
+      { label: "Customer work", href: "/work" },
       { label: "Careers", href: "/careers" },
-      { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
+      { label: "Pricing", href: "/pricing" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { label: "Pricing", href: "/pricing" },
-      { label: "All services", href: "/services" },
-      { label: "Compare", href: "/compare" },
+      { label: "Blog", href: "/blog" },
       { label: "Help centre", href: "/help" },
       { label: "Docs", href: DOCS_URL, external: true },
+      { label: "Compare", href: "/compare" },
       { label: "Status", href: "/status" },
     ],
   },
@@ -96,7 +102,7 @@ const footerSections: FooterSection[] = [
 const socialLinks = [
   {
     label: "Facebook",
-    href: "https://www.facebook.com/nisccloud",
+    href: BRAND.social.facebook,
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -110,7 +116,7 @@ const socialLinks = [
   },
   {
     label: "Instagram",
-    href: "https://www.instagram.com/nisccloud",
+    href: BRAND.social.instagram,
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -124,7 +130,7 @@ const socialLinks = [
   },
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/company/nisccloud",
+    href: BRAND.social.linkedin,
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -138,7 +144,7 @@ const socialLinks = [
   },
   {
     label: "X",
-    href: "https://www.twitter.com/nisccloud",
+    href: BRAND.social.x,
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -153,8 +159,8 @@ const socialLinks = [
 ] as const;
 
 const contactLinks = [
-  { icon: Mail, value: "sales@nisccloud.com", href: "mailto:sales@nisccloud.com" },
-  { icon: Phone, value: "+254 748 777 666", href: "tel:+254748777666" },
+  { icon: Mail, value: BRAND.contact.salesEmail, href: `mailto:${BRAND.contact.salesEmail}` },
+  { icon: Phone, value: BRAND.contact.phoneDisplay, href: `tel:${BRAND.contact.phone}` },
 ] as const;
 
 const linkClass =
@@ -202,8 +208,8 @@ export default function Footer() {
 
       <div className="mx-auto max-w-7xl px-4 pt-12 md:px-8">
         <div className="flex flex-col gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-center lg:justify-between">
-          <Link to="/" className="flex w-fit items-center rounded-lg transition-opacity hover:opacity-85" aria-label="Nisc Cloud home">
-            <img loading="lazy" decoding="async" src="/nisccloud-logo.svg" alt="Nisc Cloud" className="h-9 w-auto object-contain" />
+          <Link to="/" className="flex w-fit items-center rounded-lg transition-opacity hover:opacity-85" aria-label={`${BRAND.name} home`}>
+            <img loading="lazy" decoding="async" src={BRAND.logo} alt={BRAND.name} className="h-9 w-auto object-contain" />
           </Link>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -234,7 +240,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Footer" className="py-4 lg:grid lg:grid-cols-6 lg:gap-x-6 lg:py-10">
+        <nav aria-label="Footer" className="py-4 lg:grid lg:grid-cols-7 lg:gap-x-5 lg:py-10">
           {footerSections.map((section) => (
             <details key={section.title} className="group/section border-b border-white/10 lg:hidden">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-white [&::-webkit-details-marker]:hidden">
@@ -292,10 +298,8 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-5 text-sm text-slate-400 md:px-8 xl:flex-row xl:justify-between xl:gap-6 xl:py-4">
           <FooterCredentials className="shrink-0 xl:order-2" />
           <p className="min-w-0 text-center leading-relaxed xl:order-1 xl:text-left">
-            © {new Date().getFullYear()} Nisc Cloud Limited. All rights reserved.
-            <span className="block text-xs text-slate-500">
-              Technology, Cloud infrastructure and Digital growth for businesses.
-            </span>
+            {copyrightLine()}
+            <span className="block text-xs text-slate-500">{BRAND.shortDescription}</span>
           </p>
           <button
             type="button"

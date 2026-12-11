@@ -29,12 +29,12 @@ export function useVpsInstanceSuspend(deviceId: number) {
       hivelocityDeviceId: deviceId,
     });
     void utils.clientSubscriptions.listForAgency.invalidate();
-    void utils.hivelocity.getDeviceDetails.invalidate({ deviceId });
-    void utils.hivelocity.getVpsDetails.invalidate({ deviceId });
-    void utils.hivelocity.getDevicePowerStatus.invalidate({ deviceId });
+    void utils.vps.getDeviceDetails.invalidate({ deviceId });
+    void utils.vps.getVpsDetails.invalidate({ deviceId });
+    void utils.vps.getDevicePowerStatus.invalidate({ deviceId });
   }, [utils, deviceId]);
 
-  const suspendMutation = trpc.hivelocity.suspendVpsInstance.useMutation({
+  const suspendMutation = trpc.vps.suspendVpsInstance.useMutation({
     onSuccess: (result) => {
       const poweredOff = result.data?.upstreamPoweredOff;
       toast.success(
@@ -50,7 +50,7 @@ export function useVpsInstanceSuspend(deviceId: number) {
     },
   });
 
-  const reactivateMutation = trpc.hivelocity.reactivateVpsInstance.useMutation({
+  const reactivateMutation = trpc.vps.reactivateVpsInstance.useMutation({
     onSuccess: (result) => {
       const poweredOn = result.data?.upstreamPoweredOn;
       toast.success(

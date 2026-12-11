@@ -8,6 +8,7 @@ import type { ShowcaseBlock } from "@/pages/_components/ServiceShowcaseSection.t
 import { EmailMarketingStory } from "@/components/artwork/npanel-stories";
 import { OutreachStory } from "@/components/artwork/npanel-stories/ai-stories.tsx";
 import { ClosingCta } from "@/components/closing-cta.tsx";
+import { ManagedOffer } from "@/pages/services/_components/ManagedOffer.tsx";
 
 const OUTREACH_GROUPS: CapabilityGroup[] = [
   {
@@ -57,6 +58,13 @@ const OUTREACH_GROUPS: CapabilityGroup[] = [
       "Your most clicked links",
     ],
   },
+];
+
+const MANAGED_OUTREACH_STEPS = [
+  { title: "Agree the goals", body: "We agree who you want to reach, what each campaign should achieve and how often to send." },
+  { title: "Plan the calendar", body: "We plan the campaigns and audiences, and share each one with you before it is sent." },
+  { title: "Design and send", body: "Our team builds the emails in Outreach and sends them from your verified domain once you approve." },
+  { title: "Report and improve", body: "We review the results with you and adjust the next campaigns." },
 ];
 
 const showcaseBlocks: ShowcaseBlock[] = [
@@ -122,6 +130,14 @@ export default function EmailMarketingPage() {
               groups={OUTREACH_GROUPS}
             />
             <OutreachProductFamily />
+            <ManagedOffer
+              label="Managed email marketing"
+              headline="Want us to run your campaigns?"
+              body="Add managed email marketing. Our team plans, designs and sends the agreed campaigns from your Outreach workspace and reports on the results."
+              steps={MANAGED_OUTREACH_STEPS}
+              contactHref={`/contact?service=market&serviceName=${encodeURIComponent("Managed Email Marketing")}`}
+              note="Quoted to your scope. Available alongside any Outreach plan."
+            />
           </>
         ),
       }}

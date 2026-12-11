@@ -176,7 +176,7 @@ export const ZEEPO_AI_SKILLS: ZeepoAiSkill[] = [
     id: "seo-health-check",
     category: "MARKETING",
     title: "SEO health check",
-    description: "Read SEO Suite rankings, audits, backlinks, and monthly reports for a domain.",
+    description: "Read Ovnia Discover rankings, audits, backlinks, and monthly reports for a domain.",
     starterPrompt: "Give me an SEO health check for ",
   },
   {

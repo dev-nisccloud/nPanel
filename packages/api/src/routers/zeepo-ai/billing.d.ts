@@ -1,7 +1,16 @@
 export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRouter<{
     ctx: import("../..").Context;
     meta: object;
-    errorShape: import("@trpc/server").TRPCDefaultErrorShape;
+    errorShape: {
+        message: string;
+        data: {
+            stack: string | undefined;
+            code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+            httpStatus: number;
+            path?: string;
+        };
+        code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+    };
     transformer: false;
 }, import("@trpc/server").TRPCDecorateCreateRouterOptions<{
     getTokenBalance: import("@trpc/server").TRPCQueryProcedure<{
@@ -16,7 +25,8 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             walletInitialized: boolean;
             hasQualifyingService: boolean;
             welcomeEligible: boolean;
-            welcomeTokenGrant: any;
+            welcomeTokenGrant: number;
+            minTokensToStart: number;
             subscriptionId?: undefined;
         } | {
             unlimited: boolean;
@@ -28,9 +38,20 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             walletInitialized: boolean;
             hasQualifyingService: boolean;
             welcomeEligible: boolean;
-            welcomeTokenGrant: any;
+            welcomeTokenGrant: number;
+            minTokensToStart: number;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listTokenActivity: import("@trpc/server").TRPCQueryProcedure<{
         input: {
@@ -41,13 +62,23 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             id: string;
             createdAt: Date;
             description: string | null;
-            modelId: string | null;
+            balanceAfter: string;
             operationType: string;
+            modelId: string | null;
             direction: string;
             tokens: string;
-            balanceAfter: string;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Agency ops: Claude + Google usage rolled up by user (agency) or team (customers).
@@ -59,12 +90,12 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             to: unknown;
             page?: number | undefined;
             limit?: number | undefined;
-            provider?: "google" | "anthropic" | "all" | undefined;
-            eventType?: "generation" | "other" | "all" | "chat_turn" | "image_edit" | undefined;
-            status?: "failed" | "succeeded" | "partial" | "all" | "cancelled" | undefined;
+            provider?: "google" | "all" | "anthropic" | undefined;
+            eventType?: "generation" | "all" | "other" | "chat_turn" | "image_edit" | undefined;
+            status?: "failed" | "succeeded" | "cancelled" | "partial" | "all" | undefined;
             teamId?: string | undefined;
             groupBy?: "user" | "team" | undefined;
-            surface?: "all" | "support_fab" | "zeepo_ai" | undefined;
+            surface?: "all" | "zeepo_ai" | "support_fab" | undefined;
         };
         output: {
             groupBy: "user" | "team";
@@ -147,6 +178,16 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             }[];
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     listPaygPacks: import("@trpc/server").TRPCQueryProcedure<{
         input: void;
@@ -155,16 +196,17 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            isActive: boolean;
-            currency: string | null;
-            metadata: unknown;
             description: string | null;
+            isActive: boolean;
+            metadata: unknown;
+            currency: string | null;
+            price: string | null;
+            hidden: boolean;
             sortOrder: number;
             highlights: unknown;
             productId: string;
             pricingModel: string;
             billingCycle: string | null;
-            price: string | null;
             setupFee: string | null;
             cost: string | null;
             costCurrency: string | null;
@@ -181,6 +223,16 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             hostingType: string | null;
         }[];
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
     /**
      * Top-up packs for purchase UI (invoice via BuyNowDialog → nisc order).
@@ -191,10 +243,6 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
             displayCurrency?: string | undefined;
         };
         output: {
-            data: Array<Record<string, unknown>>;
-            productId?: undefined;
-            productName?: undefined;
-        } | {
             data: {
                 id: string;
                 name: string;
@@ -211,9 +259,19 @@ export declare const zeepoAiBillingRouter: import("@trpc/server").TRPCBuiltRoute
                 priceUsd: number;
                 currencyUsd: string;
             }[];
-            productId: any;
+            productId: string;
             productName: string;
         };
         meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: string | undefined;
+                code: import("@trpc/server").TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: import("@trpc/server").TRPC_ERROR_CODE_NUMBER;
+        };
     }>;
 }>>;

@@ -1,3 +1,4 @@
+import { sealedText } from "./secret-text";
 import { relations } from "drizzle-orm";
 import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
@@ -25,7 +26,7 @@ export const facebookPage = pgTable(
     username: text("username"),
     category: text("category"),
     pictureUrl: text("picture_url"),
-    pageAccessToken: text("page_access_token").notNull(),
+    pageAccessToken: sealedText("page_access_token").notNull(),
     isActive: boolean("is_active").default(true).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

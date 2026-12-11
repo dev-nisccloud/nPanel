@@ -1,4 +1,4 @@
-import { request, Agent } from 'undici';
+import { request, Agent, type Dispatcher } from 'undici';
 
 const niscBackupAgent = new Agent({
   connections: 5,
@@ -189,7 +189,6 @@ async function executeNiscBackupRequest<T>(
     body: JSON.stringify(body),
     dispatcher: niscBackupAgent,
     signal: AbortSignal.timeout(60000),
-    maxRedirections: 0,
   });
 
   const responseText = await response.body.text();
@@ -199,10 +198,15 @@ async function executeNiscBackupRequest<T>(
   };
 }
 
+const BLOCKED_NISC_BACKUP_FUNCTIONS = new Set(["factoryReset"]);
+
 export async function sendNiscBackupRequest<T = any>(
   functionName: string,
   params: Record<string, any> = {}
 ): Promise<NiscBackupResult<T>> {
+  if (BLOCKED_NISC_BACKUP_FUNCTIONS.has(functionName)) {
+    throw new Error(`NiscBackup function ${functionName} is disabled in nPanel`);
+  }
   const apiUrl = await getNiscBackupApiUrl();
 
   console.log(`[NiscBackup] Requesting function: ${functionName}`);
@@ -257,7 +261,7 @@ export async function sendNiscBackupRequest<T = any>(
 export interface NiscBackupDownloadFileResult {
   success: boolean;
   statusCode: number;
-  body: ReadableStream | null;
+  body: Dispatcher.ResponseData["body"] | null;
   filename?: string;
   contentType?: string;
   contentLength?: number;
@@ -293,7 +297,6 @@ export async function fetchNiscBackupDownloadArchive(
         headers: { Cookie: `PLESKSESSID=${sessionId}` },
         dispatcher: niscBackupAgent,
         signal: AbortSignal.timeout(600000),
-        maxRedirections: 0,
       });
     };
 

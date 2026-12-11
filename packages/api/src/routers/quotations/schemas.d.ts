@@ -7,9 +7,9 @@ export declare const quotationStatusSchema: z.ZodEnum<{
     DRAFT: "DRAFT";
     SENT: "SENT";
     ACCEPTED: "ACCEPTED";
+    CANCELLED: "CANCELLED";
     EXPIRED: "EXPIRED";
     DECLINED: "DECLINED";
-    CANCELLED: "CANCELLED";
 }>;
 export type QuotationStatusType = z.infer<typeof quotationStatusSchema>;
 export declare const quotationLineItemInputSchema: z.ZodObject<{
@@ -36,8 +36,8 @@ export declare const quotationLineItemOutputSchema: z.ZodObject<{
     total: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     id: z.ZodString;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
 }, z.core.$strip>;
 export type QuotationLineItem = z.infer<typeof quotationLineItemOutputSchema>;
 export declare const quotationActivityLogSchema: z.ZodObject<{
@@ -48,7 +48,7 @@ export declare const quotationActivityLogSchema: z.ZodObject<{
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     ipAddress: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     userAgent: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    createdAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
 }, z.core.$strip>;
 export type QuotationActivityLogEntry = z.infer<typeof quotationActivityLogSchema>;
 export declare const quotationCreateInputSchema: z.ZodObject<{
@@ -62,9 +62,9 @@ export declare const quotationCreateInputSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>>;
     token: z.ZodOptional<z.ZodString>;
     lineItems: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -89,11 +89,11 @@ export declare const quotationCreateInputSchema: z.ZodObject<{
     tax: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     taxPercentage: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     vat: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    discount: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodNullable<z.ZodOptional<z.ZodString>>>;
+    discount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     currency: z.ZodDefault<z.ZodString>;
     issueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
-    note: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodNullable<z.ZodOptional<z.ZodString>>>;
-    internalNote: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodNullable<z.ZodOptional<z.ZodString>>>;
+    note: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    internalNote: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     createdBy: z.ZodOptional<z.ZodString>;
     updatedBy: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -128,20 +128,20 @@ export declare const quotationUpdateInputSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>>;
     amount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     subtotal: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     tax: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     taxPercentage: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     vat: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    discount: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodNullable<z.ZodOptional<z.ZodString>>>;
+    discount: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     currency: z.ZodDefault<z.ZodString>;
     issueDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodCoercedDate<unknown>]>>>;
-    note: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodNullable<z.ZodOptional<z.ZodString>>>;
-    internalNote: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodNullable<z.ZodOptional<z.ZodString>>>;
+    note: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
+    internalNote: z.ZodPreprocess<z.ZodNullable<z.ZodOptional<z.ZodString>>, unknown>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     createdBy: z.ZodOptional<z.ZodString>;
     updatedBy: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -157,15 +157,15 @@ export declare const quotationSummarySchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>;
     amount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     subtotal: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     currency: z.ZodString;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
 }, z.core.$strip>;
 export type QuotationSummary = z.infer<typeof quotationSummarySchema>;
 export declare const quotationDetailSchema: z.ZodObject<{
@@ -178,20 +178,20 @@ export declare const quotationDetailSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>;
     amount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     currency: z.ZodString;
-    createdAt: z.ZodDate;
-    updatedAt: z.ZodDate;
+    createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+    updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     subtotal: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     tax: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     taxPercentage: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     vat: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     discount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    issueDate: z.ZodNullable<z.ZodDate>;
+    issueDate: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
     note: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     internalNote: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
@@ -206,8 +206,8 @@ export declare const quotationDetailSchema: z.ZodObject<{
         total: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
         id: z.ZodString;
-        createdAt: z.ZodDate;
-        updatedAt: z.ZodDate;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+        updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     }, z.core.$strip>>;
     activityLogs: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -217,7 +217,7 @@ export declare const quotationDetailSchema: z.ZodObject<{
         metadata: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
         ipAddress: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         userAgent: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-        createdAt: z.ZodDate;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     }, z.core.$strip>>>;
     fromDetails: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
     customerDetails: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodRecord<z.ZodString, z.ZodUnknown>, z.ZodArray<z.ZodUnknown>]>>>;
@@ -232,9 +232,9 @@ export declare const quotationListFiltersSchema: z.ZodObject<{
         DRAFT: "DRAFT";
         SENT: "SENT";
         ACCEPTED: "ACCEPTED";
+        CANCELLED: "CANCELLED";
         EXPIRED: "EXPIRED";
         DECLINED: "DECLINED";
-        CANCELLED: "CANCELLED";
     }>>;
     search: z.ZodOptional<z.ZodString>;
     customerGroupKey: z.ZodOptional<z.ZodString>;
@@ -253,15 +253,15 @@ export declare const quotationListResponseSchema: z.ZodObject<{
             DRAFT: "DRAFT";
             SENT: "SENT";
             ACCEPTED: "ACCEPTED";
+            CANCELLED: "CANCELLED";
             EXPIRED: "EXPIRED";
             DECLINED: "DECLINED";
-            CANCELLED: "CANCELLED";
         }>;
         amount: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         subtotal: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         currency: z.ZodString;
-        createdAt: z.ZodDate;
-        updatedAt: z.ZodDate;
+        createdAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
+        updatedAt: z.ZodUnion<readonly [z.ZodDate, z.ZodString]>;
     }, z.core.$strip>>;
     total: z.ZodNumber;
 }, z.core.$strip>;
@@ -272,7 +272,7 @@ export declare const quotationCustomerSummarySchema: z.ZodObject<{
     customerEmail: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     quotationCount: z.ZodNumber;
     openCount: z.ZodNumber;
-    lastQuotationAt: z.ZodNullable<z.ZodDate>;
+    lastQuotationAt: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
 }, z.core.$strip>;
 export type QuotationCustomerSummary = z.infer<typeof quotationCustomerSummarySchema>;
 export declare const quotationCustomersSummaryFiltersSchema: z.ZodObject<{
@@ -286,7 +286,7 @@ export declare const quotationCustomersSummaryResponseSchema: z.ZodObject<{
         customerEmail: z.ZodNullable<z.ZodOptional<z.ZodString>>;
         quotationCount: z.ZodNumber;
         openCount: z.ZodNumber;
-        lastQuotationAt: z.ZodNullable<z.ZodDate>;
+        lastQuotationAt: z.ZodNullable<z.ZodUnion<readonly [z.ZodDate, z.ZodString]>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 export type QuotationCustomersSummaryResponse = z.infer<typeof quotationCustomersSummaryResponseSchema>;

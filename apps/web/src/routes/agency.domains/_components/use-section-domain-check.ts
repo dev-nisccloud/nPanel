@@ -83,7 +83,7 @@ export function useSectionDomainCheck(
 	}, [sectionId]);
 	const hasExtensions = extensions.length > 0;
 
-	const query = trpc.openProvider.domains.checkAvailability.useQuery(
+	const query = trpc.registrar.domains.checkAvailability.useQuery(
 		{
 			name: nameForOpenProvider(searchQuery),
 			extensions,

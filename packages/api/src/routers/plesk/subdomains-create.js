@@ -3,6 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { sendPleskXmlRequest } from '../../lib/plesk/xml-client';
 import { protectedProcedure, router } from '../../trpc';
+import { assertCanAccessPleskSite } from '../../lib/plesk/hosting-access';
+import { assertParentDomainOnSite } from '../../lib/plesk/site-domain-access';
 function validateCreateData(data) {
     if (!data.parent) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Parent domain is required' });
@@ -29,13 +31,28 @@ function validateCreateData(data) {
     if (data.webstat && !['none', 'awstats', 'webalizer', 'analog', 'custom'].includes(data.webstat)) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid webstat type' });
     }
+    if (!data.wwwRoot?.trim()) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Document root is required' });
+    }
+    if (data.wwwRoot.includes('..') || /[\r\n\0]/.test(data.wwwRoot)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Document root is not valid' });
+    }
+}
+/** Linux document root. Plesk expects a path such as /blog.example.com. */
+function subdomainDocumentRoot(name, parent, requested) {
+    const fallback = `${name.trim()}.${parent.trim().replace(/^\./, '')}`;
+    const cleaned = (requested?.trim() || fallback).replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+    const path = cleaned.startsWith('/') ? cleaned : `/${cleaned.replace(/^\/+/, '')}`;
+    if (path === '/' || path.includes('..') || /[\r\n\0]/.test(path)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Document root is not valid' });
+    }
+    return path;
 }
 function buildSubdomainCreateXml(data) {
     const escapeXml = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
     // Build properties array - properties are direct children of <add>
     const properties = [];
-    if (data.wwwRoot)
-        properties.push(`      <property><name>www_root</name><value>${escapeXml(data.wwwRoot)}</value></property>`);
+    properties.push(`      <property><name>www_root</name><value>${escapeXml(data.wwwRoot)}</value></property>`);
     if (data.ssh !== undefined)
         properties.push(`      <property><name>ssh</name><value>${data.ssh ? 'true' : 'false'}</value></property>`);
     if (data.safeMode !== undefined)
@@ -84,9 +101,10 @@ ${hostingXml}
 export const subdomainsCreateRouter = router({
     create: protectedProcedure
         .input(z.object({
+        siteId: z.number().int().positive(),
         parent: z.string(),
         name: z.string(),
-        wwwRoot: z.string().optional(),
+        wwwRoot: z.string().min(1, 'Document root is required'),
         ssh: z.boolean().optional(),
         safeMode: z.boolean().optional(),
         php: z.string().optional(),
@@ -102,7 +120,15 @@ export const subdomainsCreateRouter = router({
             ftpPassword: z.string().optional(),
         }).optional(),
     }))
-        .mutation(async ({ input }) => {
+        .mutation(async ({ input, ctx }) => {
+        await assertCanAccessPleskSite({
+            siteId: input.siteId,
+            userId: ctx.session.user.id,
+            role: ctx.session.user.role,
+            key: "hosting.subdomains",
+            access: "write",
+        });
+        await assertParentDomainOnSite(input.siteId, input.parent);
         try {
             if (!process.env.PLESK_XML_ENDPOINT) {
                 throw new TRPCError({
@@ -110,8 +136,10 @@ export const subdomainsCreateRouter = router({
                     message: 'PLESK_XML_ENDPOINT not set'
                 });
             }
-            validateCreateData(input);
-            const xmlRequest = buildSubdomainCreateXml(input);
+            const wwwRoot = subdomainDocumentRoot(input.name, input.parent, input.wwwRoot);
+            const createInput = { ...input, wwwRoot };
+            validateCreateData(createInput);
+            const xmlRequest = buildSubdomainCreateXml(createInput);
             const { xml, isAuthError, isHostUnreachable } = await sendPleskXmlRequest(xmlRequest);
             if (isHostUnreachable) {
                 throw new TRPCError({

@@ -30,7 +30,7 @@ export const notesRouter = router({
 
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      const data = await db.query.crmNote.findMany({
+      const dataQuery = db.query.crmNote.findMany({
         where: whereClause,
         with: {
           createdBy: { columns: { id: true, name: true } },
@@ -40,10 +40,11 @@ export const notesRouter = router({
         offset: (page - 1) * limit,
       });
 
-      const [countRow] = await db
+      const countQuery = db
         .select({ count: sql<number>`count(*)::int` })
         .from(crmNote)
         .where(whereClause);
+      const [data, [countRow]] = await Promise.all([dataQuery, countQuery]);
 
       return {
         data,

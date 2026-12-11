@@ -26,7 +26,7 @@ export function SeoStory({ active = true, compact = false }: { active?: boolean;
             </NpanelWindow>
           </StoryScene>
           <StoryScene show={step === 1}>
-            <NpanelWindow path="seo-suite/northstar/issues" active="seo" title="Technical review" subtitle="Sample audit findings">
+            <NpanelWindow path="seo-suite/northstar/issues" active="seo" title="Technical review" subtitle="Audit findings">
               <div className="grid grid-cols-3 gap-2">
                 <StoryStat label="Reviewed" value="42" detail="Pages" />
                 <StoryStat label="Priority" value="3" detail="Issues" />

@@ -29,7 +29,7 @@ export function BusinessEmailStory({ active = true, compact = false }: { active?
             </NpanelWindow>
           </StoryScene>
           <StoryScene show={step === 1}>
-            <NpanelWindow path="email/northstar/licences" active="email" title="Match tools to the team" subtitle="Sample hybrid email plan">
+            <NpanelWindow path="email/northstar/licences" active="email" title="Match tools to the team" subtitle="Hybrid email plan">
               <div className="grid grid-cols-3 gap-2">
                 <StoryStat label="Nisc Mail" value="8" detail="Email-focused" />
                 <StoryStat label="Microsoft 365" value="3" detail="Collaboration" />
@@ -44,7 +44,7 @@ export function BusinessEmailStory({ active = true, compact = false }: { active?
                 <StoryRows active={3} rows={[
                   { label: "Domain authentication", detail: "SPF, DKIM and DMARC reviewed" },
                   { label: "Mailbox destinations", detail: "12 recipients mapped" },
-                  { label: "Delivery test", detail: "Inbound and outbound sample passed" },
+                  { label: "Delivery test", detail: "Inbound and outbound test passed" },
                   { label: "Migration window", detail: "Ready for customer approval" },
                 ]} />
               </Panel>

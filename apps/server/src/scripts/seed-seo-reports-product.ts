@@ -19,6 +19,11 @@ import {
 	SEO_GA4_PROPERTIES_USAGE_KIND,
 	SEO_GSC_SITES_USAGE_KIND,
 } from "@npanel/api/lib/seo-reports-billing";
+import {
+	SEO_DATA_CREDITS_USAGE_KIND,
+	SEO_SUITE_WEBSITES_USAGE_KIND,
+	SEO_TRACKED_KEYWORDS_USAGE_KIND,
+} from "@npanel/api/lib/seo-suite-entitlement-rules";
 import { invalidateProductsCache } from "@npanel/api/lib/products-cache";
 import { AGENCY_ONLY_PLAN_METADATA_KEY } from "@npanel/api/lib/enterprise-plans";
 
@@ -88,7 +93,7 @@ const PRODUCT_FEATURES = [
 
 const PRODUCT = {
 	id: NISC_SEO_REPORTS_PRODUCT_ID,
-	name: "SEO & AI Search Optimisation",
+	name: "Ovnia Discover",
 	description:
 		"Done-for-you search work from Nisc Cloud across Google Search, Maps and AI answers. Search positions, clicks, top pages, queries, traffic and reports show in nPanel automatically.",
 	category: "MARKETING",
@@ -125,6 +130,12 @@ type PlanSeed = {
 	priceKes: string;
 	gscSites: number;
 	ga4Properties: number;
+	/** Self-service SEO projects (one per website). Enterprise limits are set per subscription. */
+	websites?: number;
+	/** Rank-tracked keywords across the team's SEO projects. Enterprise limits are set per subscription. */
+	trackedKeywords?: number;
+	/** Monthly SEO data credits for customer-run paid lookups. Enterprise limits are set per subscription. */
+	seoDataCredits?: number;
 	isPopular?: boolean;
 	isRecommended?: boolean;
 	isDefault?: boolean;
@@ -156,6 +167,9 @@ const PLANS: PlanSeed[] = [
 		priceKes: "25000.00",
 		gscSites: 1,
 		ga4Properties: 1,
+		websites: 1,
+		trackedKeywords: 25,
+		seoDataCredits: 1000,
 		sortOrder: 1,
 		highlights: [
 			"Up to 25 priority search queries tracked",
@@ -190,6 +204,9 @@ const PLANS: PlanSeed[] = [
 		priceKes: "65000.00",
 		gscSites: 1,
 		ga4Properties: 1,
+		websites: 1,
+		trackedKeywords: 75,
+		seoDataCredits: 3000,
 		isPopular: true,
 		isRecommended: true,
 		isDefault: true,
@@ -419,10 +436,20 @@ async function retireLegacyPlans() {
 async function upsertPlanUsage(plan: PlanSeed) {
 	const now = new Date();
 
-	for (const [usageKind, limitValue] of [
+	const limits: Array<readonly [string, string]> = [
 		[SEO_GSC_SITES_USAGE_KIND, String(plan.gscSites)],
 		[SEO_GA4_PROPERTIES_USAGE_KIND, String(plan.ga4Properties)],
-	] as const) {
+	];
+	if (plan.websites !== undefined) {
+		limits.push([SEO_SUITE_WEBSITES_USAGE_KIND, String(plan.websites)]);
+	}
+	if (plan.trackedKeywords !== undefined) {
+		limits.push([SEO_TRACKED_KEYWORDS_USAGE_KIND, String(plan.trackedKeywords)]);
+	}
+	if (plan.seoDataCredits !== undefined) {
+		limits.push([SEO_DATA_CREDITS_USAGE_KIND, String(plan.seoDataCredits)]);
+	}
+	for (const [usageKind, limitValue] of limits) {
 		const existing = await db.query.niscProductPlanUsage.findFirst({
 			where: and(
 				eq(niscProductPlanUsage.productPlanId, plan.id),

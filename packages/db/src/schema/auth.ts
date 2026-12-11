@@ -1,3 +1,4 @@
+import { sealedText } from "./secret-text";
 import { relations, sql } from "drizzle-orm";
 import { pgTable, text, timestamp, boolean, index, integer, check } from "drizzle-orm/pg-core";
 import { agencyRole } from "./agency-rbac";
@@ -86,9 +87,9 @@ export const account = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    accessToken: text("access_token"),
-    refreshToken: text("refresh_token"),
-    idToken: text("id_token"),
+    accessToken: sealedText("access_token"),
+    refreshToken: sealedText("refresh_token"),
+    idToken: sealedText("id_token"),
     accessTokenExpiresAt: timestamp("access_token_expires_at"),
     refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
     scope: text("scope"),

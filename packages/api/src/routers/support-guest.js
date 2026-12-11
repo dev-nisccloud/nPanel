@@ -1,3 +1,4 @@
+import { oneRelation } from "@npanel/db/one-relation";
 /**
  * Landing-page guest support tickets.
  *
@@ -17,6 +18,7 @@ import { user } from "@npanel/db/schema/auth";
 import { supportGuestSession } from "@npanel/db/schema/support-guest-sessions";
 import { ticket, ticketActivityLog, ticketMessage, } from "@npanel/db/schema/tickets";
 import { isAllowedStorefrontBrowserRequest } from "@npanel/auth/landing-page-origins";
+import { assertTurnstile } from "../lib/turnstile";
 import { GUEST_SESSION_TTL_SEC, clearSupportGuestCookie, hashGuestToken, hashOptionalValue, loadActiveGuestSession, setSupportGuestCookie, } from "../lib/support-guest-session";
 import { publicProcedure, router } from "../trpc";
 const MAX_MESSAGE_LEN = 8_000;
@@ -111,10 +113,12 @@ export const supportGuestRouter = router({
         name: z.string().trim().min(1).max(120),
         email: z.string().trim().email().max(254),
         phone: z.string().trim().max(40).optional().nullable(),
+        captchaToken: z.string().max(4096).optional(),
     }))
         .output(guestSessionSchema)
         .mutation(async ({ ctx, input }) => {
         assertLandingOrigin(ctx);
+        await assertTurnstile(input.captchaToken, ctx.ipAddress);
         const existing = await loadActiveGuestSession(ctx, { refresh: true });
         if (existing) {
             const now = new Date();
@@ -258,7 +262,7 @@ export const supportGuestRouter = router({
                 readStatus: m.readStatus,
                 createdAt: m.createdAt,
                 sender: m.sender
-                    ? { id: m.sender.id, name: m.sender.name, email: m.sender.email }
+                    ? { id: oneRelation(m.sender).id, name: oneRelation(m.sender).name, email: oneRelation(m.sender).email }
                     : null,
             })),
             total: Number(totalRow[0]?.n ?? 0),

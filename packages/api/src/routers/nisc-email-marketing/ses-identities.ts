@@ -27,10 +27,10 @@ export const niscEmailMarketingSesIdentitiesRouter = router({
         const res = await ses.listIdentities({
           IdentityType: identityType,
           MaxItems: 1000,
-          Marker: marker,
+          NextToken: marker,
         });
         identities.push(...(res.Identities ?? []));
-        marker = res.NextMarker;
+        marker = res.NextToken;
         pages += 1;
         if (pages >= maxPages) break;
       } while (marker);

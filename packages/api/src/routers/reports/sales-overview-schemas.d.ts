@@ -185,6 +185,7 @@ export declare const overdueAgingSchema: z.ZodObject<{
 export declare const invoiceStatusMixSchema: z.ZodObject<{
     DRAFT: z.ZodNumber;
     SENT: z.ZodNumber;
+    UNPAID: z.ZodNumber;
     PARTIALLY_PAID: z.ZodNumber;
     PAID: z.ZodNumber;
     OVERDUE: z.ZodNumber;
@@ -495,6 +496,7 @@ export declare const salesReportOverviewSchema: z.ZodObject<{
     invoiceStatusMix: z.ZodObject<{
         DRAFT: z.ZodNumber;
         SENT: z.ZodNumber;
+        UNPAID: z.ZodNumber;
         PARTIALLY_PAID: z.ZodNumber;
         PAID: z.ZodNumber;
         OVERDUE: z.ZodNumber;
