@@ -156,9 +156,13 @@ export async function startGuestSupportSession(input: {
   phone?: string | null;
   captchaToken?: string | null;
 }): Promise<GuestSupportSession> {
+  const { captchaToken, ...rest } = input;
   const session = await trpcCookieMutation<GuestSupportSession>(
     "support.guest.startSession",
-    input,
+    {
+      ...rest,
+      ...(captchaToken ? { captchaToken } : {}),
+    },
   );
   if (session.token) storeGuestSupportToken(session.token);
   return session;

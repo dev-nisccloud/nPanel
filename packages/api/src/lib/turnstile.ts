@@ -6,19 +6,23 @@ const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverif
 const verifiedUntil = new Map<string, number>();
 const REUSE_MS = 2 * 60 * 1000;
 
-/** No-op until TURNSTILE_SECRET_KEY is set, so forms keep working before keys exist. */
-export async function assertTurnstile(token: string | undefined, ip?: string | null): Promise<void> {
+/** No-op until TURNSTILE_SECRET_KEY is set, so forms keep working before keys exist. Null means the widget never issued a token. */
+export async function assertTurnstile(
+  token: string | null | undefined,
+  ip?: string | null,
+): Promise<void> {
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret) return;
 
-  if (!token) {
+  const value = token?.trim() ?? "";
+  if (!value) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Please complete the security check." });
   }
 
-  const already = verifiedUntil.get(token);
+  const already = verifiedUntil.get(value);
   if (already && already > Date.now()) return;
 
-  const body = new URLSearchParams({ secret, response: token });
+  const body = new URLSearchParams({ secret, response: value });
   if (ip && ip !== "unknown") body.set("remoteip", ip);
 
   let success = false;
@@ -36,5 +40,5 @@ export async function assertTurnstile(token: string | undefined, ip?: string | n
       message: "The security check failed. Refresh the page and try again.",
     });
   }
-  verifiedUntil.set(token, Date.now() + REUSE_MS);
+  verifiedUntil.set(value, Date.now() + REUSE_MS);
 }

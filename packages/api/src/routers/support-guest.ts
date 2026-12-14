@@ -136,7 +136,7 @@ export const supportGuestRouter = router({
         name: z.string().trim().min(1).max(120),
         email: z.string().trim().email().max(254),
         phone: z.string().trim().max(40).optional().nullable(),
-        captchaToken: z.string().max(4096).optional(),
+        captchaToken: z.string().max(4096).nullish(),
       }),
     )
     .output(guestSessionSchema)

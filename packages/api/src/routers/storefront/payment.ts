@@ -62,7 +62,7 @@ const initiateStkPushInputSchema = z.object({
   /** Full cart state  amount is computed server-side from this payload. */
   cart: storefrontCartQuoteRequestSchema,
   quoteToken: z.string().min(1),
-  captchaToken: z.string().max(4096).optional(),
+  captchaToken: z.string().max(4096).nullish(),
 });
 const pollPaymentStatusInputSchema = z.object({
   storefrontToken: z.string().min(1),
@@ -93,7 +93,7 @@ const initiatePaystackInputSchema = z.object({
   cart: storefrontCartQuoteRequestSchema,
   quoteToken: z.string().min(1),
   email: z.string().email(),
-  captchaToken: z.string().max(4096).optional(),
+  captchaToken: z.string().max(4096).nullish(),
 });
 const getPaystackPaymentStatusInputSchema = z.object({
   storefrontToken: z.string().min(1),

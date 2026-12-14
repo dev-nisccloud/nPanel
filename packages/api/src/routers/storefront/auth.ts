@@ -206,7 +206,7 @@ function assertLandingPageOrigin(
 
 const sendEmailCodeInputSchema = z.object({
   email: z.string().email("Invalid email address"),
-  captchaToken: z.string().max(4096).optional(),
+  captchaToken: z.string().max(4096).nullish(),
 });
 
 const verifyEmailCodeInputSchema = z.object({

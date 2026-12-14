@@ -34,7 +34,7 @@ const submitLeadSchema = z.object({
     .optional(),
   /** Milliseconds from page load to submit, added by the website. Used only for screening. */
   elapsedMs: z.number().int().min(0).max(86_400_000).optional(),
-  captchaToken: z.string().max(4096).optional(),
+  captchaToken: z.string().max(4096).nullish(),
 });
 
 export const storefrontLeadsRouter = router({
