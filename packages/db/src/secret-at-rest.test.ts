@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { openSecret, sealSecret } from "./secret-at-rest";
+import { openSecret, openSecretOrEmpty, sealSecret } from "./secret-at-rest";
 
 const KEY = "restore-test-key-must-be-32-characters";
 
@@ -22,5 +22,13 @@ describe("secrets at rest", () => {
 		const stored = sealSecret("ftp-secret");
 		process.env.CUSTOMER_OAUTH_ENCRYPTION_KEY = `${KEY}-other-host`;
 		expect(() => openSecret(stored)).toThrow("Stored secret is not readable");
+	});
+
+	test("sign-in can continue when a stored token was sealed with another key", () => {
+		process.env.CUSTOMER_OAUTH_ENCRYPTION_KEY = KEY;
+		const stored = sealSecret("google-access-token");
+		process.env.CUSTOMER_OAUTH_ENCRYPTION_KEY = `${KEY}-other-host`;
+		expect(openSecretOrEmpty(stored)).toBe("");
+		expect(openSecretOrEmpty("ya29.plaintext-token")).toBe("ya29.plaintext-token");
 	});
 });

@@ -79,6 +79,20 @@ export function openSecret(stored: string): string {
 	}
 }
 
+/**
+ * Open a stored secret when a failed read must not abort the caller.
+ * Sign-in loads old Google tokens only to replace them. A ciphertext sealed
+ * with another key used to throw inside that load and Better Auth turned the
+ * throw into `/?error=internal_server_error`.
+ */
+export function openSecretOrEmpty(stored: string): string {
+	try {
+		return openSecret(stored);
+	} catch {
+		return "";
+	}
+}
+
 /** Seal `transferAuthCode` inside order metadata. Other fields stay as they are. */
 export function sealTransferCodeMetadata<T>(metadata: T): T {
 	if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
