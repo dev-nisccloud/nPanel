@@ -1,5 +1,5 @@
 import { customType } from "drizzle-orm/pg-core";
-import { openSecret, sealSecret } from "../secret-at-rest";
+import { openSecret, openSecretOrEmpty, sealSecret } from "../secret-at-rest";
 
 /**
  * Text column that stores a sealed value. Reads of older plaintext still
@@ -17,3 +17,28 @@ export const sealedText = customType<{ data: string; driverData: string }>({
 		return openSecret(value);
 	},
 });
+
+/**
+ * Same seal on write as {@link sealedText}. On read, a value that cannot be
+ * opened becomes an empty string instead of throwing. Use this for columns
+ * Better Auth must read during sign-in, where a throw becomes
+ * `internal_server_error` and the person cannot log in.
+ */
+export const sealedTextLenient = (column: string) =>
+	customType<{ data: string; driverData: string }>({
+		dataType() {
+			return "text";
+		},
+		toDriver(value: string) {
+			return sealSecret(value);
+		},
+		fromDriver(value: string) {
+			const opened = openSecretOrEmpty(value);
+			if (value?.startsWith("enc1.") && opened === "") {
+				console.error(
+					`Unreadable sealed column ${column}. Sign-in will replace the stored value.`,
+				);
+			}
+			return opened;
+		},
+	});
