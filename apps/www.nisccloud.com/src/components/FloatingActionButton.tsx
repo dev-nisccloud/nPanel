@@ -235,7 +235,7 @@ export function FloatingActionButton({ className }: { className?: string }) {
         name: guestName.trim(),
         email: guestEmail.trim(),
         phone: guestPhone.trim() || null,
-        captchaToken,
+        ...(captchaToken ? { captchaToken } : {}),
       });
       setGuestReady(true);
       if (activeTab !== "ai") {
