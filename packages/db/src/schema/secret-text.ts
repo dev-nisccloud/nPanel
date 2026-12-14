@@ -23,9 +23,15 @@ export const sealedText = customType<{ data: string; driverData: string }>({
  * opened becomes an empty string instead of throwing. Use this for columns
  * Better Auth must read during sign-in, where a throw becomes
  * `internal_server_error` and the person cannot log in.
+ *
+ * `column` is the log label (`account.access_token`). The database name is the
+ * part after the last dot, matching `sealedText("access_token")`.
  */
-export const sealedTextLenient = (column: string) =>
-	customType<{ data: string; driverData: string }>({
+export function sealedTextLenient(column: string) {
+	const sqlName = column.includes(".")
+		? column.slice(column.lastIndexOf(".") + 1)
+		: column;
+	return customType<{ data: string; driverData: string }>({
 		dataType() {
 			return "text";
 		},
@@ -41,4 +47,5 @@ export const sealedTextLenient = (column: string) =>
 			}
 			return opened;
 		},
-	});
+	})(sqlName);
+}
