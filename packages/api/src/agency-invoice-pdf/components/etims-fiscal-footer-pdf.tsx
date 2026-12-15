@@ -2,6 +2,7 @@
 import React from "react";
 import { Image, Text, View } from "@react-pdf/renderer";
 import type { EtimsFiscalFields } from "../types";
+import { KRA_LOGO_DATA_URL } from "../kra-logo";
 
 type EtimsFiscalFooterPdfProps = {
 	fields: EtimsFiscalFields;
@@ -49,9 +50,8 @@ export const EtimsFiscalFooterPdf: React.FC<EtimsFiscalFooterPdfProps> = ({
 }) => {
 	const internal = fields.intrlDataDashed ?? fields.intrlData;
 	const signature = fields.rcptSignDashed ?? fields.rcptSign;
-	const scuDateTime =
-		fields.sdcDateTimeDisplay?.trim() ||
-		[fields.scuDate, fields.scuTime].filter(Boolean).join(" ");
+	const scuDate = fields.scuDate?.trim() || "—";
+	const scuTime = fields.scuTime?.trim() || "—";
 
 	return (
 		<View
@@ -79,23 +79,34 @@ export const EtimsFiscalFooterPdf: React.FC<EtimsFiscalFooterPdfProps> = ({
 			<View style={{ flexDirection: "row", alignItems: "flex-start" }}>
 				<View style={{ flex: 1, paddingRight: 8 }}>
 					<Text style={heading}>SCU Information</Text>
-					<Row k="Date" v={scuDateTime} />
-					<Row k="Control Unit Number" v={fields.sdcId} />
-					<Row k="Invoice Number" v={fields.cuInvoiceNo} />
+					<Text style={muted} wrap>
+						<Text style={label}>Date: </Text>
+						<Text>{scuDate}</Text>
+						<Text style={label}> Time: </Text>
+						<Text>{scuTime}</Text>
+					</Text>
+					<Row k="CU ID" v={fields.sdcId} />
+					<Row k="CU INVOICE NO." v={fields.cuInvoiceNo} />
+					<Row k="Receipt counter" v={fields.receiptCounter} />
 					<Row k="Internal Data" v={internal} />
 					<Row k="Receipt Signature" v={signature} />
 				</View>
-				<View style={{ flex: 1, paddingRight: qrCodeDataUrl ? 8 : 0 }}>
+				<View style={{ flex: 1, paddingRight: 8 }}>
 					<Text style={heading}>TIS Information</Text>
-					<Row k="Receipt Number" v={fields.tisReceiptNumber} />
-					<Row k="Date" v={fields.tisDate} />
-					<Row k="Time" v={fields.tisTime} />
+					<Row k="RECEIPT NUMBER" v={fields.tisReceiptNumber} />
+					<Text style={muted} wrap>
+						<Text style={label}>DATE: </Text>
+						<Text>{fields.tisDate?.trim() || "—"}</Text>
+						<Text style={label}> TIME: </Text>
+						<Text>{fields.tisTime?.trim() || "—"}</Text>
+					</Text>
 				</View>
-				{qrCodeDataUrl ? (
-					<View style={{ width: 58, alignItems: "center" }}>
+				<View style={{ width: 72, alignItems: "center" }}>
+					<Image src={KRA_LOGO_DATA_URL} style={{ width: 68, height: 19, marginBottom: 3 }} />
+					{qrCodeDataUrl ? (
 						<Image src={qrCodeDataUrl} style={{ width: 52, height: 52 }} />
-					</View>
-				) : null}
+					) : null}
+				</View>
 			</View>
 		</View>
 	);

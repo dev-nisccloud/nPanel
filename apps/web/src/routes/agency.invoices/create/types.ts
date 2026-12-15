@@ -91,6 +91,8 @@ export type InvoiceItemDetails = {
   compactLineItems?: boolean;
   negateAmounts?: boolean;
   taxBuckets?: Record<"A" | "B" | "C" | "D" | "E", { taxable: number; vat: number }>;
+  /** KRA payment-method name for this receipt, e.g. CASH. */
+  meansOfPayment?: string;
 };
 
 export type PaymentMethod = "bank" | "mpesa" | "cheque";

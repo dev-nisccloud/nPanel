@@ -1150,6 +1150,7 @@ function mapCreditNoteDetail(raw: {
 		tax: inv.tax,
 		taxPercentage: inv.taxPercentage ?? null,
 		originalCuInvoiceNo: buildOriginalCuInvoiceNo(inv),
+		transactions: Array.isArray(inv.transactions) ? inv.transactions : [],
 		...mapCreditNoteKraDetailFields(cn as Parameters<typeof mapCreditNoteKraDetailFields>[0]),
 		etimsFiscal: extractEtimsFiscalFieldsFromCreditNote({
 			...cn,
@@ -1180,6 +1181,7 @@ async function fetchCreditNoteDetail(tx: DbLike, creditNoteId: string) {
 					lineItems: {
 						orderBy: (li, { asc: a }) => [a(li.position)],
 					},
+					transactions: true,
 				},
 			},
 		},

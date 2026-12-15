@@ -35,6 +35,7 @@ export declare function buildEtimsReceiptVerifyUrl(params: {
 export declare function parseEtimsReceiptVerifyUrl(url: string | null | undefined): EtimsReceiptIdentity | null;
 /** Canonical KRA receipt URL: correct path, `Data=` query, production vs sandbox host. */
 export declare function normalizeEtimsReceiptVerifyUrl(url: string | null | undefined): string | null;
+export declare function resolveIssuingTaxpayerPin(invoice: EtimsReceiptUrlSource): string | null;
 export declare function extractOscuIdentityForReceiptUrl(invoice: EtimsReceiptUrlSource, opts?: EtimsReceiptUrlOpts): {
     tin: string;
     bhfId: string;

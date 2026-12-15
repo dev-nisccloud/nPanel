@@ -48,6 +48,7 @@ export type InvoiceItemDetails = {
     }>;
     /** KRA TIS copy receipt (CS/CC): watermark, COPY header, unofficial-receipt notice. */
     isCopyReceipt?: boolean;
+    meansOfPayment?: string;
 };
 export type PaymentMethod = "bank" | "mpesa" | "cheque";
 export type PaymentDetails = {

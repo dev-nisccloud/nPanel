@@ -9,6 +9,7 @@ import {
 	parseDomainBundleMetadata,
 } from "./domain-bundle-order";
 import { isInvoiceKraSynced } from "./invoice-kra-status";
+import { kraPaymentTypeCode, resolveInvoicePaymentMethod } from "./invoice-payment-method";
 
 import { oneRelation } from "@npanel/db/one-relation";
 export type KraTaxBand = "A" | "B" | "C" | "D" | "E";
@@ -68,6 +69,27 @@ export function parseInvoiceNumberForKra(invoiceNumber: string | null | undefine
 	if (!match) return null;
 	const num = Number.parseInt(match[1] ?? "", 10);
 	return Number.isNaN(num) ? null : num;
+}
+
+function sellerPinFromInvoice(fromDetails: unknown): string | null {
+	if (!fromDetails || typeof fromDetails !== "object") return null;
+	const taxId = (fromDetails as Record<string, unknown>).taxId;
+	return typeof taxId === "string" && taxId.trim() ? taxId.trim() : null;
+}
+
+/** KRA rejects a buyer PIN that is the same as the OSCU session PIN. */
+function customerTinForKra(customerTaxId: string | null, sellerPin: string | null): string | null {
+	if (!customerTaxId) return null;
+	if (sellerPin && customerTaxId.toUpperCase() === sellerPin.toUpperCase()) return null;
+	return customerTaxId;
+}
+
+function paymentCodeForInvoice(inv: {
+	paymentDetails?: unknown;
+	transactions?: Array<{ status?: string | null; method?: string | null }> | null;
+}): string {
+	const completed = (inv.transactions ?? []).find((row) => (row.status ?? "").toUpperCase() === "COMPLETED");
+	return kraPaymentTypeCode(resolveInvoicePaymentMethod(completed?.method, inv.paymentDetails)) ?? "07";
 }
 
 function roundMoney(value: number): number {
@@ -156,7 +178,7 @@ function toEtimsProductFields(
 function buildLineTaxAmounts(taxblAmt: number, taxTyCd: KraTaxBand) {
 	const rate = TAX_RATES[taxTyCd];
 	const taxAmt = roundMoney((taxblAmt * rate) / 100);
-	return { taxAmt, totAmt: taxblAmt };
+	return { taxAmt, totAmt: roundMoney(taxblAmt + taxAmt) };
 }
 
 function buildKraSalesItem(
@@ -341,6 +363,7 @@ export async function buildKraSalesTransactionForInvoice(
 			lineItems: {
 				orderBy: (li, { asc }) => [asc(li.position)],
 			},
+			transactions: true,
 		},
 	});
 
@@ -398,10 +421,10 @@ export async function buildKraSalesTransactionForInvoice(
 	const salesDt = formatKraDate(issueDate);
 
 	const customer = (inv.customerDetails ?? {}) as Record<string, unknown>;
-	const custTin =
-		typeof customer.taxId === "string" && customer.taxId.trim().length > 0
-			? customer.taxId.trim()
-			: null;
+	const custTin = customerTinForKra(
+		typeof customer.taxId === "string" && customer.taxId.trim().length > 0 ? customer.taxId.trim() : null,
+		sellerPinFromInvoice(inv.fromDetails),
+	);
 	const custNm = (inv.customerName ?? customer.name ?? "Customer").toString().slice(0, 60);
 
 	const taxBands = aggregateTaxBands(itemList);
@@ -415,14 +438,14 @@ export async function buildKraSalesTransactionForInvoice(
 		custNm,
 		salesTyCd: "N",
 		rcptTyCd: "S",
-		pmtTyCd: "07",
+		pmtTyCd: paymentCodeForInvoice(inv),
 		salesSttsCd: "02",
 		cfmDt: dt14,
 		salesDt,
 		stockRlsDt: null,
 		totItemCnt: itemList.length,
 		...taxBands,
-		totAmt: taxBands.totTaxblAmt,
+		totAmt: roundMoney(taxBands.totTaxblAmt + taxBands.totTaxAmt),
 		prchrAcptcYn: "N",
 		remark: null,
 		regrId: "system",
@@ -465,6 +488,7 @@ export async function buildKraCreditNoteTransactionForInvoice(
 			lineItems: {
 				orderBy: (li, { asc }) => [asc(li.position)],
 			},
+			transactions: true,
 			creditNote: true,
 		},
 	});
@@ -532,10 +556,10 @@ export async function buildKraCreditNoteTransactionForInvoice(
 	const salesDt = formatKraDate(issueDate);
 
 	const customer = (inv.customerDetails ?? {}) as Record<string, unknown>;
-	const custTin =
-		typeof customer.taxId === "string" && customer.taxId.trim().length > 0
-			? customer.taxId.trim()
-			: null;
+	const custTin = customerTinForKra(
+		typeof customer.taxId === "string" && customer.taxId.trim().length > 0 ? customer.taxId.trim() : null,
+		sellerPinFromInvoice(inv.fromDetails),
+	);
 	const custNm = (inv.customerName ?? customer.name ?? "Customer").toString().slice(0, 60);
 
 	const taxBands = aggregateTaxBands(itemList);
@@ -549,7 +573,7 @@ export async function buildKraCreditNoteTransactionForInvoice(
 		custNm,
 		salesTyCd: "N",
 		rcptTyCd: "R",
-		pmtTyCd: "07",
+		pmtTyCd: paymentCodeForInvoice(inv),
 		salesSttsCd: "02",
 		cfmDt: dt14,
 		salesDt,
@@ -558,7 +582,7 @@ export async function buildKraCreditNoteTransactionForInvoice(
 		rfdRsnCd: rfdRsnCd,
 		totItemCnt: itemList.length,
 		...taxBands,
-		totAmt: taxBands.totTaxblAmt,
+		totAmt: roundMoney(taxBands.totTaxblAmt + taxBands.totTaxAmt),
 		prchrAcptcYn: "N",
 		remark: oneRelation(cn).reason?.slice(0, 400) ?? null,
 		regrId: "system",

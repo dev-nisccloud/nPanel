@@ -44,6 +44,42 @@ export function invoicePaymentMethodFromGateway(
   return null;
 }
 
+/** KRA code classification 07. Bank transfer has no code of its own, so it is sent as OTHER. */
+const KRA_PAYMENT_LABEL: Record<string, string> = {
+  "01": "CASH",
+  "02": "CREDIT",
+  "03": "CASH/CREDIT",
+  "04": "BANK CHECK",
+  "05": "DEBIT & CREDIT CARD",
+  "06": "MOBILE MONEY",
+  "07": "OTHER",
+};
+
+const INTERNAL_TO_KRA_PAYMENT: Record<InvoicePaymentMethod, string> = {
+  CASH: "01",
+  CHEQUE: "04",
+  CARD: "05",
+  MPESA: "06",
+  BANK_TRANSFER: "07",
+  OTHER: "07",
+};
+
+/** OSCU `pmtTyCd` for a stored invoice method or a code that is already `01`–`07`. */
+export function kraPaymentTypeCode(method: string | null | undefined): string | null {
+  const raw = method?.trim().toUpperCase();
+  if (!raw) return null;
+  if (KRA_PAYMENT_LABEL[raw]) return raw;
+  if (raw === "CREDIT") return "02";
+  if (raw in INTERNAL_TO_KRA_PAYMENT) return INTERNAL_TO_KRA_PAYMENT[raw as InvoicePaymentMethod];
+  return null;
+}
+
+/** Name from the KRA payment-method list, for the receipt. */
+export function kraPaymentTypeLabel(method: string | null | undefined): string | null {
+  const code = kraPaymentTypeCode(method);
+  return code ? (KRA_PAYMENT_LABEL[code] ?? null) : null;
+}
+
 /** Prefer transaction method; fall back to invoice payment instructions (agency UI source). */
 export function resolveInvoicePaymentMethod(
   transactionMethod: string | null | undefined,

@@ -74,6 +74,7 @@ export function isKraCopyReceiptLabel(label?: string | null): boolean {
 	return value === "CS" || value === "CC";
 }
 
+/** `{CU ID}/{OSCU receipt number} {NS|NC|…}`. Both parts are required. The TIS number is not this field. */
 export function buildCuInvoiceNo(opts: {
 	sdcId?: string | null;
 	curRcptNo?: string | null;
@@ -81,10 +82,38 @@ export function buildCuInvoiceNo(opts: {
 }): string | null {
 	const id = opts.sdcId?.trim();
 	const no = opts.curRcptNo != null ? String(opts.curRcptNo).trim() : "";
-	if (!id && !no) return null;
-	const base = id && no ? `${id}/${no}` : id || no;
+	if (!id || !no) return null;
+	const base = `${id}/${no}`;
 	const label = opts.receiptLabel?.trim();
 	return label ? `${base} ${label}` : base;
+}
+
+/** TIS §6.23 receipt counter: `curRcptNo/totRcptNo` plus the receipt label, e.g. `1/1 NS`. */
+export function buildReceiptCounter(opts: {
+	curRcptNo?: string | null;
+	totRcptNo?: string | null;
+	receiptLabel?: string | null;
+}): string | null {
+	const cur = opts.curRcptNo != null ? String(opts.curRcptNo).trim() : "";
+	const tot = opts.totRcptNo != null ? String(opts.totRcptNo).trim() : "";
+	if (!cur && !tot) return null;
+	const base = cur && tot ? `${cur}/${tot}` : cur || tot;
+	const label = opts.receiptLabel?.trim();
+	return label ? `${base} ${label}` : base;
+}
+
+/** Signed normal sales are tax invoices. Unsigned drafts stay invoices. Copies keep their own watermark. */
+export function tisDocumentTitle(opts: {
+	isCreditNote?: boolean;
+	salesTyCd?: string | null;
+	signed?: boolean;
+}): string {
+	if (opts.isCreditNote) return "Credit Note";
+	const sales = (opts.salesTyCd ?? "").trim().toUpperCase();
+	if (sales === "P") return "Proforma";
+	if (sales === "T") return "Training";
+	if (opts.signed) return "Tax Invoice";
+	return "Invoice";
 }
 
 /** Split a KRA SCU stamp into spec print date `dd/mm/yyyy` and time `hh:mm:ss` (digits as returned). */

@@ -64,6 +64,7 @@ export const InvoiceDetailsPdf: React.FC<InvoiceItemDetails> = ({
   negateAmounts = false,
   taxBuckets,
   isCopyReceipt = false,
+  meansOfPayment,
 }) => {
   const lineText = compactLineItems
     ? pdfTypography.itemLineCompact
@@ -160,6 +161,7 @@ export const InvoiceDetailsPdf: React.FC<InvoiceItemDetails> = ({
             >
               {currencyDetails?.currencySymbol}
               {hasLineAmount(amount) && ` ${formatPdfMoney(sign * (qty ? +qty : 1) * Number(amount))}`}
+              {etimsTaxTyCd ? ` ${etimsTaxTyCd}` : ""}
             </Text>
           </View>
         );
@@ -180,6 +182,7 @@ export const InvoiceDetailsPdf: React.FC<InvoiceItemDetails> = ({
           symbol={symbol}
           sign={sign}
           negateAmounts={negateAmounts}
+          meansOfPayment={meansOfPayment}
           compactLineItems={compactLineItems}
           totalsText={totalsText}
         />
@@ -263,6 +266,7 @@ function TisTotalsBlock({
   symbol,
   sign,
   negateAmounts,
+  meansOfPayment,
   compactLineItems,
   totalsText,
 }: {
@@ -270,15 +274,18 @@ function TisTotalsBlock({
   symbol: string;
   sign: number;
   negateAmounts: boolean;
+  meansOfPayment?: string;
   compactLineItems: boolean;
   totalsText: Style;
 }) {
-  const row = (label: string, amount: number, opts?: { bold?: boolean; border?: boolean; parens?: boolean; count?: boolean }) => (
+  const row = (label: string, amount: number, opts?: { bold?: boolean; border?: boolean; parens?: boolean; count?: boolean; text?: string }) => (
     <TotalsRow
       key={label}
       label={label}
       value={
-        opts?.count
+        opts?.text
+          ? opts.text
+          : opts?.count
           ? String(amount)
           : opts?.parens
             ? `(${formatTisMoney(Math.abs(amount))})`
@@ -291,33 +298,37 @@ function TisTotalsBlock({
     />
   );
 
+  const paymentRows = meansOfPayment ? [row(meansOfPayment, totals.total)] : [];
+
   if (negateAmounts) {
     const bands = tisCreditNoteBandLines(totals);
     return (
       <View wrap={false}>
-        {row("Total", totals.total)}
+        {row("TOTAL", totals.total)}
         {bands.map((band) => (
           <View key={band.taxableLabel}>
-            {row(band.taxableLabel, band.taxable)}
+            {row(band.taxableLabel, band.categoryTotal)}
             {row(band.taxLabel, band.vat)}
           </View>
         ))}
-        {row("Total Tax", totals.vat)}
-        {row("Items Number", totals.itemCount, { border: false, count: true })}
+        {row("TOTAL TAX", totals.vat)}
+        {paymentRows}
+        {row("ITEMS NUMBER", totals.itemCount, { border: false, count: true })}
       </View>
     );
   }
 
   return (
     <View wrap={false}>
-      {row("Total before discount", totals.totalBeforeDiscount)}
+      {row("TOTAL BEFORE DISCOUNT", totals.totalBeforeDiscount)}
       {totals.discountAwarded
-        ? row("Total discount awarded", totals.discountAwarded, { parens: true })
+        ? row("TOTAL DISCOUNT AWARDED", totals.discountAwarded, { parens: true })
         : null}
-      {row("Sub total", totals.subTotal)}
+      {row("SUB TOTAL", totals.subTotal)}
       {row("VAT", totals.vat)}
-      {row("Total", totals.total, { bold: true })}
-      {row("Items Number", totals.itemCount, { count: true })}
+      {row("TOTAL", totals.total, { bold: true })}
+      {paymentRows}
+      {row("ITEMS NUMBER", totals.itemCount, { count: true })}
     </View>
   );
 }

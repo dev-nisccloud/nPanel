@@ -10,6 +10,7 @@ import type {
 	InvoiceTerms,
 } from "./types";
 import type { EtimsFiscalFields } from "../lib/etims-fiscal-fields";
+import { buyerPinDistinctFromSeller } from "./tis-receipt-payment";
 
 export function buildCreditNotePdfDetails(creditNote: CreditNoteDetail): {
 	yourDetails: YourDetails;
@@ -36,9 +37,11 @@ export function buildCreditNotePdfDetails(creditNote: CreditNoteDetail): {
 	} as unknown as InvoiceDetail;
 
 	const pdfData = buildInvoicePdfDetails(invoiceLike);
-	const buyerPin =
-		pdfData.invoiceTerms.buyerPin ??
-		((creditNote.customerDetails as Record<string, unknown> | null)?.taxId as string | undefined);
+	const storedBuyerPin = (creditNote.customerDetails as Record<string, unknown> | null)?.taxId;
+	const buyerPin = buyerPinDistinctFromSeller(
+		pdfData.invoiceTerms.buyerPin ?? (typeof storedBuyerPin === "string" ? storedBuyerPin : undefined),
+		pdfData.yourDetails.yourTaxId,
+	);
 	const originalCuInvoiceNo =
 		creditNote.originalCuInvoiceNo ?? creditNote.etimsFiscal?.originalCuInvoiceNo ?? null;
 	const verificationUrl =

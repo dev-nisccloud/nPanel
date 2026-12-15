@@ -151,6 +151,29 @@ function cnVerifyUrl() {
 	});
 }
 
+/** Buyer PIN must not be the OSCU session PIN. Leave it empty until a distinct cert customer PIN is set. */
+function certBuyerTin(): string | null {
+	const buyer = process.env.ETIMS_CERT_TIN?.trim() || "";
+	if (!buyer || buyer.toUpperCase() === CERT_TIN.toUpperCase()) return null;
+	return buyer;
+}
+
+function certFromDetails() {
+	return { ...NISC_INVOICE_FROM_DETAILS, taxId: CERT_TIN };
+}
+
+function certCustomerDetails() {
+	return {
+		name: "Application Test Customer",
+		email: "cert@nisccloud.com",
+		phone: "0700000000",
+		address: "Nairobi",
+		city: "Nairobi",
+		country: "Kenya",
+		taxId: certBuyerTin(),
+	};
+}
+
 function saleKraFields() {
 	const verifyUrl = saleVerifyUrl();
 	const issueAt = parseKraSdcDateTime(SALE_FISCAL.data.sdcDateTime) ?? SALE_ISSUE_AT;
@@ -172,6 +195,8 @@ function saleKraFields() {
 			trdInvcNo: `CERT${String(SALE_INVC_NO).padStart(4, "0")}`,
 			tin: CERT_TIN,
 			bhfId: CERT_BHF_ID,
+			custTin: certBuyerTin(),
+			pmtTyCd: "01",
 			source: "etims-oscu-golive",
 			sdcId: SALE_FISCAL.data.sdcId,
 		},
@@ -295,15 +320,8 @@ async function createInvoice(params: { teamId: string; createdBy: string }) {
 				...kra,
 				updatedAt: now,
 				kraLastAttemptAt: now,
-				customerDetails: {
-					name: "Application Test Customer",
-					email: "cert@nisccloud.com",
-					phone: "0700000000",
-					address: "Nairobi",
-					city: "Nairobi",
-					country: "Kenya",
-					taxId: CERT_TIN,
-				},
+				fromDetails: certFromDetails(),
+				customerDetails: certCustomerDetails(),
 			})
 			.where(eq(invoice.id, existing.id));
 		await db
@@ -344,16 +362,8 @@ async function createInvoice(params: { teamId: string; createdBy: string }) {
 		amountRemaining: "0.00",
 		creditBalance: "0.00",
 		note: "OSCU verification sale",
-		fromDetails: NISC_INVOICE_FROM_DETAILS,
-		customerDetails: {
-			name: "Application Test Customer",
-			email: "cert@nisccloud.com",
-			phone: "0700000000",
-			address: "Nairobi",
-			city: "Nairobi",
-			country: "Kenya",
-			taxId: CERT_TIN,
-		},
+		fromDetails: certFromDetails(),
+		customerDetails: certCustomerDetails(),
 		paymentDetails: NISC_INVOICE_BANK_PAYMENT_DETAILS,
 		template: { logoUrl: COMPANY_LOGO_URL },
 		metadata: GOLIVE_META,
@@ -440,6 +450,8 @@ async function stampCreditNoteFromKra(row: typeof creditNote.$inferSelect) {
 				rfdRsnCd: "06",
 				tin: CERT_TIN,
 				bhfId: CERT_BHF_ID,
+				custTin: certBuyerTin(),
+				pmtTyCd: "01",
 				sdcId: CN_FISCAL.data.sdcId,
 			},
 			kraSyncResponse: CN_FISCAL,

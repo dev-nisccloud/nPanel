@@ -12,6 +12,8 @@ export type EtimsFiscalFields = {
     sdcId?: string | null;
     receiptLabel?: string | null;
     cuInvoiceNo?: string | null;
+    /** `curRcptNo/totRcptNo` plus the receipt label, e.g. `1/1 NS`. */
+    receiptCounter?: string | null;
     intrlDataDashed?: string | null;
     rcptSignDashed?: string | null;
     scuDate?: string | null;

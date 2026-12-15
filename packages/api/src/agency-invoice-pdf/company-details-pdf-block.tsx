@@ -37,7 +37,7 @@ function buildBillToLines(input: PdfCompanyDetailsFields): { name: string | null
     cityLine || null,
     input.companyCountry,
     input.companyTaxId != null && String(input.companyTaxId).trim() !== ""
-      ? `PIN: ${input.companyTaxId}`
+      ? `Buyer PIN: ${input.companyTaxId}`
       : null,
   ]
     .filter((v) => v != null && String(v).trim() !== "")

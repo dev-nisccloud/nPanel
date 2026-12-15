@@ -9,7 +9,6 @@ import { trpc } from "@/utils/trpc";
 import { toast } from "@/components/ui/sonner";
 import { captureEvent } from "@/lib/posthog";
 import { PreviewDetails } from "@/routes/agency.invoices/create/_components/form/previewDetails";
-import { transformInvoiceToPreviewData } from "@/lib/transform-invoice-preview-data";
 import { buildInvoicePdfDetails } from "@npanel/api/agency-invoice-pdf/build-invoice-pdf-details";
 import { InvoicePaymentSummary } from "@/routes/agency.invoices/$id/_components/invoice-payment-summary";
 import { InvoiceTransactionsSection } from "@/routes/agency.invoices/$id/_components/invoice-transactions-section";
@@ -196,7 +195,6 @@ export default function InvoiceViewPage() {
 		);
 	}
 
-	const previewData = transformInvoiceToPreviewData(invoice);
 	const pdfMeta = buildInvoicePdfDetails(invoice);
 	const existingCreditNoteId = invoice.creditNote?.id;
 	const paymentTotals = resolveInvoicePaymentTotals(invoice);
@@ -272,10 +270,11 @@ export default function InvoiceViewPage() {
 					<section className="min-h-0 overflow-y-auto overscroll-contain rounded-xl border bg-muted/30 p-4 sm:p-5">
 						<PreviewDetails
 							fillWidth
-							yourDetails={previewData.yourDetails}
-							companyDetails={previewData.companyDetails}
-							invoiceDetails={previewData.invoiceDetails}
-							invoiceTerms={previewData.invoiceTerms}
+							yourDetails={pdfMeta.yourDetails}
+							companyDetails={pdfMeta.companyDetails}
+							invoiceDetails={pdfMeta.invoiceDetails}
+							invoiceTerms={pdfMeta.invoiceTerms}
+							documentTitle={pdfMeta.documentTitle}
 							etimsFiscal={invoice.etimsFiscal ?? pdfMeta.etimsFiscal}
 						/>
 					</section>

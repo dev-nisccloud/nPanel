@@ -78,6 +78,7 @@ export function kraReceiptLabel(opts: { isCreditNote?: boolean; salesTyCd?: stri
   return `${sales}${txn}`;
 }
 
+/** `{CU ID}/{OSCU receipt number} {label}`. The trader invoice number is not this field. */
 export function buildCuInvoiceNo(opts: {
   sdcId?: string | null;
   curRcptNo?: string | null;
@@ -85,8 +86,8 @@ export function buildCuInvoiceNo(opts: {
 }): string | null {
   const id = opts.sdcId?.trim();
   const no = opts.curRcptNo != null ? String(opts.curRcptNo).trim() : "";
-  if (!id && !no) return null;
-  const base = id && no ? `${id}/${no}` : id || no;
+  if (!id || !no) return null;
+  const base = `${id}/${no}`;
   const label = opts.receiptLabel?.trim();
   return label ? `${base} ${label}` : base;
 }

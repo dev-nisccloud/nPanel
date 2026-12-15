@@ -49,6 +49,8 @@ export type InvoiceItemDetails = {
   taxBuckets?: Record<TisTaxBand, { taxable: number; vat: number }>;
   /** KRA TIS copy receipt (CS/CC): watermark, COPY header, unofficial-receipt notice. */
   isCopyReceipt?: boolean;
+  /** KRA payment-method name actually used for this receipt, e.g. `CASH`. */
+  meansOfPayment?: string;
 };
 
 export type PaymentMethod = "bank" | "mpesa" | "cheque";

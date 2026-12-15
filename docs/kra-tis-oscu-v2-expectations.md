@@ -145,6 +145,8 @@ Tax print rules (PDF §6.21–6.22):
 - A **zero** rate is printed **only** when a line uses that rate.
 - Cert sheet we ran skipped tax **E** (`useYn` N). If E is enabled for the taxpayer, it must appear.
 
+14 December 2026: the receipt printer now uses the OSCU receipt counter for the CU invoice number (`KRACU…/1 NS`), prints the receipt counter, the KRA logo, the payment method, and the tax-inclusive credit-note category total. The seller PIN on the PDF is the PIN in the OSCU request. The trader number (`INV-0054`) stays in the TIS block.
+
 ### SCU Information block (PDF §6.23) — mandatory uniform layout
 
 Printed under the heading **“SCU Information”**:

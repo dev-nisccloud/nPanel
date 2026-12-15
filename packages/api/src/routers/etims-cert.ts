@@ -1,11 +1,30 @@
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
-import { protectedProcedure, router } from "../trpc";
+import { protectedProcedure, publicProcedure, router } from "../trpc";
 import { assertAgencySuperAdmin } from "../lib/domain-transfer-access";
+import { resolveEtimsCertEnvPath } from "../lib/etims-cert-session";
 
-const certProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-    await assertAgencySuperAdmin(ctx.session.user.id);
-    return next();
-});
+/** Open etimsCert while KRA's automated run is on. The flag lives in .env.etims-certification. */
+function certRoutesArePublic(): boolean {
+    if (process.env.ETIMS_CERTIFICATION_PUBLIC === "1") return true;
+    try {
+        const envPath = resolveEtimsCertEnvPath();
+        if (!existsSync(envPath)) return false;
+        const text = readFileSync(envPath, "utf8");
+        return /^ETIMS_CERTIFICATION_PUBLIC\s*=\s*"?1"?\s*$/m.test(text);
+    } catch {
+        return false;
+    }
+}
+
+const certProcedure = (certRoutesArePublic() ? publicProcedure : protectedProcedure).use(
+    async ({ ctx, next }) => {
+        if (!certRoutesArePublic()) {
+            await assertAgencySuperAdmin(ctx.session.user.id);
+        }
+        return next();
+    },
+);
 import { createEtimsClient } from "../lib/etims-client";
 import {
     extractCmcKey,

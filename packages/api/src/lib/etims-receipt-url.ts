@@ -157,7 +157,7 @@ export function extractOscuIdentityForReceiptUrl(
 		pickStr(invoice.kraVerificationUrl, invoice.kraQrCode),
 	);
 
-	const tin = pickStr(opts?.tin, payload?.tin, nested?.tin, from?.taxId, fromUrl?.tin);
+	const tin = pickStr(opts?.tin, payload?.tin, nested?.tin, fromUrl?.tin, from?.taxId);
 	const bhfId = pickStr(opts?.bhfId, payload?.bhfId, nested?.bhfId, fromUrl?.bhfId) || "00";
 	const rcptSign = pickStr(
 		invoice.kraSignature,
@@ -168,6 +168,21 @@ export function extractOscuIdentityForReceiptUrl(
 	);
 	if (!tin || !rcptSign) return null;
 	return { tin, bhfId, rcptSign: rcptSign.replace(/-/g, "") };
+}
+
+/**
+ * PIN KRA signed the receipt under. Prefer the OSCU request, then the PIN already
+ * inside the stored verification URL. The company profile PIN is not this value.
+ */
+export function resolveIssuingTaxpayerPin(invoice: EtimsReceiptUrlSource): string | null {
+	const payload = asRecord(invoice.kraSyncPayload);
+	const response = asRecord(invoice.kraSyncResponse);
+	const nested =
+		asRecord(response?.data) ??
+		asRecord(response?.responseBody) ??
+		response;
+	const fromUrl = parseEtimsReceiptVerifyUrl(pickStr(invoice.kraVerificationUrl, invoice.kraQrCode));
+	return pickStr(payload?.tin, nested?.tin, fromUrl?.tin);
 }
 
 /**

@@ -21,6 +21,7 @@ export const InvoiceDetailsPreview: React.FC<
   currency = "KES",
   negateAmounts = false,
   taxBuckets,
+  meansOfPayment,
   onClick,
 }) => {
   const currencyType = currency;
@@ -110,6 +111,7 @@ export const InvoiceDetailsPreview: React.FC<
             <p className="text-xs font-medium text-gray-600 text-right break-words">
               {currencyDetails?.currencySymbol}
               {amount != null && <>&nbsp;{formatTisMoney(sign * (qty ? qty : 1) * amount)}</>}
+              {etimsTaxTyCd ? ` ${etimsTaxTyCd}` : ""}
             </p>
           </div>
         </div>
@@ -131,30 +133,36 @@ export const InvoiceDetailsPreview: React.FC<
         <div>
           {negateAmounts ? (
             <>
-              <PreviewTotalsRow label="Total" value={money(totals.total)} bold />
+              <PreviewTotalsRow label="TOTAL" value={money(totals.total)} bold />
               {tisCreditNoteBandLines(totals).map((band) => (
                 <React.Fragment key={band.taxableLabel}>
-                  <PreviewTotalsRow label={band.taxableLabel} value={money(band.taxable)} />
+                  <PreviewTotalsRow label={band.taxableLabel} value={money(band.categoryTotal)} />
                   <PreviewTotalsRow label={band.taxLabel} value={money(band.vat)} />
                 </React.Fragment>
               ))}
-              <PreviewTotalsRow label="Total Tax" value={money(totals.vat)} />
-              <PreviewTotalsRow label="Items Number" value={String(totals.itemCount)} last />
+              <PreviewTotalsRow label="TOTAL TAX" value={money(totals.vat)} />
+              {meansOfPayment ? (
+                <PreviewTotalsRow label={meansOfPayment} value={money(totals.total)} />
+              ) : null}
+              <PreviewTotalsRow label="ITEMS NUMBER" value={String(totals.itemCount)} last />
               <PreviewTaxTable totals={totals} money={money} />
             </>
           ) : (
             <>
-              <PreviewTotalsRow label="Total before discount" value={money(totals.totalBeforeDiscount)} />
+              <PreviewTotalsRow label="TOTAL BEFORE DISCOUNT" value={money(totals.totalBeforeDiscount)} />
               {totals.discountAwarded ? (
                 <PreviewTotalsRow
-                  label="Total discount awarded"
+                  label="TOTAL DISCOUNT AWARDED"
                   value={`(${formatTisMoney(totals.discountAwarded)})`}
                 />
               ) : null}
-              <PreviewTotalsRow label="Sub total" value={money(totals.subTotal)} />
+              <PreviewTotalsRow label="SUB TOTAL" value={money(totals.subTotal)} />
               <PreviewTotalsRow label="VAT" value={money(totals.vat)} />
-              <PreviewTotalsRow label="Total" value={money(totals.total)} bold />
-              <PreviewTotalsRow label="Items Number" value={String(totals.itemCount)} />
+              <PreviewTotalsRow label="TOTAL" value={money(totals.total)} bold />
+              {meansOfPayment ? (
+                <PreviewTotalsRow label={meansOfPayment} value={money(totals.total)} />
+              ) : null}
+              <PreviewTotalsRow label="ITEMS NUMBER" value={String(totals.itemCount)} />
               <PreviewTaxTable totals={totals} money={money} />
             </>
           )}

@@ -59,6 +59,7 @@ export declare function formatTisMoney(n: number): string;
 export declare function tisCreditNoteBandLines(totals: TisReceiptTotals): Array<{
     taxableLabel: string;
     taxLabel: string;
+    categoryTotal: number;
     taxable: number;
     vat: number;
 }>;

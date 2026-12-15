@@ -9,6 +9,8 @@ import {
 	resolveInvoiceEtimsVerificationUrl,
 } from "./etims-receipt-url";
 import {
+	buildCuInvoiceNo,
+	buildReceiptCounter,
 	dashEvery4,
 	extractSdcIdFromKraBody,
 	formatKraSdcDateTimeFull,
@@ -31,6 +33,8 @@ export type EtimsFiscalFields = {
 	sdcId?: string | null;
 	receiptLabel?: string | null;
 	cuInvoiceNo?: string | null;
+	/** `curRcptNo/totRcptNo` plus the receipt label, e.g. `1/1 NS`. */
+	receiptCounter?: string | null;
 	intrlDataDashed?: string | null;
 	rcptSignDashed?: string | null;
 	scuDate?: string | null;
@@ -182,10 +186,16 @@ function assembleFiscalFields(
 		sdcId,
 		sdcDateTimeDisplay: formatKraSdcDateTimeDisplay(base.sdcDateTime),
 		receiptLabel,
-		cuInvoiceNo:
-			sdcId && tisReceiptNumber
-				? `${sdcId}/${tisReceiptNumber}`
-				: sdcId || tisReceiptNumber,
+		cuInvoiceNo: buildCuInvoiceNo({
+			sdcId,
+			curRcptNo: base.curRcptNo,
+			receiptLabel,
+		}),
+		receiptCounter: buildReceiptCounter({
+			curRcptNo: base.curRcptNo,
+			totRcptNo: base.totRcptNo,
+			receiptLabel,
+		}),
 		intrlDataDashed: dashEvery4(base.intrlData),
 		rcptSignDashed: dashEvery4(base.rcptSign),
 		rcptSign: stringOrNull(base.rcptSign),

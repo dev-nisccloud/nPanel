@@ -1,4 +1,5 @@
 import type { EtimsFiscalFields } from "@npanel/api/lib/etims-fiscal-fields";
+import { KRA_LOGO_DATA_URL } from "@npanel/api/agency-invoice-pdf/kra-logo";
 import { ChevronDown } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -32,9 +33,8 @@ export function EtimsFiscalFooterPreview({
 	const internal = etimsFiscal.intrlDataDashed ?? etimsFiscal.intrlData;
 	const signature = etimsFiscal.rcptSignDashed ?? etimsFiscal.rcptSign;
 	const qrValue = etimsFiscal.verificationUrl?.trim();
-	const scuDateTime =
-		etimsFiscal.sdcDateTimeDisplay?.trim() ||
-		[etimsFiscal.scuDate, etimsFiscal.scuTime].filter(Boolean).join(" ");
+	const scuDate = etimsFiscal.scuDate?.trim() || "—";
+	const scuTime = etimsFiscal.scuTime?.trim() || "—";
 
 	return (
 		<div
@@ -54,42 +54,51 @@ export function EtimsFiscalFooterPreview({
 					<p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-gray-900">
 						SCU Information
 					</p>
-					<Row label="Date" value={scuDateTime} />
-					<Row label="Control Unit Number" value={etimsFiscal.sdcId} />
-					<Row label="Invoice Number" value={etimsFiscal.cuInvoiceNo} />
+					<p className="break-words">
+						<span className="font-semibold text-gray-700">Date: </span>
+						{scuDate}
+						<span className="font-semibold text-gray-700"> Time: </span>
+						{scuTime}
+					</p>
+					<Row label="CU ID" value={etimsFiscal.sdcId} />
+					<Row label="CU INVOICE NO." value={etimsFiscal.cuInvoiceNo} />
+					<Row label="Receipt counter" value={etimsFiscal.receiptCounter} />
 					<Row label="Internal Data" value={internal} />
 					<Row label="Receipt Signature" value={signature} />
 				</div>
-				{qrValue ? (
-					<div className="flex shrink-0 flex-col items-center gap-1">
-						<QRCodeSVG value={qrValue} size={64} />
-						{onRegenerateQr ? (
-							<button
-								type="button"
-								disabled={regeneratingQr}
-								className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-								onClick={(event) => {
-									event.stopPropagation();
-									event.preventDefault();
-									onRegenerateQr();
-								}}
-							>
-								{regeneratingQr ? "Regenerating…" : "Regenerate QR"}
-							</button>
-						) : null}
-					</div>
-				) : null}
+				<div className="flex shrink-0 flex-col items-center gap-1">
+					<img src={KRA_LOGO_DATA_URL} alt="Kenya Revenue Authority" className="h-5 w-auto" />
+					{qrValue ? (
+						<>
+							<QRCodeSVG value={qrValue} size={64} />
+							{onRegenerateQr ? (
+								<button
+									type="button"
+									disabled={regeneratingQr}
+									className="inline-flex min-h-11 items-center rounded border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+									onClick={(event) => {
+										event.stopPropagation();
+										event.preventDefault();
+										onRegenerateQr();
+									}}
+								>
+									{regeneratingQr ? "Regenerating…" : "Regenerate QR"}
+								</button>
+							) : null}
+						</>
+					) : null}
+				</div>
 			</div>
 			<div className="mt-2 border-t border-dashed border-gray-300 pt-2">
 				<p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-gray-900">
 					TIS Information
 				</p>
-				<Row label="Receipt Number" value={etimsFiscal.tisReceiptNumber} />
+				<Row label="RECEIPT NUMBER" value={etimsFiscal.tisReceiptNumber} />
 				<p>
-					<span className="font-semibold text-gray-700">Date: </span>
+					<span className="font-semibold text-gray-700">DATE: </span>
 					{display(etimsFiscal.tisDate)}
 					{"    "}
-					<span className="font-semibold text-gray-700">Time: </span>
+					<span className="font-semibold text-gray-700">TIME: </span>
 					{display(etimsFiscal.tisTime)}
 				</p>
 			</div>

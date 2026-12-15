@@ -46,7 +46,7 @@ export const CompanyDetailsPreview: React.FC<CompanyDetails & { label?: string }
       ) : (
         <div className="rounded-md bg-neutral-100 h-4 w-3/6 animate-pulse my-2" />
       )}
-      {companyTaxId && <p>PIN: {companyTaxId}</p>}
+      {companyTaxId && <p>Buyer PIN: {companyTaxId}</p>}
     </div>
   </div>
 );

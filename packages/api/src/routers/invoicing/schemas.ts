@@ -83,6 +83,7 @@ export const etimsFiscalFieldsSchema = z.object({
 	sdcId: nullableStringSchema,
 	receiptLabel: nullableStringSchema,
 	cuInvoiceNo: nullableStringSchema,
+	receiptCounter: nullableStringSchema,
 	intrlDataDashed: nullableStringSchema,
 	rcptSignDashed: nullableStringSchema,
 	scuDate: nullableStringSchema,
@@ -278,6 +279,7 @@ export const creditNoteDetailSchema = creditNoteOutputSchema.extend({
 	note: nullableStringSchema,
 	etimsFiscal: etimsFiscalFieldsSchema.nullable().optional(),
 	originalCuInvoiceNo: nullableStringSchema,
+	transactions: z.array(invoiceTransactionOutputSchema).optional(),
 });
 export type CreditNoteDetail = z.infer<typeof creditNoteDetailSchema>;
 

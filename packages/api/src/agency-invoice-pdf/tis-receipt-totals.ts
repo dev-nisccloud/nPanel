@@ -200,18 +200,23 @@ export function formatTisMoney(n: number): string {
 	return parts.join(".");
 }
 
-/** Credit-note sample: `TOTAL B-16.00%` for bands that actually have money. */
+/**
+ * Credit-note sample (TIS p.10): `TOTAL B-16.00%` is the tax-inclusive category total.
+ * `taxable` stays the net amount used by the tax table.
+ */
 export function tisCreditNoteBandLines(totals: TisReceiptTotals): Array<{
 	taxableLabel: string;
 	taxLabel: string;
+	categoryTotal: number;
 	taxable: number;
 	vat: number;
 }> {
 	return totals.taxTable
 		.filter((row) => row.taxable !== 0 || row.vat !== 0)
 		.map((row) => ({
-			taxableLabel: `Total ${row.band}-${row.rate.toFixed(2)}%`,
-			taxLabel: `Total Tax ${row.band}`,
+			taxableLabel: `TOTAL ${row.band}-${row.rate.toFixed(2)}%`,
+			taxLabel: `TOTAL TAX ${row.band}`,
+			categoryTotal: roundTisMoney(row.taxable + row.vat),
 			taxable: row.taxable,
 			vat: row.vat,
 		}));

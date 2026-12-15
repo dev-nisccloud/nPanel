@@ -3,7 +3,8 @@
  */
 import type { InvoiceDetail } from "../routers/invoicing/schemas";
 import { ensureEtimsPrintFields, extractEtimsFiscalFieldsFromInvoice, formatKraSdcDateTimeDisplay } from "../lib/etims-fiscal-fields";
-import { resolveInvoiceEtimsVerificationUrl } from "../lib/etims-receipt-url";
+import { resolveInvoiceEtimsVerificationUrl, resolveIssuingTaxpayerPin } from "../lib/etims-receipt-url";
+import { tisDocumentTitle } from "../lib/etims-scu-print";
 import { formatInvoiceLineItemForPdf, normalizeStoredInvoicePeriodDescription } from "../lib/nisc-order-invoice-line-items";
 import type {
 	YourDetails,
@@ -18,6 +19,7 @@ import { COMPANY_LOGO_URL, resolvePdfLogoUrl } from "../lib/company-branding";
 import { isKraCopyReceiptLabel, isKraCopySalesType } from "../lib/etims-scu-print";
 import { salesTyCdFromKraPayload } from "../lib/etims-fiscal-fields";
 import { resolveLineEtimsTaxBand, taxBucketsFromKraPayload } from "./tis-receipt-totals";
+import { buyerPinDistinctFromSeller, resolveReceiptMeansOfPayment } from "./tis-receipt-payment";
 
 export { COMPANY_LOGO_URL } from "../lib/company-branding";
 export { resolveInvoiceEtimsVerificationUrl } from "../lib/etims-receipt-url";
@@ -29,9 +31,20 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 	paymentDetails: PaymentDetails;
 	invoiceTerms: InvoiceTerms;
 	etimsFiscal: EtimsFiscalFields | null;
+	documentTitle: string;
 } {
 	const fromDetails = (invoice.fromDetails as Record<string, unknown> | null) ?? {};
 	const customerDetails = (invoice.customerDetails as Record<string, unknown> | null) ?? {};
+	const issuingPin = resolveIssuingTaxpayerPin(invoice);
+	const printedSellerPin =
+		issuingPin ?? (typeof fromDetails.taxId === "string" ? fromDetails.taxId : undefined);
+	const payload =
+		invoice.kraSyncPayload && typeof invoice.kraSyncPayload === "object"
+			? (invoice.kraSyncPayload as Record<string, unknown>)
+			: null;
+	const buyerCandidate =
+		(typeof payload?.custTin === "string" ? payload.custTin : undefined) ??
+		(typeof customerDetails.taxId === "string" ? customerDetails.taxId : undefined);
 
 	const yourDetails: YourDetails = {
 		yourName: fromDetails?.name as string | undefined,
@@ -41,7 +54,7 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 		yourState: fromDetails?.state as string | undefined,
 		yourCountry: fromDetails?.country as string | undefined,
 		yourZip: fromDetails?.zip as string | undefined,
-		yourTaxId: fromDetails?.taxId as string | undefined,
+		yourTaxId: printedSellerPin,
 		yourLogo: resolvePdfLogoUrl(
 			(typeof fromDetails?.logoUrl === "string" && fromDetails.logoUrl.trim()
 				? fromDetails.logoUrl
@@ -57,7 +70,7 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 		companyState: customerDetails?.state as string | undefined,
 		companyCountry: customerDetails?.country as string | undefined,
 		companyZip: customerDetails?.zip as string | undefined,
-		companyTaxId: customerDetails?.taxId as string | undefined,
+		companyTaxId: buyerPinDistinctFromSeller(buyerCandidate, printedSellerPin),
 	};
 
 	const invoiceMeta =
@@ -116,6 +129,7 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 			taxBucketsFromKraPayload(invoice.kraSyncPayload) ??
 			taxBucketsFromKraPayload(invoice.kraSyncResponse) ??
 			undefined,
+		meansOfPayment: resolveReceiptMeansOfPayment(invoice),
 	};
 
 	const storedSdcId =
@@ -128,6 +142,7 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 			itemCount: invoiceDetails.items.length,
 			sdcId: storedSdcId,
 			salesTyCd,
+			tin: issuingPin,
 		}) ??
 		ensureEtimsPrintFields(
 			(invoice as InvoiceDetail & { etimsFiscal?: EtimsFiscalFields | null }).etimsFiscal,
@@ -149,7 +164,7 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 			formatKraSdcDateTimeDisplay(invoice.issueDate) ??
 			undefined,
 		dueDate: invoice.dueDate ?? undefined,
-		buyerPin: (customerDetails?.taxId as string | undefined) ?? undefined,
+		buyerPin: buyerPinDistinctFromSeller(buyerCandidate, printedSellerPin),
 		status: invoice.status ?? undefined,
 	};
 
@@ -187,5 +202,9 @@ export function buildInvoicePdfDetails(invoice: InvoiceDetail): {
 		paymentDetails: paymentDetailsFormatted,
 		invoiceTerms,
 		etimsFiscal,
+		documentTitle: tisDocumentTitle({
+			salesTyCd,
+			signed: Boolean(etimsFiscal?.rcptSign),
+		}),
 	};
 }

@@ -26,6 +26,16 @@ export declare function buildCuInvoiceNo(opts: {
     curRcptNo?: string | null;
     receiptLabel?: string | null;
 }): string | null;
+export declare function buildReceiptCounter(opts: {
+    curRcptNo?: string | null;
+    totRcptNo?: string | null;
+    receiptLabel?: string | null;
+}): string | null;
+export declare function tisDocumentTitle(opts: {
+    isCreditNote?: boolean;
+    salesTyCd?: string | null;
+    signed?: boolean;
+}): string;
 /** Split a KRA SCU stamp into spec print date `dd/mm/yyyy` and time `hh:mm:ss` (digits as returned). */
 export declare function formatScuDateTimeParts(value: string | Date | null | undefined): {
     date: string;

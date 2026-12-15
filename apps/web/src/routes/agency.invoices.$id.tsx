@@ -946,11 +946,12 @@ export default function InvoiceViewPage() {
 				<section className="min-h-0 overflow-y-auto overscroll-contain rounded-xl border bg-muted/30 p-4 sm:p-5">
 					<PreviewDetails
 						fillWidth
-						yourDetails={previewData.yourDetails}
-						companyDetails={previewData.companyDetails}
-						invoiceDetails={previewData.invoiceDetails}
+						yourDetails={pdfMeta.yourDetails}
+						companyDetails={pdfMeta.companyDetails}
+						invoiceDetails={pdfMeta.invoiceDetails}
 						paymentDetails={previewData.paymentDetails}
 						invoiceTerms={pdfMeta.invoiceTerms}
+						documentTitle={pdfMeta.documentTitle}
 						etimsFiscal={pdfMeta.etimsFiscal}
 						onClick={handleOpenEdit}
 						onRegenerateQr={() => regenerateQrMutation.mutate({ invoiceId })}

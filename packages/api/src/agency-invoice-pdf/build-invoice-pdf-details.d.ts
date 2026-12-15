@@ -12,4 +12,5 @@ export declare function buildInvoicePdfDetails(invoice: InvoiceDetail): {
     paymentDetails: PaymentDetails;
     invoiceTerms: InvoiceTerms;
     etimsFiscal: EtimsFiscalFields | null;
+    documentTitle: string;
 };
