@@ -73,6 +73,12 @@ export const env = createEnv({
     NISC_STORAGE_SECRET_KEY: z.string().min(1).optional(),
     NISC_STORAGE_CLUSTER_ID: z.string().min(1).optional(),
     NISC_STORAGE_COMMERCIAL_CAPACITY_BYTES: z.string().regex(/^\d+$/).optional(),
+    /**
+     * Deploy key for app release files, such as an email client build.
+     * Upload and publish send Authorization: Bearer this value.
+     * Reading a published version does not use the key. Optional until a release is deployed.
+     */
+    ARTIFACT_DEPLOY_KEY: z.string().min(32).optional(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

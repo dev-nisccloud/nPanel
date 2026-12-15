@@ -474,7 +474,8 @@ export const auth = betterAuth<BetterAuthOptions>({
       roles: adminAccessRoles,
       impersonationSessionDuration: IMPERSONATION_SESSION_DURATION_SEC,
     }),
-    // Off until TURNSTILE_SECRET_KEY is set; the web app sends the token as x-captcha-response.
+    // On when TURNSTILE_SECRET_KEY is set. The nPanel web build must include
+    // VITE_TURNSTILE_SITE_KEY or sign-in has no token and returns MISSING_RESPONSE.
     ...(process.env.TURNSTILE_SECRET_KEY?.trim()
       ? [
           captcha({
@@ -1625,7 +1626,13 @@ export const auth = betterAuth<BetterAuthOptions>({
   },
   advanced: {
     ipAddress: {
-      ipAddressHeaders: ["cf-connecting-ip", "true-client-ip", "x-real-ip", "x-forwarded-for"],
+      ipAddressHeaders: [
+        "x-nisc-client-ip",
+        "cf-connecting-ip",
+        "true-client-ip",
+        "x-real-ip",
+        "x-forwarded-for",
+      ],
     },
     defaultCookieAttributes: {
       // In production, the web SPA (npanel-web) and the API server (npanel-server) are on

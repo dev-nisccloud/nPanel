@@ -54,4 +54,5 @@ export * from "./plesk-server-metrics";
 export * from "./customer-oauth";
 export * from "./crm";
 export * from "./nisc-storage";
+export * from "./releases";
 export {};

@@ -31,6 +31,7 @@ export declare const env: Readonly<{
     NISC_STORAGE_SECRET_KEY?: string | undefined;
     NISC_STORAGE_CLUSTER_ID?: string | undefined;
     NISC_STORAGE_COMMERCIAL_CAPACITY_BYTES?: string | undefined;
+    ARTIFACT_DEPLOY_KEY?: string | undefined;
     DATABASE_URL: string;
     BETTER_AUTH_SECRET: string;
     BETTER_AUTH_URL: string;

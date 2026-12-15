@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { redirectToTarget } from "@/lib/auth-redirect";
 import { captureEvent } from "@/lib/posthog";
-import { Turnstile } from "@/components/turnstile";
+import { TURNSTILE_SITE_KEY, Turnstile } from "@/components/turnstile";
 import { passwordChoiceIsReady, passwordQualityMessage } from "@npanel/auth/password-policy";
 import { EMAIL_FORMAT_MESSAGE, useEmailFormatCheck } from "@/routes/auth/_components/use-email-format";
 import { AuthCardOverlay } from "@/routes/auth/_components/auth-card";
@@ -109,6 +109,10 @@ export function RegisterForm({
   }, [session, isPending]);
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      toast.error("Please complete the security check.");
+      return;
+    }
     try {
       setIsSubmitting(true);
       
@@ -292,7 +296,7 @@ export function RegisterForm({
         <Button
           className="h-11 w-full text-base"
           type="submit"
-          disabled={isSubmitting || !termsAccepted || !passwordReady}
+          disabled={isSubmitting || !termsAccepted || !passwordReady || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
         >
           Create account
         </Button>

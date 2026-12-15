@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { AuthCard, AuthCardOverlay } from "@/routes/auth/_components/auth-card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Turnstile } from "@/components/turnstile";
+import { TURNSTILE_SITE_KEY, Turnstile } from "@/components/turnstile";
 import { EMAIL_FORMAT_MESSAGE, useEmailFormatCheck } from "@/routes/auth/_components/use-email-format";
 
 const FormSchema = z.object({
@@ -36,6 +36,10 @@ export default function ForgotPasswordPage() {
   useEmailFormatCheck(form);
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      toast.error("Please complete the security check.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       const result = await authClient.requestPasswordReset({
@@ -125,7 +129,7 @@ export default function ForgotPasswordPage() {
               />
 
               <Turnstile onToken={setCaptchaToken} resetKey={captchaResetKey} />
-              <Button className="h-12 w-full text-base" type="submit">
+              <Button className="h-12 w-full text-base" type="submit" disabled={Boolean(TURNSTILE_SITE_KEY) && !captchaToken}>
                 Send reset link
               </Button>
             </fieldset>

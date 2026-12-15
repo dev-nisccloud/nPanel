@@ -1,4 +1,5 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
 import {
 	DeleteObjectCommand,
 	GetObjectCommand,
@@ -66,6 +67,115 @@ export async function putObjectBuffer(params: {
 		}),
 	);
 	return { key: params.key, publicUrl: getPublicObjectUrl(params.key) };
+}
+
+export class ObjectStorageLimitError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "ObjectStorageLimitError";
+	}
+}
+
+function isMissingObject(error: unknown): boolean {
+	if (!error || typeof error !== "object") return false;
+	const name = "name" in error ? String(error.name) : "";
+	const status =
+		"$metadata" in error && error.$metadata && typeof error.$metadata === "object"
+			? Number((error.$metadata as { httpStatusCode?: number }).httpStatusCode)
+			: 0;
+	return name === "NoSuchKey" || name === "NotFound" || status === 404;
+}
+
+/** Streams a release file to object storage and returns its sha256. The body is not buffered. */
+export async function putHashedObjectStream(params: {
+	key: string;
+	body: ReadableStream<Uint8Array>;
+	contentType: string;
+	contentLength: number;
+	maxBytes: number;
+}): Promise<{ sha256: string; size: number }> {
+	if (!Number.isSafeInteger(params.contentLength) || params.contentLength <= 0) {
+		throw new ObjectStorageLimitError("This file is empty.");
+	}
+	if (params.contentLength > params.maxBytes) {
+		throw new ObjectStorageLimitError("This file is too large.");
+	}
+
+	const { client, config } = getClient();
+	const hash = createHash("sha256");
+	const state = { size: 0 };
+	const body = Readable.from(
+		(async function* () {
+			const reader = params.body.getReader();
+			try {
+				while (true) {
+					const { done, value } = await reader.read();
+					if (done) return;
+					state.size += value.byteLength;
+					if (state.size > params.maxBytes) {
+						throw new ObjectStorageLimitError("This file is too large.");
+					}
+					hash.update(value);
+					yield value;
+				}
+			} finally {
+				reader.releaseLock();
+			}
+		})(),
+	);
+
+	try {
+		await client.send(
+			new PutObjectCommand({
+				Bucket: config.bucket,
+				Key: params.key,
+				Body: body,
+				ContentType: params.contentType,
+				ContentLength: params.contentLength,
+			}),
+			{ abortSignal: AbortSignal.timeout(15 * 60 * 1000) },
+		);
+	} catch (error) {
+		await client
+			.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: params.key }))
+			.catch(() => undefined);
+		if (error instanceof ObjectStorageLimitError) throw error;
+		throw error;
+	}
+
+	if (state.size !== params.contentLength) {
+		await client
+			.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: params.key }))
+			.catch(() => undefined);
+		throw new ObjectStorageLimitError("The upload size did not match.");
+	}
+
+	return { sha256: hash.digest("hex"), size: state.size };
+}
+
+export async function openObjectStream(key: string): Promise<{
+	stream: ReadableStream<Uint8Array>;
+	contentType: string;
+	contentLength: number | null;
+} | null> {
+	const { client, config } = getClient();
+	try {
+		const response = await client.send(
+			new GetObjectCommand({
+				Bucket: config.bucket,
+				Key: key,
+			}),
+		);
+		if (!response.Body) return null;
+		return {
+			stream: response.Body.transformToWebStream(),
+			contentType: response.ContentType || "application/octet-stream",
+			contentLength: typeof response.ContentLength === "number" ? response.ContentLength : null,
+		};
+	} catch (error) {
+		if (isMissingObject(error)) return null;
+		throw error;
+	}
 }
 
 export async function getObjectBuffer(key: string): Promise<Buffer> {

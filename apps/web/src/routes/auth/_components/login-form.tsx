@@ -18,7 +18,7 @@ import { captureEvent } from "@/lib/posthog";
 import { AuthCardOverlay } from "@/routes/auth/_components/auth-card";
 import { PasswordVisibilityToggle } from "@/routes/auth/_components/password-visibility-toggle";
 import { MfaVerifyStep } from "@/routes/auth/_components/mfa-verify-step";
-import { Turnstile } from "@/components/turnstile";
+import { TURNSTILE_SITE_KEY, Turnstile } from "@/components/turnstile";
 import { EMAIL_FORMAT_MESSAGE, useEmailFormatCheck } from "@/routes/auth/_components/use-email-format";
 
 const FormSchema = z.object({
@@ -134,6 +134,10 @@ export function LoginForm({ onChromeVisibilityChange, onBusyChange }: LoginFormP
   }, [onBusyChange, isBusy]);
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      toast.error("Please complete the security check.");
+      return;
+    }
     try {
       setIsSubmitting(true);
       setUnverifiedEmail(null);
@@ -314,7 +318,7 @@ export function LoginForm({ onChromeVisibilityChange, onBusyChange }: LoginFormP
           </Link>
         </div>
         <Turnstile onToken={setCaptchaToken} resetKey={captchaResetKey} />
-        <Button className="h-12 w-full text-base" type="submit">
+        <Button className="h-12 w-full text-base" type="submit" disabled={Boolean(TURNSTILE_SITE_KEY) && !captchaToken}>
           Sign in
         </Button>
         </fieldset>

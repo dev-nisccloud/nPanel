@@ -60,6 +60,13 @@ import { handleReplicateWebhook } from "./api/webhooks/replicate-image-generator
 import { handleResendWebhook } from "./api/webhooks/resend";
 import { handleSnsWebhook } from "./api/webhooks/sns";
 import { handleMyIp } from "./api/my-ip";
+import {
+  handleReleaseDownload,
+  handleReleaseLatest,
+  handleReleasePublish,
+  handleReleaseUpload,
+  handleReleaseYank,
+} from "./api/releases";
 import { ensureClientIpOnRequest, readClientIpFromHeaders } from "./request-client-ip";
 import { apiKeyAuth } from "./middleware/auth-middleware";
 import { handleExternalImageGeneration } from "./api/ai/image-generator";
@@ -172,8 +179,19 @@ export function createApp(options: CreateAppOptions = {}) {
     "/*",
     cors({
       origin: createCorsOriginMatcher(env.CORS_ORIGIN),
-      allowMethods: ["GET", "POST", "PUT", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Authorization", "upstash-signature"],
+      allowMethods: ["GET", "POST", "PUT", "HEAD", "OPTIONS"],
+      allowHeaders: [
+        "Content-Type",
+        "Authorization",
+        "upstash-signature",
+        "X-Artifact-Name",
+        "X-Artifact-Platform",
+        "X-Artifact-Sha256",
+        "X-Release-Notes",
+        "X-Channel-Name",
+        "If-None-Match",
+      ],
+      exposeHeaders: ["ETag", "X-Artifact-Sha256", "Retry-After"],
       credentials: true,
     }),
   );
@@ -263,6 +281,11 @@ export function createApp(options: CreateAppOptions = {}) {
     app.post("/api/hosting/ftp/extract", handleHostingFtpExtract);
     app.get("/api/kenic/test-connection", handleTestKenicConnection);
     app.get("/api/my-ip", handleMyIp);
+    app.on(["GET", "HEAD"], "/api/releases/:channel/latest", handleReleaseLatest);
+    app.get("/api/releases/:channel/:version/:fileName", handleReleaseDownload);
+    app.put("/api/releases/:channel/:version", handleReleaseUpload);
+    app.post("/api/releases/:channel/:version/publish", handleReleasePublish);
+    app.post("/api/releases/:channel/:version/yank", handleReleaseYank);
     app.post("/api/careers/apply", handleCareerApply);
     app.get("/api/careers/applications/:id/cv", handleCareerCvDownload);
 

@@ -42,6 +42,10 @@ RUN if [ -z "$VITE_SERVER_URL" ]; then \
 # Runtime Cloud Run env vars are NOT available to import.meta.env  must be a build arg.
 ARG VITE_LANDING_PAGE_URL="https://www.nisccloud.com"
 ENV VITE_LANDING_PAGE_URL=$VITE_LANDING_PAGE_URL
+
+# Same public Turnstile site key as the marketing site. Empty hides the widget.
+ARG VITE_TURNSTILE_SITE_KEY=""
+ENV VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY
 RUN if [ -z "$VITE_LANDING_PAGE_URL" ]; then \
       echo "ERROR: VITE_LANDING_PAGE_URL build arg is required for production web build." >&2; \
       exit 1; \
